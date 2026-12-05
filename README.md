@@ -1,6 +1,6 @@
 # CS2Fixes ZR Tools
 
-A standalone CounterStrikeSharp addon for CS2Fixes Zombie Reborn. Provides self-service infection immunity and native human/zombie conversion controls, intended for live map debugging. No GitHub repository or release has been published yet.
+A standalone CounterStrikeSharp addon for CS2Fixes Zombie Reborn. Provides self-service infection immunity and native human/zombie conversion controls, intended for live map debugging. 
 
 ## Use
 
@@ -38,7 +38,9 @@ Chat styling matches CS2Fixes ZR: green `[Zombie:Reborn]` prefix, default-colore
 
 ## Build and install
 
-Use .NET 10 and the API DLLs from the actual server:
+Download `ZRTools-linux-x64.zip` from the [GitHub releases](https://github.com/PtxDK/cs2fixes-zr-tools/releases) and verify its SHA-256 using the published `SHA256SUMS`. Extract into `game/csgo`. Existing plugin settings and unrelated plugins are not included in the archive.
+
+To build from source, use .NET 10 and the API DLLs from the actual server:
 
 ```sh
 dotnet build ZRTools.csproj -c Release -o dist \
@@ -47,7 +49,9 @@ dotnet build ZRTools.csproj -c Release -o dist \
 dotnet run --project tests/StateTests.csproj -c Release -- /path/to/cs2fixes.so compatibility.json
 ```
 
-Copy `ZRTools.dll`, `ZRTools.deps.json`, and `compatibility.json` to `addons/counterstrikesharp/plugins/ZRTools/`, owned by the game server user. Keep API assemblies in their existing API/shared folders. Load `css_plugins load ZRTools`; no game or map restart is required. Roll back with `css_plugins unload ZRTools` and move its plugin folder outside serverfiles. This test is installed manually on ZE only, not added to Ansible or other servers.
+Copy `ZRTools.dll`, `ZRTools.deps.json`, and `compatibility.json` to `addons/counterstrikesharp/plugins/ZRTools/`, owned by the game server user. Keep API assemblies in their existing API/shared folders. Load `css_plugins load ZRTools`; no game or map restart is required. Roll back with `css_plugins unload ZRTools` and move its plugin folder outside serverfiles. The IAC Zombie Escape role installs the published GitHub release. The other server roles do not install this addon.
+
+To package a tested build, run `python tools/package-release.py --build-dir dist --output-dir artifacts`. This creates the Linux x64 ZIP and `SHA256SUMS`; API DLLs and server-specific configuration are deliberately excluded.
 
 ## Live test checklist
 

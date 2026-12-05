@@ -5,8 +5,8 @@
 - Release build against ZE's installed CounterStrikeSharp API and SimpleAdmin API: passed, zero warnings/errors.
 - Nine state-policy tests: passed (OFF default, per-player opt-in, permission revocation, per-player isolation, map reset to OFF or explicit ON default).
 - ELF function resolution: all four native functions resolved. The first corrected load verified original entry bytes. Later hot loads detect existing detours, log warnings, and continue at resolved symbols. Different binary versions also warn rather than block, as requested.
-- Manually loaded on ZE (192.168.1.125) without a map or server restart. Native status reports ready=True and pending_restore=0. CounterStrikeSharp lists CS2Fixes ZR Tools 0.1.2 loaded.
-- No other servers deployed. No GitHub remote/release created. No Ansible changes made for this prototype.
+- Manually loaded on ZE without a map or server restart. Native status reports ready=True and pending_restore=0. CounterStrikeSharp lists CS2Fixes ZR Tools 0.1.2 loaded.
+- No other servers deployed. The initial tests used manual deployment; GitHub release packaging and ZE-only Ansible integration were added afterward.
 - Operator confirmed the admin menu appears and toggles immunity ON. Physical zombie knife contact, delayed respawn and actual map-transition tests remain pending.
 
 The first load failed safely because CounterStrikeSharp's signature scanner excludes addon binaries. The corrected build resolves the installed module's addresses, verifies their entry bytes in memory, and uses the public native function-wrapper/hook APIs. A file-watcher reload loaded the corrected build; the final plugin status confirmed ready=True.
