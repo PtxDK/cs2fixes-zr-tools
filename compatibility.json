@@ -1,0 +1,30 @@
+{
+  "sha256": "e09c3fd3f833834a3cb9dcf58941ccb43198299543f02943ac92208081ad15f1",
+  "functions": {
+    "ZR_InitialInfection": {
+      "symbol": "_Z19ZR_InitialInfectionv",
+      "signature": "55 48 89 E5 41 57 41 56 41 55 41 54 53 48 81 EC C8 00 00 00 E8 C7 98 EC FF 48 85 C0 0F 84 6D 09",
+      "offset": 4068656
+    },
+    "ZR_InfectMotherZombie": {
+      "symbol": "_Z21ZR_InfectMotherZombieP19CCSPlayerControllerSt6vectorIP10SpawnPointSaIS3_EE",
+      "signature": "55 48 89 E5 41 57 41 56 41 54 53 48 83 EC 70 49 89 F7 48 89 FB E8 96 5C EE FF 48 85 C0 0F 84 80",
+      "offset": 4067456
+    },
+    "ZR_CheckTeamWinConditions": {
+      "symbol": "_Z25ZR_CheckTeamWinConditionsi",
+      "signature": "83 3D 7D 1B 3B 00 02 75 03 31 C0 C3 83 FF 03 0F 95 C1 89 FA 83 E2 FE 31 C0 83 FA 02 75 ED 0A 0D",
+      "offset": 4058464
+    },
+    "ZR_Cure": {
+      "symbol": "_Z7ZR_CureP19CCSPlayerController",
+      "signature": "55 48 89 E5 53 50 48 89 FB 0F B6 05 E8 B2 3A 00 84 C0 0F 84 B2 00 00 00 48 63 05 C9 B2 3A 00 83",
+      "offset": 4064144
+    },
+    "ZR_Infect": {
+      "symbol": "_Z9ZR_InfectP19CCSPlayerControllerS0_b",
+      "signature": "55 48 89 E5 41 57 41 56 53 48 83 EC 48 48 85 F6 0F 84 54 02 00 00 41 89 D7 48 89 F3 49 89 FE 0F",
+      "offset": 4066592
+    }
+  }
+}

@@ -1,0 +1,169 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.Json;
+using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Modules.Admin;
+using CounterStrikeSharp.API.Modules.Commands;
+using CounterStrikeSharp.API.Modules.Memory;
+using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
+using CounterStrikeSharp.API.Modules.Utils;
+using CS2_SimpleAdminApi;
+
+namespace Nvm.ZRTools;
+public sealed class ToolsConfig : BasePluginConfig {
+ public string Permission {get;set;}="@css/zrimmunity";
+ public string DefaultEnabledPermission {get;set;}="@css/zrimmunity_default";
+ public bool DefaultEnabled {get;set;}=false;
+ public string PlayerManagementPermission {get;set;}="@css/slay";
+}
+public sealed class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
+ public override string ModuleName=>"CS2Fixes ZR Tools";
+ public override string ModuleVersion=>"0.2.1";
+ public override string ModuleAuthor=>"PtxDK";
+ public ToolsConfig Config {get;set;}=new();
+ public void OnConfigParsed(ToolsConfig config)=>Config=config;
+ private ICS2_SimpleAdminApi? api;
+ private readonly ImmunityState state=new();
+ private PinnedFunction? infect;
+ private PinnedFunction? mother;
+ private PinnedFunction? initial;
+ private PinnedFunction? cure;
+ private readonly List<(nint controller,byte team)> excluded=new();
+ private int teamOffset;
+ private int blockedInfections,blockedMothers,excludedCandidates;
+ private bool ready;
+ private PinnedFunction? winCheck;
+ private readonly DebugWinGuard debugWinGuard=new();
+ private int suppressedDebugWins;
+ private bool Eligible(CCSPlayerController p)=>p.IsValid && !p.IsBot && p.SteamID!=0 && AdminManager.PlayerHasPermissions(p,Config.Permission);
+ private bool ExplicitDefault(CCSPlayerController p) {
+  var data=AdminManager.GetPlayerAdminData(p);
+  return data!=null && data.Flags.Any(domain=>domain.Value.Any(flag=>
+   string.Equals(flag.StartsWith('@')?flag:"@"+domain.Key.TrimStart('@')+"/"+flag,Config.DefaultEnabledPermission,StringComparison.OrdinalIgnoreCase)));
+ }
+ private bool Protected(CCSPlayerController p)=>ready && state.Enabled(p.SteamID,Eligible(p),Config.DefaultEnabled||ExplicitDefault(p));
+ private CCSPlayerController? Controller(nint ptr) { if(ptr==0)return null;var p=new CCSPlayerController(ptr);return p.IsValid?p:null; }
+ public override void Load(bool hotReload) {
+  if(!OperatingSystem.IsLinux()||RuntimeInformation.ProcessArchitecture!=Architecture.X64)throw new PlatformNotSupportedException("This prototype supports Linux x64 only.");
+  var path=Path.GetFullPath(Path.Combine(ModuleDirectory,"../../../cs2fixes/bin/linuxsteamrt64/cs2fixes.so"));
+  using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(ModuleDirectory,"compatibility.json")));
+  var binary=File.ReadAllBytes(path);var symbols=ElfSymbols.Read(binary);var hash=Convert.ToHexString(SHA256.HashData(binary));
+  bool verified=hash.Equals(doc.RootElement.GetProperty("sha256").GetString(),StringComparison.OrdinalIgnoreCase); if(!verified)Console.WriteLine($"[ZRTools] WARNING: CS2Fixes differs from the verified build. Detected SHA256={hash}; verified={doc.RootElement.GetProperty("sha256").GetString()}. Resolving installed symbols; compatibility testing is recommended.");
+  var maps=File.ReadAllLines("/proc/self/maps").Select(line=>line.Split(' ',StringSplitOptions.RemoveEmptyEntries)).Where(parts=>parts.Length>=6&&parts[5]==path).ToArray();
+  if(maps.Length==0)throw new InvalidOperationException("CS2Fixes is not loaded in this process.");
+  var first=maps.Single(parts=>Convert.ToInt64(parts[2],16)==0);
+  nint moduleBase=(nint)Convert.ToInt64(first[0].Split('-')[0],16);
+  PinnedFunction Function(string name,params DataType[] types) {
+   var entry=doc.RootElement.GetProperty("functions").GetProperty(name);string symbol=entry.GetProperty("symbol").GetString()!; if(!symbols.TryGetValue(symbol,out var offset))throw new InvalidOperationException("Required infection function symbol is missing: "+symbol);nint address=moduleBase+(nint)offset; if(!maps.Any(parts=>parts[1].Contains('x')&&(long)address>=Convert.ToInt64(parts[0].Split('-')[0],16)&&(long)address+32<=Convert.ToInt64(parts[0].Split('-')[1],16)))throw new InvalidOperationException("Function is not in executable memory: "+name);
+   var expected=Convert.FromHexString(entry.GetProperty("signature").GetString()!.Replace(" ",""));var actual=new byte[expected.Length];Marshal.Copy(address,actual,0,actual.Length);
+   if(verified&&!actual.SequenceEqual(expected))Console.WriteLine("[ZRTools] WARNING: Live function entry differs from the verified original (it may already be detoured): "+name+". Using the resolved symbol address.");
+   return new PinnedFunction(address,types,name=="ZR_CheckTeamWinConditions"?DataType.DATA_TYPE_BOOL:DataType.DATA_TYPE_VOID);
+  }
+  teamOffset=Schema.GetSchemaOffset("CBaseEntity","m_iTeamNum");
+  infect=Function("ZR_Infect",DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_BOOL);mother=Function("ZR_InfectMotherZombie",DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_POINTER);initial=Function("ZR_InitialInfection");cure=Function("ZR_Cure",DataType.DATA_TYPE_POINTER);winCheck=Function("ZR_CheckTeamWinConditions",DataType.DATA_TYPE_INT);
+  if(infect.Handle==0||mother.Handle==0||initial.Handle==0||cure.Handle==0)throw new InvalidOperationException("Could not resolve every required ZR function.");
+  try {
+   infect.Hook(OnInfect,HookMode.Pre);mother.Hook(OnMother,HookMode.Pre);winCheck.Hook(CheckDebugWin,HookMode.Pre);
+   initial.Hook(BeforeInitial,HookMode.Pre);initial.Hook(AfterInitial,HookMode.Post);
+   ready=true;
+  } catch {Detach();throw;}
+  RegisterListener<Listeners.OnMapStart>(_=>{RestoreCandidates();state.ResetMap();blockedInfections=blockedMothers=excludedCandidates=suppressedDebugWins=0;});
+  RegisterListener<Listeners.OnMapEnd>(()=>{RestoreCandidates();state.ResetMap();});
+  AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
+  AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
+  Server.NextFrame(RegisterMenus); Console.WriteLine("[ZRTools] Native infection hooks ready. Immunity defaults OFF unless configured explicitly.");
+ }
+ public override void OnAllPluginsLoaded(bool hotReload)=>RegisterMenus();
+ private void RegisterMenus() {
+  if(!ready||api!=null)return;
+  api=ICS2_SimpleAdminApi.PluginCapability.Get()??throw new InvalidOperationException("CS2-SimpleAdmin API is required.");
+  api.RegisterMenuCategory("zr_tools","Zombie Escape tools","@css/generic");
+  api.RegisterMenu("zr_tools","zr_immunity","My infection immunity",(Func<CCSPlayerController,object>)Menu,Config.Permission,"css_zrimmunity"); api.RegisterMenu("zr_tools","zr_human","Make player human",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,false)),Config.PlayerManagementPermission);
+  api.RegisterMenu("zr_tools","zr_zombie","Make player zombie",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,true)),Config.PlayerManagementPermission);
+  Console.WriteLine("[ZRTools] Registered Admin > Zombie Escape tools: immunity, make human, make zombie.");
+ }
+ private object Menu(CCSPlayerController player) {
+  var menu=api!.CreateMenuWithBack($"My infection immunity: {(Protected(player)?"ON":"OFF")}","zr_tools",player);
+  api.AddMenuOption(menu,Protected(player)?"Disable for this map":"Enable for this map",p=>{Toggle(p);api.OpenMenu(Menu(p),p);});
+  api.AddMenuOption(menu,"Reset to configured default",p=>{state.Set(p.SteamID,Config.DefaultEnabled||ExplicitDefault(p));p.PrintToChat("[ZRTools] Immunity reset to configured default.");api.OpenMenu(Menu(p),p);});
+  return menu;
+ }
+ private bool CanManage(CCSPlayerController p)=>ready&&p.IsValid&&AdminManager.PlayerHasPermissions(p,Config.PlayerManagementPermission);
+ private object PlayerMenu(CCSPlayerController admin,bool zombie) {
+  var menu=api!.CreateMenuWithBack(zombie?"Make player zombie":"Make player human","zr_tools",admin);
+  if(!CanManage(admin)){api.AddMenuOption(menu,"You do not have permission",_=>{},true);return menu;}
+  var targets=Utilities.GetPlayers().Where(p=>p.TeamNum==(zombie?3:2)&&p.PlayerPawn.Value is {IsValid:true,LifeState:0}).OrderBy(p=>p.PlayerName).ToArray();
+  if(targets.Length==0)api.AddMenuOption(menu,zombie?"No living humans":"No living zombies",_=>{},true);
+  foreach(var target in targets) {
+   bool immune=zombie&&Protected(target);
+   api.AddMenuOption(menu,target.PlayerName+(immune?" (infection immunity ON)":""),p=>{
+    ChangeRole(p,target,zombie);
+    Server.NextFrame(()=>{if(ready&&p.IsValid&&api!=null)api.OpenMenu(PlayerMenu(p,zombie),p);});
+   },immune||(admin.Handle!=target.Handle&&!target.IsBot&&!AdminManager.CanPlayerTarget(admin,target)));
+  }
+  return menu;
+ }
+ private void ChangeRole(CCSPlayerController admin,CCSPlayerController target,bool zombie) {
+  if(!CanManage(admin)){admin.PrintToChat("[ZRTools] You do not have permission to change players.");return;}
+  if(!target.IsValid||target.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||target.TeamNum!=(zombie?3:2)) {admin.PrintToChat("[ZRTools] That player is no longer an eligible living target.");return;}
+  if(admin.Handle!=target.Handle&&!target.IsBot&&!AdminManager.CanPlayerTarget(admin,target)){admin.PrintToChat("[ZRTools] You cannot target that player.");return;}
+  if(zombie&&Protected(target)){admin.PrintToChat("[ZRTools] That player has infection immunity ON. Disable it before making them a zombie.");return;}
+  if(zombie) {
+   debugWinGuard.Run(()=>infect!.Invoke(target.Handle,target.Handle,true));
+  } else {debugWinGuard.Run(()=>cure!.Invoke(target.Handle));pawn.TakesDamage=true;}
+  admin.PrintToChat($"[ZRTools] {(zombie?"Made zombie:":"Made human:")} {target.PlayerName}.");
+  Console.WriteLine($"[ZRTools] Admin {admin.SteamID} requested {(zombie?"zombie":"human")} conversion for userId={target.UserId}, steamId={target.SteamID}.");
+ }
+ private void ToggleCommand(CCSPlayerController? player,CommandInfo command) {
+  if(player==null){command.ReplyToCommand("Use this command in-game. Server status: css_zrtools_status");return;}
+  Toggle(player);
+ }
+ private void Toggle(CCSPlayerController p) {
+  if(!Eligible(p)){p.PrintToChat("[ZRTools] You do not have permission to change infection immunity.");return;}
+  bool value=!Protected(p);state.Set(p.SteamID,value);
+  if(value && p.PlayerPawn.Value is {IsValid:true,LifeState:0} pawn && p.TeamNum==2){cure!.Invoke(p.Handle);pawn.TakesDamage=true;}
+  p.PrintToChat($"[ZRTools] Your infection immunity is {(value?"ON":"OFF")} for this map. Map changes restore configured defaults.");
+  Console.WriteLine($"[ZRTools] {p.SteamID} set self infection immunity {(value?"ON":"OFF")} on {Server.MapName}.");
+ }
+ private void Status(CCSPlayerController? p,CommandInfo c) {
+  if(p!=null&&!Eligible(p))return;
+  c.ReplyToCommand($"[ZRTools] ready={ready}; map={Server.MapName}; blocked={blockedInfections}; mother_blocked={blockedMothers}; candidates_excluded={excludedCandidates}; pending_restore={excluded.Count}; debug_win_checks_skipped={suppressedDebugWins}; debug_conversion_active={debugWinGuard.IsActive}; menu_registered={api!=null}"); if(p==null)foreach(var player in Utilities.GetPlayers().Where(x=>!x.IsBot))c.ReplyToCommand($"[ZRTools] player={player.PlayerName}; eligible={Eligible(player)}; root={AdminManager.PlayerHasPermissions(player,"@css/root")}; immunity={Protected(player)}; explicit_default={ExplicitDefault(player)}");
+  if(p!=null)c.ReplyToCommand($"[ZRTools] self={(Protected(p)?"ON":"OFF")}; default={(Config.DefaultEnabled||ExplicitDefault(p)?"ON":"OFF")}; permission={Config.Permission}");
+ }
+ private HookResult CheckDebugWin(DynamicHook hook) {
+  if(!debugWinGuard.IsActive)return HookResult.Continue;
+  hook.SetReturn(false);suppressedDebugWins++;return HookResult.Handled;
+ }
+ private HookResult OnInfect(DynamicHook hook) {
+  var p=Controller(hook.GetParam<nint>(1));if(p==null||!Protected(p))return HookResult.Continue;
+  // The native respawn path switches team and disables damage before its delayed infection.
+  // Cure restores native ZR state and the human class; ordinary knife hits need no cure.
+  if(p.TeamNum==2)cure!.Invoke(p.Handle);
+  if(p.PlayerPawn.Value is {IsValid:true} pawn)pawn.TakesDamage=true;
+  blockedInfections++;return HookResult.Handled;
+ }
+ private HookResult OnMother(DynamicHook hook) {
+  var p=Controller(hook.GetParam<nint>(0));if(p==null||!Protected(p))return HookResult.Continue;
+  blockedMothers++;return HookResult.Handled;
+ }
+ private HookResult BeforeInitial(DynamicHook hook) {
+  RestoreCandidates();
+  // The audited native function builds candidates from controller team, then performs
+  // its entire synchronous draw. Hide only that eligibility byte, without SwitchTeam,
+  // pawn edits, events, or network dirtying. Restore in the matching post-hook.
+  foreach(var p in Utilities.GetPlayers()) {
+   if(p.TeamNum!=3||!Protected(p))continue;
+   nint field=p.Handle+teamOffset;excluded.Add((p.Handle,Marshal.ReadByte(field)));Marshal.WriteByte(field,1);excludedCandidates++;
+  }
+  return HookResult.Continue;
+ }
+ private HookResult AfterInitial(DynamicHook hook){RestoreCandidates();return HookResult.Continue;}
+ private void RestoreCandidates(){foreach(var (ptr,team) in excluded)Marshal.WriteByte(ptr+teamOffset,team);excluded.Clear();}
+ private void Detach() {
+  ready=false;RestoreCandidates();
+  infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);winCheck?.Unhook(CheckDebugWin,HookMode.Pre);
+  initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
+ }
+ public override void Unload(bool hotReload){Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");}
+}
