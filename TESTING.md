@@ -37,4 +37,4 @@ A temporary diagnostic on Naruto captured the admin's single floor-shot impact a
 
 The temporary bot was automatically removed after 25 seconds. Original `bot_quota=0` and `bot_quota_mode=fill` were restored, and the diagnostic was unloaded and archived outside serverfiles. No permanent bot menu or new release was added by this feasibility test. Further implementation should separate bot placement from navigation support: these two map uploads have no authored routes for bots. Proper eye-trace placement should replace the diagnostic's single-shot capture in a permanent menu feature.
 
-- v0.3.0 bot menu: release build and 22 checks passed against the installed ZE APIs; crosshair spawning/kicking requires an operator in-game check. Native eye/hull trace API is used instead of the earlier diagnostic shot capture.
+- v0.3.0 bot menu: release build and 22 checks passed against the installed ZE APIs; operator confirmed crosshair spawning and kicking both work on ZE. Native eye/hull trace API is used instead of the earlier diagnostic shot capture.
