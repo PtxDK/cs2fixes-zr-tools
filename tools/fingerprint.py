@@ -11,6 +11,7 @@ required={
  'ZR_InitialInfection':'_Z19ZR_InitialInfectionv',
  'ZR_Cure':'_Z7ZR_CureP19CCSPlayerController',
  'ZR_EndRound':'_Z11ZR_EndRoundi',
+ 'ZR_OnPlayerSpawn':'_Z16ZR_OnPlayerSpawnP19CCSPlayerController',
 }
 symbols={}
 for line in subprocess.check_output(['nm','--defined-only',str(args.binary)],text=True).splitlines():

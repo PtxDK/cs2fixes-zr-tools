@@ -17,9 +17,9 @@ public sealed class ToolsConfig : BasePluginConfig {
  public bool DefaultEnabled {get;set;}=false;
  public string PlayerManagementPermission {get;set;}="@css/slay";
 }
-public sealed class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
+public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.2.3";
+ public override string ModuleVersion=>"0.3.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config)=>Config=config;
@@ -61,15 +61,15 @@ public sealed class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
    return new PinnedFunction(address,types);
   }
   teamOffset=Schema.GetSchemaOffset("CBaseEntity","m_iTeamNum");
-  infect=Function("ZR_Infect",DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_BOOL);mother=Function("ZR_InfectMotherZombie",DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_POINTER);initial=Function("ZR_InitialInfection");cure=Function("ZR_Cure",DataType.DATA_TYPE_POINTER);endRound=Function("ZR_EndRound",DataType.DATA_TYPE_INT);
+  infect=Function("ZR_Infect",DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_BOOL);mother=Function("ZR_InfectMotherZombie",DataType.DATA_TYPE_POINTER,DataType.DATA_TYPE_POINTER);initial=Function("ZR_InitialInfection");cure=Function("ZR_Cure",DataType.DATA_TYPE_POINTER);endRound=Function("ZR_EndRound",DataType.DATA_TYPE_INT);botSpawn=Function("ZR_OnPlayerSpawn",DataType.DATA_TYPE_POINTER);
   if(infect.Handle==0||mother.Handle==0||initial.Handle==0||cure.Handle==0)throw new InvalidOperationException("Could not resolve every required ZR function.");
   try {
    infect.Hook(OnInfect,HookMode.Pre);mother.Hook(OnMother,HookMode.Pre);endRound.Hook(CheckDebugRoundEnd,HookMode.Pre);
    initial.Hook(BeforeInitial,HookMode.Pre);initial.Hook(AfterInitial,HookMode.Post);
-   ready=true;
+   botSpawn.Hook(ZombieBotSpawn,HookMode.Pre);cure.Hook(PreventBotCure,HookMode.Pre);ready=true;
   } catch {Detach();throw;}
-  RegisterListener<Listeners.OnMapStart>(_=>{RestoreCandidates();state.ResetMap();blockedInfections=blockedMothers=excludedCandidates=suppressedDebugWins=0;});
-  RegisterListener<Listeners.OnMapEnd>(()=>{RestoreCandidates();state.ResetMap();});
+  RegisterListener<Listeners.OnMapStart>(_=>{RestoreCandidates();spawningBot=false;state.ResetMap();blockedInfections=blockedMothers=excludedCandidates=suppressedDebugWins=0;});
+  RegisterListener<Listeners.OnMapEnd>(()=>{RestoreCandidates();spawningBot=false;state.ResetMap();});
   AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
   AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
   Server.NextFrame(RegisterMenus); Console.WriteLine("[ZRTools] Native infection hooks ready. Immunity defaults OFF unless configured explicitly.");
@@ -81,7 +81,7 @@ public sealed class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   api.RegisterMenuCategory("zr_tools","Zombie Escape tools","@css/generic");
   api.RegisterMenu("zr_tools","zr_immunity","My infection immunity",(Func<CCSPlayerController,object>)Menu,Config.Permission,"css_zrimmunity"); api.RegisterMenu("zr_tools","zr_human","Make player human",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,false)),Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_zombie","Make player zombie",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,true)),Config.PlayerManagementPermission);
-  Console.WriteLine("[ZRTools] Registered Admin > Zombie Escape tools: immunity, make human, make zombie.");
+  api.RegisterMenu("zr_tools","zr_spawn_bot","Spawn zombie bot at crosshair",(Func<CCSPlayerController,object>)SpawnBotMenu,Config.PlayerManagementPermission);api.RegisterMenu("zr_tools","zr_kick_bot","Kick bots",(Func<CCSPlayerController,object>)KickBotMenu,Config.PlayerManagementPermission); Console.WriteLine("[ZRTools] Registered Admin > Zombie Escape tools: immunity, make human, make zombie.");
  }
  private object Menu(CCSPlayerController player) {
   var menu=api!.CreateMenuWithBack($"My infection immunity: {(Protected(player)?"ON":"OFF")}","zr_tools",player);
@@ -93,7 +93,7 @@ public sealed class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  private object PlayerMenu(CCSPlayerController admin,bool zombie) {
   var menu=api!.CreateMenuWithBack(zombie?"Make player zombie":"Make player human","zr_tools",admin);
   if(!CanManage(admin)){api.AddMenuOption(menu,"You do not have permission",_=>{},true);return menu;}
-  var targets=Utilities.GetPlayers().Where(p=>p.TeamNum==(zombie?3:2)&&p.PlayerPawn.Value is {IsValid:true,LifeState:0}).OrderBy(p=>p.PlayerName).ToArray();
+  var targets=Utilities.GetPlayers().Where(p=>(zombie||!p.IsBot)&&p.TeamNum==(zombie?3:2)&&p.PlayerPawn.Value is {IsValid:true,LifeState:0}).OrderBy(p=>p.PlayerName).ToArray();
   if(targets.Length==0)api.AddMenuOption(menu,zombie?"No living humans":"No living zombies",_=>{},true);
   foreach(var target in targets) {
    bool immune=zombie&&Protected(target);
@@ -105,7 +105,7 @@ public sealed class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   return menu;
  }
  private void ChangeRole(CCSPlayerController admin,CCSPlayerController target,bool zombie) {
-  if(!CanManage(admin)){admin.PrintToChat(ChatText.Error("You do not have permission to change players."));return;}
+  if(!CanManage(admin)){admin.PrintToChat(ChatText.Error("You do not have permission to change players."));return;} if(!zombie&&target.IsBot){admin.PrintToChat(ChatText.Error("Bots must remain zombies."));return;}
   if(!target.IsValid||target.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||target.TeamNum!=(zombie?3:2)) {admin.PrintToChat(ChatText.Error("That player is no longer an eligible living target."));return;}
   if(admin.Handle!=target.Handle&&!target.IsBot&&!AdminManager.CanPlayerTarget(admin,target)){admin.PrintToChat(ChatText.Error("You cannot target that player."));return;}
   if(zombie&&Protected(target)){admin.PrintToChat(ChatText.Error("That player has infection immunity ON. Disable it before making them a zombie."));return;}
@@ -161,9 +161,9 @@ public sealed class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  private HookResult AfterInitial(DynamicHook hook){RestoreCandidates();return HookResult.Continue;}
  private void RestoreCandidates(){foreach(var (ptr,team) in excluded)Marshal.WriteByte(ptr+teamOffset,team);excluded.Clear();}
  private void Detach() {
-  ready=false;RestoreCandidates();
+  ready=false;spawningBot=false;botSpawn?.Unhook(ZombieBotSpawn,HookMode.Pre);cure?.Unhook(PreventBotCure,HookMode.Pre);RestoreCandidates();
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);
   initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
  }
- public override void Unload(bool hotReload){Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");}
+ public override void Unload(bool hotReload){Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");}
 }

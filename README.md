@@ -64,3 +64,7 @@ To package a tested build, run `python tools/package-release.py --build-dir dist
 - An unauthorized player cannot toggle or gain immunity; root alone does not default to ON.
 
 Automated state tests do not prove native hook correctness. See `TESTING.md` for checks actually completed.
+
+## Bot tools (v0.3.0)
+
+Admin -> Zombie Escape tools -> Spawn zombie bot at crosshair -> Spawn at my crosshair uses a native eye ray trace and a standing hull clearance check. Aim at open floor before selecting it; no shot or cheats are required. Bots remain until kicked or removed by normal server/map behavior. Kick bots offers individual bots and Kick all bots. Both features require PlayerManagementPermission (default @css/slay). Native ZR spawn and cure hooks keep bots zombies; the human-conversion menu excludes them. Spawning changes bot_quota_mode to normal for the current map. Bot tools do not generate navigation data or add route-following AI.

@@ -28,3 +28,13 @@ The first load failed safely because CounterStrikeSharp's signature scanner excl
 - Final v0.2.3: operator confirmed human -> zombie -> human keeps the round running after first infection, and chat colors match ZR. The guard hooks ZR_EndRound because the optimized binary inlines ZR_CheckTeamWinConditions into infection. Build passed with zero warnings/errors; all 21 checks passed. Earlier win-check-only implementation failed the operator retest and was replaced.
 
 - GitHub v0.2.3 release published with the live-tested plugin files, ZIP and SHA256SUMS. Public asset downloads matched GitHub SHA-256 digests. The ZE-only Ansible role passed syntax checking and release-install integration; the non-ZE branch skipped and existing plugin configuration was preserved.
+
+## Bot placement/navigation feasibility test (2026-12-06)
+
+Inspected the selected Workshop packages for `ze_naruto_z` (3361027839) and `ze_lotr_helms_deep_p` (3182611588). Each main map contains a 247-byte version-35 `.nav` with zero corners, polygons and areas, confirmed using the Source 2 NAV header layout documented in [ValveResourceFormat](https://github.com/ValveResourceFormat/ValveResourceFormat/blob/master/ValveResourceFormat/NavMesh/NavMeshFile.cs). Presence of a `.nav` file alone therefore does not establish navigation support.
+
+A temporary diagnostic on Naruto captured the admin's single floor-shot impact as an authoritative crosshair hit, added one bot using a built-in profile, and teleported it to the hit plus eight vertical units. Placement succeeded. The bot settled approximately 32 horizontal units from the requested point, then remained at exactly the same position with zero velocity in 22 successive one-second samples. It was alive throughout. No navigation generation appeared in the captured console log. The live server reported no `nav_generate` or `nav_auto_generate` command; `cs2f_block_nav_lookup` and `bot_stop` were both false/zero, and `sv_cheats` remained false.
+
+The temporary bot was automatically removed after 25 seconds. Original `bot_quota=0` and `bot_quota_mode=fill` were restored, and the diagnostic was unloaded and archived outside serverfiles. No permanent bot menu or new release was added by this feasibility test. Further implementation should separate bot placement from navigation support: these two map uploads have no authored routes for bots. Proper eye-trace placement should replace the diagnostic's single-shot capture in a permanent menu feature.
+
+- v0.3.0 bot menu: release build and 22 checks passed against the installed ZE APIs; crosshair spawning/kicking requires an operator in-game check. Native eye/hull trace API is used instead of the earlier diagnostic shot capture.

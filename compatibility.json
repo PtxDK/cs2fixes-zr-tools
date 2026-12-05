@@ -25,6 +25,11 @@
       "symbol": "_Z11ZR_EndRoundi",
       "offset": 4079312,
       "signature": "55 48 89 E5 41 57 41 56 41 54 53 89 FB E8 2E 6F EC FF 48 85 C0 0F 84 BB 00 00 00 4C 8D 3D 56 6E"
+    },
+    "ZR_OnPlayerSpawn": {
+      "symbol": "_Z16ZR_OnPlayerSpawnP19CCSPlayerController",
+      "offset": 4060032,
+      "signature": "55 48 89 E5 41 56 53 48 83 EC 40 48 89 FB 83 3D 4F 15 3B 00 01 75 47 48 89 DF E8 91 79 EE FF 48"
     }
   }
 }
