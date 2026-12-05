@@ -10,7 +10,7 @@ required={
  'ZR_InfectMotherZombie':'_Z21ZR_InfectMotherZombieP19CCSPlayerControllerSt6vectorIP10SpawnPointSaIS3_EE',
  'ZR_InitialInfection':'_Z19ZR_InitialInfectionv',
  'ZR_Cure':'_Z7ZR_CureP19CCSPlayerController',
- 'ZR_CheckTeamWinConditions':'_Z25ZR_CheckTeamWinConditionsi',
+ 'ZR_EndRound':'_Z11ZR_EndRoundi',
 }
 symbols={}
 for line in subprocess.check_output(['nm','--defined-only',str(args.binary)],text=True).splitlines():

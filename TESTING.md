@@ -24,3 +24,5 @@ The first load failed safely because CounterStrikeSharp's signature scanner excl
 
 - Operator confirmed zombie conversion worked; it initially ended the round after first infection because the last human was converted. Human conversion was also observed in the live log.
 - v0.2.1 scopes a native win-check bypass to synchronous menu conversions. Build passed with zero warnings/errors and all 21 checks passed (nine immunity-policy checks, five ELF symbol resolutions, invalid ELF rejection, six win-guard scope/cleanup checks). Loaded on ZE with debug_conversion_active=False. Operator retest pending.
+
+- Final v0.2.3: operator confirmed human -> zombie -> human keeps the round running after first infection, and chat colors match ZR. The guard hooks ZR_EndRound because the optimized binary inlines ZR_CheckTeamWinConditions into infection. Build passed with zero warnings/errors; all 21 checks passed. Earlier win-check-only implementation failed the operator retest and was replaced.
