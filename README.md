@@ -1,6 +1,6 @@
 # CS2Fixes ZR Tools
 
-A standalone CounterStrikeSharp addon for CS2Fixes Zombie Reborn. Provides self-service infection immunity and native human/zombie conversion controls, intended for live map debugging. 
+A standalone CounterStrikeSharp addon for CS2Fixes Zombie Reborn. Provides self-service infection immunity and native human/zombie conversion controls, intended for live map debugging.
 
 ## Use
 

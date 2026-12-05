@@ -26,3 +26,5 @@ The first load failed safely because CounterStrikeSharp's signature scanner excl
 - v0.2.1 scopes a native win-check bypass to synchronous menu conversions. Build passed with zero warnings/errors and all 21 checks passed (nine immunity-policy checks, five ELF symbol resolutions, invalid ELF rejection, six win-guard scope/cleanup checks). Loaded on ZE with debug_conversion_active=False. Operator retest pending.
 
 - Final v0.2.3: operator confirmed human -> zombie -> human keeps the round running after first infection, and chat colors match ZR. The guard hooks ZR_EndRound because the optimized binary inlines ZR_CheckTeamWinConditions into infection. Build passed with zero warnings/errors; all 21 checks passed. Earlier win-check-only implementation failed the operator retest and was replaced.
+
+- GitHub v0.2.3 release published with the live-tested plugin files, ZIP and SHA256SUMS. Public asset downloads matched GitHub SHA-256 digests. The ZE-only Ansible role passed syntax checking and release-install integration; the non-ZE branch skipped and existing plugin configuration was preserved.
