@@ -4,11 +4,17 @@ from pathlib import Path
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--build-dir',type=Path,default=Path('dist'))
 parser.add_argument('--output-dir',type=Path,default=Path('artifacts'))
+parser.add_argument('--nav-build-dir',type=Path,default=Path('navigation/dist'))
 args=parser.parse_args();root=Path(__file__).resolve().parents[1]
 args.output_dir.mkdir(parents=True,exist_ok=True)
 archive=args.output_dir/'ZRTools-linux-x64.zip'
 files={f'addons/counterstrikesharp/plugins/ZRTools/{name}':args.build_dir/name for name in ['ZRTools.dll','ZRTools.deps.json','compatibility.json']}
-files.update({name:root/name for name in ['README.md','LICENSE']})
+files.update({f'addons/counterstrikesharp/plugins/ZRToolsNavigation/{name}':args.nav_build_dir/name for name in ['ZRToolsNavigation.dll','ZRToolsNavigation.deps.json']})
+files.update({name:root/name for name in ['README.md','LICENSE','THIRD_PARTY_NOTICES.md']})
+files['LICENSE.BotNavigation']=root/'navigation/LICENSE'
+for folder in ['docs','config-examples','examples']:
+ for path in (root/folder).rglob('*'):
+  if path.is_file():files[path.relative_to(root).as_posix()]=path
 with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for name,path in sorted(files.items()):
   data=path.read_bytes()

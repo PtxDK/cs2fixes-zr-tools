@@ -1,0 +1,17 @@
+# Build, release and deployment
+
+Build the core with .NET 10 and references to installed CounterStrikeSharp.API.dll and CS2-SimpleAdminApi.dll. Build navigation/ZRToolsNavigation.csproj with CounterStrikeSharpApiPath and LoggingAbstractionsPath. Reference assemblies are not copied into release plugins. Run tests/StateTests.csproj with the installed CS2Fixes binary and compatibility.json, then package:
+
+```text
+python tools/package-release.py --build-dir dist --nav-build-dir navigation/dist --output-dir artifacts
+```
+
+The release ZIP contains five plugin runtime files, documentation, configuration examples, and both component license texts. It does not overwrite live configuration or route drafts when manually extracted into game/csgo. Config examples are outside addons/configs. The navigation component includes AGPL-3.0 upstream code; see THIRD_PARTY_NOTICES.md and navigation/LICENSE.
+
+For upgrades from the research setup, stop routes, unload BotNavInvestigation and ZRTools, archive the temporary helper folder outside serverfiles, then install/load ZRToolsNavigation and ZRTools. Do not run both navigation helpers simultaneously because they own overlapping commands/input behavior. This is a one-time operator cleanup, not a recurring Ansible deletion rule. Leave unrelated plugins alone.
+
+The IaC ZE role pins the reviewed GitHub release tag and verifies the published SHA-256 asset digest. It copies only expected runtime files, enforces directory 0755/file 0644 and cs2server ownership, and seeds configuration/drafts only if absent. This preserves ongoing in-game edits. Sync the latest draft back into IaC explicitly before expecting it on a newly provisioned server. Other CS2 roles do not include the installer.
+
+Verify css_zrtools_status and css_zrnavstatus, test the admin menu, spawn one bot, record/undo a point, and check a route run. Keep rollback copies outside serverfiles so LinuxGSM ownership checks are unaffected. A component reload resets temporary immunity according to configured defaults.
+
+Audio is outside ZR Tools: the IaC repo uses StripperCS2 map entity adjustments. Custom DarkSoulsSpawnAudio and HelmsDeepMusicVolume plugins are retired. Dark Souls point-sound music/narration/teleport cues retain 0.2 gain through Stripper; direct moving-door/rotating-door sounds return to authored volume because they do not expose the same GUID output. Helms Deep selected music uses 0.6 gain. These map adjustments must be audited separately from bot code.

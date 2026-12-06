@@ -36,7 +36,8 @@ public sealed partial class ZRTools {
   var hull=Trace.TraceHullShape(destination,destination,new Vector(-16,-16,0),new Vector(16,16,72),pawn);
   if(hull.IsAllSolid){admin.PrintToChat(ChatText.Error("There is not enough room for a bot there."));return;}
   string map=Server.MapName;float yaw=pawn.EyeAngles.Y;var existing=Utilities.GetPlayers().Where(p=>p.IsBot).Select(p=>p.Handle).ToHashSet();
-  spawningBot=true;Server.ExecuteCommand("bot_quota_mode normal");Server.ExecuteCommand("bot_add_t");
+  // Increase the desired population once; bot_add_t can also raise quota and create an extra bot.
+  spawningBot=true;Server.ExecuteCommand("bot_quota_mode normal");Server.ExecuteCommand("bot_join_team T");Server.ExecuteCommand($"bot_quota {existing.Count+1}");
   int attempts=0;
   CounterStrikeSharp.API.Modules.Timers.Timer? timer=null;
   timer=AddTimer(.1f,()=>{

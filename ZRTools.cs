@@ -19,7 +19,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.3.0";
+ public override string ModuleVersion=>"0.4.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config)=>Config=config;
@@ -72,6 +72,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   RegisterListener<Listeners.OnMapEnd>(()=>{RestoreCandidates();spawningBot=false;state.ResetMap();});
   AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
   AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
+  RegisterRoutePointCommands();
   Server.NextFrame(RegisterMenus); Console.WriteLine("[ZRTools] Native infection hooks ready. Immunity defaults OFF unless configured explicitly.");
  }
  public override void OnAllPluginsLoaded(bool hotReload)=>RegisterMenus();
