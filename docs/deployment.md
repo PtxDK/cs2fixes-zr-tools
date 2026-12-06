@@ -15,3 +15,7 @@ The IaC ZE role pins the reviewed GitHub release tag and verifies the published 
 Verify css_zrtools_status and css_zrnavstatus, test the admin menu, spawn one bot, record/undo a point, and check a route run. Keep rollback copies outside serverfiles so LinuxGSM ownership checks are unaffected. A component reload resets temporary immunity according to configured defaults.
 
 Audio is outside ZR Tools: the IaC repo uses StripperCS2 map entity adjustments. Custom DarkSoulsSpawnAudio and HelmsDeepMusicVolume plugins are retired. Dark Souls point-sound music/narration/teleport cues retain 0.2 gain through Stripper; direct moving-door/rotating-door sounds return to authored volume because they do not expose the same GUID output. Helms Deep selected music uses 0.6 gain. These map adjustments must be audited separately from bot code.
+
+## Startup ordering (v0.4.1)
+
+CS2Fixes can load after CounterStrikeSharp discovers ZR Tools. The core now waits on the game thread until the native module is mapped, then resolves and validates symbols before installing hooks. It retries the SimpleAdmin menu registration while its API is unavailable. Invalid symbols or hook failures leave the tools inactive with an error log. A restart is not required to recover a previous failed load: reload ZRTools after CS2Fixes is ready.

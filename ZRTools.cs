@@ -19,7 +19,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.4.0";
+ public override string ModuleVersion=>"0.4.1";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config)=>Config=config;
@@ -46,6 +46,29 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  private CCSPlayerController? Controller(nint ptr) { if(ptr==0)return null;var p=new CCSPlayerController(ptr);return p.IsValid?p:null; }
  public override void Load(bool hotReload) {
   if(!OperatingSystem.IsLinux()||RuntimeInformation.ProcessArchitecture!=Architecture.X64)throw new PlatformNotSupportedException("This prototype supports Linux x64 only.");
+  RegisterListener<Listeners.OnMapStart>(_=>{RestoreCandidates();spawningBot=false;state.ResetMap();blockedInfections=blockedMothers=excludedCandidates=suppressedDebugWins=0;});
+  RegisterListener<Listeners.OnMapEnd>(()=>{RestoreCandidates();spawningBot=false;state.ResetMap();});
+  AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
+  AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
+  RegisterRoutePointCommands();
+
+  startupTimer=AddTimer(1.0f,TryInitialize,CounterStrikeSharp.API.Modules.Timers.TimerFlags.REPEAT);
+  Server.NextFrame(TryInitialize);
+ }
+ private CounterStrikeSharp.API.Modules.Timers.Timer? startupTimer;
+ private bool initializationFailed,waitingLogged;
+ private void TryInitialize() {
+  if(initializationFailed)return;
+  if(ready){RegisterMenus();return;}
+  var path=Path.GetFullPath(Path.Combine(ModuleDirectory,"../../../cs2fixes/bin/linuxsteamrt64/cs2fixes.so"));
+  if(!File.ReadLines("/proc/self/maps").Any(line=>line.Split(' ',StringSplitOptions.RemoveEmptyEntries) is var parts && parts.Length>=6 && parts[5]==path)) {
+   if(!waitingLogged){Console.WriteLine("[ZRTools] Waiting for CS2Fixes to load; native hooks and menus remain inactive.");waitingLogged=true;}
+   return;
+  }
+  try {InitializeNative();RegisterMenus();}
+  catch(Exception e){initializationFailed=true;Console.WriteLine("[ZRTools] ERROR: Native initialization failed; tools remain inactive: "+e);}
+ }
+ private void InitializeNative() {
   var path=Path.GetFullPath(Path.Combine(ModuleDirectory,"../../../cs2fixes/bin/linuxsteamrt64/cs2fixes.so"));
   using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(ModuleDirectory,"compatibility.json")));
   var binary=File.ReadAllBytes(path);var symbols=ElfSymbols.Read(binary);var hash=Convert.ToHexString(SHA256.HashData(binary));
@@ -68,17 +91,13 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
    initial.Hook(BeforeInitial,HookMode.Pre);initial.Hook(AfterInitial,HookMode.Post);
    botSpawn.Hook(ZombieBotSpawn,HookMode.Pre);cure.Hook(PreventBotCure,HookMode.Pre);ready=true;
   } catch {Detach();throw;}
-  RegisterListener<Listeners.OnMapStart>(_=>{RestoreCandidates();spawningBot=false;state.ResetMap();blockedInfections=blockedMothers=excludedCandidates=suppressedDebugWins=0;});
-  RegisterListener<Listeners.OnMapEnd>(()=>{RestoreCandidates();spawningBot=false;state.ResetMap();});
-  AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
-  AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
-  RegisterRoutePointCommands();
   Server.NextFrame(RegisterMenus); Console.WriteLine("[ZRTools] Native infection hooks ready. Immunity defaults OFF unless configured explicitly.");
  }
  public override void OnAllPluginsLoaded(bool hotReload)=>RegisterMenus();
  private void RegisterMenus() {
   if(!ready||api!=null)return;
-  api=ICS2_SimpleAdminApi.PluginCapability.Get()??throw new InvalidOperationException("CS2-SimpleAdmin API is required.");
+  api=ICS2_SimpleAdminApi.PluginCapability.Get();
+  if(api==null)return;
   api.RegisterMenuCategory("zr_tools","Zombie Escape tools","@css/generic");
   api.RegisterMenu("zr_tools","zr_immunity","My infection immunity",(Func<CCSPlayerController,object>)Menu,Config.Permission,"css_zrimmunity"); api.RegisterMenu("zr_tools","zr_human","Make player human",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,false)),Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_zombie","Make player zombie",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,true)),Config.PlayerManagementPermission);
@@ -166,5 +185,5 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);
   initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
  }
- public override void Unload(bool hotReload){Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");}
+ public override void Unload(bool hotReload){startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");}
 }
