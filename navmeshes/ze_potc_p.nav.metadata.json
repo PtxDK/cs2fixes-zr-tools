@@ -1,0 +1,11 @@
+{
+  "map": "ze_potc_p",
+  "workshop_id": "3084219587",
+  "sha256": "5d8d326b213b9b8c55dfbeb1fedad4aefdb1690a10db8348f00f0d916bad95c3",
+  "version": 36,
+  "areas": 78556,
+  "ladders": 2,
+  "bytes": 8300211,
+  "generated_at": "2026-12-06T22:23:13.6928544Z",
+  "source_vmap_sha256": "BDCA14B9B10338E37E5021C5012B2CED454C5A6D02AD61167BA6005821506ABC"
+}

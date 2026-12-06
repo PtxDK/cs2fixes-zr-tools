@@ -1,0 +1,11 @@
+{
+  "map": "ze_colors_p",
+  "workshop_id": "3099208354",
+  "sha256": "84408e05347288c2b6ac7ed5dae40578e286a776d37da9c8e91e991dc7c64e2e",
+  "version": 36,
+  "areas": 651,
+  "ladders": 0,
+  "bytes": 70099,
+  "generated_at": "2026-12-06T21:32:30.6392632Z",
+  "source_vmap_sha256": "C7636E8323B15187732DD3DF61FC80C602C4583E648D95CBB3F5530A809DC534"
+}

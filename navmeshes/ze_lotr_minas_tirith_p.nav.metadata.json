@@ -1,0 +1,11 @@
+{
+  "map": "ze_lotr_minas_tirith_p",
+  "workshop_id": "3314560349",
+  "sha256": "f7ce243219409d5d7fe1425aeeab502986bdb0e42db5b8cf95c313c0ca8e61c6",
+  "version": 36,
+  "areas": 110310,
+  "ladders": 46,
+  "bytes": 11821747,
+  "generated_at": "2026-12-06T22:03:11.6890777Z",
+  "source_vmap_sha256": "EB9C735F94E49FCB378E81D70C62584D4FF9C48847FDF074168730D4CEED60C6"
+}

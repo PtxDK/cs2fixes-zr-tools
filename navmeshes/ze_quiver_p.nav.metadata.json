@@ -1,0 +1,11 @@
+{
+  "map": "ze_quiver_p",
+  "workshop_id": "3637394225",
+  "sha256": "15de02b024b96a3a3d5bb459dedd6b60f0d844505ba14f2cfe6023b6dbe2da52",
+  "version": 36,
+  "areas": 74004,
+  "ladders": 13,
+  "bytes": 7986083,
+  "generated_at": "2026-12-06T22:26:46.1126749Z",
+  "source_vmap_sha256": "A7C16AE2DC853F7BCEC4C2539F7AA84F597764B3260C8EF4F03F0F1920F5B061"
+}

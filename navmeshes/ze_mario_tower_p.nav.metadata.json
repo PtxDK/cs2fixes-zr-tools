@@ -1,0 +1,11 @@
+{
+  "map": "ze_mario_tower_p",
+  "workshop_id": "3077381254",
+  "sha256": "d218747e1c147e11bc6dea0c62cc704141d3cf2a886fd94af27236a5fd8a4259",
+  "version": 36,
+  "areas": 6570,
+  "ladders": 25,
+  "bytes": 699763,
+  "generated_at": "2026-12-06T22:10:23.1897756Z",
+  "source_vmap_sha256": "0077246A2468AC8A7F7FB4EC8195D09C301CA38B8D340C711FA7D7D529A83C1F"
+}

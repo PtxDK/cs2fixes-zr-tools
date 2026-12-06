@@ -1,0 +1,11 @@
+{
+  "map": "ze_blackmesa_escape_p",
+  "workshop_id": "3083632383",
+  "sha256": "b3581bade282f7dbec1bd74ced2897a638a562ba8d700c0e04e3574e956afff1",
+  "version": 36,
+  "areas": 8730,
+  "ladders": 10,
+  "bytes": 930019,
+  "generated_at": "2026-12-06T21:24:21.1298429Z",
+  "source_vmap_sha256": "08B350CE9716AAE681FBFA40668772491E0539F7477F5A805FC596877C8FEBC8"
+}

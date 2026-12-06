@@ -1,0 +1,11 @@
+{
+  "map": "ze_the_last_chapter",
+  "workshop_id": "3634244648",
+  "sha256": "2a18c1cac77cccbb350897714990e9a060ebd912333e7ce9d9c32e2edee16a46",
+  "version": 36,
+  "areas": 69369,
+  "ladders": 6,
+  "bytes": 7331019,
+  "generated_at": "2026-12-06T22:45:37.1151584Z",
+  "source_vmap_sha256": "DE92B2E5776206898D41CC3B388792109C15726F0742584E6A0DF8351818D86C"
+}

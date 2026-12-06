@@ -1,0 +1,11 @@
+{
+  "map": "ze_lotr_mines_of_moria_p",
+  "workshop_id": "3220471698",
+  "sha256": "131b1410e60ce318e9bff8ab45146787e645117159b4937f68da5f81054cdb38",
+  "version": 36,
+  "areas": 31242,
+  "ladders": 35,
+  "bytes": 3250611,
+  "generated_at": "2026-12-06T22:05:29.5976397Z",
+  "source_vmap_sha256": "9293CEE3FD064AADB9C95F56ABE14E09781B490800ED2EBFB6604499B001AA4B"
+}

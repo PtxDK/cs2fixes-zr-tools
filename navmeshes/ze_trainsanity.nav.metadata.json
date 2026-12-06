@@ -1,0 +1,11 @@
+{
+  "map": "ze_trainsanity",
+  "workshop_id": "3372089032",
+  "sha256": "97f76e39c6eb3b619259389be87a47d85fc00c37532a05fdcdcfd50046049bd6",
+  "version": 36,
+  "areas": 8649,
+  "ladders": 0,
+  "bytes": 901139,
+  "generated_at": "2026-12-06T22:56:17.1751751Z",
+  "source_vmap_sha256": "B50A6E24F301928DA3AD8025155FDDFAD50B934FB5EAE81D3879C2B1F1CFCD62"
+}

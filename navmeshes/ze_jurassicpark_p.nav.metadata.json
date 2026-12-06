@@ -1,0 +1,11 @@
+{
+  "map": "ze_jurassicpark_p",
+  "workshop_id": "3083543662",
+  "sha256": "5e6376e3c59392ad3466de4477993fc0979ec795e9a20e4bdb8eec680648f9c8",
+  "version": 36,
+  "areas": 19278,
+  "ladders": 12,
+  "bytes": 2036179,
+  "generated_at": "2026-12-06T21:53:18.0407619Z",
+  "source_vmap_sha256": "A07AE54097FD3D6CDD4D018232FFEEF073A5A080B2124485DFF538F8A122BB3D"
+}

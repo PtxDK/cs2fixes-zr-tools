@@ -1,0 +1,11 @@
+{
+  "map": "ze_ocean_base_escape_p",
+  "workshop_id": "3076043478",
+  "sha256": "33d4f70c5421997e56a3f32523dda7ff8957ba46180e36bb3e39d35eb2a45859",
+  "version": 36,
+  "areas": 21746,
+  "ladders": 21,
+  "bytes": 2349027,
+  "generated_at": "2026-12-06T22:19:54.0602434Z",
+  "source_vmap_sha256": "57A5461CB8F9C60EAB0CCE21D65DE9B71F20831F8BF05B147D932A91DD875760"
+}

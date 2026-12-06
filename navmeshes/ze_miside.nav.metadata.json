@@ -1,0 +1,11 @@
+{
+  "map": "ze_miside",
+  "workshop_id": "3432667287",
+  "sha256": "547617f917b456277e3a15e599a1a50ea07910996a7f41a82e2800c0af8416f2",
+  "version": 36,
+  "areas": 82891,
+  "ladders": 32,
+  "bytes": 8989499,
+  "generated_at": "2026-12-06T22:17:17.3940647Z",
+  "source_vmap_sha256": "27C4137A67DFEE7C69E4C3552BC7FC46DC756F3DBAD7EEE3673C1E3DD51CA86D"
+}

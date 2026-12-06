@@ -1,0 +1,11 @@
+{
+  "map": "ze_elevator_escape_p",
+  "workshop_id": "3135918205",
+  "sha256": "8e371fc123fda670ff177443e4318f562ee488436bd1f91a1fb48ca3df1d01a6",
+  "version": 36,
+  "areas": 5620,
+  "ladders": 16,
+  "bytes": 598731,
+  "generated_at": "2026-12-06T21:45:05.0729347Z",
+  "source_vmap_sha256": "31F90C1CE012B78544C41EA6C76AE909CCEA68AEB76CC62B7F8C36B84877BCC0"
+}

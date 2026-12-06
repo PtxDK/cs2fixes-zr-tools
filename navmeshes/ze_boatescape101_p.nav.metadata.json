@@ -1,0 +1,11 @@
+{
+  "map": "ze_boatescape101_p",
+  "workshop_id": "3070281654",
+  "sha256": "de7c55e7525bf7e7898a7170f2d808d32d0c176c19acd43f3d5ad5d909b82fdb",
+  "version": 36,
+  "areas": 6196,
+  "ladders": 10,
+  "bytes": 673283,
+  "generated_at": "2026-12-06T21:30:32.9066112Z",
+  "source_vmap_sha256": "5D28294E00352E9F74165A66E2F0DD6E53BCC28D5AB394C3C1DC2845FBD8ADFF"
+}

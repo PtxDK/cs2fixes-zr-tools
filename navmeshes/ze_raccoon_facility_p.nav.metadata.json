@@ -1,0 +1,11 @@
+{
+  "map": "ze_raccoon_facility_p",
+  "workshop_id": "3075694806",
+  "sha256": "2a5c35706d5d65585029748395bdb45c2e4047ac21b4927e7f1c293a2495571b",
+  "version": 36,
+  "areas": 3867,
+  "ladders": 5,
+  "bytes": 410291,
+  "generated_at": "2026-12-06T22:28:24.3611424Z",
+  "source_vmap_sha256": "8D11B4C792F92F0B78809B1584539E6D7170CE5364E3B3C26A9F65F6AA92F440"
+}

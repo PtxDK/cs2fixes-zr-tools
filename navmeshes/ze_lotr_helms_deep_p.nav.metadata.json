@@ -1,0 +1,11 @@
+{
+  "map": "ze_lotr_helms_deep_p",
+  "workshop_id": "3182611588",
+  "sha256": "7bc80639e962b4e849d21f6389799abb3cfe18247a5cadb2c58e6f6063a6f037",
+  "version": 36,
+  "areas": 53253,
+  "ladders": 0,
+  "bytes": 5589107,
+  "generated_at": "2026-12-06T21:55:35.0280244Z",
+  "source_vmap_sha256": "CAEFC01770974E76B475A9DAE859FF611AFCE55AB6FEE0CCB49EB456E00CD0F4"
+}

@@ -1,0 +1,11 @@
+{
+  "map": "ze_squid_game",
+  "workshop_id": "3390192395",
+  "sha256": "c3b30aebac0dbc4dac906b656f25e7143e6396b995eda568b7b6a8da65963f5f",
+  "version": 36,
+  "areas": 10497,
+  "ladders": 0,
+  "bytes": 1165243,
+  "generated_at": "2026-12-06T22:37:25.3704686Z",
+  "source_vmap_sha256": "935D5F25DAA4DE0F4377B7A8F7210C97654E8F60112F0366BBD4C5677A548E29"
+}

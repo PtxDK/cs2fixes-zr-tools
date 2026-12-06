@@ -1,0 +1,11 @@
+{
+  "map": "ze_rooftop_runaway2_p",
+  "workshop_id": "3075967570",
+  "sha256": "17d10c01b661cd714d7d49de9c8cbce0aa46c2a458d09eecedc0ef334721a3e6",
+  "version": 36,
+  "areas": 4453,
+  "ladders": 21,
+  "bytes": 489683,
+  "generated_at": "2026-12-06T22:31:44.2105067Z",
+  "source_vmap_sha256": "C8AC5FD994305144CB94BF7FE854E7951D8977847374A7B75C1CCF5082A14059"
+}

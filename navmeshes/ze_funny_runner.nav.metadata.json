@@ -1,0 +1,11 @@
+{
+  "map": "ze_funny_runner",
+  "workshop_id": "3606121800",
+  "sha256": "81deee6ed9cd989338c98027ac1ec3dfec0dfebbeca24ec82ef9e87a91414486",
+  "version": 36,
+  "areas": 8063,
+  "ladders": 10,
+  "bytes": 864667,
+  "generated_at": "2026-12-06T21:47:00.9850339Z",
+  "source_vmap_sha256": "6E972F2600263A3277423D8311D57D23A1FC6FFF7E3ECCD04174A4CB12379A6A"
+}

@@ -1,0 +1,11 @@
+{
+  "map": "ze_toggle_theory",
+  "workshop_id": "3551455108",
+  "sha256": "544ee831c0ce2ff2a41d67cc887ea6ecc2c847cc1c85c802b234788460f0ab60",
+  "version": 36,
+  "areas": 104313,
+  "ladders": 13,
+  "bytes": 11096403,
+  "generated_at": "2026-12-06T22:53:42.6171288Z",
+  "source_vmap_sha256": "D68560CA82144A2F786C5EE38F230CF12E7A1D80341F589E4CB3A162F59962D7"
+}

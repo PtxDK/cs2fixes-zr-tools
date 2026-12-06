@@ -1,0 +1,11 @@
+{
+  "map": "ze_lotr_minas_tiret_p",
+  "workshop_id": "3418753441",
+  "sha256": "348799cc02c9bec1f8d4f32efedb1afe40e49fee554d03a70859527a213c36ca",
+  "version": 36,
+  "areas": 15836,
+  "ladders": 4,
+  "bytes": 1670043,
+  "generated_at": "2026-12-06T21:57:20.4959651Z",
+  "source_vmap_sha256": "B906E3BF2C574D8F9C8383614B609803DF8B7CE915619FEA9571AADA489BB402"
+}

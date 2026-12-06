@@ -1,0 +1,11 @@
+{
+  "map": "ze_dark_souls",
+  "workshop_id": "3387284574",
+  "sha256": "5ced7c7e93301e8d69fc7dc2a8568a1a122920a921a7e06eb53a3f9c96978271",
+  "version": 36,
+  "areas": 174625,
+  "ladders": 57,
+  "bytes": 18348331,
+  "generated_at": "2026-12-06T21:39:13.3508539Z",
+  "source_vmap_sha256": "6545796535FC9D8A19B225FA6D63C633149784BB4371961C5AAC5CF3B40C1B67"
+}

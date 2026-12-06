@@ -1,0 +1,11 @@
+{
+  "map": "ze_lotr_mount_doom_p",
+  "workshop_id": "3266739716",
+  "sha256": "92ff6aa4536f6b02f45d0064f66cc4508d8f4a9277c3893499382db0cc9cb125",
+  "version": 36,
+  "areas": 96706,
+  "ladders": 6,
+  "bytes": 10197867,
+  "generated_at": "2026-12-06T22:08:32.9946211Z",
+  "source_vmap_sha256": "3053E7BBEDB65EE4DA0C84A12C40C45D6D0335DBD71FE23A590D11FE557175E7"
+}

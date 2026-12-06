@@ -1,0 +1,11 @@
+{
+  "map": "ze_jurassicpark_escape_p",
+  "workshop_id": "3397749308",
+  "sha256": "9a85d9f8d9ccec23c2c1352dd24b1c11adf0aacfb2963d63cbeda67ca514d2f6",
+  "version": 36,
+  "areas": 23130,
+  "ladders": 3,
+  "bytes": 2474195,
+  "generated_at": "2026-12-06T21:51:31.1108481Z",
+  "source_vmap_sha256": "1EFE6A81DD8E107D6563621CA464B73C1696DC9327582AB12C851DF58FA5D145"
+}

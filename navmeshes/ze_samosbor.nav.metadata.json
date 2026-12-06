@@ -1,0 +1,11 @@
+{
+  "map": "ze_samosbor",
+  "workshop_id": "3558923245",
+  "sha256": "496aac51368a6ea8fc585e823202088d3da5b588acc38ea2e5f1c3d776feb461",
+  "version": 36,
+  "areas": 7045,
+  "ladders": 1,
+  "bytes": 730179,
+  "generated_at": "2026-12-06T22:35:30.7285066Z",
+  "source_vmap_sha256": "C498DD922ADD26F01F1F1042F9B93947A62AE19641F5F858C141E4FDB89F7FB1"
+}
