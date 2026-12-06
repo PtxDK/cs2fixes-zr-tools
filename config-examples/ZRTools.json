@@ -1,0 +1,10 @@
+{
+  "Permission": "@css/zrimmunity",
+  "DefaultEnabledPermission": "@css/zrimmunity_default",
+  "DefaultEnabled": false,
+  "PreferZombieBotsAtInitialInfection": true,
+  "PlayerManagementPermission": "@css/slay",
+  "AutoBotsEnabled": false,
+  "AutoBotsPopulationCap": 13,
+  "ConfigVersion": 1
+}

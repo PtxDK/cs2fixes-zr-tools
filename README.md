@@ -59,3 +59,7 @@ Live Naruto tests confirmed custom NAV selection from a disabled starting state,
 ## Generated NAV files
 
 Finished meshes belong in `navmeshes/`, each with `<map>.nav.metadata.json` provenance. The separate local `cs2-navmesh-generator` stages independently validated results here. Release packaging verifies their identity, area count, size and SHA-256 and includes them under `maps/` in the ZIP. ZRToolsNavigation performs generic per-map selection; custom loading is implemented here, not in the generator. See `navmeshes/README.md`.
+
+## Automatic zombie bot population
+
+Enable `zr_auto_bots 1` from the server console or use Admin > Zombie Escape tools > Automatic bot population. `zr_auto_bots 0` disables the mode and removes bots. It defaults OFF; set AutoBotsEnabled in ZRTools.json for startup persistence. With connected humans present, desired bots = min(max(1, humans-1), 13-humans): one human gets one bot, three humans get two bots, seven get six, then bot count decreases to zero at thirteen humans. No humans means no bots. Population is reconciled on joins/leaves/maps and every second, counting authenticated spectators/dead humans too. Manual crosshair spawning requires automatic mode OFF; kick-all disables the mode. First-infection bot priority is preserved.

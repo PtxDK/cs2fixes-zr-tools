@@ -23,11 +23,12 @@ public sealed partial class ZRTools {
    Server.ExecuteCommand($"kickid {id}");Server.ExecuteCommand($"bot_quota {Math.Max(0,Utilities.GetPlayers().Count(b=>b.IsBot)-1)}");
    p.PrintToChat($"{ChatText.Prefix}Kicked bot {ChatText.Player(bot.PlayerName)}.");
   });
-  if(bots.Length>0)api.AddMenuOption(menu,"Kick all bots",p=>{if(!CanManage(p))return;Server.ExecuteCommand("bot_kick");Server.ExecuteCommand("bot_quota 0");p.PrintToChat(ChatText.Prefix+"All bots kicked.");});
+  if(bots.Length>0)api.AddMenuOption(menu,"Kick all bots",p=>{if(!CanManage(p))return;if(autoBotsEnabled)SetAutoBots(false);Server.ExecuteCommand("bot_kick");Server.ExecuteCommand("bot_quota 0");p.PrintToChat(ChatText.Prefix+"All bots kicked.");});
   return menu;
  }
  private void SpawnBot(CCSPlayerController admin) {
   if(!CanManage(admin)||spawningBot)return;
+  if(autoBotsEnabled){admin.PrintToChat(ChatText.Error("Disable automatic bots before spawning a manual test bot."));return;}
   var pawn=admin.PlayerPawn.Value;
   if(pawn is not {IsValid:true,LifeState:0}||pawn.AbsOrigin==null){admin.PrintToChat(ChatText.Error("Join a team and spawn first."));return;}
   var eye=new Vector(pawn.AbsOrigin.X,pawn.AbsOrigin.Y,pawn.AbsOrigin.Z+pawn.ViewOffset.Z);
