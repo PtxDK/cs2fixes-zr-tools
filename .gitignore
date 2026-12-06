@@ -4,3 +4,4 @@ dist/
 tests/bin/
 tests/obj/
 artifacts/
+__pycache__/
