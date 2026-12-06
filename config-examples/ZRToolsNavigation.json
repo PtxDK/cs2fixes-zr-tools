@@ -21,5 +21,10 @@
   "WaypointTimeoutSeconds": 60,
   "RouteTimeoutSeconds": 600,
   "RemoveRouteBotOnFinish": true,
-  "ConfigVersion": 1
+  "ConfigVersion": 1,
+  "EnableAutomaticSavedRoutes": true,
+  "EnforceZombieForwardGoals": true,
+  "GoalCorrectionIntervalSeconds": 1,
+  "PursuitMeleeDistance": 96,
+  "ForceBotRunning": true
 }

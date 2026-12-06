@@ -51,3 +51,9 @@ Logs identify sequences, airborne events, route transitions, skipped points and 
 | RemoveRouteBotOnFinish | true | Remove the route-owned bot at run end |
 
 Invalid or non-finite settings are rejected. Consult NavigationConfig.cs for accepted ranges. Reload ZRToolsNavigation after editing settings; stop any route first. Owned input bits are released on map end/unload.
+
+## v0.5.0: running and AI goal correction
+
+ForceBotRunning (default true) sets living bots to running, including humans waiting for first infection and clears walk input, preserving normal zombie-class speed and required crouching/jump recovery. EnforceZombieForwardGoals (default true) checks for missing/diverted paths or movement away from the destination, correcting at most once per GoalCorrectionIntervalSeconds (default 1). Visible human positions are remembered only during the pursuit grace period; beyond PursuitMeleeDistance (default 96) chase goals can override native retreat, while close knife combat remains native. Route goals resume when pursuit expires. AUTO HURT / AUTO CORRECT logs help correlate deviations with damage; damage-triggered retreat has not yet been established as the cause.
+
+Route playback, full-speed running, and obstacle recovery apply to both CT bots waiting for first infection and T zombie bots. Native visible-human pursuit takes priority only for zombie bots. Team changes reset route state and choose a new entry point from the resulting position; humans added by real players are never controlled. First-infection priority still determines when bots become zombies and reserves remaining mother-zombie slots for eligible human players.

@@ -26,3 +26,10 @@ guard.Run(()=>{Check(guard.IsActive,"debug conversion owns win guard");guard.Run
 Check(!guard.IsActive,"conversion exit restores normal win checks");
 try {guard.Run(()=>throw new InvalidOperationException("test"));}catch(InvalidOperationException){}
 Check(!guard.IsActive,"exception restores normal win checks");
+
+Check(InitialInfectionPlan.HumanSlots(1,1,7,1,2)==0,"one zombie bot fills one infection slot");
+Check(InitialInfectionPlan.HumanSlots(3,1,7,2,2)==1,"two required: one bot and one human");
+Check(InitialInfectionPlan.HumanSlots(3,2,7,2,2)==0,"two bots fill both infection slots");
+Check(InitialInfectionPlan.HumanSlots(20,1,7,1,2)==2,"ratio-derived quota subtracts existing bot");
+Check(InitialInfectionPlan.HumanSlots(1,1,7,3,2)==1,"human remainder limited to eligible humans");
+Check(InitialInfectionPlan.HumanSlots(1,1,7,2,3)==0,"minimum population still applies");

@@ -6,6 +6,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
  private bool spawningBot;
+ private bool awaitingInitialInfection;
  private PinnedFunction? botSpawn;
  private object SpawnBotMenu(CCSPlayerController admin) {
   var menu=api!.CreateMenuWithBack("Spawn zombie bot","zr_tools",admin);
@@ -44,16 +45,16 @@ public sealed partial class ZRTools {
    if(!ready||Server.MapName!=map){spawningBot=false;timer?.Kill();return;}
    var bot=Utilities.GetPlayers().FirstOrDefault(p=>p.IsBot&&!existing.Contains(p.Handle));
    if(bot?.PlayerPawn.Value is {IsValid:true,LifeState:0} bp) {
-    debugWinGuard.Run(()=>infect!.Invoke(bot.Handle,bot.Handle,true));
+    if(!awaitingInitialInfection)debugWinGuard.Run(()=>infect!.Invoke(bot.Handle,bot.Handle,true));
     bp.Teleport(destination,new QAngle(0,yaw,0),new Vector(0,0,0));spawningBot=false;timer?.Kill();
-    if(admin.IsValid)admin.PrintToChat($"{ChatText.Prefix}Spawned zombie bot {ChatText.Player(bot.PlayerName)} at your crosshair.");
+    if(admin.IsValid)admin.PrintToChat($"{ChatText.Prefix}Spawned bot {ChatText.Player(bot.PlayerName)} at your crosshair{(awaitingInitialInfection?" (waiting for first infection)":" (zombie)")}.");
     Console.WriteLine($"[ZRTools] Admin {admin.SteamID} spawned bot {bot.PlayerName} at {destination.X},{destination.Y},{destination.Z} on {map}.");
    } else if(++attempts>=50){spawningBot=false;timer?.Kill();if(admin.IsValid)admin.PrintToChat(ChatText.Error("Bot could not spawn: check server capacity and bot settings."));}
   },CounterStrikeSharp.API.Modules.Timers.TimerFlags.REPEAT|CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
  }
  private HookResult PreventBotCure(DynamicHook hook)=>ZombieBotSpawn(hook);
  private HookResult ZombieBotSpawn(DynamicHook hook) {
-  var p=Controller(hook.GetParam<nint>(0));if(p==null||!p.IsBot)return HookResult.Continue;
+  var p=Controller(hook.GetParam<nint>(0));if(p==null||!p.IsBot||awaitingInitialInfection)return HookResult.Continue;
   debugWinGuard.Run(()=>infect!.Invoke(p.Handle,p.Handle,true));
   return HookResult.Handled;
  }

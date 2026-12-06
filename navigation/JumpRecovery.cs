@@ -26,13 +26,13 @@ public partial class BotNavPlugin {
   RegisterListener<Listeners.OnMapEnd>(CancelJumpPulses);
   AddCommand("css_zrnavjump","Jump the single zombie for diagnosis",(p,c)=>{
    if(p==null||!AdminManager.PlayerHasPermissions(p,Config.AdminPermission))return;
-   var bots=Utilities.GetPlayers().Where(x=>x.IsBot&&x.TeamNum==2).ToArray();
+   var bots=Utilities.GetPlayers().Where(x=>x.IsBot&&x.TeamNum is 2 or 3).ToArray();
    if(bots.Length!=1){c.ReplyToCommand("Exactly one zombie is needed.");return;}
    c.ReplyToCommand(StartJumpPulse(bots[0],false)?"Jump input sent.":"Zombie must be alive and grounded.");
   });
  }
  private bool StartJumpPulse(CCSPlayerController controller,bool crouch,float dirX=0,float dirY=0,bool backoff=false) {
-  if(!controller.IsValid||!controller.IsBot||controller.TeamNum!=2||controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||(pawn.Flags&1)==0||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||jumpSequences.ContainsKey(pawn.Handle))return false;
+  if(!controller.IsValid||!controller.IsBot||controller.TeamNum is not (2 or 3)||controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||(pawn.Flags&1)==0||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||jumpSequences.ContainsKey(pawn.Handle))return false;
   float now=Server.CurrentTime;bool automatic=dirX!=0||dirY!=0;
   int side=recoveryMemory.TryGetValue(pawn.Handle,out var memory)&&memory.Cycle%2!=0?-1:1;
   float preparation=automatic?(Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds+Config.PreJumpSeconds):(crouch?.3f:0);
@@ -42,7 +42,7 @@ public partial class BotNavPlugin {
  private void ApplyJumpPulse() {
   foreach(var pair in jumpSequences.ToArray()) {
    var sequence=pair.Value;var controller=sequence.Controller;
-   if(!controller.IsValid||!controller.IsBot||controller.TeamNum!=2||controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key||pawn.Bot==null){jumpSequences.Remove(pair.Key);continue;}
+   if(!controller.IsValid||!controller.IsBot||controller.TeamNum is not (2 or 3)||controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key||pawn.Bot==null){jumpSequences.Remove(pair.Key);continue;}
    var move=pawn.MovementServices;if(move==null)continue;float now=Server.CurrentTime,elapsed=now-sequence.Started;
    if(!sequence.Air&&(pawn.Flags&1)==0){sequence.Air=true;Console.WriteLine($"[ZRJumpRecovery] AIRBORNE bot={controller.PlayerName}; vz={pawn.AbsVelocity.Z:F1}; height={pawn.AbsOrigin!.Z-sequence.StartZ:F1}");}
    if(sequence.Auto&&now<sequence.MoveUntil){
@@ -79,7 +79,7 @@ public partial class BotNavPlugin {
  private void AutoRecoverZombies(){
   if(!Config.EnableAutomaticJumpRecovery||!NavMem.Ready)return;
   var live=new HashSet<nint>();
-  foreach(var controller in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum==2)){
+  foreach(var controller in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum is 2 or 3)){
    if(controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.AbsOrigin==null)continue;
    live.Add(pawn.Handle);var goal=GetGoal(controller.Slot);
    RecoverObstacle(controller,pawn,new Vector(goal?.X??pawn.AbsOrigin.X,goal?.Y??pawn.AbsOrigin.Y,goal?.Z??pawn.AbsOrigin.Z));
@@ -98,7 +98,7 @@ public partial class BotNavPlugin {
    for(int i=Math.Clamp(path.Index,0,path.Nodes.Length-1);i<path.Nodes.Length;i++){var point=path.Nodes[i].Position;if(Math.Pow(point.X-o.X,2)+Math.Pow(point.Y-o.Y,2)>40*40){directionTarget=point;break;}}
   }
   var enemy=pawn.Bot.Enemy.Value;
-  if(directionTarget==null&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0,TeamNum:3}&&enemy.AbsOrigin!=null)directionTarget=enemy.AbsOrigin;
+  if(directionTarget==null&&controller.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0,TeamNum:3}&&enemy.AbsOrigin!=null)directionTarget=enemy.AbsOrigin;
   if(directionTarget==null)return;
   double dx=directionTarget.X-o.X,dy=directionTarget.Y-o.Y,length=Math.Sqrt(dx*dx+dy*dy);if(length<40)return;
   float x=o.X+(float)(dx/length)*48,y=o.Y+(float)(dy/length)*48;var mins=new Vector(-16,-16,0);

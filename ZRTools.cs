@@ -5,6 +5,7 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Commands;
+using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 using CounterStrikeSharp.API.Modules.Utils;
@@ -15,11 +16,12 @@ public sealed class ToolsConfig : BasePluginConfig {
  public string Permission {get;set;}="@css/zrimmunity";
  public string DefaultEnabledPermission {get;set;}="@css/zrimmunity_default";
  public bool DefaultEnabled {get;set;}=false;
+ public bool PreferZombieBotsAtInitialInfection {get;set;}=true;
  public string PlayerManagementPermission {get;set;}="@css/slay";
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.4.1";
+ public override string ModuleVersion=>"0.5.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config)=>Config=config;
@@ -46,8 +48,9 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  private CCSPlayerController? Controller(nint ptr) { if(ptr==0)return null;var p=new CCSPlayerController(ptr);return p.IsValid?p:null; }
  public override void Load(bool hotReload) {
   if(!OperatingSystem.IsLinux()||RuntimeInformation.ProcessArchitecture!=Architecture.X64)throw new PlatformNotSupportedException("This prototype supports Linux x64 only.");
-  RegisterListener<Listeners.OnMapStart>(_=>{RestoreCandidates();spawningBot=false;state.ResetMap();blockedInfections=blockedMothers=excludedCandidates=suppressedDebugWins=0;});
+  RegisterListener<Listeners.OnMapStart>(_=>{RestoreCandidates();awaitingInitialInfection=true;spawningBot=false;state.ResetMap();blockedInfections=blockedMothers=excludedCandidates=suppressedDebugWins=0;});
   RegisterListener<Listeners.OnMapEnd>(()=>{RestoreCandidates();spawningBot=false;state.ResetMap();});
+  RegisterEventHandler<EventRoundPrestart>((e,i)=>{awaitingInitialInfection=true;return HookResult.Continue;},HookMode.Pre);
   AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
   AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
   RegisterRoutePointCommands();
@@ -148,7 +151,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  }
  private void Status(CCSPlayerController? p,CommandInfo c) {
   if(p!=null&&!Eligible(p))return;
-  c.ReplyToCommand($"{(p==null?"[ZRTools] ":ChatText.Prefix)}ready={ready}; map={Server.MapName}; blocked={blockedInfections}; mother_blocked={blockedMothers}; candidates_excluded={excludedCandidates}; pending_restore={excluded.Count}; debug_round_ends_skipped={suppressedDebugWins}; debug_conversion_active={debugWinGuard.IsActive}; menu_registered={api!=null}"); if(p==null)foreach(var player in Utilities.GetPlayers().Where(x=>!x.IsBot))c.ReplyToCommand($"[ZRTools] player={player.PlayerName}; eligible={Eligible(player)}; root={AdminManager.PlayerHasPermissions(player,"@css/root")}; immunity={Protected(player)}; explicit_default={ExplicitDefault(player)}");
+  c.ReplyToCommand($"{(p==null?"[ZRTools] ":ChatText.Prefix)}ready={ready}; waiting_initial={awaitingInitialInfection}; map={Server.MapName}; blocked={blockedInfections}; mother_blocked={blockedMothers}; candidates_excluded={excludedCandidates}; pending_restore={excluded.Count}; debug_round_ends_skipped={suppressedDebugWins}; debug_conversion_active={debugWinGuard.IsActive}; menu_registered={api!=null}"); if(p==null)foreach(var player in Utilities.GetPlayers().Where(x=>!x.IsBot))c.ReplyToCommand($"[ZRTools] player={player.PlayerName}; eligible={Eligible(player)}; root={AdminManager.PlayerHasPermissions(player,"@css/root")}; immunity={Protected(player)}; explicit_default={ExplicitDefault(player)}");
   if(p!=null)c.ReplyToCommand($"{ChatText.Prefix}self={ChatText.State(Protected(p))}; default={ChatText.State(Config.DefaultEnabled||ExplicitDefault(p))}; permission={Config.Permission}");
  }
  private HookResult CheckDebugRoundEnd(DynamicHook hook) {
@@ -172,14 +175,41 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   // The audited native function builds candidates from controller team, then performs
   // its entire synchronous draw. Hide only that eligibility byte, without SwitchTeam,
   // pawn edits, events, or network dirtying. Restore in the matching post-hook.
-  foreach(var p in Utilities.GetPlayers()) {
-   if(p.TeamNum!=3||!Protected(p))continue;
+  var players=Utilities.GetPlayers();
+  var bots=players.Where(p=>p.IsBot && p.TeamNum is 2 or 3 && p.PlayerPawn.Value is {IsValid:true,LifeState:0}).ToArray();
+  HashSet<nint>? selected=null;
+  if(Config.PreferZombieBotsAtInitialInfection && bots.Length>0) {
+   var ratio=ConVar<int>.Find("zr_infect_spawn_mz_ratio");
+   var minimum=ConVar<int>.Find("zr_infect_spawn_mz_min_count");
+   var required=ConVar<int>.Find("zr_infect_min_count_req");
+   if(ratio!=null && minimum!=null && required!=null) {
+    var humans=players.Where(p=>!p.IsBot && p.TeamNum==3 && !Protected(p) && p.PlayerPawn.Value is {IsValid:true,LifeState:0}).ToArray();
+    int population=humans.Length+bots.Length;
+    int total=population<required.Value?0:Math.Min(population,Math.Max(minimum.Value,population/Math.Max(1,ratio.Value)));
+    int existing=bots.Count(p=>p.TeamNum==2);
+    var pendingBots=bots.Where(p=>p.TeamNum==3).OrderBy(_=>Random.Shared.Next()).Take(Math.Max(0,total-existing)).ToArray();
+    int humanSlots=InitialInfectionPlan.HumanSlots(humans.Length,bots.Length,ratio.Value,minimum.Value,required.Value);
+    selected=pendingBots.Concat(humans.OrderBy(_=>Random.Shared.Next()).Take(humanSlots)).Select(p=>p.Handle).ToHashSet();
+    initialCvars=new[]{(ratio,ratio.Value),(minimum,minimum.Value),(required,required.Value)};
+    // Native ZR infects this exact prioritized cohort and applies its mother class/respawn rules.
+    ratio.Value=64;minimum.Value=selected.Count;required.Value=0;
+    Console.WriteLine($"[ZRTools] Initial infection bot priority: quota={total}; existing_zombies={existing}; selected_bots={pendingBots.Length}; human_slots={humanSlots}.");
+   }else Console.WriteLine("[ZRTools] WARNING: Infection convars unavailable; preserving native selection.");
+  }
+  foreach(var p in players) {
+   if(p.TeamNum!=3||((selected==null||selected.Contains(p.Handle))&&!Protected(p)))continue;
    nint field=p.Handle+teamOffset;excluded.Add((p.Handle,Marshal.ReadByte(field)));Marshal.WriteByte(field,1);excludedCandidates++;
   }
   return HookResult.Continue;
  }
- private HookResult AfterInitial(DynamicHook hook){RestoreCandidates();return HookResult.Continue;}
- private void RestoreCandidates(){foreach(var (ptr,team) in excluded)Marshal.WriteByte(ptr+teamOffset,team);excluded.Clear();}
+ private HookResult AfterInitial(DynamicHook hook){
+  RestoreCandidates();awaitingInitialInfection=false;
+  // Bots exceeding the mother-zombie quota become ordinary zombies, never human combatants.
+  foreach(var bot in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum==3&&p.PlayerPawn.Value is {IsValid:true,LifeState:0}))debugWinGuard.Run(()=>infect!.Invoke(bot.Handle,bot.Handle,true));
+  return HookResult.Continue;
+ }
+ private (ConVar<int> cvar,int value)[]? initialCvars;
+ private void RestoreCandidates(){if(initialCvars!=null){foreach(var (cvar,value) in initialCvars)cvar.Value=value;initialCvars=null;}foreach(var (ptr,team) in excluded)Marshal.WriteByte(ptr+teamOffset,team);excluded.Clear();}
  private void Detach() {
   ready=false;spawningBot=false;botSpawn?.Unhook(ZombieBotSpawn,HookMode.Pre);cure?.Unhook(PreventBotCure,HookMode.Pre);RestoreCandidates();
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);

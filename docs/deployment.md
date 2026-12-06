@@ -19,3 +19,7 @@ Audio is outside ZR Tools: the IaC repo uses StripperCS2 map entity adjustments.
 ## Startup ordering (v0.4.1)
 
 CS2Fixes can load after CounterStrikeSharp discovers ZR Tools. The core now waits on the game thread until the native module is mapped, then resolves and validates symbols before installing hooks. It retries the SimpleAdmin menu registration while its API is unavailable. Invalid symbols or hook failures leave the tools inactive with an error log. A restart is not required to recover a previous failed load: reload ZRTools after CS2Fixes is ready.
+
+## v0.5.0: bot rounds and custom NAV
+
+Round-start bots remain uninfected until native initial infection. The prioritized cohort fills mother-zombie slots from bots first, then eligible humans, while restoring temporary selection cvars and candidate eligibility synchronously. Remaining bots become ordinary zombies after the draw. Bots joining after first infection are infected immediately. Automatic route sessions reset on round/team changes, begin for living zombies, retain human pursuit priority, and keep bots on route completion. Navigation selects a valid loose maps/<map>.nav at map start and resource precache; absent or invalid files use packaged/default navigation. Do not override nav_ignore_vpk_navdata unconditionally in gamemode configs. Published in v0.5.0.

@@ -9,10 +9,11 @@ public partial class BotNavPlugin {
  private CounterStrikeSharp.API.Modules.Timers.Timer? sampleTimer,spawnTimer;
  private int routeRun;
  private void RegisterNavigationTools(){
-  RegisterSavedRoute();RegisterJumpTools();
+  RegisterSavedRoute();RegisterJumpTools();RegisterAutomaticRoutes();RegisterCustomNavSelection();RegisterZombieRunning();
   AddCommand("css_zrnavstatus","Report navigation readiness",(p,c)=>{
    if(p!=null&&!AdminManager.PlayerHasPermissions(p,Config.AdminPermission))return;
-   c.ReplyToCommand($"[ZRNavigation] move_to={_moveToReady}; paths={NavMem.Ready}; recovery={Config.EnableAutomaticJumpRecovery}; route_active={routeRunning}; bots={Utilities.GetPlayers().Count(x=>x.IsBot)}; input_sequences={jumpSequences.Count}");
+   c.ReplyToCommand($"[ZRNavigation] move_to={_moveToReady}; paths={NavMem.Ready}; recovery={Config.EnableAutomaticJumpRecovery}; route_active={routeRunning}; automatic_routes={automaticRoutes.Count}; auto_enabled={Config.EnableAutomaticSavedRoutes}; bots={Utilities.GetPlayers().Count(x=>x.IsBot)}; input_sequences={jumpSequences.Count}");
+   if(p==null)foreach(var bot in Utilities.GetPlayers().Where(b=>b.IsBot))if(bot.PlayerPawn.Value is {IsValid:true} pawn&&pawn.Bot is {} native)c.ReplyToCommand($"[ZRNavigation] bot={bot.PlayerName}; team={bot.TeamNum}; running={native.IsRunning}; crouching={native.IsCrouching}; walk_button={(native.ButtonFlags&(1UL<<16))!=0}; speed_xy={Math.Sqrt(pawn.AbsVelocity.X*pawn.AbsVelocity.X+pawn.AbsVelocity.Y*pawn.AbsVelocity.Y):F1}; position={pawn.AbsOrigin}");
   });
   AddCommand("css_zrnavstop","Stop the admin route run",(p,c)=>{if(p==null||AdminManager.PlayerHasPermissions(p,Config.AdminPermission))EndRoute();});
   RegisterListener<Listeners.OnMapEnd>(EndRoute);
