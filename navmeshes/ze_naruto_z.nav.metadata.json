@@ -1,0 +1,11 @@
+{
+  "map": "ze_naruto_z",
+  "workshop_id": "3361027839",
+  "sha256": "fe5cf3aae78319de35f004feaed20cb156b0f21b16f8d5e7efe23efabf772a58",
+  "version": 36,
+  "areas": 29728,
+  "ladders": 5,
+  "bytes": 3163899,
+  "generated_at": "2026-12-06T01:27:36.2511816Z",
+  "source_vmap_sha256": "801AB47DB00EB3B2B8EB57EF92B6D7466B869B804250FF73B1EBCB15B9FD5836"
+}

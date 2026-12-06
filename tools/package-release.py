@@ -15,6 +15,10 @@ files['LICENSE.BotNavigation']=root/'navigation/LICENSE'
 for folder in ['docs','config-examples','examples']:
  for path in (root/folder).rglob('*'):
   if path.is_file():files[path.relative_to(root).as_posix()]=path
+from validate_navmeshes import validated_meshes
+for nav,metadata,info in validated_meshes(root/'navmeshes'):
+ files['maps/'+nav.name]=nav
+ files['maps/'+metadata.name]=metadata
 with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for name,path in sorted(files.items()):
   data=path.read_bytes()
