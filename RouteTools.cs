@@ -37,7 +37,7 @@ public sealed partial class ZRTools {
     string map=Server.MapName,path=RouteDraftPath(map);var draft=LoadRouteDraft(map,path);
     var last=draft.Points.LastOrDefault();
     if(last!=null&&Math.Pow(last.X-destination.X,2)+Math.Pow(last.Y-destination.Y,2)+Math.Pow(last.Z-destination.Z,2)<64){p.PrintToChat(ChatText.Error("That point is already the last route point."));return;}
-    draft.Points.Add(new(destination.X,destination.Y,destination.Z,pawn.EyeAngles.Y,p.SteamID,DateTime.UtcNow));SaveRouteDraft(path,draft);
+    draft.Points.Add(new(destination.X,destination.Y,destination.Z,pawn.EyeAngles.Y,p.SteamID,DateTime.UtcNow));SaveRouteDraft(path,draft);RouteToolsChanged();
     p.PrintToChat($"{ChatText.Prefix}Saved route point #{draft.Points.Count} on {map}: ({destination.X:F0}, {destination.Y:F0}, {destination.Z:F0}).");
     Console.WriteLine($"[ZRTools] Route point saved: map={map}; point={draft.Points.Count}; admin={p.SteamID}; position={destination}");
    }catch(Exception e){Console.WriteLine("[ZRTools] Route point save failed: "+e.Message);p.PrintToChat(ChatText.Error("Could not save the route point; check the server log."));}
@@ -47,7 +47,7 @@ public sealed partial class ZRTools {
    try {
     string map=Server.MapName,path=RouteDraftPath(map);var draft=LoadRouteDraft(map,path);
     if(draft.Points.Count==0){p.PrintToChat(ChatText.Error("This map has no saved route points."));return;}
-    draft.Points.RemoveAt(draft.Points.Count-1);SaveRouteDraft(path,draft);
+    draft.Points.RemoveAt(draft.Points.Count-1);SaveRouteDraft(path,draft);RouteToolsChanged();
     p.PrintToChat($"{ChatText.Prefix}Removed the last route point. {draft.Points.Count} points remain on {map}.");
    }catch(Exception e){Console.WriteLine("[ZRTools] Route undo failed: "+e.Message);p.PrintToChat(ChatText.Error("Could not update the route draft; check the server log."));}
   });

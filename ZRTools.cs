@@ -16,6 +16,7 @@ public sealed class ToolsConfig : BasePluginConfig {
  public string Permission {get;set;}="@css/zrimmunity";
  public string DefaultEnabledPermission {get;set;}="@css/zrimmunity_default";
  public bool DefaultEnabled {get;set;}=false;
+ public string AutoBotsDefaultMode {get;set;}="route";
  public bool AutoBotsEnabled {get;set;}=false;
  public int AutoBotsPopulationCap {get;set;}=13;
  public bool PreferZombieBotsAtInitialInfection {get;set;}=true;
@@ -23,10 +24,10 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.6.0";
+ public override string ModuleVersion=>"0.7.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
- public void OnConfigParsed(ToolsConfig config){if(config.AutoBotsPopulationCap<2||config.AutoBotsPopulationCap>64)throw new InvalidOperationException("AutoBotsPopulationCap must be between 2 and 64.");Config=config;if(autoBotsRegistered)SetAutoBots(config.AutoBotsEnabled);}
+ public void OnConfigParsed(ToolsConfig config){if(config.AutoBotsPopulationCap<2||config.AutoBotsPopulationCap>64)throw new InvalidOperationException("AutoBotsPopulationCap must be between 2 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
  private ICS2_SimpleAdminApi? api;
  private readonly ImmunityState state=new();
  private PinnedFunction? infect;
@@ -55,7 +56,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   RegisterEventHandler<EventRoundPrestart>((e,i)=>{awaitingInitialInfection=true;return HookResult.Continue;},HookMode.Pre);
   AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
   AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
-  RegisterRoutePointCommands();RegisterAutoBots();
+  RegisterRoutePointCommands();RegisterAutoBots();RegisterRouteMarkers();
 
   startupTimer=AddTimer(1.0f,TryInitialize,CounterStrikeSharp.API.Modules.Timers.TimerFlags.REPEAT);
   Server.NextFrame(TryInitialize);
@@ -106,6 +107,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   api.RegisterMenuCategory("zr_tools","Zombie Escape tools","@css/generic");
   api.RegisterMenu("zr_tools","zr_immunity","My infection immunity",(Func<CCSPlayerController,object>)Menu,Config.Permission,"css_zrimmunity"); api.RegisterMenu("zr_tools","zr_human","Make player human",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,false)),Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_zombie","Make player zombie",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,true)),Config.PlayerManagementPermission);
+  api.RegisterMenu("zr_tools","zr_route_markers","Show bot route arrows",(Func<CCSPlayerController,object>)RouteMarkersMenu,Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_auto_bots","Automatic bot population",(Func<CCSPlayerController,object>)AutoBotsMenu,Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_spawn_bot","Spawn zombie bot at crosshair",(Func<CCSPlayerController,object>)SpawnBotMenu,Config.PlayerManagementPermission);api.RegisterMenu("zr_tools","zr_kick_bot","Kick bots",(Func<CCSPlayerController,object>)KickBotMenu,Config.PlayerManagementPermission); Console.WriteLine("[ZRTools] Registered Admin > Zombie Escape tools: immunity, make human, make zombie.");
  }
@@ -218,5 +220,6 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);
   initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
  }
- public override void Unload(bool hotReload){StopAutoBots();startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
+ public override void Unload(bool hotReload){ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots();startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");api?.UnregisterMenu("zr_tools","zr_route_markers");}
 }
+

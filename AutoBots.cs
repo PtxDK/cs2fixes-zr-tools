@@ -6,15 +6,16 @@ using CounterStrikeSharp.API.Modules.Timers;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
  private bool autoBotsEnabled,autoBotsRegistered;
+ private bool? autoBotsMapOverride;
  private CounterStrikeSharp.API.Modules.Timers.Timer? autoBotTimer;
  private int lastAutoHumans=-1,lastAutoTarget=-1;
  private void RegisterAutoBots(){
-  autoBotsRegistered=true;autoBotsEnabled=Config.AutoBotsEnabled;
-  AddCommand("zr_auto_bots","Automatic bot population: zr_auto_bots [0|1]",AutoBotsCommand);
+  autoBotsRegistered=true;autoBotsEnabled=false;RefreshAutoBotsDefault();
+  AddCommand("zr_auto_bots","Automatic bot population: zr_auto_bots [0|1|auto]",AutoBotsCommand);
   AddCommand("css_zrautobots","Query/toggle automatic bot population",AutoBotsCommand);
   RegisterListener<Listeners.OnClientPutInServer>(_=>Server.NextWorldUpdate(ReconcileAutoBots));
   RegisterListener<Listeners.OnClientDisconnectPost>(_=>Server.NextWorldUpdate(ReconcileAutoBots));
-  RegisterListener<Listeners.OnMapStart>(_=>{lastAutoHumans=lastAutoTarget=-1;Server.NextWorldUpdate(ReconcileAutoBots);});
+  RegisterListener<Listeners.OnMapStart>(_=>{autoBotsMapOverride=null;InvalidateRouteTools();lastAutoHumans=lastAutoTarget=-1;Server.NextWorldUpdate(ReconcileAutoBots);});
   autoBotTimer=AddTimer(1,ReconcileAutoBots,TimerFlags.REPEAT);
  }
  private int AutoHumanCount()=>Utilities.GetPlayers().Count(p=>p.IsValid&&!p.IsBot&&!p.IsHLTV&&p.SteamID!=0&&p.Connected==PlayerConnectedState.Connected);
@@ -22,15 +23,17 @@ public sealed partial class ZRTools {
   if(player!=null&&!CanManage(player)){info.ReplyToCommand(ChatText.Error("You do not have permission to change auto bots."));return;}
   if(info.ArgCount>1){
    string value=info.GetArg(1).ToLowerInvariant();
-   if(value is not ("0" or "1" or "true" or "false")){info.ReplyToCommand("Usage: zr_auto_bots [0|1]");return;}
-   SetAutoBots(value is "1" or "true");
+   if(value is not ("0" or "1" or "true" or "false" or "auto")){info.ReplyToCommand("Usage: zr_auto_bots [0|1|auto]");return;}
+   if(value=="auto"){autoBotsMapOverride=null;RefreshAutoBotsDefault();ReconcileAutoBots();}else SetAutoBots(value is "1" or "true");
   }
-  int humans=AutoHumanCount();info.ReplyToCommand($"[ZRTools] zr_auto_bots={(autoBotsEnabled?1:0)}; humans={humans}; target_bots={(autoBotsEnabled?AutoBotPopulation.DesiredBots(humans,Config.AutoBotsPopulationCap):0)}; population_cap={Config.AutoBotsPopulationCap}");
+  int humans=AutoHumanCount();info.ReplyToCommand($"[ZRTools] zr_auto_bots={(autoBotsEnabled?1:0)}; humans={humans}; target_bots={(autoBotsEnabled?AutoBotPopulation.DesiredBots(humans,Config.AutoBotsPopulationCap):0)}; population_cap={Config.AutoBotsPopulationCap}; mode={(autoBotsMapOverride.HasValue?"override":"map-default")}; route_points={CurrentRoutePoints().Length}");
  }
- private void SetAutoBots(bool enabled){
+ private void SetAutoBots(bool enabled){autoBotsMapOverride=enabled;ApplyAutoBots(enabled);ReconcileAutoBots();}
+ private void RefreshAutoBotsDefault()=>ApplyAutoBots(AutoBotPopulation.Enabled(Config.AutoBotsDefaultMode=="route",Config.AutoBotsEnabled,CurrentRoutePoints().Length,autoBotsMapOverride));
+ private void ApplyAutoBots(bool enabled){
+  if(autoBotsEnabled==enabled)return;
   bool wasEnabled=autoBotsEnabled;autoBotsEnabled=enabled;lastAutoHumans=lastAutoTarget=-1;
-  if(enabled)ReconcileAutoBots();
-  else if(wasEnabled){Server.ExecuteCommand("bot_quota 0");Server.ExecuteCommand("bot_kick");}
+  if(!enabled&&wasEnabled){Server.ExecuteCommand("bot_quota 0");Server.ExecuteCommand("bot_kick");}
   Console.WriteLine($"[ZRTools] Automatic bot population {(enabled?"enabled":"disabled")}.");
  }
  private object AutoBotsMenu(CCSPlayerController admin){
@@ -38,9 +41,11 @@ public sealed partial class ZRTools {
   int humans=AutoHumanCount(),target=AutoBotPopulation.DesiredBots(humans,Config.AutoBotsPopulationCap);
   api.AddMenuOption(menu,$"Humans: {humans}; target bots: {target}; cap: {Config.AutoBotsPopulationCap}",_=>{},true);
   api.AddMenuOption(menu,autoBotsEnabled?"Disable and remove bots":"Enable automatic bots",p=>{if(!CanManage(p))return;SetAutoBots(!autoBotsEnabled);api.OpenMenu(AutoBotsMenu(p),p);});
+  api.AddMenuOption(menu,"Use map default",p=>{if(!CanManage(p))return;autoBotsMapOverride=null;RefreshAutoBotsDefault();ReconcileAutoBots();api.OpenMenu(AutoBotsMenu(p),p);});
   return menu;
  }
  private void ReconcileAutoBots(){
+  RefreshAutoBotsDefault();
   if(!autoBotsEnabled||!ready||spawningBot)return;
   int humans=AutoHumanCount(),target=AutoBotPopulation.DesiredBots(humans,Config.AutoBotsPopulationCap);
   var quota=ConVar<int>.Find("bot_quota");if(quota==null)return;

@@ -6,5 +6,6 @@
   "PlayerManagementPermission": "@css/slay",
   "AutoBotsEnabled": false,
   "AutoBotsPopulationCap": 13,
-  "ConfigVersion": 1
+  "ConfigVersion": 1,
+  "AutoBotsDefaultMode": "route"
 }
