@@ -37,6 +37,7 @@ These files passed independent parsing and checksum/provenance validation. This 
 | ze_rooftop_runaway2_p | 4,453 | 21 |
 | ze_samosbor | 7,045 | 1 |
 | ze_squid_game | 10,497 | 0 |
+| ze_surf_gypt_p | 10,498 | 4 |
 | ze_the_last_chapter | 69,369 | 6 |
 | ze_toggle_theory | 104,313 | 13 |
 | ze_trainsanity | 8,649 | 0 |

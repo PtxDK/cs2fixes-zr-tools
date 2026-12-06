@@ -1,0 +1,11 @@
+{
+  "map": "ze_surf_gypt_p",
+  "workshop_id": "3082188705",
+  "sha256": "a3572f7fa82f02c153517abfc48783428094c6971d2a0eab955cd9e2a4501bf2",
+  "version": 36,
+  "areas": 10498,
+  "ladders": 4,
+  "bytes": 1143643,
+  "generated_at": "2026-12-06T23:26:28.5375858Z",
+  "source_vmap_sha256": "5E329CC35A8F78E1F0C3C615ADF0CE1729F1DE055290C3CFF770DDD171CDFD98"
+}
