@@ -105,3 +105,25 @@ var singleGraph=new Nvm.Routes.RouteGraph(new[]{gp[0]},new[]{new[]{0}});var sing
 Check(singlePlan.KeptPoints.Length==0&&singlePlan.Routes[0].Length==0,"delete last point yields valid empty graph");
 bool badDelete=false;try{Nvm.Routes.RouteDeletion.Plan(gr,forkRoutes,99);}catch(ArgumentOutOfRangeException){badDelete=true;}Check(badDelete,"invalid delete leaves source graph unchanged");
 Check(gr.Points.Length==6&&forkRoutes[0].SequenceEqual(new[]{0,1,2,4,5}),"deletion planning never mutates source route snapshots");
+
+var storageRoot=System.Text.Json.Nodes.JsonNode.Parse(v2)!.AsObject();
+storageRoot["routes"]!.AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse("{\"id\":\"unused\",\"points\":[],\"closed\":false}"));
+string withEmpty=storageRoot.ToJsonString();
+string normalized=Nvm.Routes.RouteDraftStorage.Normalize(withEmpty,"test");
+var stored=System.Text.Json.Nodes.JsonNode.Parse(normalized)!;
+Check(stored["routes"]!.AsArray().Count==2,"storage drops zero-point routes");
+Check(System.Text.Json.Nodes.JsonNode.DeepEquals(stored["points"],storageRoot["points"])&&System.Text.Json.Nodes.JsonNode.DeepEquals(stored["weights"],storageRoot["weights"]),"empty-route cleanup preserves points and percentages");
+Check(Nvm.Routes.RouteDraftStorage.Normalize(normalized,"test")==normalized,"empty-route normalization is idempotent");
+string emptyDraft="{\"version\":2,\"map\":\"test\",\"points\":[],\"routes\":[{\"id\":\"empty1\",\"points\":[]},{\"id\":\"empty2\",\"points\":[]}],\"weights\":[]}";
+var emptyStored=System.Text.Json.Nodes.JsonNode.Parse(Nvm.Routes.RouteDraftStorage.Normalize(emptyDraft,"test"))!;
+Check(emptyStored["routes"]!.AsArray().Count==0,"removing final points leaves no saved routes");
+string onePoint="{\"version\":2,\"map\":\"test\",\"points\":[{\"x\":0,\"y\":0,\"z\":0}],\"routes\":[{\"id\":\"first\",\"points\":[0]}],\"weights\":[]}";
+Check(System.Text.Json.Nodes.JsonNode.Parse(Nvm.Routes.RouteDraftStorage.Normalize(onePoint,"test"))!["routes"]!.AsArray().Count==1,"one-point routes are saved");
+string storageDirectory=Path.Combine(Path.GetTempPath(),"zr-storage-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(storageDirectory);
+try{
+ string file=Path.Combine(storageDirectory,"test.draft.json");Nvm.Routes.RouteDraftStorage.Save(file,withEmpty,"test");
+ Check(System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["routes"]!.AsArray().Count==2&&!File.Exists(file+".tmp"),"atomic save persists only nonempty routes");
+ string beforeInvalid=File.ReadAllText(file);bool refused=false;try{Nvm.Routes.RouteDraftStorage.Save(file,withEmpty,"wrong-map");}catch(InvalidOperationException){refused=true;}
+ Check(refused&&File.ReadAllText(file)==beforeInvalid&&!File.Exists(file+".tmp"),"invalid save preserves existing route file");
+ Nvm.Routes.RouteDraftStorage.Save(file,emptyDraft,"test");Check(System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["routes"]!.AsArray().Count==0,"saving last-point removal removes empty routes on disk");
+}finally{Directory.Delete(storageDirectory,true);}
