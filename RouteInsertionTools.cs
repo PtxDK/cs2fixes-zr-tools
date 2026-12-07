@@ -42,11 +42,11 @@ public sealed partial class ZRTools {
   if(point<0){if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");point=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow));}
   var plan=RouteInsertion.Plan(d.Routes.Select(r=>r.Points.ToArray()).ToArray(),routeIndex,cursor.After,point);d.Routes[routeIndex]=route with{Points=plan.Routes[routeIndex].ToList()};
   d=d with{Weights=RouteInsertion.Weights(d.Weights!.Select(w=>(w.From,w.To,w.Percent)),plan,point,point<graph.Next.Length&&graph.Next[point].Contains(plan.Next)).Select(w=>new SavedWeight(w.From,w.To,w.Percent)).ToList()};
-  string before=cursor.Expected;int after=cursor.After;CommitEditor(d);cursor.History.Add((before,after));cursor.After++;cursor.Expected=EditorSnapshot(d);
+  string before=cursor.Expected;int after=cursor.After;CommitEditor(d);cursor.History.Add((before,after));if(cursor.History.Count>32)cursor.History.RemoveAt(0);cursor.After++;cursor.Expected=EditorSnapshot(d);
   p.PrintToChat(ChatText.Prefix+$"Inserted point #{point+1} before #{cursor.Next+1}. Add more or choose Finish inserting.");
  }
  private void UndoInsertion(CCSPlayerController p,InsertionCursor cursor){
-  ReadInsertion(p,cursor);if(cursor.History.Count==0)throw new InvalidOperationException("No inserted point to undo yet.");
+  ReadInsertion(p,cursor);if(cursor.History.Count==0)throw new InvalidOperationException("No insertion undo history is available.");
   var prior=cursor.History[^1];var d=JsonSerializer.Deserialize<SavedRouteDraft>(prior.Before,RouteJson)??throw new InvalidOperationException("Could not read insertion undo state.");
   CommitEditor(d);cursor.History.RemoveAt(cursor.History.Count-1);cursor.After=prior.After;cursor.Expected=EditorSnapshot(d);p.PrintToChat(ChatText.Prefix+"Undid the last inserted point. The original continuation is preserved.");
  }
