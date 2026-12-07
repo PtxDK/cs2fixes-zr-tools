@@ -8,7 +8,7 @@ Native AI handles sight, pursuit and combat. With a generated NAV, a zombie can 
 
 ## Draft recording and playback
 
-Bind `css_zrroutepoint` to a key. Each press saves the floor point under the crosshair. `css_zrrouteundo` removes the last point. Drafts are per-map and persist across restarts. The live editor file is separate from DLL release files; deployments must not overwrite ongoing in-game edits.
+Bind `css_zr_route_point` to a key. Each press saves the floor point under the crosshair. `css_zr_route_undo` removes the last point. Drafts are per-map and persist across restarts. The live editor file is separate from DLL release files; deployments must not overwrite ongoing in-game edits.
 
 `!zrnavroute` reads a snapshot of the draft, requires at least two points and no existing bots, spawns one zombie, and places it at point 1. This initial placement is the only teleport in playback. It sends a single native MoveTo for the next point and checks arrival at 10 Hz. It does not reissue MoveTo every 0.1 seconds: that earlier approach frequently stalled.
 
@@ -66,4 +66,4 @@ Connected authenticated humans count, including spectators/dead players; bots an
 
 ## Visualizing route points
 
-Admin > Zombie Escape tools > Show bot route arrows toggles private cyan V-shaped arrows. The tip points toward the next saved route point; an orange X marks the final point. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zrroutearrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility resets on map changes. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
+Admin > Zombie Escape tools > Show bot route arrows toggles private V-shaped arrows for every outgoing connection. Ordinary arrows are cyan, junction arrows yellow, and terminal points orange X markers. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility resets on map changes. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.

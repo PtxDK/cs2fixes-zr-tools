@@ -17,19 +17,26 @@ Requires Linux x64, CounterStrikeSharp with .NET 10, CS2-SimpleAdmin API, and CS
 |---|---|---|
 | `!zrimmunity` | `css_zrimmunity` | Toggle your infection immunity for this map |
 | `!zrtools_status` | `css_zrtools_status` | Core hooks, permissions, immunity status |
-| `!zrroutepoint` | `css_zrroutepoint` | Append a floor point at your crosshair |
-| `!zrrouteundo` | `css_zrrouteundo` | Remove the last saved point |
+| `!zrroutepoint` | `css_zr_route_point` | Append a floor point at your crosshair |
+| `!zrrouteundo` | `css_zr_route_undo` | Remove the selected route's last point |
+| `!zrroutedelete` | `css_zr_route_delete` | Delete the aimed point and reconnect its paths |
+| `!zrroutenew` | `css_zr_route_new` | Start a separate route |
+| `!zrroutebranch` | `css_zr_route_branch` | Start a branch from the aimed existing point |
+| `!zrroutearrows` | `css_zr_route_arrows` | Toggle your private route arrows |
 | `!zrnavroute` | `css_zrnavroute` | Spawn one zombie at point 1 and run the draft |
 | `!zrnavstop` | `css_zrnavstop` | Stop the route run |
 | `!zrnavjump` | `css_zrnavjump` | Manually verify jump input on the single zombie |
 | `!zrnavstatus` | `css_zrnavstatus` | Navigation readiness and recovery status |
 
 ```text
-bind "F7" "css_zrroutepoint"
-bind "F8" "css_zrrouteundo"
+bind "F7" "css_zr_route_point"
+bind "F8" "css_zr_route_undo"
+bind "F9" "css_zr_route_delete"
 ```
 
-The **Admin -> Zombie Escape tools** menu provides infection immunity, make human/zombie, spawn zombie at crosshair, and individual/all bot kicking. Spawn requests increase desired quota by exactly one; the previous `bot_add_t` approach could create an extra bot. Bots are infected on spawn, cannot be cured into humans, and are excluded from the make-human menu.
+Console route commands use underscores; chat commands stay compact. Old compact console names remain aliases, so existing binds continue to work.
+
+The **Admin -> Zombie Escape tools** menu provides infection immunity, make human/zombie, spawn zombie at crosshair, individual/all bot kicking, automatic population, route editing, junction percentages, and route arrows. Spawn requests increase desired quota by exactly one; the previous `bot_add_t` approach could create an extra bot. Bots are infected on spawn, cannot be cured into humans, and are excluded from the make-human menu.
 
 ## Permissions and defaults
 
@@ -46,7 +53,7 @@ Role conversion, bot management and route recording require `PlayerManagementPer
 - [Navigation configuration example](config-examples/ZRToolsNavigation.json)
 - [Naruto route example](examples/routes/ze_naruto_z.draft.json)
 
-Core settings: `configs/plugins/ZRTools/ZRTools.json`. Navigation settings: `configs/plugins/ZRToolsNavigation/ZRToolsNavigation.json`. Drafts: `configs/plugins/ZRTools/routes/<map>.draft.json`. Draft writes are atomic and retain point order, yaw, editor identity and UTC timestamp. Placement does not start bots and does not draw markers. The supplied route example has editor SteamIDs anonymized.
+Core settings: `configs/plugins/ZRTools/ZRTools.json`. Navigation settings: `configs/plugins/ZRToolsNavigation/ZRToolsNavigation.json`. Drafts: `configs/plugins/ZRTools/routes/<map>.draft.json`. Draft writes are atomic and retain point order, yaw, editor identity and UTC timestamp. Adding the first point enables automatic bots when the route-based default is active; enabled route arrows refresh after edits. The supplied Naruto graph retains its recorded editor metadata.
 
 CS2Fixes fingerprint differences produce warnings, not a version lock. Required native functions and usable layouts must still resolve. Navigation uses native signatures/schema anchors; CS2 updates can invalidate them and require retesting. See the licenses and attribution in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -66,6 +73,6 @@ Enable `zr_auto_bots 1` from the server console or use Admin > Zombie Escape too
 
 ## Visualizing route points
 
-Admin > Zombie Escape tools > Show bot route arrows toggles private cyan V-shaped arrows. The tip points toward the next saved route point; an orange X marks the final point. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zrroutearrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility resets on map changes. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
+Admin > Zombie Escape tools > Show bot route arrows toggles private V-shaped arrows for every outgoing connection. Ordinary arrows are cyan, junction arrows yellow, and terminal points orange X markers. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility resets on map changes. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
 
 See [Branching routes and junction percentages](docs/branching-routes.md) for the in-game route editor, merges, splits and 1% routing.
