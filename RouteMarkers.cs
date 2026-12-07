@@ -1,10 +1,12 @@
 using System.Drawing;
+using Nvm.Routes;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Timers;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
+ private RouteGraph routeGraph=new(Array.Empty<GraphPoint>(),Array.Empty<int[]>());
  private string routeCacheMap="",routeCacheStamp="";
  private SavedRoutePoint[] routeCache=Array.Empty<SavedRoutePoint>();
  private readonly HashSet<ulong> routeViewers=new();
@@ -20,7 +22,7 @@ public sealed partial class ZRTools {
    string stamp=file.Exists?$"{file.LastWriteTimeUtc.Ticks}:{file.Length}":"missing";
    if(routeCacheMap!=map||routeCacheStamp!=stamp){
     routeCacheMap=map;routeCacheStamp=stamp;routeCache=Array.Empty<SavedRoutePoint>();routeMarkersDirty=true;
-    try{routeCache=LoadRouteDraft(map,path).Points.ToArray();}catch(Exception e){Console.WriteLine("[ZRTools] Route tools: "+e.Message);}
+    try{var d=LoadRouteDraft(map,path);routeGraph=RouteGraph.Parse(System.Text.Json.JsonSerializer.Serialize(d,RouteJson),map);routeCache=d.Points.ToArray();}catch(Exception e){Console.WriteLine("[ZRTools] Route tools: "+e.Message);}
    }
   }catch(Exception e){Console.WriteLine("[ZRTools] Route tools: "+e.Message);routeCache=Array.Empty<SavedRoutePoint>();}
   return routeCache;
@@ -43,7 +45,7 @@ public sealed partial class ZRTools {
  private object RouteMarkersMenu(CCSPlayerController admin){
   var menu=api!.CreateMenuWithBack("Bot route arrows","zr_tools",admin);
   api.AddMenuOption(menu,routeViewers.Contains(admin.SteamID)?"Hide route arrows":"Show route arrows",p=>{if(!CanManage(p))return;ToggleRouteMarkers(p);api.OpenMenu(RouteMarkersMenu(p),p);});
-  api.AddMenuOption(menu,$"Saved points: {CurrentRoutePoints().Length}; final point is an orange X",_=>{},true);
+  api.AddMenuOption(menu,$"Saved points: {CurrentRoutePoints().Length}; ends are orange X; splits show each exit",_=>{},true);
   return menu;
  }
  private void ToggleRouteMarkers(CCSPlayerController admin){
@@ -56,17 +58,20 @@ public sealed partial class ZRTools {
   var viewers=Utilities.GetPlayers().Where(p=>p.IsValid&&routeViewers.Contains(p.SteamID)&&CanManage(p)).ToArray();
   routeViewers.IntersectWith(viewers.Select(p=>p.SteamID));routeViewerSlots=viewers.Select(p=>p.Slot).ToHashSet();
   if(viewers.Length==0){ClearRouteMarkers();return;}
-  if(!routeMarkersDirty&&routeBeams.Count==points.Length*2&&routeBeams.All(b=>b.IsValid))return;
+  if(!routeMarkersDirty&&routeBeams.All(b=>b.IsValid))return;
   ClearRouteMarkers();routeMarkersDirty=false;
-  if(points.Length>512){Console.WriteLine("[ZRTools] Route visualization limited to 512 points; route playback is unchanged.");return;}
+  if(points.Length+routeGraph.Next.Sum(e=>Math.Max(0,e.Length-1))>512){Console.WriteLine("[ZRTools] Route visualization limited to 512 points; route playback is unchanged.");return;}
   for(int i=0;i<points.Length;i++){
-   var p=points[i];var n=i+1<points.Length?points[i+1]:null;
+   var p=points[i];
+   foreach(int next in routeGraph.Next[i].Length==0?new[]{-1}:routeGraph.Next[i]){
+   var n=next>=0?points[next]:null;
    var lines=RouteArrow.Lines(p.X,p.Y,p.Z,n?.X,n?.Y,p.Yaw);
    foreach(var line in lines){
     var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null)continue;
-    beam.Render=n==null?Color.Orange:Color.Cyan;beam.Width=2;beam.EndWidth=2;
+    beam.Render=n==null?Color.Orange:routeGraph.Next[i].Length>1?Color.Yellow:Color.Cyan;beam.Width=2;beam.EndWidth=2;
     beam.Teleport(new Vector(line.X1,line.Y1,line.Z),new QAngle(0,0,0),null);
     beam.EndPos.X=line.X2;beam.EndPos.Y=line.Y2;beam.EndPos.Z=line.Z;beam.DispatchSpawn();routeBeams.Add(beam);
+   }
    }
   }
  }

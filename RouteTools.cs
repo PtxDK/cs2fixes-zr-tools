@@ -3,53 +3,108 @@ using System.Text.RegularExpressions;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using Nvm.Routes;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
  private sealed record SavedRoutePoint(float X,float Y,float Z,float Yaw,ulong AddedBy,DateTime AddedAtUtc);
- private sealed record SavedRouteDraft(int Version,string Map,List<SavedRoutePoint> Points);
+ private sealed record SavedRoute(string Id,List<int> Points,bool Closed=false);
+ private sealed record SavedWeight(int From,int To,double Percent);
+ private sealed record SavedRouteDraft(int Version,string Map,List<SavedRoutePoint> Points,List<SavedRoute>? Routes=null,List<SavedWeight>? Weights=null);
  private static readonly JsonSerializerOptions RouteJson=new(){PropertyNamingPolicy=JsonNamingPolicy.CamelCase,WriteIndented=true};
- private string RouteDraftPath(string map) {
-  if(!Regex.IsMatch(map,@"\A[A-Za-z0-9_-]+\z"))throw new InvalidOperationException("Unsupported map name.");
-  return Path.GetFullPath(Path.Combine(ModuleDirectory,"../../configs/plugins/ZRTools/routes",map+".draft.json"));
+ private readonly Dictionary<ulong,string> editingRoutes=new();
+ private string RouteDraftPath(string map){if(!Regex.IsMatch(map,@"\A[A-Za-z0-9_-]+\z"))throw new InvalidOperationException("Unsupported map name.");return Path.GetFullPath(Path.Combine(ModuleDirectory,"../../configs/plugins/ZRTools/routes",map+".draft.json"));}
+ private SavedRouteDraft LoadRouteDraft(string map,string path){
+  if(!File.Exists(path))return new(2,map,new(),new(),new());
+  string json=File.ReadAllText(path);RouteGraph.Parse(json,map);
+  var d=JsonSerializer.Deserialize<SavedRouteDraft>(json,RouteJson)??throw new InvalidOperationException("Invalid route file.");
+  if(d.Version==1)d=d with{Version=2,Routes=new(){new("main",Enumerable.Range(0,d.Points.Count).ToList())},Weights=new()};
+  return d with{Weights=d.Weights??new()};
  }
- private SavedRouteDraft LoadRouteDraft(string map,string path) {
-  if(!File.Exists(path))return new(1,map,new());
-  var draft=JsonSerializer.Deserialize<SavedRouteDraft>(File.ReadAllText(path),RouteJson);
-  if(draft==null||draft.Version!=1||draft.Map!=map||draft.Points==null||draft.Points.Any(p=>p==null||!float.IsFinite(p.X)||!float.IsFinite(p.Y)||!float.IsFinite(p.Z)))throw new InvalidOperationException("Invalid existing route draft; original file preserved.");
-  return draft;
+ private static void SaveRouteDraft(string path,SavedRouteDraft draft){
+  string json=JsonSerializer.Serialize(draft,RouteJson);RouteGraph.Parse(json,draft.Map);
+  Directory.CreateDirectory(Path.GetDirectoryName(path)!);string temporary=path+".tmp";File.WriteAllText(temporary,json+Environment.NewLine);File.Move(temporary,path,true);
  }
- private static void SaveRouteDraft(string path,SavedRouteDraft draft) {
-  Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-  string temporary=path+".tmp";
-  File.WriteAllText(temporary,JsonSerializer.Serialize(draft,RouteJson)+Environment.NewLine);
-  File.Move(temporary,path,true);
+ private SavedRouteDraft ReadEditor()=>LoadRouteDraft(Server.MapName,RouteDraftPath(Server.MapName));
+ private void CommitEditor(SavedRouteDraft d){SaveRouteDraft(RouteDraftPath(d.Map),d);RouteToolsChanged();}
+ private SavedRoute? ActiveRoute(CCSPlayerController p,SavedRouteDraft d){
+  if(editingRoutes.TryGetValue(p.SteamID,out string? id))return d.Routes!.FirstOrDefault(r=>r.Id==id);
+  if(d.Routes!.Count==1){editingRoutes[p.SteamID]=d.Routes[0].Id;return d.Routes[0];}return null;
  }
- private void RegisterRoutePointCommands() {
-  AddCommand("css_zrroutepoint","Save a draft route point at your crosshair",(p,c)=>{
-   if(p==null||!CanManage(p))return;
-   if(p.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.AbsOrigin==null){p.PrintToChat(ChatText.Error("You must be alive to place route points."));return;}
-   var hit=Trace.TraceShape(new Vector(pawn.AbsOrigin.X,pawn.AbsOrigin.Y,pawn.AbsOrigin.Z+pawn.ViewOffset.Z),pawn.EyeAngles,pawn);
-   if(!hit.DidHit()||hit.IsAllSolid||hit.Normal.Z<.5f){p.PrintToChat(ChatText.Error("Aim at a floor surface to place a route point."));return;}
-   var destination=new Vector(hit.EndPos.X,hit.EndPos.Y,hit.EndPos.Z+2);
-   var hull=Trace.TraceHullShape(destination,destination,new Vector(-16,-16,0),new Vector(16,16,72),pawn);
-   if(hull.IsAllSolid){p.PrintToChat(ChatText.Error("There is not enough room for a zombie at that point."));return;}
-   try {
-    string map=Server.MapName,path=RouteDraftPath(map);var draft=LoadRouteDraft(map,path);
-    var last=draft.Points.LastOrDefault();
-    if(last!=null&&Math.Pow(last.X-destination.X,2)+Math.Pow(last.Y-destination.Y,2)+Math.Pow(last.Z-destination.Z,2)<64){p.PrintToChat(ChatText.Error("That point is already the last route point."));return;}
-    draft.Points.Add(new(destination.X,destination.Y,destination.Z,pawn.EyeAngles.Y,p.SteamID,DateTime.UtcNow));SaveRouteDraft(path,draft);RouteToolsChanged();
-    p.PrintToChat($"{ChatText.Prefix}Saved route point #{draft.Points.Count} on {map}: ({destination.X:F0}, {destination.Y:F0}, {destination.Z:F0}).");
-    Console.WriteLine($"[ZRTools] Route point saved: map={map}; point={draft.Points.Count}; admin={p.SteamID}; position={destination}");
-   }catch(Exception e){Console.WriteLine("[ZRTools] Route point save failed: "+e.Message);p.PrintToChat(ChatText.Error("Could not save the route point; check the server log."));}
-  });
-  AddCommand("css_zrrouteundo","Remove the last draft route point for this map",(p,c)=>{
-   if(p==null||!CanManage(p))return;
-   try {
-    string map=Server.MapName,path=RouteDraftPath(map);var draft=LoadRouteDraft(map,path);
-    if(draft.Points.Count==0){p.PrintToChat(ChatText.Error("This map has no saved route points."));return;}
-    draft.Points.RemoveAt(draft.Points.Count-1);SaveRouteDraft(path,draft);RouteToolsChanged();
-    p.PrintToChat($"{ChatText.Prefix}Removed the last route point. {draft.Points.Count} points remain on {map}.");
-   }catch(Exception e){Console.WriteLine("[ZRTools] Route undo failed: "+e.Message);p.PrintToChat(ChatText.Error("Could not update the route draft; check the server log."));}
-  });
+ private Vector AimFloor(CCSPlayerController p){
+  if(p.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.AbsOrigin==null)throw new InvalidOperationException("You must be alive.");
+  var hit=Trace.TraceShape(new Vector(pawn.AbsOrigin.X,pawn.AbsOrigin.Y,pawn.AbsOrigin.Z+pawn.ViewOffset.Z),pawn.EyeAngles,pawn);
+  if(!hit.DidHit()||hit.IsAllSolid||hit.Normal.Z<.5f)throw new InvalidOperationException("Aim at a floor surface near the point.");
+  return new(hit.EndPos.X,hit.EndPos.Y,hit.EndPos.Z+2);
+ }
+ private static int NearPoint(SavedRouteDraft d,Vector at,float radius){
+  int result=-1;double best=radius*radius;
+  for(int i=0;i<d.Points.Count;i++){var p=d.Points[i];double distance=Math.Pow(p.X-at.X,2)+Math.Pow(p.Y-at.Y,2)+Math.Pow(p.Z-at.Z,2);if(distance<best){best=distance;result=i;}}return result;
+ }
+ private void EditSafe(CCSPlayerController p,Action action){if(!CanManage(p))return;try{action();}catch(Exception e){Console.WriteLine("[ZRTools] Route editor: "+e.Message);p.PrintToChat(ChatText.Error(e.Message));}}
+ private void StartRoute(CCSPlayerController p,bool branch)=>EditSafe(p,()=>{
+  var d=ReadEditor();int start=branch?NearPoint(d,AimFloor(p),64):-1;
+  if(branch&&start<0)throw new InvalidOperationException("Aim within 64 units of an existing point.");
+  if(d.Routes!.Count>=1024)throw new InvalidOperationException("Maximum route count reached.");
+  string id="route-"+Guid.NewGuid().ToString("N")[..8];d.Routes.Add(new(id,start<0?new():new(){start}));editingRoutes[p.SteamID]=id;CommitEditor(d);
+  p.PrintToChat(ChatText.Prefix+$"Started {id}"+(start<0?". Place its first point.":$" from point #{start+1}. Place its next point."));
+ });
+ private void AddRoutePoint(CCSPlayerController p)=>EditSafe(p,()=>{
+  var d=ReadEditor();var route=ActiveRoute(p,d);
+  if(route==null&&d.Routes!.Count==0){string id="main";route=new(id,new());d.Routes.Add(route);editingRoutes[p.SteamID]=id;}
+  if(route==null)throw new InvalidOperationException("Select or start a route in the route editor.");
+  if(route.Closed)throw new InvalidOperationException("This route is finished. Start a new route or undo its last point.");
+  var at=AimFloor(p);int existing=NearPoint(d,at,32);
+  if(route.Points.Count>0&&existing==route.Points[^1])throw new InvalidOperationException("That is already this route's last point.");
+  int previous=route.Points.Count>0?route.Points[^1]:-1;
+  if(existing>=0){route.Points.Add(existing);int index=d.Routes!.IndexOf(route);d.Routes[index]=route with{Closed=true};}
+  else{
+   if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");
+   var pawn=p.PlayerPawn.Value!;var hull=Trace.TraceHullShape(at,at,new Vector(-16,-16,0),new Vector(16,16,72),pawn);if(hull.IsAllSolid)throw new InvalidOperationException("Not enough room for a bot at that point.");
+   existing=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,pawn.EyeAngles.Y,p.SteamID,DateTime.UtcNow));route.Points.Add(existing);
+  }
+  if(previous>=0)d.Weights!.RemoveAll(w=>w.From==previous);
+  CommitEditor(d);p.PrintToChat(ChatText.Prefix+$"Saved point #{existing+1} on {route.Id}."+(d.Routes!.First(r=>r.Id==route.Id).Closed?" Merged into existing point; route finished.":""));
+ });
+ private void UndoRoutePoint(CCSPlayerController p)=>EditSafe(p,()=>{
+  var d=ReadEditor();var route=ActiveRoute(p,d)??throw new InvalidOperationException("Select a route first.");if(route.Points.Count==0)throw new InvalidOperationException("This route is empty.");
+  int previous=route.Points.Count>1?route.Points[^2]:-1;route.Points.RemoveAt(route.Points.Count-1);d.Routes![d.Routes.IndexOf(route)]=route with{Closed=false};
+  d.Weights!.RemoveAll(w=>w.From==previous);
+  var used=d.Routes.SelectMany(r=>r.Points).Distinct().OrderBy(i=>i).ToArray();var remap=used.Select((old,index)=>(old,index)).ToDictionary(i=>i.old,i=>i.index);
+  var compact=d with{Points=used.Select(i=>d.Points[i]).ToList(),Routes=d.Routes.Select(r=>r with{Points=r.Points.Select(i=>remap[i]).ToList()}).ToList(),Weights=d.Weights.Where(w=>remap.ContainsKey(w.From)&&remap.ContainsKey(w.To)).Select(w=>new SavedWeight(remap[w.From],remap[w.To],w.Percent)).ToList()};
+  CommitEditor(compact);p.PrintToChat(ChatText.Prefix+"Removed this route's last point. Shared points are preserved.");
+ });
+ private void RegisterRoutePointCommands(){
+  RegisterListener<Listeners.OnMapStart>(_=>editingRoutes.Clear());
+  RegisterListener<Listeners.OnClientDisconnectPost>(slot=>{var p=Utilities.GetPlayerFromSlot(slot);if(p!=null)editingRoutes.Remove(p.SteamID);});
+  AddCommand("css_zrroutepoint","Append a point or merge into an existing point",(p,c)=>{if(p!=null)AddRoutePoint(p);});
+  AddCommand("css_zrrouteundo","Undo the selected route's last point",(p,c)=>{if(p!=null)UndoRoutePoint(p);});
+  AddCommand("css_zrroutenew","Start a separate route",(p,c)=>{if(p!=null)StartRoute(p,false);});
+  AddCommand("css_zrroutebranch","Start a branch at the aimed point",(p,c)=>{if(p!=null)StartRoute(p,true);});
+ }
+ private object RouteEditorMenu(CCSPlayerController p){
+  var menu=api!.CreateMenuWithBack("Bot route editor","zr_tools",p);
+  try{var d=ReadEditor();var active=ActiveRoute(p,d);api.AddMenuOption(menu,$"Editing: {active?.Id??"none"}; {d.Routes!.Count} routes / {d.Points.Count} points",_=>{},true);
+   api.AddMenuOption(menu,"Add point / merge at crosshair",a=>{AddRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
+   api.AddMenuOption(menu,"Start branch from aimed point",a=>{StartRoute(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
+   api.AddMenuOption(menu,"Start separate route",a=>{StartRoute(a,false);api.OpenMenu(RouteEditorMenu(a),a);});
+   api.AddMenuOption(menu,"Undo selected route's last point",a=>{UndoRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
+   api.AddMenuOption(menu,"Edit aimed junction percentages",a=>EditSafe(a,()=>{var current=ReadEditor();int node=NearPoint(current,AimFloor(a),64);if(node<0)throw new InvalidOperationException("Aim at a junction point.");api.OpenMenu(JunctionMenu(a,node),a);}));
+   foreach(var route in d.Routes){string id=route.Id;api.AddMenuOption(menu,$"Select {id}: {route.Points.Count} points"+(route.Closed?" (merged)":""),a=>{if(!CanManage(a))return;editingRoutes[a.SteamID]=id;api.OpenMenu(RouteEditorMenu(a),a);});}
+  }catch(Exception e){api.AddMenuOption(menu,e.Message,_=>{},true);}return menu;
+ }
+ private object JunctionMenu(CCSPlayerController admin,int node){
+  var menu=api!.CreateMenuWithBack($"Junction #{node+1} percentages","zr_tools",admin);var d=ReadEditor();var graph=RouteGraph.Parse(JsonSerializer.Serialize(d,RouteJson),d.Map);
+  if(node<0||node>=graph.Points.Length||graph.Next[node].Length<2){api.AddMenuOption(menu,"This point has fewer than two exits",_=>{},true);return menu;}
+  for(int i=0;i<graph.Next[node].Length;i++){int target=graph.Next[node][i];double value=graph.Percent[node][i];api.AddMenuOption(menu,$"To point #{target+1}: {value:0.##}%",p=>{if(CanManage(p))api.OpenMenu(WeightMenu(p,node,target),p);});}
+  api.AddMenuOption(menu,"Reset to equal percentages",p=>EditSafe(p,()=>{var current=ReadEditor();current.Weights!.RemoveAll(w=>w.From==node);CommitEditor(current);api.OpenMenu(JunctionMenu(p,node),p);}));return menu;
+ }
+ private object WeightMenu(CCSPlayerController admin,int node,int target){
+  var d=ReadEditor();var graph=RouteGraph.Parse(JsonSerializer.Serialize(d,RouteJson),d.Map);int selected=node>=0&&node<graph.Next.Length?Array.IndexOf(graph.Next[node],target):-1;
+  var menu=api!.CreateMenuWithBack($"Junction #{node+1} -> #{target+1}","zr_tools",admin);
+  if(selected<0||graph.Next[node].Length<2){api.AddMenuOption(menu,"This junction changed; reopen the editor",_=>{},true);return menu;}
+  double current=graph.Percent[node][selected];api.AddMenuOption(menu,$"Current: {current:0.##}%",_=>{},true);
+  foreach(double percentage in new[]{Math.Round(current)-5,Math.Round(current)-1,Math.Round(current)+1,Math.Round(current)+5,1d,5,10,25,50,75,90,95,99}.Distinct().Where(v=>v>=1&&v<=101-graph.Next[node].Length)){
+   double value=percentage;api.AddMenuOption(menu,$"Set {value:0}%",p=>EditSafe(p,()=>{var latest=ReadEditor();var g=RouteGraph.Parse(JsonSerializer.Serialize(latest,RouteJson),latest.Map);if(node>=g.Next.Length)throw new InvalidOperationException("Junction changed; reopen editor.");int index=Array.IndexOf(g.Next[node],target);var weights=GraphCursor.Redistribute(g.Percent[node],index,value);latest.Weights!.RemoveAll(w=>w.From==node);for(int i=0;i<weights.Length;i++)latest.Weights.Add(new(node,g.Next[node][i],weights[i]));CommitEditor(latest);api.OpenMenu(JunctionMenu(p,node),p);}));
+  }return menu;
  }
 }

@@ -67,3 +67,5 @@ Enable `zr_auto_bots 1` from the server console or use Admin > Zombie Escape too
 ## Visualizing route points
 
 Admin > Zombie Escape tools > Show bot route arrows toggles private cyan V-shaped arrows. The tip points toward the next saved route point; an orange X marks the final point. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zrroutearrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility resets on map changes. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
+
+See [Branching routes and junction percentages](docs/branching-routes.md) for the in-game route editor, merges, splits and 1% routing.

@@ -8,7 +8,7 @@ public partial class BotNavPlugin {
   if(!pursuing&&route.Finished)return;
   Vector target;
   if(pursuing&&route.HasEnemyPosition)target=new Vector(route.EnemyX,route.EnemyY,route.EnemyZ);
-  else if(!pursuing)target=route.Points[route.Stage];else return;
+  else if(!pursuing)target=route.Points[route.Cursor.TargetIndex];else return;
   float dx=target.X-o.X,dy=target.Y-o.Y;
   double distance=Math.Sqrt(dx*dx+dy*dy);
   // Leave native knife attacks and close-range combat movement alone.

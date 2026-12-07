@@ -3,14 +3,17 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Timers;
 using System.Text.Json;
+using Nvm.Routes;
 namespace BotNav;
 public partial class BotNavPlugin {
  private sealed class AutomaticRoute {
   public required CCSPlayerController Bot;
   public required Vector[] Points;
-  public int Stage;
+  public required GraphCursor Cursor;
+  public int Stage=>Cursor.Stage;
+  public bool Finished=>Cursor.Finished;
   public float LastVisible=-100,LastIssue,LastProgress;
-  public bool Pursuing,Finished;
+  public bool Pursuing;
   public float EnemyX,EnemyY,EnemyZ,LastDiagnostic,LastDamage=-100;
   public bool HasEnemyPosition;
  }
@@ -40,15 +43,12 @@ public partial class BotNavPlugin {
   });
   automaticRouteTimer=AddTimer(.25f,TickAutomaticRoutes,TimerFlags.REPEAT);
  }
- private Vector[]? ReadAutomaticPoints(){
+ private RouteGraph? ReadAutomaticPoints(){
   try{
    string file=Path.GetFullPath(Path.Combine(ModuleDirectory,"../../configs/plugins/ZRTools/routes",Server.MapName+".draft.json"));
    if(!File.Exists(file))return null;
-   using var doc=JsonDocument.Parse(File.ReadAllText(file));
-   if(doc.RootElement.GetProperty("map").GetString()!=Server.MapName)throw new Exception("Draft map mismatch");
-   var points=doc.RootElement.GetProperty("points").EnumerateArray().Select(p=>new Vector(p.GetProperty("x").GetSingle(),p.GetProperty("y").GetSingle(),p.GetProperty("z").GetSingle())).ToArray();
-   if(points.Length<2||points.Length>4096||points.Any(p=>!float.IsFinite(p.X)||!float.IsFinite(p.Y)||!float.IsFinite(p.Z)))throw new Exception("Invalid route points");
-   return points;
+   var graph=RouteGraph.Parse(File.ReadAllText(file),Server.MapName);
+   return graph.Points.Length<2?null:graph;
   }catch(Exception e){if(automaticRouteError!=e.Message){Console.WriteLine("[ZRNavigation] AUTO route unavailable: "+e.Message);automaticRouteError=e.Message;}return null;}
  }
  private void TickAutomaticRoutes(){
@@ -58,10 +58,10 @@ public partial class BotNavPlugin {
    if(bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.AbsOrigin==null)continue;
    live.Add(pawn.Handle);var o=pawn.AbsOrigin;float now=Server.CurrentTime;
    if(!automaticRoutes.TryGetValue(pawn.Handle,out var route)){
-    var points=ReadAutomaticPoints();if(points==null)continue;
-    int nearest=0;double best=double.MaxValue;
-    for(int n=0;n<points.Length;n++){var q=points[n];double d=Math.Pow(o.X-q.X,2)+Math.Pow(o.Y-q.Y,2)+4*Math.Pow(o.Z-q.Z,2);if(d<best){best=d;nearest=n;}}
-    route=new(){Bot=bot,Points=points,Stage=nearest,LastProgress=now,LastIssue=-100};automaticRoutes[pawn.Handle]=route;Release(bot.Slot);
+    var graph=ReadAutomaticPoints();if(graph==null)continue;
+    int nearest=graph.Nearest(o.X,o.Y,o.Z);
+    var points=graph.Points.Select(q=>new Vector(q.X,q.Y,q.Z)).ToArray();
+    route=new(){Bot=bot,Points=points,Cursor=new GraphCursor(graph,nearest),LastProgress=now,LastIssue=-100};automaticRoutes[pawn.Handle]=route;Release(bot.Slot);
     Console.WriteLine($"[ZRNavigation] AUTO BEGIN bot={bot.PlayerName}; point={nearest+1}; points={points.Length}; team={bot.TeamNum}; no_teleport=True");
    }
 
@@ -71,20 +71,16 @@ public partial class BotNavPlugin {
    bool pursuing=visible||now-route.LastVisible<=Config.PursuitGraceSeconds;
    if(pursuing)route.LastProgress=now;
    bool resume=route.Pursuing&&!pursuing;route.Pursuing=pursuing;
+   var arrival=route.Cursor.Observe(o.X,o.Y,o.Z,Config.WaypointRadius,Config.WaypointHeightTolerance,Config.WaypointRadius);
+   if(arrival is {} reached){
+    route.LastProgress=now;route.LastIssue=-100;
+    Console.WriteLine($"[ZRNavigation] AUTO {(reached.Backward?"REJOIN":"ARRIVED")} bot={bot.PlayerName}; point={reached.Point+1}; next={route.Stage+1}; completed={reached.Completed}");
+   }
    if(route.Finished){CorrectZombieGoal(route,pawn,now,pursuing);continue;}
-   int reached=-1;
-   for(int n=route.Stage;n<route.Points.Length;n++){
-    var q=route.Points[n];if(Math.Pow(o.X-q.X,2)+Math.Pow(o.Y-q.Y,2)<=Config.WaypointRadius*Config.WaypointRadius&&Math.Abs(o.Z-q.Z)<=Config.WaypointHeightTolerance)reached=n;
-   }
-   if(reached>=route.Stage){
-    Console.WriteLine($"[ZRNavigation] AUTO ARRIVED bot={bot.PlayerName}; point={reached+1}; skipped={reached-route.Stage}; pursuing={pursuing}");
-    route.Stage=reached+1;route.LastProgress=now;route.LastIssue=-100;
-    if(route.Stage>=route.Points.Length){route.Finished=true;Console.WriteLine($"[ZRNavigation] AUTO COMPLETE bot={bot.PlayerName}; keeping_bot=True");continue;}
-   }
    CorrectZombieGoal(route,pawn,now,pursuing);
    // One native goal per leg, plus a refresh after native pursuit or a stalled leg.
    if(!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
-    var goal=route.Points[route.Stage];InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);
+    var goal=route.Points[route.Cursor.TargetIndex];InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);
     route.LastIssue=now;route.LastProgress=now;
     Console.WriteLine($"[ZRNavigation] AUTO MOVE bot={bot.PlayerName}; point={route.Stage+1}; resume={resume}; position={o}; target={goal}");
    }

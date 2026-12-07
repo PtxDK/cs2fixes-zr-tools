@@ -1,0 +1,65 @@
+#nullable enable
+using System.Text.Json;
+namespace Nvm.Routes;
+public readonly record struct GraphPoint(float X,float Y,float Z);
+public sealed class RouteGraph {
+ public GraphPoint[] Points {get;}
+ public int[][] Next {get;}
+ public double[][] Percent {get;}
+ public RouteGraph(GraphPoint[] points,IEnumerable<int[]> routes,IEnumerable<(int From,int To,double Percent)>? weights=null){
+  if(points.Length>4096||points.Any(p=>!float.IsFinite(p.X)||!float.IsFinite(p.Y)||!float.IsFinite(p.Z)))throw new InvalidOperationException("Invalid route points.");
+  Points=points;var edges=points.Select(_=>new HashSet<int>()).ToArray();
+  foreach(var route in routes){if(route.Length>4096||route.Any(i=>i<0||i>=points.Length))throw new InvalidOperationException("Invalid route node reference.");for(int i=1;i<route.Length;i++){if(route[i]==route[i-1])throw new InvalidOperationException("A route cannot link a point to itself.");edges[route[i-1]].Add(route[i]);}}
+    Next=edges.Select(e=>e.OrderBy(i=>i).ToArray()).ToArray();
+  if(Next.Any(e=>e.Length>100))throw new InvalidOperationException("A junction supports at most 100 exits.");
+  Percent=Next.Select(e=>e.Select(_=>100.0/e.Length).ToArray()).ToArray();
+  if(weights!=null)foreach(var group in weights.GroupBy(w=>w.From)){
+   if(group.Key<0||group.Key>=points.Length)throw new InvalidOperationException("Invalid weighted junction.");
+   var values=group.ToArray();var exits=Next[group.Key];
+   if(values.Length!=exits.Length||values.Select(v=>v.To).Distinct().Count()!=values.Length||values.Any(v=>!exits.Contains(v.To)||!double.IsFinite(v.Percent)||v.Percent<1)||Math.Abs(values.Sum(v=>v.Percent)-100)>.001)throw new InvalidOperationException("Junction percentages must cover every exit and total 100.");
+   Percent[group.Key]=exits.Select(to=>values.Single(v=>v.To==to).Percent).ToArray();
+  }
+ }
+ public static RouteGraph Parse(string json,string map){
+  using var doc=JsonDocument.Parse(json);var root=doc.RootElement;
+  int version=root.GetProperty("version").GetInt32();if(version is not (1 or 2)||root.GetProperty("map").GetString()!=map)throw new InvalidOperationException("Unsupported route version or map mismatch.");
+  var points=root.GetProperty("points").EnumerateArray().Select(p=>new GraphPoint(p.GetProperty("x").GetSingle(),p.GetProperty("y").GetSingle(),p.GetProperty("z").GetSingle())).ToArray();
+  var routes=version==1?new[]{Enumerable.Range(0,points.Length).ToArray()}:root.GetProperty("routes").EnumerateArray().Select(p=>p.GetProperty("points").EnumerateArray().Select(i=>i.GetInt32()).ToArray()).ToArray();
+  if(routes.Length>1024)throw new InvalidOperationException("Too many routes.");
+  if(version==2){var ids=root.GetProperty("routes").EnumerateArray().Select(p=>p.GetProperty("id").GetString()).ToArray();if(ids.Any(string.IsNullOrWhiteSpace)||ids.Distinct().Count()!=ids.Length)throw new InvalidOperationException("Route IDs must be unique.");if(routes.SelectMany(p=>p).Distinct().Count()!=points.Length)throw new InvalidOperationException("Unreferenced route point.");}
+    var weights=root.TryGetProperty("weights",out var w)?w.EnumerateArray().Select(e=>(e.GetProperty("from").GetInt32(),e.GetProperty("to").GetInt32(),e.GetProperty("percent").GetDouble())).ToArray():null;
+  return new(points,routes,weights);
+ }
+ public int Nearest(float x,float y,float z){int nearest=-1;double best=double.MaxValue;for(int i=0;i<Points.Length;i++){var p=Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);if(d<best){nearest=i;best=d;}}return nearest;}
+}
+public readonly record struct GraphArrival(int Point,bool Backward,bool Completed);
+public sealed class GraphCursor {
+ private readonly RouteGraph graph;private readonly Func<double> random;
+ private readonly HashSet<int> contacts=new(),attempted=new();private readonly List<int> history=new();
+ public int Stage {get;private set;}
+ public int TargetIndex=>RecoveryAnchor>=0?RecoveryAnchor:Stage;
+ public int RecoveryAnchor {get;private set;}=-1;
+ public bool Finished {get;private set;}
+ public GraphCursor(RouteGraph graph,int start,Func<double>? random=null){if(start<0||start>=graph.Points.Length)throw new ArgumentException("Invalid route start.");this.graph=graph;Stage=start;this.random=random??(()=>Random.Shared.NextDouble());}
+ private bool Near(int i,float x,float y,float z,float radius,float height){var p=graph.Points[i];return Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)<=radius*radius&&Math.Abs(p.Z-z)<=height;}
+ public GraphArrival? Observe(float x,float y,float z,float radius,float height,float rejoin){
+  var entered=new List<int>();for(int i=0;i<graph.Points.Length;i++){if(contacts.Contains(i)){if(!Near(i,x,y,z,rejoin*1.5f,height*1.5f))contacts.Remove(i);}else if(Near(i,x,y,z,rejoin,height)){contacts.Add(i);entered.Add(i);}}
+  int reached=Near(TargetIndex,x,y,z,radius,height)&&!Finished?TargetIndex:-1;
+  if(reached<0){double best=double.MaxValue;foreach(int i in entered){var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2);if(d<best){reached=i;best=d;}}}
+  if(reached<0)return null;
+  bool rejoined=reached!=Stage||Finished;RecoveryAnchor=-1;attempted.Clear();history.Add(reached);if(history.Count>128)history.RemoveAt(0);
+  var exits=graph.Next[reached];Finished=exits.Length==0;Stage=Finished?reached:ChooseExit(reached);
+  return new(reached,rejoined,Finished);
+ }
+ private int ChooseExit(int point){double roll=Math.Clamp(random(),0,1)*100,sum=0;for(int i=0;i<graph.Next[point].Length;i++){sum+=graph.Percent[point][i];if(roll<sum)return graph.Next[point][i];}return graph.Next[point][^1];}
+ public static double[] Redistribute(double[] current,int selected,double percent){
+  if(current.Length<2||selected<0||selected>=current.Length||!double.IsFinite(percent)||percent<1||percent>101-current.Length)throw new ArgumentException("Leave at least 1% for each other exit.");
+  var result=new double[current.Length];result[selected]=percent;
+  double remainder=100-percent-(current.Length-1),total=current.Where((_,i)=>i!=selected).Sum(v=>Math.Max(0,v-1));
+  for(int i=0;i<result.Length;i++)if(i!=selected)result[i]=1+remainder*(total>0?Math.Max(0,current[i]-1)/total:1.0/(current.Length-1));return result;
+ } public bool TryBacktrack(float x,float y,float z,int lookback,float rejoin,float height,out int anchor){
+  anchor=-1;double best=double.MaxValue;foreach(int i in history.TakeLast(lookback).Distinct()){if(attempted.Contains(i)||Near(i,x,y,z,rejoin,height))continue;var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);if(d<best){anchor=i;best=d;}}
+  if(anchor<0){RecoveryAnchor=-1;return false;}attempted.Add(anchor);RecoveryAnchor=anchor;Finished=false;return true;
+ }
+ public void ResetAttempts()=>attempted.Clear();
+}
