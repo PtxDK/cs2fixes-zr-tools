@@ -1,0 +1,60 @@
+using Nvm.Routes;
+using System.Globalization;
+using System.Text.Json;
+using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Modules.Commands;
+using CounterStrikeSharp.API.Modules.Utils;
+namespace Nvm.ZRTools;
+public sealed partial class ZRTools {
+ private readonly TraceOptions placementCollision=new(){InteractsAs=Contents.Player,InteractsWith=Masks.All,InteractsExclude=Contents.Trigger};
+ private static string TraceEntity(TraceResult trace){var entity=trace.HitEntity();return entity.IsValid?entity.DesignerName:"world/none";}
+ private static Vector NativePoint(PlacementPoint p)=>new(p.X,p.Y,p.Z);
+ private PlacementResult SolvePlacement(PlacementPoint anchor,PlacementPoint eye,CCSPlayerPawn? pawn){
+  var mins=new Vector(-16,-16,0);var maxs=new Vector(16,16,72);
+  bool Clear(PlacementPoint p){var at=NativePoint(p);return !Trace.TraceHullShape(at,at,mins,maxs,pawn,placementCollision).IsAllSolid;}
+  PlacementSupport Sweep(PlacementPoint a,PlacementPoint b){var trace=Trace.TraceHullShape(NativePoint(a),NativePoint(b),mins,maxs,pawn,placementCollision);var end=trace.EndPos;var entity=trace.HitEntity();bool player=entity.IsValid&&entity.DesignerName=="player";return new(trace.DidHit()&&!player,trace.IsAllSolid,new(end.X,end.Y,end.Z),trace.Normal.Z);}
+  bool Visible(PlacementPoint p){var trace=Trace.TraceEndShape(NativePoint(eye),new Vector(p.X,p.Y,p.Z+36),pawn,placementCollision);return !trace.IsAllSolid&&(!trace.DidHit()||trace.Fraction>=.99f);}
+  return RoutePlacementSearch.Find(anchor,Clear,Sweep,Visible);
+ }
+ private Vector FitRoutePoint(CCSPlayerPawn pawn,Vector aim){
+  var origin=pawn.AbsOrigin!;var anchor=new PlacementPoint(aim.X,aim.Y,aim.Z-2);var eye=new PlacementPoint(origin.X,origin.Y,origin.Z+pawn.ViewOffset.Z);
+  var result=SolvePlacement(anchor,eye,pawn);
+  Console.WriteLine("[ZRPlacement] PICK "+JsonSerializer.Serialize(new{map=Server.MapName,anchor,result}));
+  if(!result.Success)throw new InvalidOperationException("No room for a standing bot close to that surface. Aim a little farther from walls or low ceilings.");
+  return NativePoint(result.Position);
+ }
+ private void PlacementProbeAt(CCSPlayerController? caller,CommandInfo info){
+  if(caller!=null&&!CanManage(caller))return;
+  if(info.ArgCount!=7){info.ReplyToCommand("Usage: css_zr_route_probe_at x y z eyeX eyeY eyeZ");return;}
+  float[] values=new float[6];for(int i=0;i<6;i++)if(!float.TryParse(info.GetArg(i+1),NumberStyles.Float,CultureInfo.InvariantCulture,out values[i])||!float.IsFinite(values[i])||Math.Abs(values[i])>1000000){info.ReplyToCommand("Invalid coordinates.");return;}
+  var pawn=caller?.PlayerPawn.Value??Utilities.GetPlayers().FirstOrDefault(p=>!p.IsBot&&!p.IsHLTV&&p.PawnIsAlive)?.PlayerPawn.Value;
+  var anchor=new PlacementPoint(values[0],values[1],values[2]);var eye=new PlacementPoint(values[3],values[4],values[5]);var at=new Vector(anchor.X,anchor.Y,anchor.Z+2);
+  bool oldSolid=Trace.TraceHullShape(at,at,new Vector(-16,-16,0),new Vector(16,16,72),pawn).IsAllSolid;
+  var result=SolvePlacement(anchor,eye,pawn);Console.WriteLine("[ZRPlacement] REPLAY "+JsonSerializer.Serialize(new{map=Server.MapName,anchor,oldSolid,result}));
+ }
+ private void PlacementProbe(CCSPlayerController? caller,CommandInfo info){
+  if(caller!=null&&!CanManage(caller))return;
+  var players=caller!=null?new[]{caller}:Utilities.GetPlayers().Where(p=>!p.IsBot&&!p.IsHLTV&&p.IsValid&&(info.ArgCount<2||p.PlayerName.Equals(info.GetArg(1),StringComparison.OrdinalIgnoreCase)||p.SteamID.ToString()==info.GetArg(1))).ToArray();
+  foreach(var player in players){
+   if(player.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.AbsOrigin==null)continue;
+   var origin=pawn.AbsOrigin;var eye=new Vector(origin.X,origin.Y,origin.Z+pawn.ViewOffset.Z);
+   Console.WriteLine($"[ZRPlacement] PLAYER name={player.PlayerName}; steam={player.SteamID}; map={Server.MapName}; feet={origin}; eye={eye}; angles={pawn.EyeAngles}");
+   var aimed=Trace.TraceShape(eye,pawn.EyeAngles,pawn);ProbeSurface("aim-default",aimed,pawn);
+   var filtered=Trace.TraceShape(eye,pawn.EyeAngles,pawn,placementCollision);ProbeSurface("aim-player",filtered,pawn);
+   var feet=Trace.TraceEndShape(new Vector(origin.X,origin.Y,origin.Z+16),new Vector(origin.X,origin.Y,origin.Z-64),pawn,placementCollision);ProbeSurface("under-feet",feet,pawn);
+  }
+  info.ReplyToCommand("[ZRTools] Placement probe logged; no route points changed.");
+ }
+ private void ProbeSurface(string label,TraceResult hit,CCSPlayerPawn pawn){
+  Console.WriteLine($"[ZRPlacement] SURFACE label={label}; hit={hit.DidHit()}; solid={hit.IsAllSolid}; end={hit.EndPos}; normal={hit.Normal}; fraction={hit.Fraction:F4}; entity={TraceEntity(hit)}");
+  if(!hit.DidHit()||hit.IsAllSolid)return;
+  var o=pawn.AbsOrigin!;var resolved=SolvePlacement(new(hit.EndPos.X,hit.EndPos.Y,hit.EndPos.Z),new(o.X,o.Y,o.Z+pawn.ViewOffset.Z),pawn);Console.WriteLine("[ZRPlacement] RESOLVED "+JsonSerializer.Serialize(new{label,result=resolved}));
+  var p=hit.EndPos;var mins=new Vector(-16,-16,0);var maxs=new Vector(16,16,72);
+  foreach(float lift in new[]{2f,4,8,12,16,24,32}){
+   var at=new Vector(p.X,p.Y,p.Z+lift);var old=Trace.TraceHullShape(at,at,mins,maxs,pawn);var filtered=Trace.TraceHullShape(at,at,mins,maxs,pawn,placementCollision);
+   Console.WriteLine($"[ZRPlacement] FIT label={label}; lift={lift}; old_solid={old.IsAllSolid}; player_solid={filtered.IsAllSolid}; entity={TraceEntity(filtered)}");
+   if(!filtered.IsAllSolid){var down=Trace.TraceHullShape(at,new Vector(p.X,p.Y,p.Z-16),mins,maxs,pawn,placementCollision);Console.WriteLine($"[ZRPlacement] DOWN label={label}; lift={lift}; hit={down.DidHit()}; solid={down.IsAllSolid}; end={down.EndPos}; normal={down.Normal}; fraction={down.Fraction:F4}");}
+  }
+ }
+}

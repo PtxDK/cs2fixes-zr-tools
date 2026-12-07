@@ -57,7 +57,8 @@ public partial class BotNavPlugin {
   foreach(var bot in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum is 2 or 3)){
    if(bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.AbsOrigin==null)continue;
    live.Add(pawn.Handle);var o=pawn.AbsOrigin;float now=Server.CurrentTime;
-   if(!automaticRoutes.TryGetValue(pawn.Handle,out var route)){
+   if(automaticRoutes.TryGetValue(pawn.Handle,out var route)&&(!route.Bot.IsValid||route.Bot.Handle!=bot.Handle)){automaticRoutes.Remove(pawn.Handle);route=null;}
+   if(route==null){
     var graph=ReadAutomaticPoints();if(graph==null)continue;
     int nearest=graph.Nearest(o.X,o.Y,o.Z);
     var points=graph.Points.Select(q=>new Vector(q.X,q.Y,q.Z)).ToArray();
@@ -65,6 +66,7 @@ public partial class BotNavPlugin {
     Console.WriteLine($"[ZRNavigation] AUTO BEGIN bot={bot.PlayerName}; point={nearest+1}; points={points.Length}; team={bot.TeamNum}; no_teleport=True");
    }
 
+   route.Bot=bot;
    var enemy=pawn.Bot.Enemy.Value;
    bool visible=bot.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
    if(visible){route.LastVisible=now;if(enemy!.AbsOrigin is {} eo){route.EnemyX=eo.X;route.EnemyY=eo.Y;route.EnemyZ=eo.Z;route.HasEnemyPosition=true;}}

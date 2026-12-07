@@ -12,7 +12,7 @@ Routes are directed in placement order. At each junction arrival, each bot indep
 
 Bots begin at the nearest point across all routes, with vertical separation weighted to avoid selecting another floor. Existing human pursuit, running, jump recovery, and map NAV loading remain active. Bots can rejoin a point after chasing an enemy. Route and percentage snapshots load when a bot starts/reset its route, including the next round; existing followers keep their current snapshot until then.
 
-**Show bot route arrows** displays every outgoing edge. Splits are yellow V arrows; ordinary edges are cyan and terminal points orange X markers. They are private to admins who enable the visualization. The menu identifies destinations by point number.
+**Show bot route arrows** displays every outgoing edge. Your selected editing route is GREEN and other routes are BLUE, including terminal X markers. Shared connections are green when they belong to your selection. Each admin sees colors for their own selection; selecting an editing route does not disable any bot routes. Colors update within one second of selection changes. They are private to admins who enable the visualization. The menu identifies destinations by point number.
 
 Live files remain `configs/plugins/ZRTools/routes/<map>.draft.json`. Legacy version-1 linear routes load unchanged and become version 2 on the first editor save. Version 2 has one global `points` array, a `routes` array of `{id, points: [indices], closed}` records, and optional `weights` records `{from, to, percent}`. Shared indices define merges/splits; indices in JSON are zero-based, while menus show one-based point numbers. Percentage groups must include all exits and total 100. Files are validated and saved atomically. Live editing does not automatically commit to Git, and Ansible preserves existing live route files.
 
@@ -25,3 +25,13 @@ Bind `css_zr_route_delete` or use chat `!zrroutedelete`. **Delete aimed point** 
 Console commands use underscores: `css_zr_route_point`, `css_zr_route_undo`, `css_zr_route_new`, `css_zr_route_branch`, `css_zr_route_arrows`, `css_zr_route_delete`. Chat stays compact: `!zrroutepoint`, `!zrrouteundo`, `!zrroutenew`, `!zrroutebranch`, `!zrroutearrows`, `!zrroutedelete`. Old compact console names remain aliases, so existing binds keep working. `undo` still removes the selected route's last point; it does not restore a point removed with delete.
 
 Empty routes are never saved. Removing the last point with undo/delete removes that route from the file and menu. One-point branch routes are valid; they already contain their shared starting point. Existing empty records are ignored by the editor and dropped on the next save.
+
+## Picking points on uneven surfaces
+
+The route editor fits a full 32-by-32-by-72 standing hull to the aimed terrain instead of testing only a box two units above a single ray hit. It searches upward by at most 32 units, sweeps down to supporting ground, adds a two-unit margin and verifies clearance. If needed, it searches nearby positions up to 16 units sideways. Candidates need walkable support and line of sight from the editor, so the search does not place through walls, accept unsupported air or relax standing height. Floor support cannot drop more than 16 units below the aimed surface.
+
+This also allows picking a small step's side face when the bounded hull sweep finds a clear, supported position nearby. Existing point snapping happens before fitting and is checked again after adjustment. Actual new points are saved at the fitted coordinates; existing points are not moved.
+
+`!zrrouteprobe` / `css_zr_route_probe` logs a read-only comparison of old clearance tests and the fitted result for your crosshair and the ground beneath your feet. It does not add points or teleport players. Server console `css_zr_route_probe_at x y z eyeX eyeY eyeZ` replays a recorded location without moving anyone. Recorded Moria coordinates are in `tests/fixtures/moria-placement.json`.
+
+Moria regression: all nine sampled positions failed the old static hull check and passed the new native-engine search. Eight preserved X/Y; the sample beside a breakable needed an eight-unit sideways adjustment. Unit tests cover the recorded support heights, low ceilings, genuine obstructions, lack of support, steep supports, occlusion and search limits.

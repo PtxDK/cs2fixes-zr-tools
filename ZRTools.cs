@@ -24,7 +24,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.8.2";
+ public override string ModuleVersion=>"0.8.4";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config){if(config.AutoBotsPopulationCap<2||config.AutoBotsPopulationCap>64)throw new InvalidOperationException("AutoBotsPopulationCap must be between 2 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
@@ -221,6 +221,6 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);
   initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
  }
- public override void Unload(bool hotReload){api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots();startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");api?.UnregisterMenu("zr_tools","zr_route_markers");}
+ public override void Unload(bool hotReload){api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");api?.UnregisterMenu("zr_tools","zr_route_markers");}
 }
 

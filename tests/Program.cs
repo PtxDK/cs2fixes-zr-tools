@@ -138,3 +138,46 @@ Check(!BotNav.ObstacleKnifePulse.Hold(.9f,1),"knife pulse does not press attack 
 Check(BotNav.ObstacleKnifePulse.Hold(1,1)&&BotNav.ObstacleKnifePulse.Hold(1.1f,1),"knife attack held briefly during forward recovery");
 Check(!BotNav.ObstacleKnifePulse.Hold(1.21f,1),"knife attack releases after pulse window");
 Check(!BotNav.ObstacleKnifePulse.CanStart(float.NaN,0,"weapon_knife")&&!BotNav.ObstacleKnifePulse.Hold(float.NaN,1),"invalid timing does not hold attack");
+
+Nvm.Routes.PlacementSupport PlacementFloor(Nvm.Routes.PlacementPoint start,Nvm.Routes.PlacementPoint end,float height,float normal=1)=>new(height<=start.Z&&height>=end.Z,false,new(start.X,start.Y,height),normal);
+Nvm.Routes.PlacementResult SampleFloor(float aimed,float supported)=>Nvm.Routes.RoutePlacementSearch.Find(new(0,0,aimed),p=>p.Z>supported,(a,b)=>PlacementFloor(a,b,supported),p=>true);
+Check(SampleFloor(0,0) is {Success:true,Position.Z:2},"flat ground keeps original two-unit placement margin");
+foreach(var (aimed,supported) in new[]{(371.80f,377.67f),(380.29f,387.62f),(604f,609.96f),(229.91f,239.09f),(324.29f,332.94f),(570.50f,584.50f),(598.28f,602.28f),(270.97f,282.44f)}){
+ var placed=SampleFloor(aimed,supported);Check(placed.Success&&Math.Abs(placed.Position.Z-supported-2)<.01f,$"recorded Moria support {aimed} -> {supported}");
+}
+var slopePlace=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>p.Z>.4f*p.X+.2f*p.Y+9.6f,(a,b)=>PlacementFloor(a,b,.4f*a.X+.2f*a.Y+9.6f,.87f),p=>true);
+Check(slopePlace.Success&&Math.Abs(slopePlace.Position.Z-11.6f)<.01f,"sloped floor uses highest ground under full standing hull");
+var lowCeiling=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>p.Z>0&&p.Z+72<=75,(a,b)=>PlacementFloor(a,b,0),p=>true);
+Check(lowCeiling.Success&&lowCeiling.Position.Z==2,"valid low ceiling does not require full maximum lift");
+var tooLow=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>p.Z>10&&p.Z+72<=80,(a,b)=>PlacementFloor(a,b,10),p=>true);
+Check(!tooLow.Success,"standing-height clearance is never relaxed under low ceilings");
+var blockedPlace=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>false,(a,b)=>PlacementFloor(a,b,0),p=>true);
+Check(!blockedPlace.Success&&blockedPlace.Probes<=119,"fully blocked placement terminates within fixed search bounds");
+var noSupport=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>true,(a,b)=>new(false,false,b,1),p=>true);
+Check(!noSupport.Success,"clear air without supporting ground is rejected");
+var embeddedSupport=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>true,(a,b)=>new(true,true,new(a.X,a.Y,0),1),p=>true);
+Check(!embeddedSupport.Success,"embedded downward sweep cannot be accepted");
+var steepSupport=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>true,(a,b)=>PlacementFloor(a,b,0,.4f),p=>true);
+Check(!steepSupport.Success,"nonwalkable support is rejected");
+var besideWall=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>p.X>=7.9f&&p.Z>0,(a,b)=>PlacementFloor(a,b,0),p=>true);
+Check(besideWall.Success&&besideWall.Position.X==8&&besideWall.Position.Y==0,"small sideways adjustment can clear a nearby obstruction");
+var throughWall=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>p.X>=7.9f&&p.Z>0,(a,b)=>PlacementFloor(a,b,0),p=>false);
+Check(!throughWall.Success,"sideways search cannot place through occluding walls");
+var tooFar=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>p.X>20&&p.Z>0,(a,b)=>PlacementFloor(a,b,0),p=>true);
+Check(!tooFar.Success,"placement never moves more than sixteen units sideways");
+Check(!SampleFloor(0,40).Success,"placement cannot jump onto a distant upper surface");
+var beyondDrop=Nvm.Routes.RoutePlacementSearch.Find(new(0,0,0),p=>true,(a,b)=>new(true,false,new(a.X,a.Y,-30),1),p=>true);
+Check(!beyondDrop.Success,"placement cannot drop to a distant lower floor");
+Check(!SampleFloor(float.NaN,0).Success,"invalid placement coordinates are rejected");
+
+var selectedA=Nvm.Routes.RouteMarkerSelection.Edges(new[]{0,1,2,4,5},gr.Next);
+var selectedB=Nvm.Routes.RouteMarkerSelection.Edges(new[]{1,3,4},gr.Next);
+Check(selectedA.Contains(new(1,2))&&!selectedA.Contains(new(1,3)),"selected route highlights only its junction direction");
+Check(selectedB.Contains(new(1,3))&&!selectedB.Contains(new(1,2)),"another admin can highlight a different route independently");
+Check(selectedA.Contains(new(5,-1))&&!selectedB.Contains(new(4,-1)),"terminal marker belongs only to a selected terminal node");
+var sharedSelected=Nvm.Routes.RouteMarkerSelection.Edges(new[]{2,4,5},gr.Next);
+Check(sharedSelected.Contains(new(2,4))&&selectedA.Contains(new(2,4)),"shared selected segments are active for both editors");
+Check(Nvm.Routes.RouteMarkerSelection.Edges(Array.Empty<int>(),gr.Next).Count==0,"pending route has no falsely highlighted directions");
+Check(!Nvm.Routes.RouteMarkerSelection.Visible(false,false,false)&&!Nvm.Routes.RouteMarkerSelection.Visible(false,true,true),"route marker overlays remain hidden from nonviewers");
+Check(Nvm.Routes.RouteMarkerSelection.Visible(true,true,true)&&!Nvm.Routes.RouteMarkerSelection.Visible(true,true,false),"selected segments transmit green overlay only");
+Check(Nvm.Routes.RouteMarkerSelection.Visible(true,false,false)&&!Nvm.Routes.RouteMarkerSelection.Visible(true,false,true),"unselected segments transmit blue overlay only");

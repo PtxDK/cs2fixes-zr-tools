@@ -33,8 +33,8 @@ public sealed partial class ZRTools {
  }
  private Vector AimFloor(CCSPlayerController p){
   if(p.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.AbsOrigin==null)throw new InvalidOperationException("You must be alive.");
-  var hit=Trace.TraceShape(new Vector(pawn.AbsOrigin.X,pawn.AbsOrigin.Y,pawn.AbsOrigin.Z+pawn.ViewOffset.Z),pawn.EyeAngles,pawn);
-  if(!hit.DidHit()||hit.IsAllSolid||hit.Normal.Z<.5f)throw new InvalidOperationException("Aim at a floor surface near the point.");
+  var hit=Trace.TraceShape(new Vector(pawn.AbsOrigin.X,pawn.AbsOrigin.Y,pawn.AbsOrigin.Z+pawn.ViewOffset.Z),pawn.EyeAngles,pawn,placementCollision);
+  if(!hit.DidHit()||hit.IsAllSolid||TraceEntity(hit)=="player")throw new InvalidOperationException("Aim at a solid map surface near the point.");
   return new(hit.EndPos.X,hit.EndPos.Y,hit.EndPos.Z+2);
  }
  private static int NearPoint(SavedRouteDraft d,Vector at,float radius){
@@ -56,12 +56,13 @@ public sealed partial class ZRTools {
   if(route==null)throw new InvalidOperationException("Select or start a route in the route editor.");
   if(route.Closed)throw new InvalidOperationException("This route is finished. Start a new route or undo its last point.");
   var at=AimFloor(p);int existing=NearPoint(d,at,32);
+  if(existing<0){at=FitRoutePoint(p.PlayerPawn.Value!,at);existing=NearPoint(d,at,32);}
   if(route.Points.Count>0&&existing==route.Points[^1])throw new InvalidOperationException("That is already this route's last point.");
   int previous=route.Points.Count>0?route.Points[^1]:-1;
   if(existing>=0){route.Points.Add(existing);int index=d.Routes!.IndexOf(route);d.Routes[index]=route with{Closed=true};}
   else{
    if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");
-   var pawn=p.PlayerPawn.Value!;var hull=Trace.TraceHullShape(at,at,new Vector(-16,-16,0),new Vector(16,16,72),pawn);if(hull.IsAllSolid)throw new InvalidOperationException("Not enough room for a bot at that point.");
+   var pawn=p.PlayerPawn.Value!;
    existing=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,pawn.EyeAngles.Y,p.SteamID,DateTime.UtcNow));route.Points.Add(existing);
   }
   if(previous>=0)d.Weights!.RemoveAll(w=>w.From==previous);
@@ -87,6 +88,9 @@ public sealed partial class ZRTools {
   CommitEditor(updated);p.PrintToChat(ChatText.Prefix+$"Deleted point #{node+1}. Connected paths preserved; {updated.Points.Count} points remain.");
  });
  private void RegisterRoutePointCommands(){
+  AddCommand("css_zr_route_probe_at","Read-only placement replay at coordinates",PlacementProbeAt);
+  AddCommand("css_zr_route_probe","Read-only placement trace diagnostics",PlacementProbe);
+  AddCommand("css_zrrouteprobe","Read-only placement trace diagnostics",PlacementProbe);
   RegisterListener<Listeners.OnMapStart>(_=>{editingRoutes.Clear();pendingRoutes.Clear();});
   RegisterListener<Listeners.OnClientDisconnectPost>(slot=>{var p=Utilities.GetPlayerFromSlot(slot);if(p!=null){editingRoutes.Remove(p.SteamID);pendingRoutes.Remove(p.SteamID);}});
   AddCommand("css_zr_route_delete","Delete the aimed point and reconnect its paths",(p,c)=>{if(p!=null)DeleteRoutePoint(p);});

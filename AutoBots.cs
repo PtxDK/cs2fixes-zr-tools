@@ -57,5 +57,5 @@ public sealed partial class ZRTools {
    lastAutoHumans=humans;lastAutoTarget=target;
   }
  }
- private void StopAutoBots(){autoBotTimer?.Kill();if(autoBotsEnabled&&ConVar<int>.Find("bot_quota") is {} quota)quota.Value=0;autoBotsEnabled=false;autoBotsRegistered=false;}
+ private void StopAutoBots(bool hotReload=false){autoBotTimer?.Kill();if(!hotReload&&autoBotsEnabled&&ConVar<int>.Find("bot_quota") is {} quota)quota.Value=0;autoBotsEnabled=false;autoBotsRegistered=false;}
 }
