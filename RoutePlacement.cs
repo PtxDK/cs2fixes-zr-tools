@@ -32,6 +32,11 @@ public sealed partial class ZRTools {
   var anchor=new PlacementPoint(values[0],values[1],values[2]);var eye=new PlacementPoint(values[3],values[4],values[5]);var at=new Vector(anchor.X,anchor.Y,anchor.Z+2);
   bool oldSolid=Trace.TraceHullShape(at,at,new Vector(-16,-16,0),new Vector(16,16,72),pawn).IsAllSolid;
   var result=SolvePlacement(anchor,eye,pawn);Console.WriteLine("[ZRPlacement] REPLAY "+JsonSerializer.Serialize(new{map=Server.MapName,anchor,oldSolid,result}));
+  if(!result.Success)foreach(float lift in new[]{2f,8,16,24,32,40,48,64,96,128}){
+   var position=new Vector(anchor.X,anchor.Y,anchor.Z+lift);var mins=new Vector(-16,-16,0);var maxs=new Vector(16,16,72);var fit=Trace.TraceHullShape(position,position,mins,maxs,pawn,placementCollision);
+   Console.WriteLine($"[ZRPlacement] REPLAY-FIT lift={lift}; solid={fit.IsAllSolid}; entity={TraceEntity(fit)}");
+   if(!fit.IsAllSolid){var down=Trace.TraceHullShape(position,new Vector(anchor.X,anchor.Y,anchor.Z-16),mins,maxs,pawn,placementCollision);Console.WriteLine($"[ZRPlacement] REPLAY-DOWN lift={lift}; solid={down.IsAllSolid}; hit={down.DidHit()}; position={down.EndPos}; normal={down.Normal}");}
+  }
  }
  private void PlacementProbe(CCSPlayerController? caller,CommandInfo info){
   if(caller!=null&&!CanManage(caller))return;
