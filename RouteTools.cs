@@ -92,19 +92,20 @@ public sealed partial class ZRTools {
    foreach(var route in d.Routes){string id=route.Id;api.AddMenuOption(menu,$"Select {id}: {route.Points.Count} points"+(route.Closed?" (merged)":""),a=>{if(!CanManage(a))return;editingRoutes[a.SteamID]=id;api.OpenMenu(RouteEditorMenu(a),a);});}
   }catch(Exception e){api.AddMenuOption(menu,e.Message,_=>{},true);}return menu;
  }
+ private SavedRouteDraft CheckedEditor(string snapshot){var current=ReadEditor();if(JsonSerializer.Serialize(current,RouteJson)!=snapshot)throw new InvalidOperationException("Routes changed; reopen the route editor.");return current;}
  private object JunctionMenu(CCSPlayerController admin,int node){
-  var menu=api!.CreateMenuWithBack($"Junction #{node+1} percentages","zr_tools",admin);var d=ReadEditor();var graph=RouteGraph.Parse(JsonSerializer.Serialize(d,RouteJson),d.Map);
+  var menu=api!.CreateMenuWithBack($"Junction #{node+1} percentages","zr_tools",admin);var d=ReadEditor();string snapshot=JsonSerializer.Serialize(d,RouteJson);var graph=RouteGraph.Parse(JsonSerializer.Serialize(d,RouteJson),d.Map);
   if(node<0||node>=graph.Points.Length||graph.Next[node].Length<2){api.AddMenuOption(menu,"This point has fewer than two exits",_=>{},true);return menu;}
-  for(int i=0;i<graph.Next[node].Length;i++){int target=graph.Next[node][i];double value=graph.Percent[node][i];api.AddMenuOption(menu,$"To point #{target+1}: {value:0.##}%",p=>{if(CanManage(p))api.OpenMenu(WeightMenu(p,node,target),p);});}
-  api.AddMenuOption(menu,"Reset to equal percentages",p=>EditSafe(p,()=>{var current=ReadEditor();current.Weights!.RemoveAll(w=>w.From==node);CommitEditor(current);api.OpenMenu(JunctionMenu(p,node),p);}));return menu;
+  for(int i=0;i<graph.Next[node].Length;i++){int target=graph.Next[node][i];double value=graph.Percent[node][i];api.AddMenuOption(menu,$"To point #{target+1}: {value:0.##}%",p=>EditSafe(p,()=>{CheckedEditor(snapshot);api.OpenMenu(WeightMenu(p,node,target),p);}));}
+  api.AddMenuOption(menu,"Reset to equal percentages",p=>EditSafe(p,()=>{var current=CheckedEditor(snapshot);current.Weights!.RemoveAll(w=>w.From==node);CommitEditor(current);api.OpenMenu(JunctionMenu(p,node),p);}));return menu;
  }
  private object WeightMenu(CCSPlayerController admin,int node,int target){
-  var d=ReadEditor();var graph=RouteGraph.Parse(JsonSerializer.Serialize(d,RouteJson),d.Map);int selected=node>=0&&node<graph.Next.Length?Array.IndexOf(graph.Next[node],target):-1;
+  var d=ReadEditor();string snapshot=JsonSerializer.Serialize(d,RouteJson);var graph=RouteGraph.Parse(snapshot,d.Map);int selected=node>=0&&node<graph.Next.Length?Array.IndexOf(graph.Next[node],target):-1;
   var menu=api!.CreateMenuWithBack($"Junction #{node+1} -> #{target+1}","zr_tools",admin);
   if(selected<0||graph.Next[node].Length<2){api.AddMenuOption(menu,"This junction changed; reopen the editor",_=>{},true);return menu;}
   double current=graph.Percent[node][selected];api.AddMenuOption(menu,$"Current: {current:0.##}%",_=>{},true);
   foreach(double percentage in new[]{Math.Round(current)-5,Math.Round(current)-1,Math.Round(current)+1,Math.Round(current)+5,1d,5,10,25,50,75,90,95,99}.Distinct().Where(v=>v>=1&&v<=101-graph.Next[node].Length)){
-   double value=percentage;api.AddMenuOption(menu,$"Set {value:0}%",p=>EditSafe(p,()=>{var latest=ReadEditor();var g=RouteGraph.Parse(JsonSerializer.Serialize(latest,RouteJson),latest.Map);if(node>=g.Next.Length)throw new InvalidOperationException("Junction changed; reopen editor.");int index=Array.IndexOf(g.Next[node],target);var weights=GraphCursor.Redistribute(g.Percent[node],index,value);latest.Weights!.RemoveAll(w=>w.From==node);for(int i=0;i<weights.Length;i++)latest.Weights.Add(new(node,g.Next[node][i],weights[i]));CommitEditor(latest);api.OpenMenu(JunctionMenu(p,node),p);}));
+   double value=percentage;api.AddMenuOption(menu,$"Set {value:0}%",p=>EditSafe(p,()=>{var latest=CheckedEditor(snapshot);var g=RouteGraph.Parse(JsonSerializer.Serialize(latest,RouteJson),latest.Map);if(node>=g.Next.Length)throw new InvalidOperationException("Junction changed; reopen editor.");int index=Array.IndexOf(g.Next[node],target);var weights=GraphCursor.Redistribute(g.Percent[node],index,value);latest.Weights!.RemoveAll(w=>w.From==node);for(int i=0;i<weights.Length;i++)latest.Weights.Add(new(node,g.Next[node][i],weights[i]));CommitEditor(latest);api.OpenMenu(JunctionMenu(p,node),p);}));
   }return menu;
  }
 }
