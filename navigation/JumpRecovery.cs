@@ -7,16 +7,16 @@ using CounterStrikeSharp.API.Modules.Admin;
 namespace BotNav;
 public partial class BotNavPlugin {
  private sealed class RecoveryMemory {
-  public float X,Y,Since,LastAttempt=-100,RestUntil;
+  public float X,Y,Since,LastAttempt=-100,LastKnife=-100,RestUntil;
   public int Attempts,Cycle;
  }
  private sealed class JumpSequence {
   public required CCSPlayerController Controller;
-  public float Started,JumpAt,JumpUntil,DuckUntil,MoveUntil,X,Y,StartZ;
-  public bool Crouch,Auto,JumpReleased,DuckReleased,Air;
+  public float Started,JumpAt,JumpUntil,DuckUntil,MoveUntil,X,Y,StartZ,KnifeAt;
+  public bool Crouch,Auto,JumpReleased,DuckReleased,Air,Knife,KnifeStarted,KnifeReleased;
   public int Side;
  }
- private const ulong JumpMask=2,DuckMask=4,MoveMask=8|16|512|1024;
+ private const ulong AttackMask=1,JumpMask=2,DuckMask=4,MoveMask=8|16|512|1024;
  private readonly Dictionary<nint,RecoveryMemory> recoveryMemory=new();
  private readonly Dictionary<nint,JumpSequence> jumpSequences=new();
  private readonly TraceOptions jumpCollision=new(){InteractsAs=Contents.Player,InteractsWith=Masks.All,InteractsExclude=Contents.Trigger};
@@ -31,12 +31,13 @@ public partial class BotNavPlugin {
    c.ReplyToCommand(StartJumpPulse(bots[0],false)?"Jump input sent.":"Zombie must be alive and grounded.");
   });
  }
- private bool StartJumpPulse(CCSPlayerController controller,bool crouch,float dirX=0,float dirY=0,bool backoff=false) {
+ private static string? ActiveKnifeWeaponName(CCSPlayerPawn pawn)=>pawn.WeaponServices?.ActiveWeapon.Value is {IsValid:true} weapon?weapon.DesignerName:null;
+ private bool StartJumpPulse(CCSPlayerController controller,bool crouch,float dirX=0,float dirY=0,bool backoff=false,bool knife=false) {
   if(!controller.IsValid||!controller.IsBot||controller.TeamNum is not (2 or 3)||controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||(pawn.Flags&1)==0||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||jumpSequences.ContainsKey(pawn.Handle))return false;
   float now=Server.CurrentTime;bool automatic=dirX!=0||dirY!=0;
   int side=recoveryMemory.TryGetValue(pawn.Handle,out var memory)&&memory.Cycle%2!=0?-1:1;
   float preparation=automatic?(Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds+Config.PreJumpSeconds):(crouch?.3f:0);
-  jumpSequences[pawn.Handle]=new(){Controller=controller,Started=now,JumpAt=now+preparation,JumpUntil=now+preparation+Config.JumpPressSeconds,DuckUntil=now+preparation+Config.DuckAfterJumpSeconds,MoveUntil=now+preparation+Config.ForwardAfterJumpSeconds,X=dirX,Y=dirY,StartZ=pawn.AbsOrigin!.Z,Crouch=crouch,Auto=automatic,Side=side};
+  jumpSequences[pawn.Handle]=new(){Controller=controller,Started=now,JumpAt=now+preparation,JumpUntil=now+preparation+Config.JumpPressSeconds,DuckUntil=now+preparation+Config.DuckAfterJumpSeconds,MoveUntil=now+preparation+Config.ForwardAfterJumpSeconds,X=dirX,Y=dirY,StartZ=pawn.AbsOrigin!.Z,Crouch=crouch,Auto=automatic,Side=side,Knife=knife,KnifeAt=now+(automatic?Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds:0)};
   ApplyJumpPulse();return true;
  }
  private void ApplyJumpPulse() {
@@ -55,6 +56,12 @@ public partial class BotNavPlugin {
     ulong pressed=0;if(forward>.1f)pressed|=8;else if(forward<-.1f)pressed|=16;if(left>.1f)pressed|=512;else if(left<-.1f)pressed|=1024;
     pawn.Bot.ButtonFlags=(pawn.Bot.ButtonFlags&~MoveMask)|pressed;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~MoveMask)|pressed;move.QueuedButtonChangeMask|=MoveMask;
    }
+   if(sequence.Knife&&!sequence.KnifeReleased&&now>=sequence.KnifeAt){
+    if(ObstacleKnifePulse.Hold(now,sequence.KnifeAt)&&ObstacleKnifePulse.IsKnife(ActiveKnifeWeaponName(pawn))){
+     pawn.Bot.ButtonFlags|=AttackMask;move.QueuedButtonDownMask|=AttackMask;move.QueuedButtonChangeMask|=AttackMask;
+     if(!sequence.KnifeStarted){sequence.KnifeStarted=true;Console.WriteLine($"[ZRJumpRecovery] KNIFE bot={controller.PlayerName}; obstacle recovery swing");}
+    }else{pawn.Bot.ButtonFlags&=~AttackMask;move.QueuedButtonDownMask&=~AttackMask;move.QueuedButtonChangeMask|=AttackMask;sequence.KnifeReleased=true;}
+   }
    if(now>=sequence.JumpAt&&!sequence.JumpReleased){
     if(now<sequence.JumpUntil){pawn.Bot.ButtonFlags|=JumpMask;move.QueuedButtonDownMask|=JumpMask;move.QueuedButtonChangeMask|=JumpMask;}
     else{pawn.Bot.ButtonFlags&=~JumpMask;move.QueuedButtonDownMask&=~JumpMask;move.QueuedButtonChangeMask|=JumpMask;sequence.JumpReleased=true;}
@@ -67,7 +74,7 @@ public partial class BotNavPlugin {
  }
  private static void ClearJumpSequence(CCSPlayerPawn pawn,JumpSequence sequence) {
   if(pawn.Bot==null||pawn.MovementServices==null)return;
-  ulong mask=JumpMask|(sequence.Crouch?DuckMask:0)|(sequence.Auto?MoveMask:0);
+  ulong mask=JumpMask|(sequence.Crouch?DuckMask:0)|(sequence.Auto?MoveMask:0)|(sequence.Knife&&!sequence.KnifeReleased?AttackMask:0);
   pawn.Bot.ButtonFlags&=~mask;pawn.MovementServices.QueuedButtonDownMask&=~mask;pawn.MovementServices.QueuedButtonChangeMask|=mask;
   if(sequence.Crouch)pawn.Bot.IsCrouching=false;
  }
@@ -107,7 +114,9 @@ public partial class BotNavPlugin {
   var hit=low.HitEntity();if(hit.IsValid&&hit.DesignerName=="player")return;
   var head=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+1),new Vector(o.X,o.Y,o.Z+52),mins,new Vector(16,16,72),pawn,jumpCollision);
   bool crouch=head.DidHit()||memory.Attempts%2!=0;
-  if(StartJumpPulse(controller,crouch,(float)(dx/length),(float)(dy/length),true)){
+  bool knife=ObstacleKnifePulse.CanStart(now,memory.LastKnife,ActiveKnifeWeaponName(pawn))&&(pawn.Bot.ButtonFlags&AttackMask)==0&&(pawn.MovementServices==null||(pawn.MovementServices.QueuedButtonDownMask&AttackMask)==0);
+  if(StartJumpPulse(controller,crouch,(float)(dx/length),(float)(dy/length),true,knife)){
+   if(knife)memory.LastKnife=now;
    memory.Attempts++;memory.Cycle++;memory.LastAttempt=now;
    Console.WriteLine($"[ZRJumpRecovery] SEQUENCE bot={controller.PlayerName}; attempt={memory.Attempts}; cycle={memory.Cycle}; crouch={crouch}; order=side-side-forward-jump; direction={(float)(dx/length):F2},{(float)(dy/length):F2}; position={o}");
   }

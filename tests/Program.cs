@@ -127,3 +127,14 @@ try{
  Check(refused&&File.ReadAllText(file)==beforeInvalid&&!File.Exists(file+".tmp"),"invalid save preserves existing route file");
  Nvm.Routes.RouteDraftStorage.Save(file,emptyDraft,"test");Check(System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["routes"]!.AsArray().Count==0,"saving last-point removal removes empty routes on disk");
 }finally{Directory.Delete(storageDirectory,true);}
+
+Check(BotNav.ObstacleKnifePulse.CanStart(0,-100,"weapon_knife"),"confirmed obstacle may schedule first knife swing");
+Check(!BotNav.ObstacleKnifePulse.CanStart(5.99f,0,"weapon_knife"),"obstacle knife swing waits six seconds");
+Check(BotNav.ObstacleKnifePulse.CanStart(6,0,"weapon_knife_t"),"obstacle knife swing allowed after cooldown");
+Check(!BotNav.ObstacleKnifePulse.CanStart(10,0,"weapon_ak47"),"obstacle recovery never triggers gunfire");
+Check(!BotNav.ObstacleKnifePulse.CanStart(10,0,null),"missing active weapon cannot trigger attack");
+Check(BotNav.ObstacleKnifePulse.IsKnife("weapon_bayonet")&&BotNav.ObstacleKnifePulse.IsKnife("weapon_knife_karambit"),"knife variants supported");
+Check(!BotNav.ObstacleKnifePulse.Hold(.9f,1),"knife pulse does not press attack before scheduled time");
+Check(BotNav.ObstacleKnifePulse.Hold(1,1)&&BotNav.ObstacleKnifePulse.Hold(1.1f,1),"knife attack held briefly during forward recovery");
+Check(!BotNav.ObstacleKnifePulse.Hold(1.21f,1),"knife attack releases after pulse window");
+Check(!BotNav.ObstacleKnifePulse.CanStart(float.NaN,0,"weapon_knife")&&!BotNav.ObstacleKnifePulse.Hold(float.NaN,1),"invalid timing does not hold attack");

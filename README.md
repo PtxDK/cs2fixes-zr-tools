@@ -78,3 +78,7 @@ Admin > Zombie Escape tools > Show bot route arrows toggles private V-shaped arr
 See [Branching routes and junction percentages](docs/branching-routes.md) for the in-game route editor, merges, splits and 1% routing.
 
 New separate routes stay pending until their first valid point. Empty routes are removed when their final point is undone/deleted and are never saved.
+
+## Obstacle knife swings
+
+During confirmed obstacle recovery, bots occasionally swing their active knife while returning to forward movement before jumping. A six-second cooldown and a short 0.2-second attack pulse are built in; there are no configuration options. A player blocking the path does not trigger this behavior. It only presses attack when a knife is active, never switches to a gun, and releases its injected attack on completion, cancellation or weapon change. Normal movement/jump recovery continues. Diagnostic logs use `[ZRJumpRecovery] KNIFE`. This can help with breakable obstacles; it does not guarantee that any given map object is breakable or within knife reach.

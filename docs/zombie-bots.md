@@ -67,3 +67,7 @@ Connected authenticated humans count, including spectators/dead players; bots an
 ## Visualizing route points
 
 Admin > Zombie Escape tools > Show bot route arrows toggles private V-shaped arrows for every outgoing connection. Ordinary arrows are cyan, junction arrows yellow, and terminal points orange X markers. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility resets on map changes. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
+
+## Obstacle knife swings
+
+During confirmed obstacle recovery, bots occasionally swing their active knife while returning to forward movement before jumping. A six-second cooldown and a short 0.2-second attack pulse are built in; there are no configuration options. A player blocking the path does not trigger this behavior. It only presses attack when a knife is active, never switches to a gun, and releases its injected attack on completion, cancellation or weapon change. Normal movement/jump recovery continues. Diagnostic logs use `[ZRJumpRecovery] KNIFE`. This can help with breakable obstacles; it does not guarantee that any given map object is breakable or within knife reach.
