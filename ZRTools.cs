@@ -24,7 +24,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.8.0";
+ public override string ModuleVersion=>"0.8.1";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config){if(config.AutoBotsPopulationCap<2||config.AutoBotsPopulationCap>64)throw new InvalidOperationException("AutoBotsPopulationCap must be between 2 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}

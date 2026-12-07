@@ -30,6 +30,7 @@ public sealed partial class ZRTools {
  private void InvalidateRouteTools(){routeCacheMap=routeCacheStamp="";routeMarkersDirty=true;}
  private void RouteToolsChanged(){InvalidateRouteTools();RefreshAutoBotsDefault();UpdateRouteMarkers();}
  private void RegisterRouteMarkers(){
+  AddCommand("css_zr_route_arrows","Toggle private route direction markers",(p,c)=>{if(p!=null&&CanManage(p)){ToggleRouteMarkers(p);}});
   AddCommand("css_zrroutearrows","Toggle private route direction markers",(p,c)=>{if(p!=null&&CanManage(p)){ToggleRouteMarkers(p);}});
   RegisterListener<Listeners.CheckTransmit>(list=>{
    foreach(var (info,player) in list){

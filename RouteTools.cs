@@ -73,18 +73,36 @@ public sealed partial class ZRTools {
   var compact=d with{Points=used.Select(i=>d.Points[i]).ToList(),Routes=d.Routes.Select(r=>r with{Points=r.Points.Select(i=>remap[i]).ToList()}).ToList(),Weights=d.Weights.Where(w=>remap.ContainsKey(w.From)&&remap.ContainsKey(w.To)).Select(w=>new SavedWeight(remap[w.From],remap[w.To],w.Percent)).ToList()};
   CommitEditor(compact);p.PrintToChat(ChatText.Prefix+"Removed this route's last point. Shared points are preserved.");
  });
+ private void DeleteRoutePoint(CCSPlayerController p)=>EditSafe(p,()=>{
+  var d=ReadEditor();int node=NearPoint(d,AimFloor(p),32);
+  if(node<0)throw new InvalidOperationException("Aim within 32 units of a saved route point.");
+  var graph=RouteGraph.Parse(JsonSerializer.Serialize(d,RouteJson),d.Map);
+  var plan=RouteDeletion.Plan(graph,d.Routes!.Select(r=>r.Points.ToArray()).ToArray(),node);
+  var remap=plan.KeptPoints.Select((old,index)=>(old,index)).ToDictionary(i=>i.old,i=>i.index);
+  var routes=d.Routes.Select((route,index)=>route with{Points=plan.Routes[index].ToList()}).Where(route=>route.Points.Count>0).ToList();
+  foreach(var connection in plan.Connections)routes.Add(new("join-"+Guid.NewGuid().ToString("N")[..8],connection.ToList(),true));
+  var updated=d with{Points=plan.KeptPoints.Select(i=>d.Points[i]).ToList(),Routes=routes,Weights=d.Weights!.Where(w=>w.From!=node&&w.To!=node&&!plan.ChangedSources.Contains(w.From)).Select(w=>new SavedWeight(remap[w.From],remap[w.To],w.Percent)).ToList()};
+  CommitEditor(updated);p.PrintToChat(ChatText.Prefix+$"Deleted point #{node+1}. Connected paths preserved; {updated.Points.Count} points remain.");
+ });
  private void RegisterRoutePointCommands(){
   RegisterListener<Listeners.OnMapStart>(_=>editingRoutes.Clear());
   RegisterListener<Listeners.OnClientDisconnectPost>(slot=>{var p=Utilities.GetPlayerFromSlot(slot);if(p!=null)editingRoutes.Remove(p.SteamID);});
+  AddCommand("css_zr_route_delete","Delete the aimed point and reconnect its paths",(p,c)=>{if(p!=null)DeleteRoutePoint(p);});
+  AddCommand("css_zrroutedelete","Delete the aimed point and reconnect its paths",(p,c)=>{if(p!=null)DeleteRoutePoint(p);});
+  AddCommand("css_zr_route_point","Append a point or merge into an existing point",(p,c)=>{if(p!=null)AddRoutePoint(p);});
   AddCommand("css_zrroutepoint","Append a point or merge into an existing point",(p,c)=>{if(p!=null)AddRoutePoint(p);});
+  AddCommand("css_zr_route_undo","Undo the selected route's last point",(p,c)=>{if(p!=null)UndoRoutePoint(p);});
   AddCommand("css_zrrouteundo","Undo the selected route's last point",(p,c)=>{if(p!=null)UndoRoutePoint(p);});
+  AddCommand("css_zr_route_new","Start a separate route",(p,c)=>{if(p!=null)StartRoute(p,false);});
   AddCommand("css_zrroutenew","Start a separate route",(p,c)=>{if(p!=null)StartRoute(p,false);});
+  AddCommand("css_zr_route_branch","Start a branch at the aimed point",(p,c)=>{if(p!=null)StartRoute(p,true);});
   AddCommand("css_zrroutebranch","Start a branch at the aimed point",(p,c)=>{if(p!=null)StartRoute(p,true);});
  }
  private object RouteEditorMenu(CCSPlayerController p){
   var menu=api!.CreateMenuWithBack("Bot route editor","zr_tools",p);
   try{var d=ReadEditor();var active=ActiveRoute(p,d);api.AddMenuOption(menu,$"Editing: {active?.Id??"none"}; {d.Routes!.Count} routes / {d.Points.Count} points",_=>{},true);
    api.AddMenuOption(menu,"Add point / merge at crosshair",a=>{AddRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
+   api.AddMenuOption(menu,"Delete aimed point",a=>{DeleteRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start branch from aimed point",a=>{StartRoute(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start separate route",a=>{StartRoute(a,false);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Undo selected route's last point",a=>{UndoRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
