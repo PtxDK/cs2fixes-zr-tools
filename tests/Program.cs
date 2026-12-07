@@ -181,3 +181,10 @@ Check(Nvm.Routes.RouteMarkerSelection.Edges(Array.Empty<int>(),gr.Next).Count==0
 Check(!Nvm.Routes.RouteMarkerSelection.Visible(false,false,false)&&!Nvm.Routes.RouteMarkerSelection.Visible(false,true,true),"route marker overlays remain hidden from nonviewers");
 Check(Nvm.Routes.RouteMarkerSelection.Visible(true,true,true)&&!Nvm.Routes.RouteMarkerSelection.Visible(true,true,false),"selected segments transmit green overlay only");
 Check(Nvm.Routes.RouteMarkerSelection.Visible(true,false,false)&&!Nvm.Routes.RouteMarkerSelection.Visible(true,false,true),"unselected segments transmit blue overlay only");
+
+Check(Nvm.Routes.RouteCameraSelection.Choose(true,true,false,false)==Nvm.Routes.RouteCameraMode.Live,"controlled alive pawn supplies normal route camera");
+Check(Nvm.Routes.RouteCameraSelection.Choose(false,false,true,true)==Nvm.Routes.RouteCameraMode.FreeFly,"controlled roaming observer supplies spectator camera");
+Check(Nvm.Routes.RouteCameraSelection.Choose(true,true,true,true)==Nvm.Routes.RouteCameraMode.FreeFly,"observer camera takes precedence over stale alive pawn");
+Check(Nvm.Routes.RouteCameraSelection.Choose(true,true,true,false)==Nvm.Routes.RouteCameraMode.Unavailable,"follow camera cannot fall back to stale player viewpoint");
+Check(Nvm.Routes.RouteCameraSelection.Choose(true,false,false,false)==Nvm.Routes.RouteCameraMode.Unavailable,"dead pawn cannot supply a live placement camera");
+Check(Nvm.Routes.RouteCameraSelection.Choose(false,false,false,true)==Nvm.Routes.RouteCameraMode.Unavailable,"uncontrolled observer pawn cannot supply camera");

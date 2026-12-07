@@ -31,12 +31,13 @@ public sealed partial class ZRTools {
   if(editingRoutes.TryGetValue(p.SteamID,out string? id))return d.Routes!.FirstOrDefault(r=>r.Id==id);
   if(d.Routes!.Count==1){editingRoutes[p.SteamID]=d.Routes[0].Id;return d.Routes[0];}return null;
  }
- private Vector AimFloor(CCSPlayerController p){
-  if(p.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.AbsOrigin==null)throw new InvalidOperationException("You must be alive.");
-  var hit=Trace.TraceShape(new Vector(pawn.AbsOrigin.X,pawn.AbsOrigin.Y,pawn.AbsOrigin.Z+pawn.ViewOffset.Z),pawn.EyeAngles,pawn,placementCollision);
+ private Vector AimFloor(CCSPlayerController p)=>AimFloor(GetRouteAimView(p));
+ private Vector AimFloor(RouteAimView view){
+  var hit=Trace.TraceShape(view.Eye,view.Angles,view.Pawn,placementCollision);
   if(!hit.DidHit()||hit.IsAllSolid||TraceEntity(hit)=="player")throw new InvalidOperationException("Aim at a solid map surface near the point.");
   return new(hit.EndPos.X,hit.EndPos.Y,hit.EndPos.Z+2);
  }
+
  private static int NearPoint(SavedRouteDraft d,Vector at,float radius){
   int result=-1;double best=radius*radius;
   for(int i=0;i<d.Points.Count;i++){var p=d.Points[i];double distance=Math.Pow(p.X-at.X,2)+Math.Pow(p.Y-at.Y,2)+Math.Pow(p.Z-at.Z,2);if(distance<best){best=distance;result=i;}}return result;
@@ -55,15 +56,14 @@ public sealed partial class ZRTools {
   if(route==null&&(pendingRoutes.Contains(p.SteamID)||d.Routes!.Count==0)){if(d.Routes!.Count>=1024)throw new InvalidOperationException("Maximum route count reached.");string id=d.Routes.Count==0?"main":"route-"+Guid.NewGuid().ToString("N")[..8];route=new(id,new());d.Routes.Add(route);}
   if(route==null)throw new InvalidOperationException("Select or start a route in the route editor.");
   if(route.Closed)throw new InvalidOperationException("This route is finished. Start a new route or undo its last point.");
-  var at=AimFloor(p);int existing=NearPoint(d,at,32);
-  if(existing<0){at=FitRoutePoint(p.PlayerPawn.Value!,at);existing=NearPoint(d,at,32);}
+  var view=GetRouteAimView(p);var at=AimFloor(view);int existing=NearPoint(d,at,32);
+  if(existing<0){at=FitRoutePoint(view,at);existing=NearPoint(d,at,32);}
   if(route.Points.Count>0&&existing==route.Points[^1])throw new InvalidOperationException("That is already this route's last point.");
   int previous=route.Points.Count>0?route.Points[^1]:-1;
   if(existing>=0){route.Points.Add(existing);int index=d.Routes!.IndexOf(route);d.Routes[index]=route with{Closed=true};}
   else{
    if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");
-   var pawn=p.PlayerPawn.Value!;
-   existing=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,pawn.EyeAngles.Y,p.SteamID,DateTime.UtcNow));route.Points.Add(existing);
+   existing=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow));route.Points.Add(existing);
   }
   if(previous>=0)d.Weights!.RemoveAll(w=>w.From==previous);
   CommitEditor(d);pendingRoutes.Remove(p.SteamID);editingRoutes[p.SteamID]=route.Id;p.PrintToChat(ChatText.Prefix+$"Saved point #{existing+1} on {route.Id}."+(d.Routes!.First(r=>r.Id==route.Id).Closed?" Merged into existing point; route finished.":""));

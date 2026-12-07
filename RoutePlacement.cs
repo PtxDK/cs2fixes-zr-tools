@@ -8,18 +8,34 @@ using CounterStrikeSharp.API.Modules.Utils;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
  private readonly TraceOptions placementCollision=new(){InteractsAs=Contents.Player,InteractsWith=Masks.All,InteractsExclude=Contents.Trigger};
+ private sealed record RouteAimView(CBasePlayerPawn Pawn,Vector Eye,QAngle Angles);
+ private RouteAimView GetRouteAimView(CCSPlayerController player){
+  var current=player.Pawn.Value;var live=player.PlayerPawn.Value;var observer=player.ObserverPawn.Value;
+  bool controlsLive=current is {IsValid:true}&&live is {IsValid:true}&&current.Handle==live.Handle;
+  bool controlsObserver=current is {IsValid:true}&&observer is {IsValid:true}&&current.Handle==observer.Handle;
+  bool roaming=observer is {IsValid:true}&&observer.ObserverServices?.ObserverMode==(byte)ObserverMode_t.OBS_MODE_ROAMING;
+  var mode=RouteCameraSelection.Choose(controlsLive,live is {IsValid:true,LifeState:0},controlsObserver,roaming);
+  CBasePlayerPawn pawn;QAngle angles;
+  if(mode==RouteCameraMode.FreeFly){pawn=observer!;angles=observer!.V_angle;}
+  else if(mode==RouteCameraMode.Live){pawn=live!;angles=live!.EyeAngles;}
+  else throw new InvalidOperationException("Use free-fly spectator mode or spawn alive to edit route points.");
+  var origin=pawn.AbsOrigin;if(origin==null)throw new InvalidOperationException("Your camera is not ready yet.");
+  var eye=new Vector(origin.X,origin.Y,origin.Z+pawn.ViewOffset.Z);
+  if(!float.IsFinite(eye.X)||!float.IsFinite(eye.Y)||!float.IsFinite(eye.Z)||!float.IsFinite(angles.X)||!float.IsFinite(angles.Y)||!float.IsFinite(angles.Z))throw new InvalidOperationException("Your camera is not ready yet.");
+  return new(pawn,eye,new QAngle(angles.X,angles.Y,angles.Z));
+ }
  private static string TraceEntity(TraceResult trace){var entity=trace.HitEntity();return entity.IsValid?entity.DesignerName:"world/none";}
  private static Vector NativePoint(PlacementPoint p)=>new(p.X,p.Y,p.Z);
- private PlacementResult SolvePlacement(PlacementPoint anchor,PlacementPoint eye,CCSPlayerPawn? pawn){
+ private PlacementResult SolvePlacement(PlacementPoint anchor,PlacementPoint eye,CBasePlayerPawn? pawn){
   var mins=new Vector(-16,-16,0);var maxs=new Vector(16,16,72);
   bool Clear(PlacementPoint p){var at=NativePoint(p);return !Trace.TraceHullShape(at,at,mins,maxs,pawn,placementCollision).IsAllSolid;}
   PlacementSupport Sweep(PlacementPoint a,PlacementPoint b){var trace=Trace.TraceHullShape(NativePoint(a),NativePoint(b),mins,maxs,pawn,placementCollision);var end=trace.EndPos;var entity=trace.HitEntity();bool player=entity.IsValid&&entity.DesignerName=="player";return new(trace.DidHit()&&!player,trace.IsAllSolid,new(end.X,end.Y,end.Z),trace.Normal.Z);}
   bool Visible(PlacementPoint p){var trace=Trace.TraceEndShape(NativePoint(eye),new Vector(p.X,p.Y,p.Z+36),pawn,placementCollision);return !trace.IsAllSolid&&(!trace.DidHit()||trace.Fraction>=.99f);}
   return RoutePlacementSearch.Find(anchor,Clear,Sweep,Visible);
  }
- private Vector FitRoutePoint(CCSPlayerPawn pawn,Vector aim){
-  var origin=pawn.AbsOrigin!;var anchor=new PlacementPoint(aim.X,aim.Y,aim.Z-2);var eye=new PlacementPoint(origin.X,origin.Y,origin.Z+pawn.ViewOffset.Z);
-  var result=SolvePlacement(anchor,eye,pawn);
+ private Vector FitRoutePoint(RouteAimView view,Vector aim){
+  var anchor=new PlacementPoint(aim.X,aim.Y,aim.Z-2);var eye=new PlacementPoint(view.Eye.X,view.Eye.Y,view.Eye.Z);
+  var result=SolvePlacement(anchor,eye,view.Pawn);
   Console.WriteLine("[ZRPlacement] PICK "+JsonSerializer.Serialize(new{map=Server.MapName,anchor,result}));
   if(!result.Success)throw new InvalidOperationException("No room for a standing bot close to that surface. Aim a little farther from walls or low ceilings.");
   return NativePoint(result.Position);
@@ -42,16 +58,16 @@ public sealed partial class ZRTools {
   if(caller!=null&&!CanManage(caller))return;
   var players=caller!=null?new[]{caller}:Utilities.GetPlayers().Where(p=>!p.IsBot&&!p.IsHLTV&&p.IsValid&&(info.ArgCount<2||p.PlayerName.Equals(info.GetArg(1),StringComparison.OrdinalIgnoreCase)||p.SteamID.ToString()==info.GetArg(1))).ToArray();
   foreach(var player in players){
-   if(player.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.AbsOrigin==null)continue;
-   var origin=pawn.AbsOrigin;var eye=new Vector(origin.X,origin.Y,origin.Z+pawn.ViewOffset.Z);
-   Console.WriteLine($"[ZRPlacement] PLAYER name={player.PlayerName}; steam={player.SteamID}; map={Server.MapName}; feet={origin}; eye={eye}; angles={pawn.EyeAngles}");
-   var aimed=Trace.TraceShape(eye,pawn.EyeAngles,pawn);ProbeSurface("aim-default",aimed,pawn);
-   var filtered=Trace.TraceShape(eye,pawn.EyeAngles,pawn,placementCollision);ProbeSurface("aim-player",filtered,pawn);
+   RouteAimView view;try{view=GetRouteAimView(player);}catch(Exception e){info.ReplyToCommand(e.Message);continue;}
+   var pawn=view.Pawn;var origin=pawn.AbsOrigin!;var eye=view.Eye;
+   Console.WriteLine($"[ZRPlacement] PLAYER name={player.PlayerName}; steam={player.SteamID}; map={Server.MapName}; camera={pawn.DesignerName}; feet={origin}; eye={eye}; angles={view.Angles}");
+   var aimed=Trace.TraceShape(eye,view.Angles,pawn);ProbeSurface("aim-default",aimed,pawn);
+   var filtered=Trace.TraceShape(eye,view.Angles,pawn,placementCollision);ProbeSurface("aim-player",filtered,pawn);
    var feet=Trace.TraceEndShape(new Vector(origin.X,origin.Y,origin.Z+16),new Vector(origin.X,origin.Y,origin.Z-64),pawn,placementCollision);ProbeSurface("under-feet",feet,pawn);
   }
   info.ReplyToCommand("[ZRTools] Placement probe logged; no route points changed.");
  }
- private void ProbeSurface(string label,TraceResult hit,CCSPlayerPawn pawn){
+ private void ProbeSurface(string label,TraceResult hit,CBasePlayerPawn pawn){
   Console.WriteLine($"[ZRPlacement] SURFACE label={label}; hit={hit.DidHit()}; solid={hit.IsAllSolid}; end={hit.EndPos}; normal={hit.Normal}; fraction={hit.Fraction:F4}; entity={TraceEntity(hit)}");
   if(!hit.DidHit()||hit.IsAllSolid)return;
   var o=pawn.AbsOrigin!;var resolved=SolvePlacement(new(hit.EndPos.X,hit.EndPos.Y,hit.EndPos.Z),new(o.X,o.Y,o.Z+pawn.ViewOffset.Z),pawn);Console.WriteLine("[ZRPlacement] RESOLVED "+JsonSerializer.Serialize(new{label,result=resolved}));

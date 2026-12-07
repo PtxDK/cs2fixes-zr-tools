@@ -1,0 +1,200 @@
+[
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1595.53,
+      "Y": -1551.56,
+      "Z": 371.8,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1595.53,
+        "Y": -1551.56,
+        "Z": 379.67224,
+        "Finite": true
+      },
+      "Probes": 4,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "first-aim"
+  },
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1590.2,
+      "Y": -1575.9,
+      "Z": 380.29,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1590.2,
+        "Y": -1575.9,
+        "Z": 389.61676,
+        "Finite": true
+      },
+      "Probes": 4,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "second-aim"
+  },
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1608.8,
+      "Y": -1897.13,
+      "Z": 604,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1608.8,
+        "Y": -1897.13,
+        "Z": 611.9634,
+        "Finite": true
+      },
+      "Probes": 4,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "third-aim"
+  },
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1691.54,
+      "Y": -1979.43,
+      "Z": 611.19,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1691.54,
+        "Y": -1979.43,
+        "Z": 617.56573,
+        "Finite": true
+      },
+      "Probes": 4,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "beside-breakable"
+  },
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1644.02,
+      "Y": -1232.32,
+      "Z": 229.91,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1644.02,
+        "Y": -1232.32,
+        "Z": 241.09311,
+        "Finite": true
+      },
+      "Probes": 5,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "fifth-aim"
+  },
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1586.86,
+      "Y": -1461.17,
+      "Z": 324.29,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1586.86,
+        "Y": -1461.17,
+        "Z": 334.93588,
+        "Finite": true
+      },
+      "Probes": 5,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "first-feet"
+  },
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1590.97,
+      "Y": -1850.06,
+      "Z": 570.5,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1590.97,
+        "Y": -1850.06,
+        "Z": 586.50165,
+        "Finite": true
+      },
+      "Probes": 6,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "third-feet"
+  },
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1672.18,
+      "Y": -1917.82,
+      "Z": 598.28,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1672.18,
+        "Y": -1917.82,
+        "Z": 604.28,
+        "Finite": true
+      },
+      "Probes": 3,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "fourth-feet"
+  },
+  {
+    "map": "ze_lotr_mines_of_moria_p",
+    "anchor": {
+      "X": 1587.77,
+      "Y": -1303.78,
+      "Z": 270.97,
+      "Finite": true
+    },
+    "oldSolid": true,
+    "result": {
+      "Success": true,
+      "Position": {
+        "X": 1587.77,
+        "Y": -1303.78,
+        "Z": 284.4456,
+        "Finite": true
+      },
+      "Probes": 5,
+      "Reason": "Standing hull supported and clear."
+    },
+    "id": "fifth-feet"
+  }
+]
