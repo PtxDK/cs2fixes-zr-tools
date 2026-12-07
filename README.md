@@ -19,6 +19,8 @@ Requires Linux x64, CounterStrikeSharp with .NET 10, CS2-SimpleAdmin API, and CS
 | `!zrtools_status` | `css_zrtools_status` | Core hooks, permissions, immunity status |
 | `!zrroutepoint` | `css_zr_route_point` | Append a floor point at your crosshair |
 | `!zrrouteundo` | `css_zr_route_undo` | Remove the selected route's last point |
+| `!zrrouteinsert` | `css_zr_route_insert` | Insert points after the aimed point on the selected route |
+| `!zrrouteinsertstop` | `css_zr_route_insert_stop` | Finish insertion and return to normal append mode |
 | `!zrroutedelete` | `css_zr_route_delete` | Delete the aimed point and reconnect its paths |
 | `!zrroutenew` | `css_zr_route_new` | Start a separate route |
 | `!zrroutebranch` | `css_zr_route_branch` | Start a branch from the aimed existing point |
@@ -73,7 +75,7 @@ Enable `zr_auto_bots 1` from the server console or use Admin > Zombie Escape too
 
 ## Visualizing route points
 
-Admin > Zombie Escape tools > Show bot route arrows toggles private V-shaped arrows for every outgoing connection. The selected editing route is green, other routes blue, and terminal points use X markers. Colors follow each admin's own selection. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility resets on map changes. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
+Admin > Zombie Escape tools > Bot route editor > Show bot route arrows toggles private V-shaped arrows for every outgoing connection. The selected editing route is green, other routes blue, and terminal points use X markers. Colors follow each admin's own selection. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility persists across maps and reconnects until plugin/server restart. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
 
 See [Branching routes and junction percentages](docs/branching-routes.md) for the in-game route editor, merges, splits and 1% routing.
 

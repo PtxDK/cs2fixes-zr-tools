@@ -39,3 +39,17 @@ Moria regression: all nine sampled positions failed the old static hull check an
 ## Free-fly spectator editing
 
 Route point placement, branch selection and point deletion work from a free-fly (roaming) spectator camera as well as a controlled living pawn. Spectator placement uses the controlled observer pawn's position, view offset and view angles, then the same standing-hull fit. Following another player in first-person/chase mode is rejected with a request to switch to free-fly. This avoids placing from a stale or mismatched camera. Existing binds and permissions are unchanged; no additional configuration is needed.
+
+## Insert points into the middle of a route
+
+Select the route, aim near an existing point, then choose **Bot route editor > Insert points after aimed point** (`css_zr_route_insert`, chat `!zrrouteinsert`). The point must have a next point on that route. Repeated occurrences in loops offer a choice of successor/occurrence.
+
+Your normal add-point bind now inserts between the starting point and its original successor: `A -> B` becomes `A -> N1 -> N2 -> B`. Each point saves immediately and the entire original suffix remains connected. Insertion also works inside finished/merged routes without reopening their endpoint. Green arrows update to show the edited path.
+
+Choose **Finish inserting (return to append)**, run `css_zr_route_insert_stop` / `!zrrouteinsertstop`, or aim at the original successor and add to finish without duplicating it. Starting/selecting another route or changing maps also ends insertion. While insertion is active, the undo bind restores the most recent insertion, including point/weight state; after finishing, undo returns to its normal last-point behavior. Concurrent route-file changes cancel insertion/undo safely and ask you to select the gap again.
+
+Only the selected route sequence changes. If another route shares the original edge, it keeps that edge. An exclusive outgoing edge transfers its percentage to its replacement. Newly created outgoing choices reset only their affected junctions to equal shares; unrelated percentages remain intact.
+
+## Arrow visibility for the current server session
+
+**Show/Hide bot route arrows** is inside **Bot route editor**. Each admin's choice is held in memory by SteamID, survives map changes and reconnects, and resets when the plugin/server restarts. No preference file is written. Editing-route selection still resets per map; multiple routes initially appear blue until you select one.

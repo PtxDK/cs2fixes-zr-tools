@@ -15,7 +15,7 @@ public sealed partial class ZRTools {
  private sealed record RouteMarkerBeam(CBeam Beam,RouteMarkerEdge Edge,bool Active);
  private readonly List<RouteMarkerBeam> routeBeams=new();
  private CounterStrikeSharp.API.Modules.Timers.Timer? routeMarkerTimer;
- private bool routeMarkersDirty=true;
+ private bool routeMarkersDirty=true,routeMarkersMapChanging;
  private SavedRoutePoint[] CurrentRoutePoints(){
   string map=Server.MapName;if(string.IsNullOrWhiteSpace(map))return Array.Empty<SavedRoutePoint>();
   try{
@@ -38,24 +38,19 @@ public sealed partial class ZRTools {
     foreach(var marker in routeBeams)if(marker.Beam.IsValid&&!RouteMarkerSelection.Visible(enabled,active?.Contains(marker.Edge)??false,marker.Active))info.TransmitEntities.Remove(marker.Beam);
    }
   });
-  RegisterListener<Listeners.OnMapStart>(_=>{ClearRouteMarkers();routeViewers.Clear();routeViewerEdges=new();routeViewSignature="";InvalidateRouteTools();});
-  RegisterListener<Listeners.OnMapEnd>(()=>{ClearRouteMarkers();routeViewers.Clear();routeViewerEdges=new();routeViewSignature="";});
+  RegisterListener<Listeners.OnMapStart>(_=>{routeMarkersMapChanging=false;ClearRouteMarkers();routeViewerEdges=new();routeViewSignature="";InvalidateRouteTools();});
+  RegisterListener<Listeners.OnMapEnd>(()=>{routeMarkersMapChanging=true;ClearRouteMarkers();routeViewerEdges=new();routeViewSignature="";});
   RegisterEventHandler<EventRoundStart>((e,i)=>{routeMarkersDirty=true;Server.NextWorldUpdate(UpdateRouteMarkers);return HookResult.Continue;});
   routeMarkerTimer=AddTimer(1,UpdateRouteMarkers,TimerFlags.REPEAT);
- }
- private object RouteMarkersMenu(CCSPlayerController admin){
-  var menu=api!.CreateMenuWithBack("Bot route arrows","zr_tools",admin);
-  api.AddMenuOption(menu,routeViewers.Contains(admin.SteamID)?"Hide route arrows":"Show route arrows",p=>{if(!CanManage(p))return;ToggleRouteMarkers(p);api.OpenMenu(RouteMarkersMenu(p),p);});
-  api.AddMenuOption(menu,"Selected editing route: GREEN; other routes: BLUE",_=>{},true);
-  api.AddMenuOption(menu,$"Saved points: {CurrentRoutePoints().Length}; X marks a terminal point",_=>{},true);return menu;
  }
  private void ToggleRouteMarkers(CCSPlayerController admin){
   if(!routeViewers.Remove(admin.SteamID))routeViewers.Add(admin.SteamID);routeMarkersDirty=true;UpdateRouteMarkers();
   admin.PrintToChat(ChatText.Prefix+(routeViewers.Contains(admin.SteamID)?"Route arrows ON: selected route GREEN, other routes BLUE.":"Route arrows OFF."));
  }
  private void UpdateRouteMarkers(){
+  if(routeMarkersMapChanging)return;
   var points=CurrentRoutePoints();var viewers=Utilities.GetPlayers().Where(p=>p.IsValid&&routeViewers.Contains(p.SteamID)&&CanManage(p)).ToArray();
-  routeViewers.IntersectWith(viewers.Select(p=>p.SteamID));var selections=new Dictionary<int,HashSet<RouteMarkerEdge>>();var signature=new List<string>();
+  var selections=new Dictionary<int,HashSet<RouteMarkerEdge>>();var signature=new List<string>();
   foreach(var viewer in viewers.OrderBy(p=>p.Slot)){
    string? selected=null;
    if(!pendingRoutes.Contains(viewer.SteamID)){if(editingRoutes.TryGetValue(viewer.SteamID,out var id))selected=id;else if(routeCacheRoutes.Length==1)selected=routeCacheRoutes[0].Id;}
@@ -72,7 +67,7 @@ public sealed partial class ZRTools {
  private void DrawRouteMarker(RouteMarkerEdge edge,bool active,SavedRoutePoint[] points){
   var p=points[edge.From];var next=edge.To>=0?points[edge.To]:null;
   foreach(var line in RouteArrow.Lines(p.X,p.Y,p.Z,next?.X,next?.Y,p.Yaw)){
-   var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null)continue;beam.Render=active?Color.Lime:Color.DeepSkyBlue;beam.Width=2;beam.EndWidth=2;
+   var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null){routeMarkersDirty=true;continue;}beam.Render=active?Color.Lime:Color.DeepSkyBlue;beam.Width=2;beam.EndWidth=2;
    beam.Teleport(new Vector(line.X1,line.Y1,line.Z),new QAngle(0,0,0),null);beam.EndPos.X=line.X2;beam.EndPos.Y=line.Y2;beam.EndPos.Z=line.Z;beam.DispatchSpawn();routeBeams.Add(new(beam,edge,active));
   }
  }
