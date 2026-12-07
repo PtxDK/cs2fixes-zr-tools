@@ -20,10 +20,10 @@ public sealed partial class ZRTools {
   var candidates=RouteInsertion.Candidates(d.Routes!.Select(r=>r.Points.ToArray()).ToArray(),point,preferred);
   if(candidates.Length==0)throw new InvalidOperationException("That point has no next point on any route. Choose an earlier point or append normally.");
   string snapshot=EditorSnapshot(d);
-  if(candidates.Length==1){var match=candidates[0];BeginInsertion(p,d.Routes[match.Route].Id,match.After,snapshot);return;}
+  if(candidates.Length==1){var match=candidates[0];BeginInsertion(p,d.Routes![match.Route].Id,match.After,snapshot);return;}
   if(api==null)throw new InvalidOperationException("Several route segments match. Use the route editor menu to choose one.");
   var menu=api.CreateMenuWithBack($"Point #{point+1}: choose route segment","zr_tools",p);
-  foreach(var match in candidates){string id=d.Routes[match.Route].Id;int after=match.After;api.AddMenuOption(menu,$"{id}: occurrence {after+1} -> point #{match.Next+1}",a=>EditSafe(a,()=>BeginInsertion(a,id,after,snapshot)));}
+  foreach(var match in candidates){string id=d.Routes![match.Route].Id;int after=match.After;api.AddMenuOption(menu,$"{id}: occurrence {after+1} -> point #{match.Next+1}",a=>EditSafe(a,()=>BeginInsertion(a,id,after,snapshot)));}
   api.OpenMenu(menu,p);
  });
  private void BeginInsertion(CCSPlayerController p,string id,int after,string snapshot){
