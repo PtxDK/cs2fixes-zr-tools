@@ -79,7 +79,7 @@ public sealed partial class ZRTools {
   var graph=RouteGraph.Parse(JsonSerializer.Serialize(d,RouteJson),d.Map);
   var plan=RouteDeletion.Plan(graph,d.Routes!.Select(r=>r.Points.ToArray()).ToArray(),node);
   var remap=plan.KeptPoints.Select((old,index)=>(old,index)).ToDictionary(i=>i.old,i=>i.index);
-  var routes=d.Routes.Select((route,index)=>route with{Points=plan.Routes[index].ToList()}).Where(route=>route.Points.Count>0).ToList();
+  var routes=d.Routes!.Select((route,index)=>route with{Points=plan.Routes[index].ToList()}).Where(route=>route.Points.Count>0||d.Routes!.First(old=>old.Id==route.Id).Points.Count==0).ToList();
   foreach(var connection in plan.Connections)routes.Add(new("join-"+Guid.NewGuid().ToString("N")[..8],connection.ToList(),true));
   var updated=d with{Points=plan.KeptPoints.Select(i=>d.Points[i]).ToList(),Routes=routes,Weights=d.Weights!.Where(w=>w.From!=node&&w.To!=node&&!plan.ChangedSources.Contains(w.From)).Select(w=>new SavedWeight(remap[w.From],remap[w.To],w.Percent)).ToList()};
   CommitEditor(updated);p.PrintToChat(ChatText.Prefix+$"Deleted point #{node+1}. Connected paths preserved; {updated.Points.Count} points remain.");
