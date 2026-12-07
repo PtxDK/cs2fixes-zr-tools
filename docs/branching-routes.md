@@ -42,7 +42,7 @@ Route point placement, branch selection and point deletion work from a free-fly 
 
 ## Insert points into the middle of a route
 
-Select the route, aim near an existing point, then choose **Bot route editor > Insert points after aimed point** (`css_zr_route_insert`, chat `!zrrouteinsert`). The point must have a next point on that route. Repeated occurrences in loops offer a choice of successor/occurrence.
+Aim near an existing point, then choose **Bot route editor > Insert points after aimed point** (`css_zr_route_insert`, chat `!zrrouteinsert`). The route is inferred automatically from the point, which must have a successor. A matching active route is preferred; otherwise shared points and repeated occurrences offer a choice of matching route segment. No separate route-selection step is required.
 
 Your normal add-point bind now inserts between the starting point and its original successor: `A -> B` becomes `A -> N1 -> N2 -> B`. Each point saves immediately and the entire original suffix remains connected. Insertion also works inside finished/merged routes without reopening their endpoint. Green arrows update to show the edited path.
 

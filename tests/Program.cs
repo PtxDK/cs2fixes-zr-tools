@@ -221,3 +221,12 @@ Check(retainedEdgePlan.OldEdgeRemains&&retainedEdgePlan.NewEdgeExisted,"plan rec
 Check(Nvm.Routes.RouteInsertion.Weights(originalInsertWeights,retainedEdgePlan,3,true).SequenceEqual(originalInsertWeights),"unchanged outgoing choices retain custom weights");
 var expandedNodeWeights=Nvm.Routes.RouteInsertion.Weights(originalInsertWeights.Concat(new[]{(From:3,To:4,Percent:100d)}),duplicateEdgePlan,3,false);
 Check(!expandedNodeWeights.Any(w=>w.From==3),"new continuation resets inserted existing node's changed exits");
+
+var inferredUnique=Nvm.Routes.RouteInsertion.Candidates(insertionRoutes,3);
+Check(inferredUnique.Length==1&&inferredUnique[0].Route==1&&inferredUnique[0].After==1&&inferredUnique[0].Next==4,"aimed unique point infers route without prior selection");
+Check(Nvm.Routes.RouteInsertion.Candidates(insertionRoutes,1).Length==2,"shared junction offers matching route segments");
+Check(Nvm.Routes.RouteInsertion.Candidates(insertionRoutes,1,0).Single().Route==0,"matching active route resolves shared point preference");
+Check(Nvm.Routes.RouteInsertion.Candidates(insertionRoutes,0,1).Single().Route==0,"aiming at another route overrides nonmatching selection");
+Check(Nvm.Routes.RouteInsertion.Candidates(insertionRoutes,5).Length==0,"terminal point cannot infer nonexistent successor");
+Check(Nvm.Routes.RouteInsertion.Candidates(new[]{new[]{0,1,2,1,3}},1).Length==2,"repeated occurrences offer explicit insertion segments");
+Check(Nvm.Routes.RouteInsertion.Candidates(new[]{new[]{0,1},new[]{1,2}},1,0).Single().Route==1,"merged endpoint infers continuing route when selected route ends there");

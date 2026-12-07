@@ -19,7 +19,7 @@ Requires Linux x64, CounterStrikeSharp with .NET 10, CS2-SimpleAdmin API, and CS
 | `!zrtools_status` | `css_zrtools_status` | Core hooks, permissions, immunity status |
 | `!zrroutepoint` | `css_zr_route_point` | Append a floor point at your crosshair |
 | `!zrrouteundo` | `css_zr_route_undo` | Remove the selected route's last point |
-| `!zrrouteinsert` | `css_zr_route_insert` | Insert points after the aimed point on the selected route |
+| `!zrrouteinsert` | `css_zr_route_insert` | Infer a route from the aimed point and insert after it |
 | `!zrrouteinsertstop` | `css_zr_route_insert_stop` | Finish insertion and return to normal append mode |
 | `!zrroutedelete` | `css_zr_route_delete` | Delete the aimed point and reconnect its paths |
 | `!zrroutenew` | `css_zr_route_new` | Start a separate route |
