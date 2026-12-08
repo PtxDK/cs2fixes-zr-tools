@@ -27,3 +27,7 @@ Limits: route examples are evolving drafts. Full autonomous completion of the th
 ## v0.9.1
 
 Regression tests combine the real deletion plan, cursor rebasing and insertion plan for A -> B -> C successor deletion and repeated subsequent inserts. Additional cases cover earlier-point renumbering, deleted anchors, terminal append, collapsed repeated occurrences, loop closures, unique merge continuations, split preservation, deletions on another route, repeated successor deletion and reopening only an actually deleted terminal endpoint. Live route files are not changed by the tests.
+
+## v0.10.0
+
+Numeric multiplier tests cover decimals, reductions below one, zero damage, arbitrary finite magnitudes, scientific notation, grant precedence, connected-player snapshots, permission/disconnect/map resets, typed damage filters, rejection of negative/nonfinite input and native-hit overflow protection. The no-reload control uses the engine's server-wide ConVar and is verified through a live set/read/restore cycle; actual firing remains available for operator confirmation. No `sv_cheats` setting or CS2Fixes reserve-ammo configuration is modified.

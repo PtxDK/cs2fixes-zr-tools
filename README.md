@@ -101,14 +101,14 @@ Low supported ledges up to 18 units use a brief forward-only step instead of jum
 
 ## Fun: bullet damage multiplier
 
-**Admin > Fun > My bullet damage multiplier / All players: bullet damage multiplier** offers normal 1x and 1000x bullet damage. Permission: `@css/cheats`, matching Fun Commands.
+**Admin > Fun > My bullet damage multiplier / All players: bullet damage multiplier** offers numeric bullet damage multipliers, with menu presets and custom chat values. Permission: `@css/cheats`, matching Fun Commands.
 
 | Chat | Console / bind | Effect |
 | --- | --- | --- |
-| `!damagemultiplier 1000` | `css_damage_multiplier 1000` | Enable your bullets |
+| `!damagemultiplier 2.5` | `css_damage_multiplier 2.5` | Set your bullets to any nonnegative finite multiplier |
 | `!damagemultiplier 1` | `css_damage_multiplier 1` | Restore your normal damage |
 | `!damagemultiplier` | `css_damage_multiplier` | Toggle your multiplier |
-| `!damagemultiplier_all 1000` | `css_damage_multiplier_all 1000` | Enable all currently connected players |
+| `!damagemultiplier_all 2500` | `css_damage_multiplier_all 2500` | Set all currently connected players |
 | `!damagemultiplier_all 1` | `css_damage_multiplier_all 1` | Clear everyone's multiplier |
 | `!damagemultiplier status` | `css_damage_multiplier status` | Show state / applied-hit count |
 
@@ -131,3 +131,9 @@ The examples and release include all nonempty ZE layouts retrieved on 2026-12-08
 ## v0.9.1: insertion survives point deletion
 
 Deleting the point immediately after an active insertion anchor keeps the anchor connected to the next surviving point. The add-point bind continues inserting in that gap rather than losing insertion mode or appending to the route end. See [deletion during insertion](docs/branching-routes.md#deleting-points-while-inserting) for remapping, undo boundaries and junction cases. Core is 0.9.1; navigation remains 0.9.0.
+
+## v0.10.0: numeric multipliers and no-reload ammo
+
+`!damagemultiplier <number>` and `!damagemultiplier_all <number>` now accept nonnegative finite numbers, including decimals and scientific notation. Examples: `2.5`, `2500`, `0.25`. `1` restores normal damage; `0` suppresses bullet damage. No-argument personal toggle retains the existing 1x/1000x shortcut. Menu presets are available under Fun; custom values use chat. Very large multipliers are accepted, but individual scaled hits are capped at 1,000,000,000 damage to stay within native entity-health bounds. Counter-based boss limitations remain unchanged.
+
+**Admin > Fun > Infinite ammo (server-wide, no reload)** controls `sv_infinite_ammo 1`. Chat: `!infiniteammo 1`, `!infiniteammo 0`, or `!infiniteammo` to toggle; console/bind: `css_infinite_ammo`. Permission: `@css/cheats`. It applies immediately mid-round to the whole server, including later joiners. Disabling selects mode 0. The plugin restores the previous engine value on map end/unload if its last setting is still active, respecting external changes. CS2Fixes `cs2f_infinite_reserve_ammo` is reserve-only and is left unchanged; it does not provide the requested no-reload behavior.
