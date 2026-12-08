@@ -23,3 +23,7 @@ Live ZE evidence: the operator confirmed direct respawn restored native bot move
 Bullet tests logged 38 -> 38,000 damage on Asylum_Demon_Hitbox. Decompiled map entity wiring proved its real health is a separate counter with fixed Subtract 1 per health-change event; the current multiplier does not accelerate that counter. Do not claim instant kills for counter-driven bosses.
 
 Limits: route examples are evolving drafts. Full autonomous completion of the three exported layouts, arbitrary ladder exits, blocked map-start doors and sustained multi-bot operation are not established. Visual marker appearance still benefits from operator review. The earlier unconnected pool/backtracking experiment is not included in this release. Temporary hardcoded map/boss probes and direct walking-input experiments are removed.
+
+## v0.9.1
+
+Regression tests combine the real deletion plan, cursor rebasing and insertion plan for A -> B -> C successor deletion and repeated subsequent inserts. Additional cases cover earlier-point renumbering, deleted anchors, terminal append, collapsed repeated occurrences, loop closures, unique merge continuations, split preservation, deletions on another route, repeated successor deletion and reopening only an actually deleted terminal endpoint. Live route files are not changed by the tests.

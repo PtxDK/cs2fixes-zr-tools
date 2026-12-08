@@ -127,3 +127,7 @@ The examples and release include all nonempty ZE layouts retrieved on 2026-12-08
 | [Naruto](examples/routes/ze_naruto_z.draft.json) | 119 | 3 |
 
 [Snapshot timestamps and checksums](examples/routes/live-snapshot.json) identify the exact export. Route editing continues live; retrieve a new snapshot before publishing later work. Existing live drafts are preserved by Ansible.
+
+## v0.9.1: insertion survives point deletion
+
+Deleting the point immediately after an active insertion anchor keeps the anchor connected to the next surviving point. The add-point bind continues inserting in that gap rather than losing insertion mode or appending to the route end. See [deletion during insertion](docs/branching-routes.md#deleting-points-while-inserting) for remapping, undo boundaries and junction cases. Core is 0.9.1; navigation remains 0.9.0.

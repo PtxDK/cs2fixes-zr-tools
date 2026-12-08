@@ -47,6 +47,30 @@ public sealed partial class ZRTools {
   string before=cursor.Expected;int after=cursor.After;CommitEditor(d);cursor.History.Add((before,after));if(cursor.History.Count>32)cursor.History.RemoveAt(0);cursor.After++;cursor.Expected=EditorSnapshot(d);
   p.PrintToChat(ChatText.Prefix+$"Inserted {(ladder?"ladder ":"")}point #{point+1} before #{cursor.Next+1}. Add more or choose Finish inserting.");
  }
+ private void RebaseInsertionsAfterDeletion(SavedRouteDraft before,SavedRouteDraft after,int removed,IReadOnlyDictionary<int,int> remap){
+  string original=EditorSnapshot(before),updated=EditorSnapshot(after);
+  var updatedRoutes=after.Routes??throw new InvalidOperationException("Updated route list is missing.");
+  var paths=updatedRoutes.Select(r=>r.Points.ToArray()).ToArray();
+  foreach(var pair in routeInsertions.ToArray()){
+   var cursor=pair.Value;
+   if(cursor.Expected!=original)continue; // Retain the existing stale-edit guard for unrelated/concurrent changes.
+   var previous=before.Routes!.FirstOrDefault(r=>r.Id==cursor.RouteId);
+   var current=updatedRoutes.FirstOrDefault(r=>r.Id==cursor.RouteId);
+   var rebased=previous!=null?RouteInsertionDeletion.Rebase(previous.Points.ToArray(),cursor.After,removed,remap):null;
+   if(current==null||rebased==null){routeInsertions.Remove(pair.Key);continue;}
+   cursor.History.Clear();cursor.After=rebased.Value.After;cursor.Next=rebased.Value.Next;cursor.Expected=updated;
+   if(cursor.Next>=0)continue;
+   int anchor=current.Points[cursor.After];var candidates=RouteInsertion.Candidates(paths,anchor);
+   if(candidates.Select(c=>c.Next).Distinct().Count()==1){
+    // A deleted merge endpoint may leave its continuation on a contracted join route.
+    var match=candidates.OrderByDescending(c=>paths[c.Route].Length).First();
+    cursor.RouteId=updatedRoutes[match.Route].Id;cursor.After=match.After;cursor.Next=match.Next;editingRoutes[pair.Key]=cursor.RouteId;
+   }else{
+    routeInsertions.Remove(pair.Key);
+    // A terminal deletion returns to append mode; ambiguous junctions keep their saved graph and need a new segment choice.
+   }
+  }
+ }
  private void UndoInsertion(CCSPlayerController p,InsertionCursor cursor){
   ReadInsertion(p,cursor);if(cursor.History.Count==0)throw new InvalidOperationException("No insertion undo history is available.");
   var prior=cursor.History[^1];var d=JsonSerializer.Deserialize<SavedRouteDraft>(prior.Before,RouteJson)??throw new InvalidOperationException("Could not read insertion undo state.");

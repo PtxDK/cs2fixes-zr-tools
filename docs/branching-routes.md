@@ -53,3 +53,9 @@ Only the selected route sequence changes. If another route shares the original e
 ## Arrow visibility for the current server session
 
 **Show/Hide bot route arrows** is inside **Bot route editor**. Each admin's choice is held in memory by SteamID, survives map changes and reconnects, and resets when the plugin/server restarts. No preference file is written. Editing-route selection still resets per map; multiple routes initially appear blue until you select one.
+
+## Deleting points while inserting
+
+If you select A for insertion on A -> B -> C, then delete B, the graph becomes A -> C and insertion continues in that same gap. Adding N produces A -> N -> C, preserving everything after C. Deletions before the anchor remap its occurrence and all point IDs. Deleting the most recent inserted anchor falls back to the prior surviving point. Repeated points and loop closures are handled explicitly.
+
+A known deletion updates active insertion snapshots instead of treating its own change as an unrelated edit. Previous insertion undo history is cleared at deletion, so undo cannot restore deleted points or old numbering; new insertions can be undone normally. Unrelated or external file changes still invalidate stale sessions. A deleted terminal successor returns to append mode. Deleted merge endpoints follow a unique surviving continuation; a split with multiple surviving directions requires choosing the intended segment again.

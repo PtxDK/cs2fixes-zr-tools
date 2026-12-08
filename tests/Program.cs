@@ -5,6 +5,7 @@ BotRespawnTests.Run(Check);
 LadderPlacementMarkerTests.Run(Check);
 BulletDamageTests.Run(Check);
 RouteSnapshotTests.Run(Check);
+InsertionDeletionTests.Run(Check);
 Check(!state.Enabled(1,true,false),"off by default");
 state.Set(1,true);Check(state.Enabled(1,true,false),"session opt-in");
 Check(!state.Enabled(2,true,false),"does not grant another player immunity");

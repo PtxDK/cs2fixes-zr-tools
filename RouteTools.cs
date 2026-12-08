@@ -88,7 +88,14 @@ public sealed partial class ZRTools {
   var routes=d.Routes!.Select((route,index)=>route with{Points=plan.Routes[index].ToList()}).Where(route=>route.Points.Count>0).ToList();
   foreach(var connection in plan.Connections)routes.Add(new("join-"+Guid.NewGuid().ToString("N")[..8],connection.ToList(),true));
   var updated=d with{Points=plan.KeptPoints.Select(i=>d.Points[i]).ToList(),Routes=routes,Weights=d.Weights!.Where(w=>w.From!=node&&w.To!=node&&!plan.ChangedSources.Contains(w.From)).Select(w=>new SavedWeight(remap[w.From],remap[w.To],w.Percent)).ToList()};
-  CommitEditor(updated);p.PrintToChat(ChatText.Prefix+$"Deleted point #{node+1}. Connected paths preserved; {updated.Points.Count} points remain.");
+  // Deleting an actual terminal endpoint reopens the route for appending.
+  var updatedGraph=RouteGraph.Parse(EditorSnapshot(updated),updated.Map);
+  var originalRoutes=d.Routes!.ToDictionary(route=>route.Id);
+  updated=updated with{Routes=updated.Routes!.Select(route=>route.Points.Count>0&&originalRoutes.TryGetValue(route.Id,out var prior)&&RouteInsertionDeletion.ShouldReopen(route.Closed,prior.Points[^1],node,updatedGraph.Next[route.Points[^1]].Length)?route with{Closed=false}:route).ToList()};
+  bool wasInserting=routeInsertions.ContainsKey(p.SteamID);
+  CommitEditor(updated);RebaseInsertionsAfterDeletion(d,updated,node,remap);
+  string continuation=wasInserting?(routeInsertions.TryGetValue(p.SteamID,out var cursor)?$" Insertion continues before point #{cursor.Next+1}.":" Insertion ended; append normally at an open end, or choose Insert after a point to select a junction continuation."):"";
+  p.PrintToChat(ChatText.Prefix+$"Deleted point #{node+1}. Connected paths preserved; {updated.Points.Count} points remain."+continuation);
  });
  private void RegisterRoutePointCommands(){
   AddCommand("css_zr_route_ladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
