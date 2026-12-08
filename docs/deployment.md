@@ -10,7 +10,7 @@ The release ZIP contains five plugin runtime files, documentation, configuration
 
 For upgrades from the research setup, stop routes, unload BotNavInvestigation and ZRTools, archive the temporary helper folder outside serverfiles, then install/load ZRToolsNavigation and ZRTools. Do not run both navigation helpers simultaneously because they own overlapping commands/input behavior. This is a one-time operator cleanup, not a recurring Ansible deletion rule. Leave unrelated plugins alone.
 
-The IaC ZE role pins the reviewed GitHub release tag and verifies the published SHA-256 asset digest. It copies only expected runtime files, enforces directory 0755/file 0644 and cs2server ownership, and seeds configuration/drafts only if absent. This preserves ongoing in-game edits. Sync the latest draft back into IaC explicitly before expecting it on a newly provisioned server. Other CS2 roles do not include the installer.
+The IaC ZE role discovers the latest published GitHub release on each playbook run through `/releases/latest` and verifies the published SHA-256 asset digest. It copies only expected runtime files, enforces directory 0755/file 0644 and cs2server ownership, and seeds configuration/drafts only if absent. This preserves ongoing in-game edits. Sync the latest draft back into IaC explicitly before expecting it on a newly provisioned server. Other CS2 roles do not include the installer.
 
 Verify css_zrtools_status and css_zrnavstatus, test the admin menu, spawn one bot, record/undo a point, and check a route run. Keep rollback copies outside serverfiles so LinuxGSM ownership checks are unaffected. A component reload resets temporary immunity according to configured defaults.
 
