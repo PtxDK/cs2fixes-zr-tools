@@ -1,0 +1,26 @@
+{
+  "retrieved_at_utc": "2026-12-08T01:14:35.044501+00:00",
+  "maps": [
+    {
+      "file": "ze_dark_souls.draft.json",
+      "map": "ze_dark_souls",
+      "points": 250,
+      "routes": 6,
+      "sha256": "71c04f6cd223df2467606341933bb14be3d8471ca3c996820bb9acf844ccf083"
+    },
+    {
+      "file": "ze_lotr_mines_of_moria_p.draft.json",
+      "map": "ze_lotr_mines_of_moria_p",
+      "points": 139,
+      "routes": 2,
+      "sha256": "c5f8cc76dbacc53d61047e30f9ca5828d6664ad412b6e1ee2fd753594b97e254"
+    },
+    {
+      "file": "ze_naruto_z.draft.json",
+      "map": "ze_naruto_z",
+      "points": 119,
+      "routes": 3,
+      "sha256": "8ea036fb4bac61190b2cb055346fa54da6a69b1f0de20a89204bc3c86de8a756"
+    }
+  ]
+}

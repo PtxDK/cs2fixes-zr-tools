@@ -18,7 +18,7 @@ namespace BotNav;
 public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
 {
     public override string ModuleName => "ZR Tools Navigation";
-    public override string ModuleVersion => "0.8.4";
+    public override string ModuleVersion => "0.9.0";
     public override string ModuleAuthor => "PtxDK; BotNav by ed0ard & XBribo";
     public override string ModuleDescription => "Per-bot navigation read & control.";
 
@@ -120,7 +120,7 @@ public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
         automaticRouteTimer?.Kill();
         automaticRoutes.Clear();
         EndRoute();
-        CancelJumpPulses();
+        ClearLadderGuidance();idleRespawnWatches.Clear();CancelJumpPulses();
         _controlled.Clear();
         Instance = null;
     }
@@ -338,7 +338,7 @@ public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
         Server.PrintToConsole($"[BotNav] Released {released} bot(s) to behavior-tree control.");
     }
 
-    // bot_nav_follow <followers> <leader> � followers re-point at leader every 0.1s.
+    // bot_nav_follow <followers> <leader> - followers re-point at leader every 0.1s.
     // <leader> can be any alive player (bot or human), resolved by name or slot.
     // Follow stops when the leader dies or all followers are released/dead.
     private void CmdFollow(CCSPlayerController? caller, CommandInfo info)
@@ -357,7 +357,7 @@ public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
             return;
         }
 
-        // Resolve followers (first target) � can be a group via target syntax.
+        // Resolve followers (first target) - can be a group via target syntax.
         var followers = ResolveTargets(info.GetArg(1));
         if (followers.Count == 0)
         {
@@ -365,7 +365,7 @@ public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
             return;
         }
 
-        // Resolve leader (second target) � any player (bot or human), by name or slot.
+        // Resolve leader (second target) - any player (bot or human), by name or slot.
         var leaders = ResolvePlayer(info.GetArg(2));
         if (leaders.Count == 0)
         {
@@ -374,7 +374,7 @@ public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
         }
         if (leaders.Count > 1)
         {
-            Server.PrintToConsole($"[BotNav] '{info.GetArg(2)}' matched {leaders.Count} players � leader must be exactly one (use name/slot).");
+            Server.PrintToConsole($"[BotNav] '{info.GetArg(2)}' matched {leaders.Count} players - leader must be exactly one (use name/slot).");
             return;
         }
 

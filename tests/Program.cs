@@ -1,6 +1,10 @@
 using Nvm.ZRTools;
 var state=new ImmunityState();
 void Check(bool ok,string name){if(!ok)throw new Exception(name);Console.WriteLine("PASS "+name);}
+BotRespawnTests.Run(Check);
+LadderPlacementMarkerTests.Run(Check);
+BulletDamageTests.Run(Check);
+RouteSnapshotTests.Run(Check);
 Check(!state.Enabled(1,true,false),"off by default");
 state.Set(1,true);Check(state.Enabled(1,true,false),"session opt-in");
 Check(!state.Enabled(2,true,false),"does not grant another player immunity");

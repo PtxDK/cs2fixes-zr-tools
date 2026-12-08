@@ -6,7 +6,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 using Nvm.Routes;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
- private sealed record SavedRoutePoint(float X,float Y,float Z,float Yaw,ulong AddedBy,DateTime AddedAtUtc);
+ private sealed record SavedRoutePoint(float X,float Y,float Z,float Yaw,ulong AddedBy,DateTime AddedAtUtc,string Movement="walk",float? LadderYaw=null);
  private sealed record SavedRoute(string Id,List<int> Points,bool Closed=false);
  private sealed record SavedWeight(int From,int To,double Percent);
  private sealed record SavedRouteDraft(int Version,string Map,List<SavedRoutePoint> Points,List<SavedRoute>? Routes=null,List<SavedWeight>? Weights=null);
@@ -51,23 +51,24 @@ public sealed partial class ZRTools {
   string id="route-"+Guid.NewGuid().ToString("N")[..8];d.Routes.Add(new(id,new(){start}));CommitEditor(d);routeInsertions.Remove(p.SteamID);pendingRoutes.Remove(p.SteamID);editingRoutes[p.SteamID]=id;
   p.PrintToChat(ChatText.Prefix+$"Started {id}"+(start<0?". Place its first point.":$" from point #{start+1}. Place its next point."));
  });
- private void AddRoutePoint(CCSPlayerController p)=>EditSafe(p,()=>{
-  if(routeInsertions.TryGetValue(p.SteamID,out var insertion)){AddInsertionPoint(p,insertion);return;}
+ private void AddRoutePoint(CCSPlayerController p,bool ladder=false)=>EditSafe(p,()=>{
+  if(routeInsertions.TryGetValue(p.SteamID,out var insertion)){AddInsertionPoint(p,insertion,ladder);return;}
   var d=ReadEditor();var route=ActiveRoute(p,d);
   if(route==null&&(pendingRoutes.Contains(p.SteamID)||d.Routes!.Count==0)){if(d.Routes!.Count>=1024)throw new InvalidOperationException("Maximum route count reached.");string id=d.Routes.Count==0?"main":"route-"+Guid.NewGuid().ToString("N")[..8];route=new(id,new());d.Routes.Add(route);}
   if(route==null)throw new InvalidOperationException("Select or start a route in the route editor.");
   if(route.Closed)throw new InvalidOperationException("This route is finished. Start a new route or undo its last point.");
-  var view=GetRouteAimView(p);var at=AimFloor(view);int existing=NearPoint(d,at,32);
-  if(existing<0){at=FitRoutePoint(view,at);existing=NearPoint(d,at,32);}
+  var view=GetRouteAimView(p);var picked=ladder?PickLadderPoint(view):TryPickLadderPoint(view);ladder=picked!=null;var at=picked?.Position??AimFloor(view);int existing=NearPoint(d,at,32);
+  if(existing<0&&!ladder){at=FitRoutePoint(view,at);existing=NearPoint(d,at,32);}
+  if(ladder&&existing>=0&&d.Points[existing].Movement!="ladder")throw new InvalidOperationException("A normal point already exists there. Aim a little farther up the ladder for a new climb point.");
   if(route.Points.Count>0&&existing==route.Points[^1])throw new InvalidOperationException("That is already this route's last point.");
   int previous=route.Points.Count>0?route.Points[^1]:-1;
   if(existing>=0){route.Points.Add(existing);int index=d.Routes!.IndexOf(route);d.Routes[index]=route with{Closed=true};}
   else{
    if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");
-   existing=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow));route.Points.Add(existing);
+   existing=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow,ladder?"ladder":"walk",picked?.Yaw));route.Points.Add(existing);
   }
   if(previous>=0)d.Weights!.RemoveAll(w=>w.From==previous);
-  CommitEditor(d);pendingRoutes.Remove(p.SteamID);editingRoutes[p.SteamID]=route.Id;p.PrintToChat(ChatText.Prefix+$"Saved point #{existing+1} on {route.Id}."+(d.Routes!.First(r=>r.Id==route.Id).Closed?" Merged into existing point; route finished.":""));
+  CommitEditor(d);pendingRoutes.Remove(p.SteamID);editingRoutes[p.SteamID]=route.Id;p.PrintToChat(ChatText.Prefix+$"Saved {(ladder?"ladder ":"")}point #{existing+1} on {route.Id}."+(d.Routes!.First(r=>r.Id==route.Id).Closed?" Merged into existing point; route finished.":""));
  });
  private void UndoRoutePoint(CCSPlayerController p)=>EditSafe(p,()=>{
   if(routeInsertions.TryGetValue(p.SteamID,out var insertion)){UndoInsertion(p,insertion);return;}
@@ -90,6 +91,8 @@ public sealed partial class ZRTools {
   CommitEditor(updated);p.PrintToChat(ChatText.Prefix+$"Deleted point #{node+1}. Connected paths preserved; {updated.Points.Count} points remain.");
  });
  private void RegisterRoutePointCommands(){
+  AddCommand("css_zr_route_ladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
+  AddCommand("css_zrrouteladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
   AddCommand("css_zr_route_probe_at","Read-only placement replay at coordinates",PlacementProbeAt);
   AddCommand("css_zr_route_probe","Read-only placement trace diagnostics",PlacementProbe);
   AddCommand("css_zrrouteprobe","Read-only placement trace diagnostics",PlacementProbe);
@@ -118,6 +121,7 @@ public sealed partial class ZRTools {
    api.AddMenuOption(menu,"Insert points after aimed point",StartInsertion);
    if(routeInsertions.ContainsKey(p.SteamID))api.AddMenuOption(menu,"Finish inserting (return to append)",a=>{FinishInsertion(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Add point / merge at crosshair",a=>{AddRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
+   api.AddMenuOption(menu,"Add ladder climb point at crosshair",a=>{AddRoutePoint(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Delete aimed point",a=>{DeleteRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start branch from aimed point",a=>{StartRoute(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start separate route",a=>{StartRoute(a,false);api.OpenMenu(RouteEditorMenu(a),a);});

@@ -9,7 +9,7 @@ public partial class BotNavPlugin {
  private CounterStrikeSharp.API.Modules.Timers.Timer? sampleTimer,spawnTimer;
  private int routeRun;
  private void RegisterNavigationTools(){
-  RegisterSavedRoute();RegisterJumpTools();RegisterAutomaticRoutes();RegisterCustomNavSelection();RegisterZombieRunning();
+  RegisterIdleRespawnRecovery();RegisterSavedRoute();RegisterJumpTools();RegisterAutomaticRoutes();RegisterCustomNavSelection();RegisterZombieRunning();RegisterLadderGuidance();
   AddCommand("css_zrnavstatus","Report navigation readiness",(p,c)=>{
    if(p!=null&&!AdminManager.PlayerHasPermissions(p,Config.AdminPermission))return;
    c.ReplyToCommand($"[ZRNavigation] move_to={_moveToReady}; paths={NavMem.Ready}; recovery={Config.EnableAutomaticJumpRecovery}; route_active={routeRunning}; automatic_routes={automaticRoutes.Count}; auto_enabled={Config.EnableAutomaticSavedRoutes}; bots={Utilities.GetPlayers().Count(x=>x.IsBot)}; input_sequences={jumpSequences.Count}");

@@ -9,6 +9,12 @@ public partial class BotNavPlugin {
  private sealed class AutomaticRoute {
   public required CCSPlayerController Bot;
   public required Vector[] Points;
+  public required RouteGraph Graph;
+  public int GroundTarget=-1;
+  public float GroundBest=float.PositiveInfinity,GroundProgress,GroundRejoinAfter,LadderPeakZ;
+  public GraphPoint[] Traversal=Array.Empty<GraphPoint>();
+  public bool LadderActive,LadderAttached,LadderExiting;
+  public float LadderYaw,LadderStarted,LadderRetryAfter,LadderExitYaw,LadderAimYaw,LastLadderAim;
   public required GraphCursor Cursor;
   public int Stage=>Cursor.Stage;
   public bool Finished=>Cursor.Finished;
@@ -25,6 +31,15 @@ public partial class BotNavPlugin {
   RegisterListener<Listeners.OnMapStart>(_=>{automaticMapEnding=false;automaticRoutes.Clear();automaticRouteError="";});
   RegisterListener<Listeners.OnMapEnd>(()=>{automaticMapEnding=true;automaticRoutes.Clear();});
   RegisterEventHandler<EventRoundStart>((e,i)=>{automaticRoutes.Clear();automaticRouteError="";return HookResult.Continue;});
+  RegisterEventHandler<EventPlayerSpawn>((e,i)=>{
+   var bot=e.Userid;
+   if(bot is {IsValid:true,IsBot:true}){
+    foreach(var key in automaticRoutes.Where(pair=>pair.Value.Bot.Handle==bot.Handle).Select(pair=>pair.Key).ToArray())automaticRoutes.Remove(key);
+    Release(bot.Slot);
+    Console.WriteLine($"[ZRNavigation] AUTO RESET bot={bot.PlayerName}; reason=spawn");
+   }
+   return HookResult.Continue;
+  });
   RegisterEventHandler<EventPlayerTeam>((e,i)=>{
    var bot=e.Userid;if(bot is {IsValid:true,IsBot:true}){
     foreach(var key in automaticRoutes.Where(pair=>pair.Value.Bot.Handle==bot.Handle).Select(pair=>pair.Key).ToArray())automaticRoutes.Remove(key);
@@ -62,26 +77,34 @@ public partial class BotNavPlugin {
     var graph=ReadAutomaticPoints();if(graph==null)continue;
     int nearest=graph.Nearest(o.X,o.Y,o.Z);
     var points=graph.Points.Select(q=>new Vector(q.X,q.Y,q.Z)).ToArray();
-    route=new(){Bot=bot,Points=points,Cursor=new GraphCursor(graph,nearest),LastProgress=now,LastIssue=-100};automaticRoutes[pawn.Handle]=route;Release(bot.Slot);
+    route=new(){Bot=bot,Points=points,Graph=graph,Traversal=graph.Points,Cursor=new GraphCursor(graph,nearest),LastProgress=now,LastIssue=-100};automaticRoutes[pawn.Handle]=route;Release(bot.Slot);
     Console.WriteLine($"[ZRNavigation] AUTO BEGIN bot={bot.PlayerName}; point={nearest+1}; points={points.Length}; team={bot.TeamNum}; no_teleport=True");
    }
 
    route.Bot=bot;
    var enemy=pawn.Bot.Enemy.Value;
-   bool visible=bot.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
+   bool visible=!route.LadderActive&&bot.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
    if(visible){route.LastVisible=now;if(enemy!.AbsOrigin is {} eo){route.EnemyX=eo.X;route.EnemyY=eo.Y;route.EnemyZ=eo.Z;route.HasEnemyPosition=true;}}
    bool pursuing=visible||now-route.LastVisible<=Config.PursuitGraceSeconds;
    if(pursuing)route.LastProgress=now;
    bool resume=route.Pursuing&&!pursuing;route.Pursuing=pursuing;
-   var arrival=route.Cursor.Observe(o.X,o.Y,o.Z,Config.WaypointRadius,Config.WaypointHeightTolerance,Config.WaypointRadius);
+   bool Accessible(int index){
+    if(route.Traversal[index].Movement=="ladder")return true;
+    var point=route.Points[index];var trace=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+36),new Vector(point.X,point.Y,point.Z+36),pawn,jumpCollision);
+    var entity=trace.HitEntity();return !trace.IsAllSolid&&(!trace.DidHit()||entity.IsValid&&entity.DesignerName=="player");
+   }
+   bool awaitLanding=LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
+   GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,Config.WaypointRadius,Config.WaypointHeightTolerance,Config.WaypointRadius,route.LadderActive||pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
    if(arrival is {} reached){
     route.LastProgress=now;route.LastIssue=-100;
     Console.WriteLine($"[ZRNavigation] AUTO {(reached.Backward?"REJOIN":"ARRIVED")} bot={bot.PlayerName}; point={reached.Point+1}; next={route.Stage+1}; completed={reached.Completed}");
    }
+   if(route.Finished)route.LadderActive=false;
+   CheckGroundRouteRecovery(route,pawn,now);
    if(route.Finished){CorrectZombieGoal(route,pawn,now,pursuing);continue;}
    CorrectZombieGoal(route,pawn,now,pursuing);
    // One native goal per leg, plus a refresh after native pursuit or a stalled leg.
-   if(!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
+   if(!route.LadderActive&&!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
     var goal=route.Points[route.Cursor.TargetIndex];InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);
     route.LastIssue=now;route.LastProgress=now;
     Console.WriteLine($"[ZRNavigation] AUTO MOVE bot={bot.PlayerName}; point={route.Stage+1}; resume={resume}; position={o}; target={goal}");

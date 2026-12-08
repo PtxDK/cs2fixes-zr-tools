@@ -3,7 +3,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 namespace BotNav;
 public partial class BotNavPlugin {
  private void CorrectZombieGoal(AutomaticRoute route,CCSPlayerPawn pawn,float now,bool pursuing){
-  if(jumpSequences.ContainsKey(pawn.Handle)||!Config.EnforceZombieForwardGoals||pawn.Bot==null||pawn.AbsOrigin==null||now-route.LastIssue<Config.GoalCorrectionIntervalSeconds)return;
+  if(route.LadderActive||jumpSequences.ContainsKey(pawn.Handle)||!Config.EnforceZombieForwardGoals||pawn.Bot==null||pawn.AbsOrigin==null||now-route.LastIssue<Config.GoalCorrectionIntervalSeconds)return;
   var o=pawn.AbsOrigin;
   if(!pursuing&&route.Finished)return;
   Vector target;
@@ -17,7 +17,7 @@ public partial class BotNavPlugin {
   double error=0;
   if(hasPath){var end=path.Nodes[^1].Position;error=Math.Sqrt(Math.Pow(end.X-target.X,2)+Math.Pow(end.Y-target.Y,2));}
   bool movingAway=distance>0&&(pawn.AbsVelocity.X*dx+pawn.AbsVelocity.Y*dy)/distance < -40;
-  bool wrongGoal=hasPath&&path.Length<256&&error>(pursuing?192:Config.WaypointRadius*1.5);
+  bool wrongGoal=hasPath&&error>(pursuing?192:32);
   if(!hasPath||wrongGoal){
    InvokeMoveTo(pawn.Bot,target.X,target.Y,target.Z,RouteType.Fastest);route.LastIssue=now;
    Console.WriteLine($"[ZRNavigation] AUTO CORRECT bot={route.Bot.PlayerName}; mode={(pursuing?"chase":"route")}; point={route.Stage+1}; no_path={!hasPath}; wrong_goal={wrongGoal}; moving_away={movingAway}; damage_recent={now-route.LastDamage<2}; position={o}; target={target}");

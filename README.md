@@ -38,7 +38,7 @@ bind "F9" "css_zr_route_delete"
 
 Console route commands use underscores; chat commands stay compact. Old compact console names remain aliases, so existing binds continue to work.
 
-The **Admin -> Zombie Escape tools** menu provides infection immunity, make human/zombie, spawn zombie at crosshair, individual/all bot kicking, automatic population, route editing, junction percentages, and route arrows. Spawn requests increase desired quota by exactly one; the previous `bot_add_t` approach could create an extra bot. Bots are infected on spawn, cannot be cured into humans, and are excluded from the make-human menu.
+The **Admin -> Zombie Escape tools** menu provides infection immunity, make human/zombie, spawn zombie at crosshair, individual/all bot kicking, automatic population, route editing, junction percentages, and route arrows. Spawn requests increase desired quota by exactly one; the previous `bot_add_t` approach could create an extra bot. Bots wait for first infection at round start; subsequent spawns become zombies. Bots cannot be cured through the tools and are excluded from the make-human menu.
 
 ## Permissions and defaults
 
@@ -63,7 +63,7 @@ CS2Fixes fingerprint differences produce warnings, not a version lock. Required 
 
 Bots follow the saved draft automatically in both CT pre-infection and zombie states, run at normal class speed, and use jump recovery. Team/round changes reset route state. First infection selects bots before eligible humans while preserving the configured total mother-zombie quota; bots start uninfected and native ZR applies their infection class/respawn rules. Extra bots become ordinary zombies. Valid standalone maps/<map>.nav files are selected before map resources load, with packaged/default NAV used when none exists. Missing/diverted native goals are corrected at a bounded interval without overriding active jump sequences or close knife combat.
 
-Live Naruto tests confirmed custom NAV selection from a disabled starting state, nonempty native paths, route progression beyond point 20 and ~300 units/sec running. Pool/ladder recovery and backing up through earlier points are not implemented in this release; see TESTING.md for limits.
+Live Naruto tests confirmed custom NAV selection from a disabled starting state, nonempty native paths, route progression beyond point 20 and ~300 units/sec running. That initial release did not include ladder guidance or ground-route rejoining. Current behavior and remaining limits are documented below and in TESTING.md.
 
 ## Generated NAV files
 
@@ -88,3 +88,42 @@ During confirmed obstacle recovery, bots occasionally swing their active knife w
 Route placement now fits the full standing hull to uneven terrain, with bounded adjustment and clearance/support/visibility checks. See [point-picking tests and diagnostics](docs/branching-routes.md#picking-points-on-uneven-surfaces).
 
 Route editing also supports free-fly spectator mode. Follow/chase cameras must switch to free-fly before placing, branching or deleting aimed points.
+
+## v0.9.0: ladder editing, traversal and path visualization
+
+The normal point command `css_zr_route_point` / `!zrroutepoint` detects vertical ladder collision and saves a climb instruction automatically, including during insertion. Ordinary walls and horizontal landings retain normal placement. `css_zr_route_ladder` / `!zrrouteladder` remains an explicit override. Place an approach point before the ladder and a normal landing point on its open exit side. Use **Insert points after aimed point** to edit the middle of a path; ordinary placement appends to the selected route. X means that point has no outgoing connection, while green indicates the selected editing route.
+
+Ladder icons have exactly six lines: two rails and four rungs. Thin green/blue 3D lines show actual graph connections, including vertical climbs, with gaps around icons. Shared ladder junctions draw one icon. All markers retain private per-admin selection colors and the existing show/hide setting.
+
+Climb guidance centers sideways before mounting, verifies the base floor and a clear supported approach, keeps its facing stable, accepts passed height markers, and checks the landing before dismounting. Normal approach points immediately before ladders require 24-unit horizontal / 32-unit height proximity. Turns are bounded; enemy pursuit and ordinary obstacle recovery yield during guidance. These tools assist real ladder collision and do not invent missing map/NAV links.
+
+Low supported ledges up to 18 units use a brief forward-only step instead of jumping or sidestepping into a low doorway. Ground recovery abandons a lost climb and rejoins a nearby normal route point on the same level. Normal waypoint acceptance checks wall visibility. Sustained true inactivity can request a direct bot-only respawn, with a ten-second delay, sixty-second cooldown and two attempts per bot per round. Recovery preserves normal round flow and resets the respawned bot's route cursor.
+
+## Fun: bullet damage multiplier
+
+**Admin > Fun > My bullet damage multiplier / All players: bullet damage multiplier** offers normal 1x and 1000x bullet damage. Permission: `@css/cheats`, matching Fun Commands.
+
+| Chat | Console / bind | Effect |
+| --- | --- | --- |
+| `!damagemultiplier 1000` | `css_damage_multiplier 1000` | Enable your bullets |
+| `!damagemultiplier 1` | `css_damage_multiplier 1` | Restore your normal damage |
+| `!damagemultiplier` | `css_damage_multiplier` | Toggle your multiplier |
+| `!damagemultiplier_all 1000` | `css_damage_multiplier_all 1000` | Enable all currently connected players |
+| `!damagemultiplier_all 1` | `css_damage_multiplier_all 1` | Clear everyone's multiplier |
+| `!damagemultiplier status` | `css_damage_multiplier status` | Show state / applied-hit count |
+
+Default 1x; resets on map change, disconnect or plugin/server restart. All-player grants include nonadmins and exclude later joiners. A personal restore removes that player's all-player grant. Only bullet/shotgun damage changes; knife, grenade and fire remain normal. Damage is changed in the global entity pre-damage hook, so map hitboxes are included without issuing extra hits.
+
+**Known boss limitation:** Dark Souls Asylum Demon uses `OnHealthChanged -> Asylum_Demon_Health_Counter -> Subtract 1`. Its 99,999,999-HP physbox is a dummy hitbox. Raw bullet scaling was confirmed live (38 -> 38,000), but does not scale that separate counter deduction. Counter-based boss support is not implemented. The counter initializes at 300, then combat setup adds 300 per CT counted by the map zone check, plus New Game bonuses. Reaching zero triggers the boss death relay; it is not the normal timer-death mechanism.
+
+## Live route snapshots
+
+The examples and release include all nonempty ZE layouts retrieved on 2026-12-08. They preserve route topology, weights, ladder instructions and editor metadata. These are editable drafts, not guarantees of autonomous completion.
+
+| Map | Points | Routes |
+| --- | ---: | ---: |
+| [Dark Souls](examples/routes/ze_dark_souls.draft.json) | 250 | 6 |
+| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 139 | 2 |
+| [Naruto](examples/routes/ze_naruto_z.draft.json) | 119 | 3 |
+
+[Snapshot timestamps and checksums](examples/routes/live-snapshot.json) identify the exact export. Route editing continues live; retrieve a new snapshot before publishing later work. Existing live drafts are preserved by Ansible.

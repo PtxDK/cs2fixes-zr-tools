@@ -34,17 +34,18 @@ public sealed partial class ZRTools {
   if(api!=null)api.OpenMenu(RouteEditorMenu(p),p);
  }
  private void FinishInsertion(CCSPlayerController p){if(!CanManage(p))return;routeInsertions.Remove(p.SteamID);p.PrintToChat(ChatText.Prefix+"Finished inserting points. Normal append mode restored.");}
- private void AddInsertionPoint(CCSPlayerController p,InsertionCursor cursor){
+ private void AddInsertionPoint(CCSPlayerController p,InsertionCursor cursor,bool ladder=false){
   var d=ReadInsertion(p,cursor);int routeIndex=d.Routes!.FindIndex(r=>r.Id==cursor.RouteId);if(routeIndex<0)throw new InvalidOperationException("Selected route no longer exists.");
-  var route=d.Routes[routeIndex];var graph=RouteGraph.Parse(EditorSnapshot(d),d.Map);var view=GetRouteAimView(p);var at=AimFloor(view);int point=NearPoint(d,at,32);
-  if(point<0){at=FitRoutePoint(view,at);point=NearPoint(d,at,32);}
+  var route=d.Routes[routeIndex];var graph=RouteGraph.Parse(EditorSnapshot(d),d.Map);var view=GetRouteAimView(p);var picked=ladder?PickLadderPoint(view):TryPickLadderPoint(view);ladder=picked!=null;var at=picked?.Position??AimFloor(view);int point=NearPoint(d,at,32);
+  if(point<0&&!ladder){at=FitRoutePoint(view,at);point=NearPoint(d,at,32);}
+  if(ladder&&point>=0&&d.Points[point].Movement!="ladder")throw new InvalidOperationException("A normal point already exists there. Aim a little farther up the ladder for a new climb point.");
   if(point==cursor.Next){FinishInsertion(p);return;}
   if(point==route.Points[cursor.After])throw new InvalidOperationException("That is already the last inserted/starting point.");
-  if(point<0){if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");point=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow));}
+  if(point<0){if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");point=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow,ladder?"ladder":"walk",picked?.Yaw));}
   var plan=RouteInsertion.Plan(d.Routes.Select(r=>r.Points.ToArray()).ToArray(),routeIndex,cursor.After,point);d.Routes[routeIndex]=route with{Points=plan.Routes[routeIndex].ToList()};
   d=d with{Weights=RouteInsertion.Weights(d.Weights!.Select(w=>(w.From,w.To,w.Percent)),plan,point,point<graph.Next.Length&&graph.Next[point].Contains(plan.Next)).Select(w=>new SavedWeight(w.From,w.To,w.Percent)).ToList()};
   string before=cursor.Expected;int after=cursor.After;CommitEditor(d);cursor.History.Add((before,after));if(cursor.History.Count>32)cursor.History.RemoveAt(0);cursor.After++;cursor.Expected=EditorSnapshot(d);
-  p.PrintToChat(ChatText.Prefix+$"Inserted point #{point+1} before #{cursor.Next+1}. Add more or choose Finish inserting.");
+  p.PrintToChat(ChatText.Prefix+$"Inserted {(ladder?"ladder ":"")}point #{point+1} before #{cursor.Next+1}. Add more or choose Finish inserting.");
  }
  private void UndoInsertion(CCSPlayerController p,InsertionCursor cursor){
   ReadInsertion(p,cursor);if(cursor.History.Count==0)throw new InvalidOperationException("No insertion undo history is available.");

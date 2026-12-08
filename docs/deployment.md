@@ -23,3 +23,7 @@ CS2Fixes can load after CounterStrikeSharp discovers ZR Tools. The core now wait
 ## v0.5.0: bot rounds and custom NAV
 
 Round-start bots remain uninfected until native initial infection. The prioritized cohort fills mother-zombie slots from bots first, then eligible humans, while restoring temporary selection cvars and candidate eligibility synchronously. Remaining bots become ordinary zombies after the draw. Bots joining after first infection are infected immediately. Automatic route sessions reset on round/team changes, begin for living zombies, retain human pursuit priority, and keep bots on route completion. Navigation selects a valid loose maps/<map>.nav at map start and resource precache; absent or invalid files use packaged/default navigation. Do not override nav_ignore_vpk_navdata unconditionally in gamemode configs. Published in v0.5.0.
+
+## v0.9.0 release contents
+
+Both components are version 0.9.0. The archive includes 31 validated NAV meshes and three live route snapshots (508 points total), under examples/routes; it never replaces existing live drafts. The Fun menu requires the bundled CS2-SimpleAdmin Fun Commands category and a CounterStrikeSharp API supporting OnEntityTakeDamagePre. Bullet boosts reset on component reload. Route selection/insertion and marker visibility also reset on core reload, so finish editing before upgrading and reopen the editor afterward. Ladder and recovery features remain map-dependent; see TESTING.md and the Asylum Demon counter limitation in README.

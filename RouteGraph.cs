@@ -1,13 +1,14 @@
 #nullable enable
 using System.Text.Json;
 namespace Nvm.Routes;
-public readonly record struct GraphPoint(float X,float Y,float Z);
+public readonly record struct GraphPoint(float X,float Y,float Z,string Movement="walk",float? LadderYaw=null);
 public sealed class RouteGraph {
  public GraphPoint[] Points {get;}
  public int[][] Next {get;}
  public double[][] Percent {get;}
  public RouteGraph(GraphPoint[] points,IEnumerable<int[]> routes,IEnumerable<(int From,int To,double Percent)>? weights=null){
   if(points.Length>4096||points.Any(p=>!float.IsFinite(p.X)||!float.IsFinite(p.Y)||!float.IsFinite(p.Z)))throw new InvalidOperationException("Invalid route points.");
+  if(points.Any(p=>p.Movement is not ("walk" or "ladder")||(p.Movement=="ladder"&&(!p.LadderYaw.HasValue||!float.IsFinite(p.LadderYaw.Value)))))throw new InvalidOperationException("Invalid route movement instruction.");
   Points=points;var edges=points.Select(_=>new HashSet<int>()).ToArray();
   foreach(var route in routes){if(route.Length>4096||route.Any(i=>i<0||i>=points.Length))throw new InvalidOperationException("Invalid route node reference.");for(int i=1;i<route.Length;i++){if(route[i]==route[i-1])throw new InvalidOperationException("A route cannot link a point to itself.");edges[route[i-1]].Add(route[i]);}}
     Next=edges.Select(e=>e.OrderBy(i=>i).ToArray()).ToArray();
@@ -23,7 +24,7 @@ public sealed class RouteGraph {
  public static RouteGraph Parse(string json,string map){
   using var doc=JsonDocument.Parse(json);var root=doc.RootElement;
   int version=root.GetProperty("version").GetInt32();if(version is not (1 or 2)||root.GetProperty("map").GetString()!=map)throw new InvalidOperationException("Unsupported route version or map mismatch.");
-  var points=root.GetProperty("points").EnumerateArray().Select(p=>new GraphPoint(p.GetProperty("x").GetSingle(),p.GetProperty("y").GetSingle(),p.GetProperty("z").GetSingle())).ToArray();
+  var points=root.GetProperty("points").EnumerateArray().Select(p=>new GraphPoint(p.GetProperty("x").GetSingle(),p.GetProperty("y").GetSingle(),p.GetProperty("z").GetSingle(),p.TryGetProperty("movement",out var movement)?movement.GetString()??"walk":"walk",p.TryGetProperty("ladderYaw",out var yaw)&&yaw.ValueKind!=JsonValueKind.Null?yaw.GetSingle():null)).ToArray();
   var routes=version==1?new[]{Enumerable.Range(0,points.Length).ToArray()}:root.GetProperty("routes").EnumerateArray().Select(p=>p.GetProperty("points").EnumerateArray().Select(i=>i.GetInt32()).ToArray()).ToArray();
   if(routes.Length>1024)throw new InvalidOperationException("Too many routes.");
   if(version==2){var ids=root.GetProperty("routes").EnumerateArray().Select(p=>p.GetProperty("id").GetString()).ToArray();if(ids.Any(string.IsNullOrWhiteSpace)||ids.Distinct().Count()!=ids.Length)throw new InvalidOperationException("Route IDs must be unique.");if(routes.SelectMany(p=>p).Distinct().Count()!=points.Length)throw new InvalidOperationException("Unreferenced route point.");}
@@ -41,11 +42,16 @@ public sealed class GraphCursor {
  public int RecoveryAnchor {get;private set;}=-1;
  public bool Finished {get;private set;}
  public GraphCursor(RouteGraph graph,int start,Func<double>? random=null){if(start<0||start>=graph.Points.Length)throw new ArgumentException("Invalid route start.");this.graph=graph;Stage=start;this.random=random??(()=>Random.Shared.NextDouble());}
- private bool Near(int i,float x,float y,float z,float radius,float height){var p=graph.Points[i];return Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)<=radius*radius&&Math.Abs(p.Z-z)<=height;}
- public GraphArrival? Observe(float x,float y,float z,float radius,float height,float rejoin){
+ private bool Near(int i,float x,float y,float z,float radius,float height){var p=graph.Points[i];if(p.Movement=="ladder"){radius=Math.Min(radius,32);height=Math.Min(height,16);}else if(graph.Next[i].Any(next=>graph.Points[next].Movement=="ladder")){radius=Math.Min(radius,24);height=Math.Min(height,32);}return Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)<=radius*radius&&Math.Abs(p.Z-z)<=height;}
+ public GraphArrival? Observe(float x,float y,float z,float radius,float height,float rejoin,bool climbing=false,Func<int,bool>? accessible=null){
   var entered=new List<int>();for(int i=0;i<graph.Points.Length;i++){if(contacts.Contains(i)){if(!Near(i,x,y,z,rejoin*1.5f,height*1.5f))contacts.Remove(i);}else if(Near(i,x,y,z,rejoin,height)){contacts.Add(i);entered.Add(i);}}
-  int reached=Near(TargetIndex,x,y,z,radius,height)&&!Finished?TargetIndex:-1;
-  if(reached<0){double best=double.MaxValue;foreach(int i in entered){var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2);if(d<best){reached=i;best=d;}}}
+  bool blockedTarget=Near(TargetIndex,x,y,z,radius,height)&&!(accessible?.Invoke(TargetIndex)??true);
+  int reached=Near(TargetIndex,x,y,z,radius,height)&&!Finished&&!blockedTarget?TargetIndex:-1;
+  // A 250 ms sample can skip a narrow height band; accept passed climb markers on this ladder's corridor.
+  if(!Finished&&climbing&&graph.Points[TargetIndex].Movement=="ladder"){
+   var target=graph.Points[TargetIndex];if(Math.Pow(target.X-x,2)+Math.Pow(target.Y-y,2)<=64*64&&z>=target.Z-16)reached=TargetIndex;
+  }
+  if(reached<0&&!blockedTarget&&graph.Points[TargetIndex].Movement!="ladder"){double best=double.MaxValue;foreach(int i in entered){if(!(accessible?.Invoke(i)??true))continue;var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2);if(d<best){reached=i;best=d;}}}
   if(reached<0)return null;
   bool rejoined=reached!=Stage||Finished;RecoveryAnchor=-1;attempted.Clear();history.Add(reached);if(history.Count>128)history.RemoveAt(0);
   var exits=graph.Next[reached];Finished=exits.Length==0;Stage=Finished?reached:ChooseExit(reached);
