@@ -27,3 +27,9 @@ Round-start bots remain uninfected until native initial infection. The prioritiz
 ## v0.9.0 release contents
 
 Both components are version 0.9.0. The archive includes 31 validated NAV meshes and three live route snapshots (508 points total), under examples/routes; it never replaces existing live drafts. The Fun menu requires the bundled CS2-SimpleAdmin Fun Commands category and a CounterStrikeSharp API supporting OnEntityTakeDamagePre. Bullet boosts reset on component reload. Route selection/insertion and marker visibility also reset on core reload, so finish editing before upgrading and reopen the editor afterward. Ladder and recovery features remain map-dependent; see TESTING.md and the Asylum Demon counter limitation in README.
+
+## v0.11.3 release contents
+
+Core is 0.11.2; navigation is 0.11.3. The release includes the exact audited live DLLs, all recent jump/swim/manual-bot/breakable features, 31 validated NAV meshes, and five current live route snapshots (793 points, 17 routes). Source for each runtime component is compared with its tested live-build input before packaging. The pause-only backtracking experiment is excluded. No live server configuration, admin files or credentials are bundled.
+
+IaC still resolves /releases/latest with SHA-256 verification. Updated route seeds also live in IaC, with force:false preserving current in-game edits. Snapshot examples in the ZIP do not overwrite existing drafts. Manual bot reservations and other temporary editor/gameplay settings are runtime state and reset on core reload or server restart. Build caches belong on disk-backed storage, not a live container's RAM-backed /tmp.

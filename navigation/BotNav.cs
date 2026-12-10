@@ -18,7 +18,7 @@ namespace BotNav;
 public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
 {
     public override string ModuleName => "ZR Tools Navigation";
-    public override string ModuleVersion => "0.9.0";
+    public override string ModuleVersion => "0.11.3";
     public override string ModuleAuthor => "PtxDK; BotNav by ed0ard & XBribo";
     public override string ModuleDescription => "Per-bot navigation read & control.";
 
@@ -118,7 +118,7 @@ public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
     public override void Unload(bool hotReload)
     {
         automaticRouteTimer?.Kill();
-        automaticRoutes.Clear();
+        ClearSwimming();ClearBreakables();automaticRoutes.Clear();
         EndRoute();
         ClearLadderGuidance();idleRespawnWatches.Clear();CancelJumpPulses();
         _controlled.Clear();

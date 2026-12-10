@@ -118,12 +118,14 @@ Default 1x; resets on map change, disconnect or plugin/server restart. All-playe
 
 ## Live route snapshots
 
-The examples and release include all nonempty ZE layouts retrieved on 2026-12-08. They preserve route topology, weights, ladder instructions and editor metadata. These are editable drafts, not guarantees of autonomous completion.
+The examples and release include all nonempty ZE layouts retrieved on 2026-12-10. They preserve route topology, weights, ladder instructions and editor metadata. These are editable drafts, not guarantees of autonomous completion.
 
 | Map | Points | Routes |
 | --- | ---: | ---: |
+| [BoatEscape](examples/routes/ze_boatescape101_p.draft.json) | 70 | 1 |
 | [Dark Souls](examples/routes/ze_dark_souls.draft.json) | 250 | 6 |
-| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 139 | 2 |
+| [Jurassic Park](examples/routes/ze_jurassicpark_p.draft.json) | 150 | 2 |
+| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 204 | 5 |
 | [Naruto](examples/routes/ze_naruto_z.draft.json) | 119 | 3 |
 
 [Snapshot timestamps and checksums](examples/routes/live-snapshot.json) identify the exact export. Route editing continues live; retrieve a new snapshot before publishing later work. Existing live drafts are preserved by Ansible.
@@ -137,3 +139,27 @@ Deleting the point immediately after an active insertion anchor keeps the anchor
 `!damagemultiplier <number>` and `!damagemultiplier_all <number>` now accept nonnegative finite numbers, including decimals and scientific notation. Examples: `2.5`, `2500`, `0.25`. `1` restores normal damage; `0` suppresses bullet damage. No-argument personal toggle retains the existing 1x/1000x shortcut. Menu presets are available under Fun; custom values use chat. Very large multipliers are accepted, but individual scaled hits are capped at 1,000,000,000 damage to stay within native entity-health bounds. Counter-based boss limitations remain unchanged.
 
 **Admin > Fun > Infinite ammo (server-wide, no reload)** controls `sv_infinite_ammo 1`. Chat: `!infiniteammo 1`, `!infiniteammo 0`, or `!infiniteammo` to toggle; console/bind: `css_infinite_ammo`. Permission: `@css/cheats`. It applies immediately mid-round to the whole server, including later joiners. Disabling selects mode 0. The plugin restores the previous engine value on map end/unload if its last setting is still active, respecting external changes. CS2Fixes `cs2f_infinite_reserve_ammo` is reserve-only and is left unchanged; it does not provide the requested no-reload behavior.
+
+## Bot movement and editing (v0.11.3)
+
+### Jump points
+
+Place a normal point on clear floor before a fence, then use the add-point bind on that same endpoint again to toggle **WALK / JUMP**. Repeating at the current insertion anchor does the same while preserving its continuation. To change other existing points, use **Bot route editor > Toggle aimed point: walk / jump**, chat `!zrroutejump`, or bind `css_zr_route_jump`. Ladder points remain ladder points. The existing draft stores `movement: "jump"`; no duplicate point or edge is added.
+
+Place the next point beyond the obstacle to supply the jump direction. Bots approach within 28 units horizontally and 24 vertically, drive forward for **300 ms**, then crouch-jump while holding forward through flight. Allow room before the obstacle for that run-up. There is no planned side shuffle. Duck begins after takeoff; native goal refreshes yield during jump control. Recovery alternates normal/crouch jumps by cycle even if sideways movement resets its progress counter. Jump icons are raised upward arrows in the selected/inactive route color. Bots read updated drafts on their next round/spawn route reset.
+
+### Swimming
+
+Bots steer toward the current route point or visible enemy and send upward/downward swim input according to target height. Decisions reuse the **250 ms automatic-route timer**. The existing input writer applies cached directions; no per-tick route searches, traces or file reads are added. Freeze time, shallow-water walking and ladder control retain their own behavior. Map/round changes and unload clear owned input. `css_zrnavstatus` reports water level and movement input; SWIM diagnostics are rate-limited.
+
+### Manual zombie bots alongside automatic population
+
+**Admin > Zombie Escape tools > Spawn zombie bot at crosshair** works while automatic population is enabled and from **free-fly spectator mode**, including an admin alone. Manual bots count as extras on top of the automatic target within the combined population cap. Connected spectators count as people. Explicit manual spawns become zombies immediately; ordinary automatic round-start bots still wait for native first infection.
+
+The engine's `bot_join_after_player` restriction is temporarily disabled while manual bots exist and restored afterward. Placement uses the route editor's camera and standing-clearance checks. Failed requests roll back quota, kicking a manual bot removes its reservation, map changes clear reservations, and the last person's departure removes unattended manual bots. Disabling automatic bots or kicking all bots retains its remove-all behavior. Manual reservations are runtime state and reset on core reload/server restart.
+
+### Breakable path blockers
+
+Bots detect damageable `func_breakable`, `func_physbox`, physics and dynamic props with positive health within 96 units of their path. They face the actual contact point, approach knife range, and **hold primary attack** until the blocker is gone or no longer damageable. Ordinary walls, players and doors are excluded. Attack control takes priority over obstacle jumping. Detection reuses the 250 ms route timer; the existing input writer applies cached held attack, with no per-tick obstacle searches. Actual weapon damage and map filters remain authoritative: no synthetic damage or entity removal is used.
+
+`css_zr_bot_obstacle` reports traces and attack input. BREAKABLE ATTACK logs include target health; BREAKABLE HIT logs record actual damage when reported by the entity hook. Map filters, weapon restrictions and route coverage can still prevent an individual obstruction from being cleared; see TESTING.md.

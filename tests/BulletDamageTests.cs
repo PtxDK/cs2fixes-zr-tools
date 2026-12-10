@@ -1,6 +1,13 @@
 using Nvm.ZRTools;
 public static class BulletDamageTests {
  public static void Run(Action<bool,string> check){
+  check(AutoBotPopulation.WithManual(1,1)==2,"manual bot survives alongside one automatic bot");
+  check(AutoBotPopulation.WithManual(3,2)==4,"manual bots add to automatic target rather than disabling it");
+  check(AutoBotPopulation.WithManual(1,1,13,false)==1,"spectator-only manual test works with automatic population disabled");
+  check(AutoBotPopulation.WithManual(0,3)==0,"manual bots do not keep empty server populated");
+  check(AutoBotPopulation.WithManual(12,5)==1&&AutoBotPopulation.WithManual(13,5)==0,"manual extras respect population cap");
+  check(AutoBotPopulation.WithManual(1,int.MaxValue)==12,"large manual count cannot overflow quota");
+
   var state=new BulletDamageState();check(state.Multiplier(1,true)==1,"bullet multiplier defaults to one");
   state.SetSelf(1,2.5);check(state.Multiplier(1,true)==2.5&&state.Multiplier(2,true)==1,"self fractional multiplier does not affect other players");
   check(state.Multiplier(1,false)==1&&state.Multiplier(1,true)==1,"permission removal revokes self multiplier");

@@ -3,7 +3,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 namespace BotNav;
 public partial class BotNavPlugin {
  private void CorrectZombieGoal(AutomaticRoute route,CCSPlayerPawn pawn,float now,bool pursuing){
-  if(route.LadderActive||jumpSequences.ContainsKey(pawn.Handle)||!Config.EnforceZombieForwardGoals||pawn.Bot==null||pawn.AbsOrigin==null||now-route.LastIssue<Config.GoalCorrectionIntervalSeconds)return;
+  if(breakableInputs.ContainsKey(pawn.Handle)||route.LadderActive||jumpSequences.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||!Config.EnforceZombieForwardGoals||pawn.Bot==null||pawn.AbsOrigin==null||now-route.LastIssue<Config.GoalCorrectionIntervalSeconds)return;
   var o=pawn.AbsOrigin;
   if(!pursuing&&route.Finished)return;
   Vector target;

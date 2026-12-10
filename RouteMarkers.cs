@@ -69,7 +69,7 @@ public sealed partial class ZRTools {
  }
  private void DrawRouteMarker(RouteMarkerEdge edge,bool active,SavedRoutePoint[] points){
   var p=points[edge.From];var next=edge.To>=0?points[edge.To]:null;
-  var lines=p.Movement=="ladder"?RouteLadderMarker.Lines(p.X,p.Y,p.Z,p.LadderYaw??p.Yaw):RouteArrow.Lines(p.X,p.Y,p.Z,next?.X,next?.Y,p.Yaw).Select(l=>new RouteLadderMarker.Line(l.X1,l.Y1,l.Z,l.X2,l.Y2,l.Z)).ToArray();
+  var lines=p.Movement=="jump"?RouteJump.Marker(p.X,p.Y,p.Z,next==null?p.Yaw:MathF.Atan2(next.Y-p.Y,next.X-p.X)*180/MathF.PI):p.Movement=="ladder"?RouteLadderMarker.Lines(p.X,p.Y,p.Z,p.LadderYaw??p.Yaw):RouteArrow.Lines(p.X,p.Y,p.Z,next?.X,next?.Y,p.Yaw).Select(l=>new RouteLadderMarker.Line(l.X1,l.Y1,l.Z,l.X2,l.Y2,l.Z)).ToArray();
   foreach(var line in lines){
    var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null){routeMarkersDirty=true;continue;}beam.Render=active?Color.Lime:Color.DeepSkyBlue;beam.Width=2;beam.EndWidth=2;
    beam.Teleport(new Vector(line.X1,line.Y1,line.Z1),new QAngle(0,0,0),null);beam.EndPos.X=line.X2;beam.EndPos.Y=line.Y2;beam.EndPos.Z=line.Z2;beam.DispatchSpawn();routeBeams.Add(new(beam,edge,active));

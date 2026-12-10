@@ -40,6 +40,7 @@ public sealed partial class ZRTools {
   if(point<0&&!ladder){at=FitRoutePoint(view,at);point=NearPoint(d,at,32);}
   if(ladder&&point>=0&&d.Points[point].Movement!="ladder")throw new InvalidOperationException("A normal point already exists there. Aim a little farther up the ladder for a new climb point.");
   if(point==cursor.Next){FinishInsertion(p);return;}
+  if(!ladder&&point==route.Points[cursor.After]){ChangeJumpPoint(p,d,point);return;}
   if(point==route.Points[cursor.After])throw new InvalidOperationException("That is already the last inserted/starting point.");
   if(point<0){if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");point=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow,ladder?"ladder":"walk",picked?.Yaw));}
   var plan=RouteInsertion.Plan(d.Routes.Select(r=>r.Points.ToArray()).ToArray(),routeIndex,cursor.After,point);d.Routes[routeIndex]=route with{Points=plan.Routes[routeIndex].ToList()};

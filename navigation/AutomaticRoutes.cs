@@ -28,9 +28,10 @@ public partial class BotNavPlugin {
  private bool automaticMapEnding;
  private string automaticRouteError="";
  private void RegisterAutomaticRoutes(){
-  RegisterListener<Listeners.OnMapStart>(_=>{automaticMapEnding=false;automaticRoutes.Clear();automaticRouteError="";});
-  RegisterListener<Listeners.OnMapEnd>(()=>{automaticMapEnding=true;automaticRoutes.Clear();});
-  RegisterEventHandler<EventRoundStart>((e,i)=>{automaticRoutes.Clear();automaticRouteError="";return HookResult.Continue;});
+  RegisterBreakableDiagnostics();
+  RegisterListener<Listeners.OnMapStart>(_=>{automaticMapEnding=false;ClearSwimming();ClearBreakables();automaticRoutes.Clear();automaticRouteError="";});
+  RegisterListener<Listeners.OnMapEnd>(()=>{automaticMapEnding=true;ClearSwimming();ClearBreakables();automaticRoutes.Clear();});
+  RegisterEventHandler<EventRoundStart>((e,i)=>{ClearSwimming();ClearBreakables();automaticRoutes.Clear();automaticRouteError="";return HookResult.Continue;});
   RegisterEventHandler<EventPlayerSpawn>((e,i)=>{
    var bot=e.Userid;
    if(bot is {IsValid:true,IsBot:true}){
@@ -93,23 +94,29 @@ public partial class BotNavPlugin {
     var point=route.Points[index];var trace=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+36),new Vector(point.X,point.Y,point.Z+36),pawn,jumpCollision);
     var entity=trace.HitEntity();return !trace.IsAllSolid&&(!trace.DidHit()||entity.IsValid&&entity.DesignerName=="player");
    }
-   bool awaitLanding=LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
+   bool jumpInProgress=jumpSequences.ContainsKey(pawn.Handle);
+   bool jumpTakeoff=route.Traversal[route.Cursor.TargetIndex].Movement=="jump";
+   bool awaitLanding=jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
    GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,Config.WaypointRadius,Config.WaypointHeightTolerance,Config.WaypointRadius,route.LadderActive||pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
    if(arrival is {} reached){
     route.LastProgress=now;route.LastIssue=-100;
+    if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
     Console.WriteLine($"[ZRNavigation] AUTO {(reached.Backward?"REJOIN":"ARRIVED")} bot={bot.PlayerName}; point={reached.Point+1}; next={route.Stage+1}; completed={reached.Completed}");
    }
    if(route.Finished)route.LadderActive=false;
-   CheckGroundRouteRecovery(route,pawn,now);
+   if(!breakableInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle))CheckGroundRouteRecovery(route,pawn,now);
+   UpdateSwimming(route,pawn,now,pursuing);UpdateBreakableAttack(route,pawn,now);
    if(route.Finished){CorrectZombieGoal(route,pawn,now,pursuing);continue;}
    CorrectZombieGoal(route,pawn,now,pursuing);
    // One native goal per leg, plus a refresh after native pursuit or a stalled leg.
-   if(!route.LadderActive&&!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
+   if(!breakableInputs.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle)&&!route.LadderActive&&!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
     var goal=route.Points[route.Cursor.TargetIndex];InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);
     route.LastIssue=now;route.LastProgress=now;
     Console.WriteLine($"[ZRNavigation] AUTO MOVE bot={bot.PlayerName}; point={route.Stage+1}; resume={resume}; position={o}; target={goal}");
    }
   }
   foreach(var key in automaticRoutes.Keys.Where(k=>!live.Contains(k)).ToArray())automaticRoutes.Remove(key);
+  foreach(var key in breakableInputs.Keys.Where(k=>!live.Contains(k)).ToArray()){breakableInputs.Remove(key);breakableLogTimes.Remove(key);}
+  foreach(var key in swimmingInputs.Keys.Where(k=>!live.Contains(k)).ToArray()){swimmingInputs.Remove(key);swimmingLogTimes.Remove(key);}
  }
 }

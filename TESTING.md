@@ -31,3 +31,11 @@ Regression tests combine the real deletion plan, cursor rebasing and insertion p
 ## v0.10.0
 
 Numeric multiplier tests cover decimals, reductions below one, zero damage, arbitrary finite magnitudes, scientific notation, grant precedence, connected-player snapshots, permission/disconnect/map resets, typed damage filters, rejection of negative/nonfinite input and native-hit overflow protection. The no-reload control uses the engine's server-wide ConVar and is verified through a live set/read/restore cycle; actual firing remains available for operator confirmation. No `sv_cheats` setting or CS2Fixes reserve-ammo configuration is modified.
+
+## v0.11.3 release review
+
+The release packages the exact live core 0.11.2 and navigation 0.11.3 DLLs. Source comparison against the corresponding tested build inputs verifies all runtime C# files before packaging; release builds and regression checks run from a clean selected source archive. The five current live snapshots are parsed using the runtime RouteGraph parser and verified against their recorded SHA-256 values (793 points across 17 routes).
+
+Coverage includes jump toggling and takeoff proximity, the 300 ms run-up, bounded airborne forward input, crouch alternation, swim-depth/freeze/ladder gates and normalized directional input, manual extras with automatic bots, spectators, empty-server cleanup and cap boundaries, and breakable classification, attack expiry and melee approach distance. Live evidence includes the operator confirming fence jumping, multiple manual bots alongside automatic population, swimmers reaching ladder guidance, detection of the 1,500-health Jurassic Park blocker and its health falling to 150 before bots advanced. This does not establish full autonomous completion of every map or every damage-filtered object.
+
+The older unconnected backtracking prototype remains outside the release. Do not stage it inadvertently. On live hosts, avoid RAM-backed /tmp for source/build caches: accumulated caches previously exhausted memory headroom. Use disk-backed /var/tmp, disable shared compiler services, compile sequentially at low priority, inspect available memory, and remove obsolete task-owned caches. Prefer an isolated build host for future development.

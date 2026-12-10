@@ -1,6 +1,13 @@
 {
-  "retrieved_at_utc": "2026-12-08T01:14:35.044501+00:00",
+  "retrieved_at_utc": "2026-12-10T20:35:01.602862+00:00",
   "maps": [
+    {
+      "file": "ze_boatescape101_p.draft.json",
+      "map": "ze_boatescape101_p",
+      "points": 70,
+      "routes": 1,
+      "sha256": "ec64c11619861903ae0872ac9e895010f887d3338d477befb79a7d77094ea095"
+    },
     {
       "file": "ze_dark_souls.draft.json",
       "map": "ze_dark_souls",
@@ -9,11 +16,18 @@
       "sha256": "71c04f6cd223df2467606341933bb14be3d8471ca3c996820bb9acf844ccf083"
     },
     {
+      "file": "ze_jurassicpark_p.draft.json",
+      "map": "ze_jurassicpark_p",
+      "points": 150,
+      "routes": 2,
+      "sha256": "fbb4bc63d1dc31ec6b957cdcc5006510b3902ede9d14f8703fbe23c9b0146f20"
+    },
+    {
       "file": "ze_lotr_mines_of_moria_p.draft.json",
       "map": "ze_lotr_mines_of_moria_p",
-      "points": 139,
-      "routes": 2,
-      "sha256": "c5f8cc76dbacc53d61047e30f9ca5828d6664ad412b6e1ee2fd753594b97e254"
+      "points": 204,
+      "routes": 5,
+      "sha256": "43723a256a7a70be962a0767d24c9df6b87b2c859b750f8748221f4eb8b30408"
     },
     {
       "file": "ze_naruto_z.draft.json",

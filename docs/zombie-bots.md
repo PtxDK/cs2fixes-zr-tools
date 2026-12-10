@@ -115,3 +115,27 @@ Default 1x; resets on map change, disconnect or plugin/server restart. A persona
 Damage grants store an individual numeric multiplier, rather than a fixed enabled flag. The personal/all-connected commands accept finite nonnegative numbers; 1 restores normal damage, 0 removes bullet damage, and decimals below 1 reduce it. A personal setting replaces that player's all-player grant. Existing connection/reset/permission rules are unchanged. Each scaled hit is bounded at 1,000,000,000 to avoid native health overflow; no multiplier limit of 1000 remains.
 
 The Fun menu's Infinite ammo (server-wide, no reload) item uses native `sv_infinite_ammo` mode 1, not CS2Fixes' infinite-reserve timer. Use `!infiniteammo 1|0` or the no-argument toggle mid-round. Mode 0 disables no-reload behavior; reserve settings controlled separately by CS2Fixes remain untouched. Map end/unload restores the previous engine setting when no external change has superseded this plugin's setting.
+
+## Bot movement and editing (v0.11.3)
+
+### Jump points
+
+Place a normal point on clear floor before a fence, then use the add-point bind on that same endpoint again to toggle **WALK / JUMP**. Repeating at the current insertion anchor does the same while preserving its continuation. To change other existing points, use **Bot route editor > Toggle aimed point: walk / jump**, chat `!zrroutejump`, or bind `css_zr_route_jump`. Ladder points remain ladder points. The existing draft stores `movement: "jump"`; no duplicate point or edge is added.
+
+Place the next point beyond the obstacle to supply the jump direction. Bots approach within 28 units horizontally and 24 vertically, drive forward for **300 ms**, then crouch-jump while holding forward through flight. Allow room before the obstacle for that run-up. There is no planned side shuffle. Duck begins after takeoff; native goal refreshes yield during jump control. Recovery alternates normal/crouch jumps by cycle even if sideways movement resets its progress counter. Jump icons are raised upward arrows in the selected/inactive route color. Bots read updated drafts on their next round/spawn route reset.
+
+### Swimming
+
+Bots steer toward the current route point or visible enemy and send upward/downward swim input according to target height. Decisions reuse the **250 ms automatic-route timer**. The existing input writer applies cached directions; no per-tick route searches, traces or file reads are added. Freeze time, shallow-water walking and ladder control retain their own behavior. Map/round changes and unload clear owned input. `css_zrnavstatus` reports water level and movement input; SWIM diagnostics are rate-limited.
+
+### Manual zombie bots alongside automatic population
+
+**Admin > Zombie Escape tools > Spawn zombie bot at crosshair** works while automatic population is enabled and from **free-fly spectator mode**, including an admin alone. Manual bots count as extras on top of the automatic target within the combined population cap. Connected spectators count as people. Explicit manual spawns become zombies immediately; ordinary automatic round-start bots still wait for native first infection.
+
+The engine's `bot_join_after_player` restriction is temporarily disabled while manual bots exist and restored afterward. Placement uses the route editor's camera and standing-clearance checks. Failed requests roll back quota, kicking a manual bot removes its reservation, map changes clear reservations, and the last person's departure removes unattended manual bots. Disabling automatic bots or kicking all bots retains its remove-all behavior. Manual reservations are runtime state and reset on core reload/server restart.
+
+### Breakable path blockers
+
+Bots detect damageable `func_breakable`, `func_physbox`, physics and dynamic props with positive health within 96 units of their path. They face the actual contact point, approach knife range, and **hold primary attack** until the blocker is gone or no longer damageable. Ordinary walls, players and doors are excluded. Attack control takes priority over obstacle jumping. Detection reuses the 250 ms route timer; the existing input writer applies cached held attack, with no per-tick obstacle searches. Actual weapon damage and map filters remain authoritative: no synthetic damage or entity removal is used.
+
+`css_zr_bot_obstacle` reports traces and attack input. BREAKABLE ATTACK logs include target health; BREAKABLE HIT logs record actual damage when reported by the entity hook. Map filters, weapon restrictions and route coverage can still prevent an individual obstruction from being cleared; see TESTING.md.

@@ -56,10 +56,11 @@ public sealed partial class ZRTools {
   var d=ReadEditor();var route=ActiveRoute(p,d);
   if(route==null&&(pendingRoutes.Contains(p.SteamID)||d.Routes!.Count==0)){if(d.Routes!.Count>=1024)throw new InvalidOperationException("Maximum route count reached.");string id=d.Routes.Count==0?"main":"route-"+Guid.NewGuid().ToString("N")[..8];route=new(id,new());d.Routes.Add(route);}
   if(route==null)throw new InvalidOperationException("Select or start a route in the route editor.");
-  if(route.Closed)throw new InvalidOperationException("This route is finished. Start a new route or undo its last point.");
   var view=GetRouteAimView(p);var picked=ladder?PickLadderPoint(view):TryPickLadderPoint(view);ladder=picked!=null;var at=picked?.Position??AimFloor(view);int existing=NearPoint(d,at,32);
   if(existing<0&&!ladder){at=FitRoutePoint(view,at);existing=NearPoint(d,at,32);}
   if(ladder&&existing>=0&&d.Points[existing].Movement!="ladder")throw new InvalidOperationException("A normal point already exists there. Aim a little farther up the ladder for a new climb point.");
+  if(!ladder&&route.Points.Count>0&&existing==route.Points[^1]){ChangeJumpPoint(p,d,existing);return;}
+  if(route.Closed)throw new InvalidOperationException("This route is finished. Start a new route or undo its last point.");
   if(route.Points.Count>0&&existing==route.Points[^1])throw new InvalidOperationException("That is already this route's last point.");
   int previous=route.Points.Count>0?route.Points[^1]:-1;
   if(existing>=0){route.Points.Add(existing);int index=d.Routes!.IndexOf(route);d.Routes[index]=route with{Closed=true};}
@@ -98,6 +99,7 @@ public sealed partial class ZRTools {
   p.PrintToChat(ChatText.Prefix+$"Deleted point #{node+1}. Connected paths preserved; {updated.Points.Count} points remain."+continuation);
  });
  private void RegisterRoutePointCommands(){
+  foreach(string command in new[]{"css_zr_route_jump","css_zrroutejump"})AddCommand(command,"Toggle the aimed route point between walk and jump",(p,c)=>{if(p!=null)ToggleAimedJumpPoint(p);});
   AddCommand("css_zr_route_ladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
   AddCommand("css_zrrouteladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
   AddCommand("css_zr_route_probe_at","Read-only placement replay at coordinates",PlacementProbeAt);
@@ -129,6 +131,7 @@ public sealed partial class ZRTools {
    if(routeInsertions.ContainsKey(p.SteamID))api.AddMenuOption(menu,"Finish inserting (return to append)",a=>{FinishInsertion(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Add point / merge at crosshair",a=>{AddRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Add ladder climb point at crosshair",a=>{AddRoutePoint(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
+   api.AddMenuOption(menu,"Toggle aimed point: walk / jump",a=>{ToggleAimedJumpPoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Delete aimed point",a=>{DeleteRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start branch from aimed point",a=>{StartRoute(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start separate route",a=>{StartRoute(a,false);api.OpenMenu(RouteEditorMenu(a),a);});

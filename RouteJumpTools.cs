@@ -1,0 +1,17 @@
+using CounterStrikeSharp.API.Core;
+using Nvm.Routes;
+namespace Nvm.ZRTools;
+public sealed partial class ZRTools {
+ private void ChangeJumpPoint(CCSPlayerController p,SavedRouteDraft draft,int point){
+  string before=EditorSnapshot(draft);var saved=draft.Points[point];
+  draft.Points[point]=saved with{Movement=RouteJump.Toggle(saved.Movement)};CommitEditor(draft);
+  string after=EditorSnapshot(draft);
+  foreach(var cursor in routeInsertions.Values.Where(c=>c.Expected==before)){cursor.Expected=after;cursor.History.Clear();}
+  p.PrintToChat(ChatText.Prefix+$"Point #{point+1}: {draft.Points[point].Movement.ToUpperInvariant()}."+(draft.Points[point].Movement=="jump"?" Place this before the obstacle; the next point is the landing direction.":""));
+ }
+ private void ToggleAimedJumpPoint(CCSPlayerController p)=>EditSafe(p,()=>{
+  var draft=ReadEditor();int point=NearPoint(draft,AimFloor(p),32);
+  if(point<0)throw new InvalidOperationException("Aim within 32 units of an existing point.");
+  ChangeJumpPoint(p,draft,point);
+ });
+}

@@ -1,0 +1,42 @@
+using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Modules.Utils;
+namespace BotNav;
+public partial class BotNavPlugin {
+ private sealed record SwimInput(CCSPlayerController Controller,SwimDirection Direction,float UpdatedAt);
+ private readonly Dictionary<nint,SwimInput> swimmingInputs=new();
+ private readonly Dictionary<nint,float> swimmingLogTimes=new();
+ private const ulong SwimMask=8|16|512|1024|2|4;
+ private static int OldWaterLevel(CCSPlayerPawn pawn)=>pawn.MovementServices?.As<CCSPlayer_MovementServices>().OldWaterLevel??0;
+ private static void ClearSwimInput(CCSPlayerPawn pawn){
+  if(pawn.Bot==null||pawn.MovementServices is not {} move)return;
+  pawn.Bot.ForwardSpeed=pawn.Bot.LeftSpeed=0;pawn.Bot.IsCrouching=false;
+  move.CmdForwardMove=move.CmdLeftMove=move.CmdUpMove=0;
+  pawn.Bot.ButtonFlags&=~SwimMask;move.QueuedButtonDownMask&=~SwimMask;move.QueuedButtonChangeMask|=SwimMask;
+ }
+ private void RemoveSwimming(CCSPlayerPawn pawn){if(swimmingInputs.Remove(pawn.Handle))ClearSwimInput(pawn);swimmingLogTimes.Remove(pawn.Handle);}
+ private void ClearSwimming(){
+  foreach(var pair in swimmingInputs)if(pair.Value.Controller is {IsValid:true} bot&&bot.PlayerPawn.Value is {IsValid:true} pawn&&pawn.Handle==pair.Key)ClearSwimInput(pawn);
+  swimmingInputs.Clear();swimmingLogTimes.Clear();
+ }
+ // Called only by the existing 250 ms automatic-route update: no extra route scan timer.
+ private void UpdateSwimming(AutomaticRoute route,CCSPlayerPawn pawn,float now,bool pursuing){
+  if(pawn.AbsOrigin is not {} o||pawn.Bot==null||!SwimmingSteering.Active(pawn.WaterLevel,OldWaterLevel(pawn),(pawn.Flags&32)!=0,pawn.MoveType==MoveType_t.MOVETYPE_WALK)||route.Finished&&!pursuing){RemoveSwimming(pawn);return;}
+  var target=pursuing&&route.HasEnemyPosition?new Vector(route.EnemyX,route.EnemyY,route.EnemyZ):route.Points[route.Cursor.TargetIndex];
+  if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
+  route.LadderActive=false;
+  var direction=SwimmingSteering.Calculate(target.X-o.X,target.Y-o.Y,target.Z-o.Z);swimmingInputs[pawn.Handle]=new(route.Bot,direction,now);
+  if(!swimmingLogTimes.TryGetValue(pawn.Handle,out float last)||now-last>=5){swimmingLogTimes[pawn.Handle]=now;Console.WriteLine($"[ZRNavigation] SWIM bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; water={pawn.WaterLevel:F2}; old_water={OldWaterLevel(pawn)}; up={direction.Up}; speed={pawn.AbsVelocity.Length():F1}; position={o}; target={target}");}
+ }
+ // Reuse the existing running-input writer. This only applies cached input; no point search or trace.
+ private void ApplySwimming(CCSPlayerPawn pawn){
+  if(!swimmingInputs.TryGetValue(pawn.Handle,out var input))return;
+  if(Server.CurrentTime-input.UpdatedAt>.6f||(pawn.Flags&32)!=0||pawn.MoveType!=MoveType_t.MOVETYPE_WALK){RemoveSwimming(pawn);return;}
+  if(pawn.Bot==null||pawn.MovementServices is not {} move)return;
+  var d=input.Direction;float yaw=pawn.EyeAngles.Y*MathF.PI/180,forward=d.X*MathF.Cos(yaw)+d.Y*MathF.Sin(yaw),left=-d.X*MathF.Sin(yaw)+d.Y*MathF.Cos(yaw);
+  pawn.Bot.IsRunning=true;pawn.Bot.IsCrouching=d.Up<0;pawn.Bot.ForwardSpeed=forward*Config.ForwardSpeed;pawn.Bot.LeftSpeed=left*Config.ForwardSpeed;
+  move.CmdForwardMove=forward;move.CmdLeftMove=left;move.CmdUpMove=d.Up;
+  ulong buttons=0;if(forward>.1f)buttons|=8;else if(forward<-.1f)buttons|=16;if(left>.1f)buttons|=512;else if(left<-.1f)buttons|=1024;if(d.Up>0)buttons|=2;else if(d.Up<0)buttons|=4;
+  pawn.Bot.ButtonFlags=(pawn.Bot.ButtonFlags&~SwimMask)|buttons;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~SwimMask)|buttons;move.QueuedButtonChangeMask|=SwimMask;
+ }
+}
