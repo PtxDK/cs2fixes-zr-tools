@@ -24,7 +24,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.11.2";
+ public override string ModuleVersion=>"0.11.4";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config){if(config.AutoBotsPopulationCap<2||config.AutoBotsPopulationCap>64)throw new InvalidOperationException("AutoBotsPopulationCap must be between 2 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
@@ -56,7 +56,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   RegisterEventHandler<EventRoundPrestart>((e,i)=>{awaitingInitialInfection=true;return HookResult.Continue;},HookMode.Pre);
   AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
   AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
-  RegisterBulletDamageTools();RegisterInfiniteAmmoTools();RegisterBotRespawnRecovery();RegisterRoutePointCommands();RegisterAutoBots();RegisterRouteMarkers();
+  RegisterBulletDamageTools();RegisterInfiniteAmmoTools();RegisterMapAudio();RegisterBotRespawnRecovery();RegisterRoutePointCommands();RegisterAutoBots();RegisterRouteMarkers();
 
   startupTimer=AddTimer(1.0f,TryInitialize,CounterStrikeSharp.API.Modules.Timers.TimerFlags.REPEAT);
   Server.NextFrame(TryInitialize);

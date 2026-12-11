@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "maps": {
+    "ze_dark_souls": {
+      "custom.dark_souls.sfx.metall_door.global": 0.2,
+      "custom.dark_souls.sfx.metall_door1.global": 0.2
+    }
+  }
+}
