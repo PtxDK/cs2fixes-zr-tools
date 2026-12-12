@@ -43,3 +43,7 @@ The older unconnected backtracking prototype remains outside the release. Do not
 ## v0.11.4 audio control
 
 The SoS packet tests cover the known door-event hash, explicit caps on implicit and high volume, preserving already quiet events, unknown fields and position vectors, malformed/truncated headers and payloads, duplicate volume fields, nonfinite values, invalid types, bounds and mute. Runtime hooks apply the same packet to all recipients; no SteamID or client-preference filter is involved. Live confirmation must include a door event after deployment, checking adjusted-message logs and listening from multiple clients. Builds remain on disk-backed /var/tmp with shared compiler services disabled.
+
+## v0.11.5: initial-infection spawn return and bot speed
+
+On 2026-12-12, a reversible empty-server Dark Souls test spawned three CT bots. The native initial draw selected one mother zombie; the other two remained ordinary zombies and each logged a return to a separate CT/T map spawn. The existing scoped debug guard suppressed the all-bot round win during conversion. All three reported a persistent velocity multiplier of 1.100 before and after infection; observed running speeds included 275 units/sec. The test bots were removed and hibernation, join settings, quota, and map-default automatic population were restored. Core and navigation builds had no warnings/errors; all 378 regression checks passed. Navigation remains the unchanged 0.11.3 binary. Multiplayer gameplay confirmation remains a separate check.

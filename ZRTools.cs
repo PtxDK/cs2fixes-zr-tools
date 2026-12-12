@@ -24,7 +24,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.11.4";
+ public override string ModuleVersion=>"0.11.5";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config){if(config.AutoBotsPopulationCap<2||config.AutoBotsPopulationCap>64)throw new InvalidOperationException("AutoBotsPopulationCap must be between 2 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
@@ -56,7 +56,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   RegisterEventHandler<EventRoundPrestart>((e,i)=>{awaitingInitialInfection=true;return HookResult.Continue;},HookMode.Pre);
   AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
   AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
-  RegisterBulletDamageTools();RegisterInfiniteAmmoTools();RegisterMapAudio();RegisterBotRespawnRecovery();RegisterRoutePointCommands();RegisterAutoBots();RegisterRouteMarkers();
+  RegisterBulletDamageTools();RegisterInfiniteAmmoTools();RegisterMapAudio();RegisterBotRespawnRecovery();RegisterBotSpeed();RegisterRoutePointCommands();RegisterAutoBots();RegisterRouteMarkers();
 
   startupTimer=AddTimer(1.0f,TryInitialize,CounterStrikeSharp.API.Modules.Timers.TimerFlags.REPEAT);
   Server.NextFrame(TryInitialize);
@@ -211,7 +211,19 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  private HookResult AfterInitial(DynamicHook hook){
   RestoreCandidates();awaitingInitialInfection=false;
   // Bots exceeding the mother-zombie quota become ordinary zombies, never human combatants.
-  foreach(var bot in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum==3&&p.PlayerPawn.Value is {IsValid:true,LifeState:0}))debugWinGuard.Run(()=>infect!.Invoke(bot.Handle,bot.Handle,true));
+  var extraBots=Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum==3&&p.PlayerPawn.Value is {IsValid:true,LifeState:0}).ToArray();
+  // Native mother zombies already return to spawn. Ordinary extra bots must do so too.
+  var spawns=Utilities.FindAllEntitiesByDesignerName<CBaseEntity>("info_player_counterterrorist")
+   .Concat(Utilities.FindAllEntitiesByDesignerName<CBaseEntity>("info_player_terrorist"))
+   .Where(p=>p.IsValid&&p.AbsOrigin!=null&&p.AbsRotation!=null).OrderBy(_=>Random.Shared.Next()).ToArray();
+  for(int index=0;index<extraBots.Length;index++){
+   var bot=extraBots[index];debugWinGuard.Run(()=>infect!.Invoke(bot.Handle,bot.Handle,true));
+   if(bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||bot.TeamNum!=2)continue;
+   if(spawns.Length==0){Console.WriteLine($"[ZRTools] WARNING: Cannot return infected bot {bot.PlayerName} to spawn: no map spawn entities.");continue;}
+   var spawn=spawns[index%spawns.Length];
+   pawn.Teleport(spawn.AbsOrigin!,spawn.AbsRotation!,new Vector(0,0,0));
+   Console.WriteLine($"[ZRTools] Initial infection extra bot returned to spawn: bot={bot.PlayerName}; position={pawn.AbsOrigin}; ordinary_zombie=true.");
+  }
   return HookResult.Continue;
  }
  private (ConVar<int> cvar,int value)[]? initialCvars;
@@ -221,6 +233,6 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);
   initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
  }
- public override void Unload(bool hotReload){RestoreInfiniteAmmo();api?.UnregisterMenu("fun","zr_infinite_ammo");bulletDamage.Reset();api?.UnregisterMenu("fun","zr_bullet_damage");api?.UnregisterMenu("fun","zr_bullet_damage_all");api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
+ public override void Unload(bool hotReload){RestoreBotSpeed();RestoreInfiniteAmmo();api?.UnregisterMenu("fun","zr_infinite_ammo");bulletDamage.Reset();api?.UnregisterMenu("fun","zr_bullet_damage");api?.UnregisterMenu("fun","zr_bullet_damage_all");api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
 }
 
