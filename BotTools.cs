@@ -46,9 +46,10 @@ public sealed partial class ZRTools {
    if(bot is {IsValid:true}){requested=bot;manualBots.Add(bot.Handle);}
    if(bot is {IsValid:true}&&bot.PlayerPawn.Value is not {IsValid:true,LifeState:0}&&attempts>=8&&!triedRespawn){triedRespawn=true;debugWinGuard.Run(()=>bot.Respawn());}
    if(bot?.PlayerPawn.Value is {IsValid:true,LifeState:0} bp) {
-    debugWinGuard.Run(()=>infect!.Invoke(bot.Handle,bot.Handle,true));
+    if(!awaitingInitialInfection)debugWinGuard.Run(()=>infect!.Invoke(bot.Handle,bot.Handle,true));
+    else if(bot.TeamNum==2)debugWinGuard.Run(()=>cure!.Invoke(bot.Handle));
     bp.Teleport(destination,new QAngle(0,yaw,0),new Vector(0,0,0));spawningBot=false;timer?.Kill();
-    if(admin.IsValid)admin.PrintToChat($"{ChatText.Prefix}Spawned bot {ChatText.Player(bot.PlayerName)} at your crosshair (zombie).");
+    if(admin.IsValid)admin.PrintToChat($"{ChatText.Prefix}Spawned bot {ChatText.Player(bot.PlayerName)} at your crosshair ({(awaitingInitialInfection?"human until initial infection":"zombie")}).");
     Console.WriteLine($"[ZRTools] Admin {admin.SteamID} spawned bot {bot.PlayerName} at {destination.X},{destination.Y},{destination.Z} on {map}.");
    } else if(++attempts>=50){
     if(requested is {IsValid:true}){manualBots.Remove(requested.Handle);if(requested.UserId is int id)Server.ExecuteCommand($"kickid {id}");}
@@ -59,7 +60,7 @@ public sealed partial class ZRTools {
  }
  private HookResult PreventBotCure(DynamicHook hook)=>ZombieBotSpawn(hook);
  private HookResult ZombieBotSpawn(DynamicHook hook) {
-  var p=Controller(hook.GetParam<nint>(0));if(p==null||!p.IsBot||awaitingInitialInfection&&!manualBots.Contains(p.Handle))return HookResult.Continue;
+  var p=Controller(hook.GetParam<nint>(0));if(p==null||!p.IsBot||awaitingInitialInfection)return HookResult.Continue;
   debugWinGuard.Run(()=>infect!.Invoke(p.Handle,p.Handle,true));
   return HookResult.Handled;
  }

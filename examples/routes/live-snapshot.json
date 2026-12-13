@@ -1,5 +1,5 @@
 {
-  "retrieved_at_utc": "2026-12-10T20:35:01.602862+00:00",
+  "retrieved_at_utc": "2026-12-13T21:22:06.019640+00:00",
   "maps": [
     {
       "file": "ze_boatescape101_p.draft.json",
@@ -35,6 +35,13 @@
       "points": 119,
       "routes": 3,
       "sha256": "8ea036fb4bac61190b2cb055346fa54da6a69b1f0de20a89204bc3c86de8a756"
+    },
+    {
+      "file": "ze_raccoon_facility_p.draft.json",
+      "map": "ze_raccoon_facility_p",
+      "points": 362,
+      "routes": 19,
+      "sha256": "f41b25df1b9f3fa8a10e8cdd43a28b58d78ba01f73b1d9b928113ea692e43164"
     }
   ]
 }

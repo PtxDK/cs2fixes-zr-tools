@@ -14,12 +14,14 @@ public partial class BotNavPlugin {
   public float GroundBest=float.PositiveInfinity,GroundProgress,GroundRejoinAfter,LadderPeakZ;
   public GraphPoint[] Traversal=Array.Empty<GraphPoint>();
   public bool LadderActive,LadderAttached,LadderExiting;
+  public float LastLadderMountProbe=-100,LastLadderExitProbe=-100,LadderExitStarted,LadderExitJumpAt=-100;
+  public bool LadderExitJumped;public int LadderDirection=1;
   public float LadderYaw,LadderStarted,LadderRetryAfter,LadderExitYaw,LadderAimYaw,LastLadderAim;
   public required GraphCursor Cursor;
   public int Stage=>Cursor.Stage;
   public bool Finished=>Cursor.Finished;
   public float LastVisible=-100,LastIssue,LastProgress;
-  public bool Pursuing;
+  public bool Pursuing,RecoveryWaiting;
   public float EnemyX,EnemyY,EnemyZ,LastDiagnostic,LastDamage=-100;
   public bool HasEnemyPosition;
  }
@@ -83,6 +85,13 @@ public partial class BotNavPlugin {
    }
 
    route.Bot=bot;
+   if(route.RecoveryWaiting){
+    int nearby=NearestAllowedRoutePoint(route,o);
+    if(nearby<0){if(now-route.LastIssue>=1){InvokeMoveTo(pawn.Bot,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;}continue;}
+    route.Cursor.RecoverAt(nearby);route.RecoveryWaiting=false;route.LastIssue=-100;route.LastProgress=now;
+   }
+   UpdateCrouchRoute(route,pawn,now);
+   if(UpdateAttackPointRoute(route,pawn,now)){cornerInputs.Remove(pawn.Handle);continue;}
    var enemy=pawn.Bot.Enemy.Value;
    bool visible=!route.LadderActive&&bot.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
    if(visible){route.LastVisible=now;if(enemy!.AbsOrigin is {} eo){route.EnemyX=eo.X;route.EnemyY=eo.Y;route.EnemyZ=eo.Z;route.HasEnemyPosition=true;}}
@@ -103,19 +112,21 @@ public partial class BotNavPlugin {
     if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
     Console.WriteLine($"[ZRNavigation] AUTO {(reached.Backward?"REJOIN":"ARRIVED")} bot={bot.PlayerName}; point={reached.Point+1}; next={route.Stage+1}; completed={reached.Completed}");
    }
+   UpdateCrouchRoute(route,pawn,now);UpdateCornerSteering(route,pawn,now);
    if(route.Finished)route.LadderActive=false;
-   if(!breakableInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle))CheckGroundRouteRecovery(route,pawn,now);
+   if(!cornerInputs.ContainsKey(pawn.Handle)&&!crouchInputs.ContainsKey(pawn.Handle)&&!breakableInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle))CheckGroundRouteRecovery(route,pawn,now);
    UpdateSwimming(route,pawn,now,pursuing);UpdateBreakableAttack(route,pawn,now);
    if(route.Finished){CorrectZombieGoal(route,pawn,now,pursuing);continue;}
    CorrectZombieGoal(route,pawn,now,pursuing);
    // One native goal per leg, plus a refresh after native pursuit or a stalled leg.
-   if(!breakableInputs.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle)&&!route.LadderActive&&!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
+   if(!(crouchInputs.TryGetValue(pawn.Handle,out var crawl)&&crawl.Goal!=null)&&!breakableInputs.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle)&&!route.LadderActive&&!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
     var goal=route.Points[route.Cursor.TargetIndex];InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);
     route.LastIssue=now;route.LastProgress=now;
     Console.WriteLine($"[ZRNavigation] AUTO MOVE bot={bot.PlayerName}; point={route.Stage+1}; resume={resume}; position={o}; target={goal}");
    }
   }
   foreach(var key in automaticRoutes.Keys.Where(k=>!live.Contains(k)).ToArray())automaticRoutes.Remove(key);
+  foreach(var key in attackPointRuns.Keys.Where(k=>!live.Contains(k)).ToArray())attackPointRuns.Remove(key);
   foreach(var key in breakableInputs.Keys.Where(k=>!live.Contains(k)).ToArray()){breakableInputs.Remove(key);breakableLogTimes.Remove(key);}
   foreach(var key in swimmingInputs.Keys.Where(k=>!live.Contains(k)).ToArray()){swimmingInputs.Remove(key);swimmingLogTimes.Remove(key);}
  }

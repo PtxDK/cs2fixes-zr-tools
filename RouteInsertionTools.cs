@@ -14,7 +14,7 @@ public sealed partial class ZRTools {
   var d=ReadEditor();if(EditorSnapshot(d)!=cursor.Expected){routeInsertions.Remove(p.SteamID);throw new InvalidOperationException("Routes changed since insertion started. Aim at the gap and start insertion again.");}return d;
  }
  private void StartInsertion(CCSPlayerController p)=>EditSafe(p,()=>{
-  var d=ReadEditor();int point=NearPoint(d,AimFloor(p),64);
+  var d=ReadEditor();int point=AimedSavedRoutePoint(p,d);
   if(point<0)throw new InvalidOperationException("Aim within 64 units of an existing point.");
   int preferred=editingRoutes.TryGetValue(p.SteamID,out var selected)?d.Routes!.FindIndex(r=>r.Id==selected):-1;
   var candidates=RouteInsertion.Candidates(d.Routes!.Select(r=>r.Points.ToArray()).ToArray(),point,preferred);
@@ -34,15 +34,17 @@ public sealed partial class ZRTools {
   if(api!=null)api.OpenMenu(RouteEditorMenu(p),p);
  }
  private void FinishInsertion(CCSPlayerController p){if(!CanManage(p))return;routeInsertions.Remove(p.SteamID);p.PrintToChat(ChatText.Prefix+"Finished inserting points. Normal append mode restored.");}
- private void AddInsertionPoint(CCSPlayerController p,InsertionCursor cursor,bool ladder=false){
+ private void AddInsertionPoint(CCSPlayerController p,InsertionCursor cursor,bool ladder=false,bool attack=false,bool crouch=false){
   var d=ReadInsertion(p,cursor);int routeIndex=d.Routes!.FindIndex(r=>r.Id==cursor.RouteId);if(routeIndex<0)throw new InvalidOperationException("Selected route no longer exists.");
-  var route=d.Routes[routeIndex];var graph=RouteGraph.Parse(EditorSnapshot(d),d.Map);var view=GetRouteAimView(p);var picked=ladder?PickLadderPoint(view):TryPickLadderPoint(view);ladder=picked!=null;var at=picked?.Position??AimFloor(view);int point=NearPoint(d,at,32);
-  if(point<0&&!ladder){at=FitRoutePoint(view,at);point=NearPoint(d,at,32);}
+  var route=d.Routes[routeIndex];var graph=RouteGraph.Parse(EditorSnapshot(d),d.Map);var view=GetRouteAimView(p);var attackPick=attack?PickAttackPoint(view):ladder||crouch?null:TryPickAttackPoint(view);attack=attackPick!=null;var picked=attack||crouch?null:ladder?PickLadderPoint(view):TryPickLadderPoint(view);ladder=picked!=null;var at=attackPick?.Stand??picked?.Position??AimFloor(view);int point=NearPoint(d,at,32,route.Points.ToHashSet());
+  if(point<0&&!ladder&&!attack){at=FitRouteMovement(view,at,ref crouch);point=NearPoint(d,at,32,route.Points.ToHashSet());}
+  if(crouch&&point>=0){SetCrouchPoint(p,d,point);return;}
   if(ladder&&point>=0&&d.Points[point].Movement!="ladder")throw new InvalidOperationException("A normal point already exists there. Aim a little farther up the ladder for a new climb point.");
+  if(attack&&point>=0){SetAttackPoint(p,d,point,attackPick!.Target);return;}
   if(point==cursor.Next){FinishInsertion(p);return;}
   if(!ladder&&point==route.Points[cursor.After]){ChangeJumpPoint(p,d,point);return;}
   if(point==route.Points[cursor.After])throw new InvalidOperationException("That is already the last inserted/starting point.");
-  if(point<0){if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");point=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow,ladder?"ladder":"walk",picked?.Yaw));}
+  if(point<0){if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");point=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow,attack?"attack":ladder?"ladder":crouch?"crouch":"walk",picked?.Yaw,attackPick?.Target));}
   var plan=RouteInsertion.Plan(d.Routes.Select(r=>r.Points.ToArray()).ToArray(),routeIndex,cursor.After,point);d.Routes[routeIndex]=route with{Points=plan.Routes[routeIndex].ToList()};
   d=d with{Weights=RouteInsertion.Weights(d.Weights!.Select(w=>(w.From,w.To,w.Percent)),plan,point,point<graph.Next.Length&&graph.Next[point].Contains(plan.Next)).Select(w=>new SavedWeight(w.From,w.To,w.Percent)).ToList()};
   string before=cursor.Expected;int after=cursor.After;CommitEditor(d);cursor.History.Add((before,after));if(cursor.History.Count>32)cursor.History.RemoveAt(0);cursor.After++;cursor.Expected=EditorSnapshot(d);

@@ -1,0 +1,44 @@
+using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Modules.Utils;
+namespace BotNav;
+public partial class BotNavPlugin {
+ private sealed record CornerInput(CCSPlayerController Bot,Vector Goal,float Sampled);
+ private readonly Dictionary<nint,CornerInput> cornerInputs=new();
+ private readonly Dictionary<nint,string> cornerNotes=new();
+ private void UpdateCornerSteering(AutomaticRoute route,CCSPlayerPawn pawn,float now){
+  cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for short walk-corner approach";
+  if(route.Finished||route.Pursuing||route.LadderActive||!route.Graph.TightCorners[route.Cursor.TargetIndex]||route.Traversal[route.Cursor.TargetIndex].Movement!="walk"||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  var goal=route.Points[route.Cursor.TargetIndex];float dx=goal.X-o.X,dy=goal.Y-o.Y,distance=MathF.Sqrt(dx*dx+dy*dy);
+  if(distance<8||distance>160||Math.Abs(goal.Z-o.Z)>24){cornerNotes[pawn.Handle]=$"distance/height: distance={distance:F1}; delta_z={goal.Z-o.Z:F1}";return;}
+  // Ignore only the walkable step-height at the feet; the upper body must have a clear corridor.
+  var body=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(goal.X,goal.Y,goal.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,jumpCollision);
+  if(body.DidHit()||body.IsAllSolid){var e=body.HitEntity();cornerNotes[pawn.Handle]=$"body blocked: entity={(e.IsValid?e.DesignerName:"world/none")}; hit={body.EndPos}; solid={body.IsAllSolid}";return;}
+  int samples=Math.Max(1,(int)MathF.Ceiling(distance/32));float floor=o.Z;
+  for(int i=1;i<=samples;i++){
+   float f=(float)i/samples,x=o.X+dx*f,y=o.Y+dy*f;
+   // A foot-sized support hull bridges tiny seams just as a player's collision hull does.
+   var support=Trace.TraceHullShape(new Vector(x,y,floor+18),new Vector(x,y,floor-18),new Vector(-16,-16,0),new Vector(16,16,2),pawn,jumpCollision);
+   var entity=support.HitEntity();if(!support.DidHit()||support.IsAllSolid||support.Normal.Z<.65f||Math.Abs(support.EndPos.Z-floor)>18||entity.IsValid&&entity.DesignerName=="player"){cornerNotes[pawn.Handle]=$"support blocked: sample={i}/{samples}; xy={x:F1},{y:F1}; hit={support.DidHit()}; solid={support.IsAllSolid}; normal={support.Normal.Z:F2}; floor={floor:F1}; end={support.EndPos}; entity={(entity.IsValid?entity.DesignerName:"world/none")}";return;}
+   floor=support.EndPos.Z;
+  }
+  if(Math.Abs(floor-goal.Z)>18){cornerNotes[pawn.Handle]=$"endpoint floor mismatch: {floor:F1} vs goal {goal.Z:F1}";return;}
+  cornerNotes[pawn.Handle]="validated forward steering";
+  cornerInputs[pawn.Handle]=new(route.Bot,goal,now);
+ }
+ private void RegisterCornerSteering(){
+  AddCommand("css_zr_corner_status","Server console: inspect corner corridor support and target",(p,c)=>{if(p!=null)return;foreach(var route in automaticRoutes.Values)if(route.Bot.IsValid&&route.Bot.PlayerPawn.Value is {IsValid:true} pawn)c.ReplyToCommand($"[ZRNavigation] corner_bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; tight={route.Graph.TightCorners[route.Cursor.TargetIndex]}; position={pawn.AbsOrigin}; goal={route.Points[route.Cursor.TargetIndex]}; note={cornerNotes.GetValueOrDefault(pawn.Handle,"not sampled")}");});
+  RegisterListener<Listeners.OnMapEnd>(()=>{cornerInputs.Clear();cornerNotes.Clear();});
+  RegisterEventHandler<EventRoundStart>((e,i)=>{cornerInputs.Clear();cornerNotes.Clear();return HookResult.Continue;});
+  RegisterListener<Listeners.OnTick>(()=>{
+   foreach(var pair in cornerInputs.ToArray()){
+    var input=pair.Value;if(!input.Bot.IsValid||input.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key||Server.CurrentTime-input.Sampled>.6f||automaticMapEnding||routeRunning){cornerInputs.Remove(pair.Key);continue;}
+    if(pawn.Bot is not {} bot||pawn.MovementServices is not {} move||pawn.AbsOrigin is not {} o||jumpSequences.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle))continue;
+    float dx=input.Goal.X-o.X,dy=input.Goal.Y-o.Y,yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
+    bot.LookYaw=yaw;bot.LookPitch=0;bot.InhibitLookAroundTimestamp=Server.CurrentTime+1;bot.LookAtSpot.X=input.Goal.X;bot.LookAtSpot.Y=input.Goal.Y;bot.LookAtSpot.Z=o.Z+pawn.ViewOffset.Z;bot.LookAtSpotTimestamp=Server.CurrentTime;bot.LookAtSpotDuration=.4f;
+    pawn.EyeAngles.Y=yaw;pawn.V_angle.Y=yaw;bot.IsRunning=true;bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;
+    bot.ButtonFlags=(bot.ButtonFlags&~MoveMask)|8;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~MoveMask)|8;move.QueuedButtonChangeMask|=MoveMask;
+   }
+  });
+ }
+}

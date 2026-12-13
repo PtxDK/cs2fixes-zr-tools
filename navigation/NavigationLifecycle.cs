@@ -1,3 +1,4 @@
+using Nvm.Routes;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Admin;
@@ -9,7 +10,8 @@ public partial class BotNavPlugin {
  private CounterStrikeSharp.API.Modules.Timers.Timer? sampleTimer,spawnTimer;
  private int routeRun;
  private void RegisterNavigationTools(){
-  RegisterIdleRespawnRecovery();RegisterSavedRoute();RegisterJumpTools();RegisterAutomaticRoutes();RegisterCustomNavSelection();RegisterZombieRunning();RegisterLadderGuidance();
+  RegisterRunTelemetry();RegisterJumpDemonstrations();RegisterIdleRespawnRecovery();RegisterSavedRoute();RegisterJumpTools();RegisterAutomaticRoutes();RegisterCustomNavSelection();RegisterZombieRunning();RegisterLadderGuidance();RegisterCrouchGuidance();RegisterCornerSteering();
+  AddCommand("css_zr_route_recovery_status","Server console bounded route recovery state",(p,c)=>{if(p!=null)return;foreach(var route in automaticRoutes.Values)if(route.Bot.IsValid)c.ReplyToCommand($"[ZRNavigation] recovery_bot={route.Bot.PlayerName}; target={route.Cursor.TargetIndex+1}; progress_target={route.Cursor.ProgressTarget+1}; backward_limit={GraphCursor.BackwardPointLimit}; allowed_backward_points={string.Join(',',route.Cursor.BackwardWindow.OrderBy(n=>n).Select(n=>n+1))}");});
   AddCommand("css_zrnavstatus","Report navigation readiness",(p,c)=>{
    if(p!=null&&!AdminManager.PlayerHasPermissions(p,Config.AdminPermission))return;
    c.ReplyToCommand($"[ZRNavigation] move_to={_moveToReady}; paths={NavMem.Ready}; recovery={Config.EnableAutomaticJumpRecovery}; route_active={routeRunning}; automatic_routes={automaticRoutes.Count}; auto_enabled={Config.EnableAutomaticSavedRoutes}; bots={Utilities.GetPlayers().Count(x=>x.IsBot)}; input_sequences={jumpSequences.Count}");

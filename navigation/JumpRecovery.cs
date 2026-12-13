@@ -15,7 +15,7 @@ public partial class BotNavPlugin {
   public required CCSPlayerController Controller;
   public float Started,JumpAt,JumpUntil,DuckUntil,MoveUntil,X,Y,StartZ,KnifeAt,PeakZ;
   public bool Planned,StepOnly,Crouch,Auto,JumpReleased,DuckReleased,Air,Knife,KnifeStarted,KnifeReleased;
-  public int Side;
+  public int Side,TakeoffPoint=-1,LandingPoint=-1;
  }
  private const ulong AttackMask=1,JumpMask=2,DuckMask=4,MoveMask=8|16|512|1024;
  private readonly Dictionary<nint,RecoveryMemory> recoveryMemory=new();
@@ -40,6 +40,11 @@ public partial class BotNavPlugin {
   int side=recoveryMemory.TryGetValue(pawn.Handle,out var memory)&&memory.Cycle%2!=0?-1:1;
   float preparation=planned?RouteJump.RunUpSeconds:automatic?(Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds+Config.PreJumpSeconds):(crouch?.3f:0);
   jumpSequences[pawn.Handle]=new(){Controller=controller,Planned=planned,Started=now,JumpAt=now+preparation,JumpUntil=now+preparation+Config.JumpPressSeconds,DuckUntil=now+preparation+Config.DuckAfterJumpSeconds,MoveUntil=now+preparation+(planned?1.2f:Config.ForwardAfterJumpSeconds),X=dirX,Y=dirY,StartZ=pawn.AbsOrigin!.Z,Crouch=crouch,Auto=automatic,Side=side,Knife=knife,KnifeAt=now+(automatic?Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds:0)};
+  if(planned&&automaticRoutes.TryGetValue(pawn.Handle,out var route)){
+   jumpSequences[pawn.Handle].TakeoffPoint=route.Cursor.LastReached;
+   jumpSequences[pawn.Handle].LandingPoint=route.Cursor.TargetIndex;
+  }
+  crouchInputs.Remove(pawn.Handle);
   ApplyJumpPulse();return true;
  }
  private bool StartStepPulse(CCSPlayerController controller,CCSPlayerPawn pawn,float x,float y){
@@ -78,11 +83,17 @@ public partial class BotNavPlugin {
     if(now<sequence.JumpUntil){pawn.Bot.ButtonFlags|=JumpMask;move.QueuedButtonDownMask|=JumpMask;move.QueuedButtonChangeMask|=JumpMask;}
     else{pawn.Bot.ButtonFlags&=~JumpMask;move.QueuedButtonDownMask&=~JumpMask;move.QueuedButtonChangeMask|=JumpMask;sequence.JumpReleased=true;}
    }
-   bool duckNow=sequence.Crouch&&now>=sequence.JumpAt+.12f&&now<sequence.DuckUntil;
+   float duckDelay=sequence.Planned?RouteJump.BoxDuckDelay:.12f;
+   bool duckNow=sequence.Crouch&&RouteJump.DuckDuring(now,sequence.JumpAt,sequence.DuckUntil,duckDelay);
    if(duckNow){pawn.Bot.IsCrouching=true;pawn.Bot.ButtonFlags|=DuckMask;move.QueuedButtonDownMask|=DuckMask;move.QueuedButtonChangeMask|=DuckMask;}
-   else if(sequence.Crouch&&now<sequence.JumpAt+.12f){pawn.Bot.IsCrouching=false;pawn.Bot.ButtonFlags&=~DuckMask;move.QueuedButtonDownMask&=~DuckMask;move.QueuedButtonChangeMask|=DuckMask;}
+   else if(sequence.Crouch&&now<sequence.JumpAt+duckDelay){pawn.Bot.IsCrouching=false;pawn.Bot.ButtonFlags&=~DuckMask;move.QueuedButtonDownMask&=~DuckMask;move.QueuedButtonChangeMask|=DuckMask;}
    else if(sequence.Crouch&&!sequence.DuckReleased&&now>=sequence.DuckUntil){pawn.Bot.IsCrouching=false;pawn.Bot.ButtonFlags&=~DuckMask;move.QueuedButtonDownMask&=~DuckMask;move.QueuedButtonChangeMask|=DuckMask;sequence.DuckReleased=true;}
-   if(!RouteJump.HoldForward(now,sequence.MoveUntil,sequence.MoveUntil+1,sequence.Air&&(pawn.Flags&1)==0)){Console.WriteLine($"[ZRJumpRecovery] COMPLETE bot={controller.PlayerName}; planned={sequence.Planned}; airborne={sequence.Air}; peak={sequence.PeakZ:F1}; delta={pawn.AbsOrigin!.Z-sequence.StartZ:F1}; position={pawn.AbsOrigin}");ClearJumpSequence(pawn,sequence);jumpSequences.Remove(pair.Key);}
+   if(!RouteJump.HoldForward(now,sequence.MoveUntil,sequence.MoveUntil+1,sequence.Air&&(pawn.Flags&1)==0)){Console.WriteLine($"[ZRJumpRecovery] COMPLETE bot={controller.PlayerName}; planned={sequence.Planned}; airborne={sequence.Air}; peak={sequence.PeakZ:F1}; delta={pawn.AbsOrigin!.Z-sequence.StartZ:F1}; position={pawn.AbsOrigin}");ClearJumpSequence(pawn,sequence);jumpSequences.Remove(pair.Key);
+    if(sequence.Planned&&sequence.TakeoffPoint>=0&&automaticRoutes.TryGetValue(pawn.Handle,out var retry)&&retry.Cursor.TargetIndex==sequence.LandingPoint&&RouteJump.FailedRaisedLanding(retry.Points[sequence.LandingPoint].Z,pawn.AbsOrigin.Z,(pawn.Flags&1)!=0)&&retry.Cursor.RecoverAt(sequence.TakeoffPoint)){
+     retry.LastIssue=-100;retry.LastProgress=now;retry.Pursuing=false;
+     Console.WriteLine($"[ZRJumpRecovery] RETRY APPROACH bot={controller.PlayerName}; takeoff={sequence.TakeoffPoint+1}; landing={sequence.LandingPoint+1}; position={pawn.AbsOrigin}");
+    }
+   }
   }
  }
  private static void ClearJumpSequence(CCSPlayerPawn pawn,JumpSequence sequence) {
@@ -107,7 +118,8 @@ public partial class BotNavPlugin {
   foreach(var key in recoveryMemory.Keys.Where(k=>!live.Contains(k)).ToArray())recoveryMemory.Remove(key);
  }
  private void RecoverObstacle(CCSPlayerController controller,CCSPlayerPawn pawn,Vector routeTarget){
-  if(breakableInputs.ContainsKey(pawn.Handle)||pawn.Bot==null||pawn.AbsOrigin==null||jumpSequences.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle))return;
+  if(attackPointRuns.TryGetValue(pawn.Handle,out var attackRun)&&!Nvm.Routes.RouteAttack.AllowObstacleRecovery(attackRun.Cycle.Phase))return;
+  if(cornerInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle)||pawn.Bot==null||pawn.AbsOrigin==null||jumpSequences.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle))return;
   if(automaticRoutes.TryGetValue(pawn.Handle,out var climbing)&&climbing.LadderActive)return;
   var o=pawn.AbsOrigin;float now=Server.CurrentTime;
   if(!recoveryMemory.TryGetValue(pawn.Handle,out var memory)){memory=new(){X=o.X,Y=o.Y,Since=now};recoveryMemory[pawn.Handle]=memory;return;}

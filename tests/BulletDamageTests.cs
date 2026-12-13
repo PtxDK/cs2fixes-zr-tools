@@ -2,6 +2,9 @@ using Nvm.ZRTools;
 public static class BulletDamageTests {
  public static void Run(Action<bool,string> check){
   MapAudioTests.Run(check);
+  AttackPointTests.Run(check);
+  StuckAndAimTests.Run(check);
+  BoundedRecoveryTests.Run(check);
   check(AutoBotPopulation.WithManual(1,1)==2,"manual bot survives alongside one automatic bot");
   check(AutoBotPopulation.WithManual(3,2)==4,"manual bots add to automatic target rather than disabling it");
   check(AutoBotPopulation.WithManual(1,1,13,false)==1,"spectator-only manual test works with automatic population disabled");

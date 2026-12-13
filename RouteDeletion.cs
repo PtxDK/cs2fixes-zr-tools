@@ -1,7 +1,21 @@
 #nullable enable
 namespace Nvm.Routes;
 public sealed record RouteDeletionPlan(int[][] Routes,int[][] Connections,int[] KeptPoints,int[] ChangedSources);
+public sealed record RouteCutSegment(int SourceRoute,int[] Points,bool KeepsOriginalEnd);
+public sealed record RouteCutPlan(RouteCutSegment[] Segments,int[] KeptPoints,int[] ChangedSources);
 public static class RouteDeletion {
+ public static RouteCutPlan Disconnect(RouteGraph graph,int[][] routes,int node){
+  if(node<0||node>=graph.Points.Length)throw new ArgumentOutOfRangeException(nameof(node));
+  var kept=Enumerable.Range(0,graph.Points.Length).Where(i=>i!=node).ToArray();var remap=kept.Select((old,index)=>(old,index)).ToDictionary(p=>p.old,p=>p.index);var segments=new List<RouteCutSegment>();
+  for(int source=0;source<routes.Length;source++){
+   var part=new List<int>();
+   void Flush(bool end){if(part.Count>0){segments.Add(new(source,part.ToArray(),end));part.Clear();}}
+   foreach(int point in routes[source]){if(point==node)Flush(false);else part.Add(remap[point]);}Flush(true);
+  }
+  _=new RouteGraph(kept.Select(i=>graph.Points[i]).ToArray(),segments.Select(s=>s.Points));
+  return new(segments.ToArray(),kept,graph.Previous[node].Where(i=>i!=node).ToArray());
+ }
+
  public static RouteDeletionPlan Plan(RouteGraph graph,int[][] routes,int node){
   if(node<0||node>=graph.Points.Length)throw new ArgumentOutOfRangeException(nameof(node));
   var kept=Enumerable.Range(0,graph.Points.Length).Where(i=>i!=node).ToArray();

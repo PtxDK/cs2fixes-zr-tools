@@ -9,8 +9,13 @@ public sealed partial class ZRTools {
  private bool? autoBotsMapOverride;
  private CounterStrikeSharp.API.Modules.Timers.Timer? autoBotTimer;
  private int lastAutoHumans=-1,lastAutoTarget=-1;
- private void RegisterAutoBots(){
+ private void RegisterAutoBots(bool hotReload=false){
   autoBotsRegistered=true;autoBotsEnabled=false;RefreshAutoBotsDefault();
+  if(hotReload){
+   int automatic=AutoBotPopulation.WithManual(AutoHumanCount(),0,Config.AutoBotsPopulationCap,autoBotsEnabled);
+   foreach(var bot in Utilities.GetPlayers().Where(b=>b.IsValid&&b.IsBot).Skip(automatic))manualBots.Add(bot.Handle);
+   if(manualBots.Count>0){AllowSpectatorBotJoining();Console.WriteLine($"[ZRTools] Preserved {manualBots.Count} extra bots across hot reload.");}
+  }
   AddCommand("zr_auto_bots","Automatic bot population: zr_auto_bots [0|1|auto]",AutoBotsCommand);
   AddCommand("css_zrautobots","Query/toggle automatic bot population",AutoBotsCommand);
   RegisterListener<Listeners.OnClientPutInServer>(_=>Server.NextWorldUpdate(ReconcileAutoBots));

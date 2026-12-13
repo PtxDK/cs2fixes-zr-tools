@@ -146,7 +146,7 @@ Deleting the point immediately after an active insertion anchor keeps the anchor
 
 ### Jump points
 
-Place a normal point on clear floor before a fence, then use the add-point bind on that same endpoint again to toggle **WALK / JUMP**. Repeating at the current insertion anchor does the same while preserving its continuation. To change other existing points, use **Bot route editor > Toggle aimed point: walk / jump**, chat `!zrroutejump`, or bind `css_zr_route_jump`. Ladder points remain ladder points. The existing draft stores `movement: "jump"`; no duplicate point or edge is added.
+With a route active/highlighted, aim at any existing point and press the normal `css_zr_route_point` bind again to toggle jump/walk. This works for middle points, finished routes and insertion mode. Any non-jump type can become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
 
 Place the next point beyond the obstacle to supply the jump direction. Bots approach within 28 units horizontally and 24 vertically, drive forward for **300 ms**, then crouch-jump while holding forward through flight. Allow room before the obstacle for that run-up. There is no planned side shuffle. Duck begins after takeoff; native goal refreshes yield during jump control. Recovery alternates normal/crouch jumps by cycle even if sideways movement resets its progress counter. Jump icons are raised upward arrows in the selected/inactive route color. Bots read updated drafts on their next round/spawn route reset.
 
@@ -171,3 +171,21 @@ Bots detect damageable `func_breakable`, `func_physbox`, physics and dynamic pro
 Optional `configs/plugins/ZRTools/map-audio.json` maps map names to sound-event names and absolute public-volume caps from 0 to 1. See `config-examples/map-audio.json` for the two Dark Souls metal-door events (cap 0.2; authored volume 5.0). This handles direct brush-door sounds that do not expose the point_soundevent GUID output used by Stripper. Existing Stripper music controls remain independent. No standalone map-specific audio DLL or client settings change is required.
 
 Recognized outgoing start messages and later updates for their GUID are limited for every recipient. Event hashes support original and lowercase names. Sound position and other well-formed packed parameters are preserved. Existing quieter volumes are never raised. Invalid packet layouts are left untouched and counted, active GUID tracking is bounded, and missing configuration disables the feature. Rules reload on map start; `css_zr_audio_reload` applies edits to subsequent sound starts without restarting the map. `css_zr_audio_status` reports rules, adjusted/rejected messages and tracked events. Runtime edits remain protected by IaC's seed-only copy.
+
+## v0.12.0: route editing and bot traversal
+
+The normal `css_zr_route_point` placer now detects attackable map objects, saves a separate knife target, and draws crossed-knife markers. Bots use spaced positions, approximately ten swings per batch, proceed/retry cycles, and connected attack groups for multi-object blockades. Extra bots queue and withhold attacks when players obstruct the target trace. See [attack-point placement, commands, behavior, and live-test limits](docs/attack-points.md).
+
+With no route selected, aim at a saved point and use `css_zr_route_point` to select its route without changing any points. Shared junctions offer a route chooser. Starting a new route explicitly keeps first-point placement behavior.
+
+Crouch-only pipes and low passages: use `css_zr_route_crouch` / `!zrroutecrouch`, or let the normal placer detect crouched-only clearance. See [crouch points](docs/crouch-points.md).
+
+See the [bot decision flowcharts](docs/bot-decision-flow.md) for the current route, attack, movement and recovery algorithms, with an offline interactive viewer and SVG exports.
+
+Zombie bots now use [twenty-second stuck kill/respawn recovery](docs/stuck-recovery.md), with exemptions for productive attacks and intentional queues. Floating elevator markers can be deleted by aiming at them with the existing delete bind. All bots start new rounds as humans until initial infection, including manual extras.
+
+[Stair and doorway corner handling](docs/stair-door-navigation.md) prevents early turns into walls and uses short, supported direct approaches when native NAV selects a large detour.
+
+[Bounded route recovery and junction deletion](docs/bounded-route-recovery.md): backward recovery is capped at eight points without cumulative retreat. The route editor can delete a point and every connection through it, leaving the remaining sections separate (`css_zr_route_delete_all`, chat `!zrroutedeleteall`).
+
+Point visualization includes small white numbers matching the junction menu's one-based point IDs, visible only with private route arrows. Planned box jumps use 300 ms forward preparation and early crouch, with exclusive jump-input ownership and connected approach retries after failed raised landings. Crouch steering handles bounded platform drops and recovers low approach points after falling below an unreachable target. See [crouch placement and movement](docs/crouch-points.md), [human jump capture](docs/jump-demonstrations.md) and [Raccoon jump measurements](docs/experiments/2026-12-13-box-jumps/README.md).

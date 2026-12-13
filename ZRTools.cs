@@ -24,7 +24,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.11.5";
+ public override string ModuleVersion=>"0.12.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config){if(config.AutoBotsPopulationCap<2||config.AutoBotsPopulationCap>64)throw new InvalidOperationException("AutoBotsPopulationCap must be between 2 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
@@ -53,10 +53,13 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   if(!OperatingSystem.IsLinux()||RuntimeInformation.ProcessArchitecture!=Architecture.X64)throw new PlatformNotSupportedException("This prototype supports Linux x64 only.");
   RegisterListener<Listeners.OnMapStart>(_=>{RestoreCandidates();awaitingInitialInfection=true;spawningBot=false;state.ResetMap();blockedInfections=blockedMothers=excludedCandidates=suppressedDebugWins=0;});
   RegisterListener<Listeners.OnMapEnd>(()=>{RestoreCandidates();spawningBot=false;state.ResetMap();});
+  RegisterEventHandler<EventRoundEnd>((e,i)=>{awaitingInitialInfection=true;return HookResult.Continue;},HookMode.Pre);
   RegisterEventHandler<EventRoundPrestart>((e,i)=>{awaitingInitialInfection=true;return HookResult.Continue;},HookMode.Pre);
+  RegisterEventHandler<EventRoundStart>((e,i)=>{Server.NextWorldUpdate(RestorePreinfectionHumanBots);return HookResult.Continue;});
+  RegisterEventHandler<EventPlayerSpawn>((e,i)=>{if(e.Userid is {IsBot:true})Server.NextWorldUpdate(RestorePreinfectionHumanBots);return HookResult.Continue;});
   AddCommand("css_zrimmunity","Toggle your ZR infection immunity for this map",ToggleCommand);
   AddCommand("css_zrtools_status","Show native hook status and your immunity",Status);
-  RegisterBulletDamageTools();RegisterInfiniteAmmoTools();RegisterMapAudio();RegisterBotRespawnRecovery();RegisterBotSpeed();RegisterRoutePointCommands();RegisterAutoBots();RegisterRouteMarkers();
+  RegisterBulletDamageTools();RegisterInfiniteAmmoTools();RegisterMapAudio();RegisterBotRespawnRecovery();RegisterBotSpeed();RegisterRoutePointCommands();RegisterAutoBots(hotReload);RegisterRouteMarkers();
 
   startupTimer=AddTimer(1.0f,TryInitialize,CounterStrikeSharp.API.Modules.Timers.TimerFlags.REPEAT);
   Server.NextFrame(TryInitialize);
@@ -175,6 +178,12 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  private HookResult OnMother(DynamicHook hook) {
   var p=Controller(hook.GetParam<nint>(0));if(p==null||!Protected(p))return HookResult.Continue;
   blockedMothers++;return HookResult.Handled;
+ }
+ private void RestorePreinfectionHumanBots(){
+  if(!ready||!awaitingInitialInfection)return;
+  foreach(var bot in Utilities.GetPlayers().Where(b=>b.IsValid&&b.IsBot&&b.TeamNum==2&&b.PlayerPawn.Value is {IsValid:true,LifeState:0})){
+   debugWinGuard.Run(()=>cure!.Invoke(bot.Handle));Console.WriteLine($"[ZRTools] ROUND HUMAN RESET bot={bot.PlayerName}; waiting_initial=True; manual={manualBots.Contains(bot.Handle)}");
+  }
  }
  private HookResult BeforeInitial(DynamicHook hook) {
   RestoreCandidates();

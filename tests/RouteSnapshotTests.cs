@@ -3,8 +3,10 @@ using System.Text.Json;
 public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
   check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="walk","jump point toggles without topology changes");
-  try{RouteJump.Toggle("ladder");throw new Exception("Ladder accepted");}catch(InvalidOperationException){check(true,"ladder cannot be converted to jump");}
+  check(RouteJump.Toggle("ladder")=="jump","re-click can replace a ladder movement type with jump");
   check(RouteJump.CanReach(20,0,2,true)&&!RouteJump.CanReach(40,0,0,true)&&!RouteJump.CanReach(0,0,30,true)&&!RouteJump.CanReach(0,0,0,false),"jump takeoff requires close grounded contact");
+  check(RouteJump.Toggle("crouch")=="jump","existing crouch point can be explicitly converted into a jump point");
+  check(RouteJump.Toggle("attack")=="jump","re-click can replace an attack movement type with jump");
   var dir=RouteJump.Direction(0,-100);check(dir is {} d&&d.X==0&&d.Y==-1&&RouteJump.Direction(0,0)==null,"jump follows outgoing edge direction");
   check(RouteJump.HoldForward(1,2,3,false)&&RouteJump.HoldForward(2.5f,2,3,true)&&!RouteJump.HoldForward(2.5f,2,3,false)&&!RouteJump.HoldForward(3,2,3,true),"forward held throughout flight with hard timeout");
   var jumpGraph=new RouteGraph(new[]{new GraphPoint(0,0,0,"jump"),new GraphPoint(150,0,0)},new[]{new[]{0,1}});
@@ -17,6 +19,14 @@ public static class RouteSnapshotTests {
   var swim=BotNav.SwimmingSteering.Calculate(300,400,70);check(MathF.Abs(swim.X-.6f)<.001f&&MathF.Abs(swim.Y-.8f)<.001f&&swim.Up==1,"swim steers forward and ascends toward a higher waypoint");
   check(BotNav.SwimmingSteering.Calculate(0,0,-80).Up==-1&&BotNav.SwimmingSteering.Calculate(100,0,20).Up==0,"swim supports deeper points without forcing upward motion on level routes");
   check(BotNav.SwimmingSteering.Calculate(0,0,0)==new BotNav.SwimDirection(0,0,0),"swim waypoint coincidence produces no invalid direction");
+  check(!RouteJump.RaisedCrouch(18)&&RouteJump.RaisedCrouch(60)&&!RouteJump.RaisedCrouch(100),"box jump requires a reachable raised crouch destination");
+  check(!RouteJump.DuckDuring(1.02f,1,2,RouteJump.BoxDuckDelay)&&RouteJump.DuckDuring(1.04f,1,2,RouteJump.BoxDuckDelay),"planned box jump ducks shortly after takeoff instead of 120 ms late");
+  check(!RouteJump.DuckDuring(2,1,2,RouteJump.BoxDuckDelay),"jump duck releases at its deadline");
+  check(RouteJump.FailedRaisedLanding(956,896,true)&&!RouteJump.FailedRaisedLanding(956,950,true)&&!RouteJump.FailedRaisedLanding(956,896,false),"failed box jump retries only once grounded below the landing");
+  var retryGraph=new RouteGraph(new[]{new GraphPoint(0,0,0,"jump"),new GraphPoint(80,0,60,"crouch"),new GraphPoint(160,0,60)},new[]{new[]{0,1,2}});
+  var retryCursor=new GraphCursor(retryGraph,0);retryCursor.Observe(0,0,0,24,24,24);
+  check(retryCursor.RecoverAt(0)&&retryCursor.TargetIndex==0,"failed box landing can recover its connected takeoff");
+  check(retryCursor.Observe(0,0,0,24,24,24)?.Point==0&&retryCursor.TargetIndex==1,"replaying takeoff reconnects the original raised landing");
   check(RouteJump.RunUpSeconds==.3f,"planned jump holds forward for 300 ms before takeoff");
   check(BotNav.BreakableObstacle.Eligible("func_breakable",100,true)&&BotNav.BreakableObstacle.Eligible("func_physbox",999999,true)&&BotNav.BreakableObstacle.Eligible("prop_physics_multiplayer",50,true),"damageable brush and prop blockers receive attacks");
   check(!BotNav.BreakableObstacle.Eligible("player",100,true)&&!BotNav.BreakableObstacle.Eligible("worldspawn",100,true)&&!BotNav.BreakableObstacle.Eligible("prop_door_rotating",100,true),"players world and ordinary doors are not treated as breakables");

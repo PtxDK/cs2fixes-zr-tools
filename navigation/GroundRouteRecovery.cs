@@ -6,10 +6,10 @@ namespace BotNav;
 public partial class BotNavPlugin {
  private bool RejoinGroundRoute(AutomaticRoute route,CCSPlayerPawn pawn,float now,string reason){
   if(pawn.Bot==null||pawn.AbsOrigin==null||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||(pawn.Flags&33)!=1||route.Pursuing||now<route.GroundRejoinAfter)return false;
-  var o=pawn.AbsOrigin;int nearest=GroundRouteRejoin.Select(route.Graph,o.X,o.Y,o.Z);
+  var o=pawn.AbsOrigin;int nearest=GroundRouteRejoin.Select(route.Graph,o.X,o.Y,o.Z,route.Cursor.CanRejoin);
   if(nearest<0||nearest==route.Cursor.TargetIndex)return false;
   int previous=route.Cursor.TargetIndex;route.LadderActive=false;route.LadderAttached=false;route.LadderExiting=false;
-  route.Cursor=new GraphCursor(route.Graph,nearest);route.LastIssue=-100;route.LastProgress=now;route.GroundBest=float.PositiveInfinity;route.GroundProgress=now;route.GroundTarget=nearest;route.GroundRejoinAfter=now+10;
+  if(!route.Cursor.RecoverAt(nearest))return false;route.LastIssue=-100;route.LastProgress=now;route.GroundBest=float.PositiveInfinity;route.GroundProgress=now;route.GroundTarget=nearest;route.GroundRejoinAfter=now+10;
   Release(route.Bot.Slot);var target=route.Points[nearest];InvokeMoveTo(pawn.Bot,target.X,target.Y,target.Z,RouteType.Fastest);
   Console.WriteLine($"[ZRNavigation] GROUND REJOIN bot={route.Bot.PlayerName}; previous={previous+1}; nearest={nearest+1}; reason={reason}; position={o}");return true;
  }

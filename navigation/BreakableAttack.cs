@@ -4,17 +4,24 @@ using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Admin;
 namespace BotNav;
 public partial class BotNavPlugin {
- private sealed record BreakableInput(CCSPlayerController Controller,nint Target,string Name,int Health,Vector Hit,float Sampled);
+ private sealed record BreakableInput(CCSPlayerController Controller,nint Target,string Name,int Health,Vector Hit,float Sampled,bool HoldPosition=false,bool AllowUse=true,bool HoldAttack=true);
+ private const ulong AttackPointUseMask=32;
+ private readonly HashSet<nint> attackPointUseHeld=new();
+ private void ReleaseAttackPointUse(CCSPlayerPawn pawn){
+  if(!attackPointUseHeld.Remove(pawn.Handle))return;
+  if(pawn.Bot is {} bot&&pawn.MovementServices is {} move){bot.ButtonFlags&=~AttackPointUseMask;move.QueuedButtonDownMask&=~AttackPointUseMask;move.QueuedButtonChangeMask|=AttackPointUseMask;}
+ }
  private readonly Dictionary<nint,BreakableInput> breakableInputs=new();
  private readonly Dictionary<nint,float> breakableLogTimes=new();
  private void RemoveBreakable(CCSPlayerPawn pawn){
+  ReleaseAttackPointUse(pawn);
   if(!breakableInputs.Remove(pawn.Handle))return;
   if(pawn.Bot is {} bot&&pawn.MovementServices is {} move){bot.ButtonFlags&=~AttackMask;move.QueuedButtonDownMask&=~AttackMask;move.QueuedButtonChangeMask|=AttackMask;bot.LookAtSpotAttack=false;bot.LookAtSpotDuration=0;}
   breakableLogTimes.Remove(pawn.Handle);
  }
  private void ClearBreakables(){
   foreach(var pair in breakableInputs.ToArray())if(pair.Value.Controller is {IsValid:true} bot&&bot.PlayerPawn.Value is {IsValid:true} pawn&&pawn.Handle==pair.Key)RemoveBreakable(pawn);
-  breakableInputs.Clear();breakableLogTimes.Clear();
+  breakableInputs.Clear();breakableLogTimes.Clear();attackPointRuns.Clear();
  }
  private void UpdateBreakableAttack(AutomaticRoute route,CCSPlayerPawn pawn,float now,bool diagnostic=false){
   if(pawn.Bot==null||pawn.AbsOrigin is not {} o||(pawn.Flags&32)!=0||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||route.LadderActive||route.Finished&&!route.Pursuing){RemoveBreakable(pawn);return;}
@@ -38,6 +45,7 @@ public partial class BotNavPlugin {
  }
  // Cached input only; obstacle tracing and damageability checks run on the 250 ms route timer.
  private void ApplyBreakableAttack(CCSPlayerPawn pawn){
+  ReleaseAttackPointUse(pawn);
   if(!breakableInputs.TryGetValue(pawn.Handle,out var input))return;
   if(!BreakableObstacle.Fresh(Server.CurrentTime,input.Sampled)||(pawn.Flags&32)!=0||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||!ObstacleKnifePulse.IsKnife(ActiveKnifeWeaponName(pawn))){RemoveBreakable(pawn);return;}
   if(pawn.Bot is not {} bot||pawn.MovementServices is not {} move||pawn.AbsOrigin is not {} o)return;
@@ -46,14 +54,23 @@ public partial class BotNavPlugin {
   bot.LookPitch=pitch;bot.LookYaw=yaw;bot.InhibitLookAroundTimestamp=now+1;bot.LookAtSpot.X=point.X;bot.LookAtSpot.Y=point.Y;bot.LookAtSpot.Z=point.Z;bot.LookAtSpotTimestamp=now;bot.LookAtSpotDuration=.4f;bot.LookAtSpotClearIfClose=false;bot.LookAtSpotAttack=false;
   pawn.EyeAngles.X=pitch;pawn.EyeAngles.Y=yaw;pawn.V_angle.X=pitch;pawn.V_angle.Y=yaw;
   if(!swimmingInputs.ContainsKey(pawn.Handle)){
-   float forward=BreakableObstacle.Forward(distance)?1:0;bot.IsRunning=true;bot.IsCrouching=false;bot.ForwardSpeed=forward*Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=forward;move.CmdLeftMove=0;
+   float forward=!input.HoldPosition&&BreakableObstacle.Forward(distance)?1:0;bot.IsRunning=true;bot.IsCrouching=false;bot.ForwardSpeed=forward*Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=forward;move.CmdLeftMove=0;
    ulong mask=MoveMask|DuckMask|JumpMask,pressed=forward>0?8UL:0;
    bot.ButtonFlags=(bot.ButtonFlags&~mask)|pressed;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~mask)|pressed;move.QueuedButtonChangeMask|=mask;
   }
-  bot.ButtonFlags|=AttackMask;move.QueuedButtonDownMask|=AttackMask;move.QueuedButtonChangeMask|=AttackMask;
+  if(input.AllowUse&&input.HoldPosition&&attackPointRuns.TryGetValue(pawn.Handle,out var run)&&run.Cycle.TryUse()){
+   run.DoorUseSent=true;bot.ButtonFlags|=AttackPointUseMask;move.QueuedButtonDownMask|=AttackPointUseMask;move.QueuedButtonChangeMask|=AttackPointUseMask;attackPointUseHeld.Add(pawn.Handle);
+   Console.WriteLine($"[ZRNavigation] ATTACK USE bot={input.Controller.PlayerName}; point={run.Node+1}; target={input.Name}; once_per_batch=True");
+  }
+  if(input.HoldAttack){bot.ButtonFlags|=AttackMask;move.QueuedButtonDownMask|=AttackMask;}else{bot.ButtonFlags&=~AttackMask;move.QueuedButtonDownMask&=~AttackMask;}move.QueuedButtonChangeMask|=AttackMask;
  }
  private float lastBreakableDamageLog=-100;
  private void RegisterBreakableDiagnostics(){
+  AddCommand("css_zr_bot_attack_status","Report attack-point batches and reserved positions",(p,c)=>{
+   if(p!=null&&!AdminManager.PlayerHasPermissions(p,Config.AdminPermission))return;
+   c.ReplyToCommand($"[ZRNavigation] Attack-point bots: {attackPointRuns.Count}");
+   foreach(var run in attackPointRuns.Values)c.ReplyToCommand($"[ZRNavigation] attack_bot={run.Route.Bot.PlayerName}; point={run.Node+1}; next={run.Next+1}; slot={run.SlotNumber}; phase={run.Cycle.Phase}; swings={run.Cycle.Swings}; door={run.DoorState}; gate_wait={run.WaitingGate}; details={run.LastTrace}; group_points={string.Join(',',run.Route.Graph.AttackGroups[run.Node].Select(n=>n+1))}");
+  });
   RegisterListener<Listeners.OnEntityTakeDamagePre>((entity,info)=>{
    if(info.Attacker.Value is {IsValid:true} attacker&&breakableInputs.TryGetValue(attacker.Handle,out var input)&&input.Target==entity.Handle&&Server.CurrentTime-lastBreakableDamageLog>=1){lastBreakableDamageLog=Server.CurrentTime;Console.WriteLine($"[ZRNavigation] BREAKABLE HIT bot={input.Controller.PlayerName}; damage={info.Damage:F1}; type={info.BitsDamageType}; target={entity.DesignerName}");}
    return HookResult.Continue;
