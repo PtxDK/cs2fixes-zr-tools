@@ -9,6 +9,7 @@ public partial class BotNavPlugin {
  private sealed class AutomaticRoute {
   public readonly DirectApproachWatch DirectApproach=new(),CrawlAlignmentWatch=new();
   public readonly PositionJumpWatch PositionWatch=new();
+  public readonly FailedApproachWatch FailedApproach=new();public Vector? FailedApproachGoal;public int FailedApproachPoint=-1;
   public RouteGraph? JumpReanchorGraph;public bool JumpReanchorPending;
   public float LastCrawlAlignmentProbe=-100;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
   public Vector? DropColumn;public float DropFloorZ,DropStarted,LastDropProbe=-100;
@@ -112,7 +113,7 @@ public partial class BotNavPlugin {
    }
    bool jumpInProgress=jumpSequences.ContainsKey(pawn.Handle);
    bool jumpTakeoff=route.Traversal[route.Cursor.TargetIndex].Movement=="jump";
-   bool awaitLanding=jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
+   bool awaitLanding=route.FailedApproachGoal!=null||jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
    GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,Config.WaypointRadius,Config.WaypointHeightTolerance,Config.WaypointRadius,route.LadderActive||pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
    if(arrival is {} reached){
     route.LastProgress=now;route.LastIssue=-100;

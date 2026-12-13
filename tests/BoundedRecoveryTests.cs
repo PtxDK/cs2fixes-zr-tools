@@ -9,6 +9,13 @@ public static class BoundedRecoveryTests {
   check(!LadderExitSteering.OnExitSurface(false,false,824,824,30)&&!LadderExitSteering.OnExitSurface(true,false,824,824,30),"pipe handoff waits for physical walking and ground contact");
   check(LadderExitSteering.OnExitSurface(true,true,824,824,30)&&!LadderExitSteering.OnExitSurface(true,true,712,824,30),"only reaching the new surface finishes the side-slide exit");
   check(TraversalRecovery.DropHeight(136)&&!TraversalRecovery.DropHeight(16)&&!TraversalRecovery.DropHeight(600),"fast drop accepts the demonstrated floor gap but rejects tiny steps and unbounded falls");
+  var failed=new FailedApproachWatch();check(!failed.Observe(0,true,0,0,0)&&!failed.Observe(5.9f,true,0,0,0),"failed crawl gets time to attempt before backoff");
+  check(failed.Observe(6,true,0,0,0)&&!failed.Observe(7,true,0,0,0),"failed approach issues a bounded retry with cooldown");
+  check(!failed.Observe(8,false,0,0,0)&&!failed.Observe(14,true,0,0,0),"intentional interaction or ineligible movement resets failure retry");
+  check(!failed.Observe(15,true,30,0,0),"physical progress resets failed approach timer");
+  var backGraph=new RouteGraph(Enumerable.Range(0,12).Select(i=>new GraphPoint(i*40,0,0)).ToArray(),new[]{Enumerable.Range(0,12).ToArray()});var backCursor=new GraphCursor(backGraph,10);
+  var retry=TraversalRecovery.RetryApproaches(backGraph,backCursor,400,0,0);check(retry.Length>0&&retry.All(i=>i>=2&&i<10),"failed approach only retries connected predecessors inside the eight-point cap");
+  check(TraversalRecovery.RetryApproaches(backGraph,backCursor,400,0,100).Length==0,"failure backoff never chooses a point on a different floor");
   var jumpWatch=new PositionJumpWatch();
   check(!jumpWatch.Observe(0,0,0,0)&&!jumpWatch.Observe(.25f,60,0,0),"ordinary running does not reseed routes");
   check(jumpWatch.Observe(.5f,1000,0,0),"large external position jump invalidates stale route state");

@@ -7,7 +7,23 @@ public sealed class PositionJumpWatch {
   initialized=true;x=px;y=py;z=pz;time=now;return jumped;
  }
 }
+public sealed class FailedApproachWatch {
+ private float since=-1,x,y,z;
+ public bool Observe(float now,bool eligible,float px,float py,float pz){
+  if(!eligible){since=-1;return false;}
+  if(since<0||now<since||(px-x)*(px-x)+(py-y)*(py-y)+(pz-z)*(pz-z)>24*24){since=now;x=px;y=py;z=pz;return false;}
+  if(now-since<6)return false;since=now;return true;
+ }
+}
 public static class TraversalRecovery {
+ public static int[] RetryApproaches(RouteGraph graph,GraphCursor cursor,float x,float y,float z){
+  var queue=new Queue<(int Node,int Depth)>();var seen=new HashSet<int>();var candidates=new List<(int Point,float Score)>();queue.Enqueue((cursor.TargetIndex,0));
+  while(queue.Count>0){var item=queue.Dequeue();if(!seen.Add(item.Node))continue;var p=graph.Points[item.Node];float dx=p.X-x,dy=p.Y-y,dz=p.Z-z,dist=dx*dx+dy*dy;
+   if(item.Depth>0&&cursor.CanRejoin(item.Node)&&p.Movement is "walk" or "jump" or "crouch"&&MathF.Abs(dz)<=24&&dist>=32*32&&dist<=256*256)candidates.Add((item.Node,dist+4*dz*dz+(p.Movement=="crouch"?64*64:0)));
+   if(item.Depth<GraphCursor.BackwardPointLimit)foreach(int prior in graph.Previous[item.Node])queue.Enqueue((prior,item.Depth+1));
+  }
+  return candidates.OrderBy(c=>c.Score).Select(c=>c.Point).Take(8).ToArray();
+ }
  public static bool DropHeight(float height)=>height>=32&&height<=256;
  public static int NearbyAfterJump(RouteGraph graph,float x,float y,float z){
   int result=-1;float best=float.MaxValue;

@@ -25,9 +25,23 @@ public partial class BotNavPlugin {
   if(pawn.AbsOrigin is not {} o)return;
   // Jump pulses exclusively own duck until landing/timeout.
   if(jumpSequences.ContainsKey(pawn.Handle)){crouchInputs.Remove(pawn.Handle);return;}
+  if(route.FailedApproachGoal is {} retreat){
+   if(route.Cursor.TargetIndex!=route.FailedApproachPoint||Math.Pow(retreat.X-o.X,2)+Math.Pow(retreat.Y-o.Y,2)<=16*16){route.FailedApproachGoal=null;}
+   else if(TryCrawlLeg(pawn,o,retreat,out var checkedRetreat)){crouchInputs[pawn.Handle]=new(route.Bot,checkedRetreat,now);return;}
+   else route.FailedApproachGoal=null;
+  }
   if(route.CrawlAlignmentTarget!=route.Cursor.TargetIndex){route.CrawlAlignmentTarget=route.Cursor.TargetIndex;route.CrawlAlignmentGoal=null;}
   var destination=route.Points[route.Cursor.TargetIndex];
   bool required=RouteCrouch.Required(route.Graph,route.Cursor);
+  bool canRetry=required&&!route.Finished&&!route.LadderActive&&route.DropColumn==null&&!route.Pursuing&&!attackPointRuns.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&33)==1;
+  if(route.FailedApproach.Observe(now,canRetry,o.X,o.Y,o.Z)){
+   foreach(int point in TraversalRecovery.RetryApproaches(route.Graph,route.Cursor,o.X,o.Y,o.Z)){
+    if(!TryCrawlLeg(pawn,o,route.Points[point],out var approach)||!route.Cursor.RecoverAt(point))continue;
+    ClearCrouch(pawn);cornerInputs.Remove(pawn.Handle);route.CrawlAlignmentGoal=null;route.FailedApproachGoal=approach;route.FailedApproachPoint=point;route.LastIssue=-100;route.LastProgress=now;Release(route.Bot.Slot);
+    crouchInputs[pawn.Handle]=new(route.Bot,approach,now);
+    Console.WriteLine($"[ZRCrouch] RETRY BACKOFF bot={route.Bot.PlayerName}; approach={point+1}; goal={approach}; stalled_seconds=6; backward_limit={GraphCursor.BackwardPointLimit}");return;
+   }
+  }
   if(required&&!route.LadderActive&&destination.Z-o.Z>18&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&33)==1){
    var stand=Trace.TraceHullShape(o,o,new Vector(-16,-16,0),new Vector(16,16,72),pawn,jumpCollision);
    if(!stand.DidHit()&&!stand.IsAllSolid){

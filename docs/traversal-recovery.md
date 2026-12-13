@@ -31,3 +31,9 @@ Descending ladder segments can use a gravity-driven drop instead of mounting the
 When validated, the bot approaches the open column and reduces horizontal input near its center so gravity carries it down. Brief ladder contact near the bottom can be exited toward the lower walking point. If it catches the ladder high above the landing, the attempt times out or the opening is obstructed, normal ladder navigation remains the fallback. No jump, teleport, gravity change or synthetic landing is introduced. Map trigger hazards and fall damage remain authoritative; clearance geometry is not proof that a map trigger is harmless.
 
 `DROP BEGIN`, `DROP LANDED` and `DROP FALLBACK` report actual state transitions for live testing. The candidate passed the same 513-check build as the sideways pipe exit; actual descent success still needs observation.
+
+## Failed low-passage and box approaches
+
+After six seconds without moving beyond a 24-unit area during grounded crouch traversal, the bot can back off to a recent connected approach and retry. Candidates stay within eight predecessor steps, 256 horizontal units and 24 vertical units, and must be at least 32 units away. Each retreat needs the same supported full-crouch-body corridor checks. The graph cursor waits until the bot physically reaches the retreat goal before resuming forward traversal, avoiding immediate broad-radius acceptance of the backoff point.
+
+Ladder/drop control, airborne attempts, pursuit, attack interactions and swimming do not trigger this retry. Physical progress resets its timer. If no checked retreat exists, the ordinary twenty-second stuck watchdog remains the fallback; no teleport or forced graph jump is introduced. External position jumps clear the cached retreat. This is a live-test candidate, not proof the final passage is solved.
