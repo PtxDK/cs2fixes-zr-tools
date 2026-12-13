@@ -8,6 +8,7 @@ public sealed class PositionJumpWatch {
  }
 }
 public static class TraversalRecovery {
+ public static bool DropHeight(float height)=>height>=32&&height<=256;
  public static int NearbyAfterJump(RouteGraph graph,float x,float y,float z){
   int result=-1;float best=float.MaxValue;
   for(int i=0;i<graph.Points.Length;i++){var p=graph.Points[i];if(p.Movement is not ("walk" or "crouch" or "jump")||MathF.Abs(p.Z-z)>32)continue;float dx=p.X-x,dy=p.Y-y,dz=p.Z-z,dist=dx*dx+dy*dy;if(dist>256*256)continue;float score=dist+4*dz*dz;if(score<best){result=i;best=score;}}

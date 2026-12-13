@@ -11,6 +11,7 @@ public partial class BotNavPlugin {
   public readonly PositionJumpWatch PositionWatch=new();
   public RouteGraph? JumpReanchorGraph;public bool JumpReanchorPending;
   public float LastCrawlAlignmentProbe=-100;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
+  public Vector? DropColumn;public float DropFloorZ,DropStarted,LastDropProbe=-100;
 
   public required CCSPlayerController Bot;
   public required Vector[] Points;
@@ -19,7 +20,7 @@ public partial class BotNavPlugin {
   public float GroundBest=float.PositiveInfinity,GroundProgress,GroundRejoinAfter,LadderPeakZ;
   public GraphPoint[] Traversal=Array.Empty<GraphPoint>();
   public bool LadderActive,LadderAttached,LadderExiting;
-  public float LastLadderMountProbe=-100,LastLadderExitProbe=-100,LadderExitStarted,LadderExitJumpAt=-100;
+  public float LastLadderMountProbe=-100,LastLadderExitProbe=-100,LadderExitStarted,LadderExitJumpAt=-100,LadderExitFloorZ,LadderExitSideX,LadderExitSideY,LadderExitStartX,LadderExitStartY;
   public bool LadderExitJumped;public int LadderDirection=1;
   public float LadderYaw,LadderStarted,LadderRetryAfter,LadderExitYaw,LadderAimYaw,LastLadderAim;
   public required GraphCursor Cursor;

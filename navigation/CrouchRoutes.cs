@@ -64,7 +64,7 @@ public partial class BotNavPlugin {
   }
   if(!required){ClearCrouch(pawn);return;}
   Vector? goal=null;var target=route.Points[route.Cursor.TargetIndex];
-  if(!route.Finished&&!route.LadderActive&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&Math.Pow(target.X-o.X,2)+Math.Pow(target.Y-o.Y,2)<=192*192&&Math.Abs(target.Z-o.Z)<=32){
+  if(!route.Finished&&!route.LadderActive&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&Math.Pow(target.X-o.X,2)+Math.Pow(target.Y-o.Y,2)<=256*256&&Math.Abs(target.Z-o.Z)<=32){
    if(TryCrawlLeg(pawn,o,target,out var fitted)){goal=fitted;route.CrawlAlignmentGoal=null;}
    else {
     bool stalled=route.CrawlAlignmentWatch.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);

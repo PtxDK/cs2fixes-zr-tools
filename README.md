@@ -191,3 +191,5 @@ Zombie bots now use [twenty-second stuck kill/respawn recovery](docs/stuck-recov
 Point visualization includes small white numbers matching the junction menu's one-based point IDs, visible only with private route arrows. Planned box jumps use 300 ms forward preparation and early crouch, with exclusive jump-input ownership and connected approach retries after failed raised landings. Crouch steering handles bounded platform drops and recovers low approach points after falling below an unreachable target. See [crouch placement and movement](docs/crouch-points.md), [human jump capture](docs/jump-demonstrations.md) and [Raccoon jump measurements](docs/experiments/2026-12-13-box-jumps/README.md).
 
 [Traversal recovery candidates](docs/traversal-recovery.md) cover ladder-to-pipe continuation, checked sideways crawl alignment and stale-state cleanup after external position jumps.
+
+[Human movement captures](docs/movement-demonstrations.md) record ladder/walk/crouch demonstrations separately from ten-jump captures, without changing physics.

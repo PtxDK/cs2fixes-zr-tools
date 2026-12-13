@@ -9,7 +9,7 @@ public partial class BotNavPlugin {
    if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
    ClearCrouch(pawn);cornerInputs.Remove(pawn.Handle);RemoveBreakable(pawn);RemoveSwimming(pawn);attackPointRuns.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);
    if(guidedLadders.Remove(pawn.Handle))ClearLadderInput(pawn);
-   route.LadderActive=route.LadderAttached=route.LadderExiting=route.LadderExitJumped=false;route.LadderRetryAfter=0;route.RecoveryWaiting=false;route.CrawlAlignmentGoal=null;
+   route.LadderActive=route.LadderAttached=route.LadderExiting=route.LadderExitJumped=false;route.LadderRetryAfter=0;route.RecoveryWaiting=false;route.CrawlAlignmentGoal=null;route.DropColumn=null;
    route.Pursuing=false;route.HasEnemyPosition=false;route.LastVisible=-100;
    route.JumpReanchorGraph=ReadAutomaticPoints()??route.Graph;route.JumpReanchorPending=true;Release(route.Bot.Slot);
    Console.WriteLine($"[ZRNavigation] POSITION JUMP bot={route.Bot.PlayerName}; old_target={route.Cursor.TargetIndex+1}; position={o}; traversal_success=False");

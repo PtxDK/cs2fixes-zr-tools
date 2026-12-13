@@ -13,8 +13,8 @@ public partial class BotNavPlugin {
   public required CCSPlayerController Player;public required string Directory,Map,Name;public required ulong SteamId;public required DateTime Started;public int Completed,Attempts;public JumpTrial? Trial;public readonly Queue<JumpSample> Before=new();
  }
  private readonly Dictionary<ulong,JumpDemonstration> jumpDemonstrations=new();
- private static JumpSample? ReadJumpSample(CCSPlayerController player){
-  if(!player.IsValid||player.IsBot||player.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.AbsOrigin is not {} p||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)return null;
+ private static JumpSample? ReadJumpSample(CCSPlayerController player,bool includeLadder=false){
+  if(!player.IsValid||player.IsBot||player.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.AbsOrigin is not {} p||pawn.MoveType!=MoveType_t.MOVETYPE_WALK&&!(includeLadder&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER))return null;
   var v=pawn.AbsVelocity;return new(Server.CurrentTime,Server.TickCount,p.X,p.Y,p.Z,v.X,v.Y,v.Z,pawn.EyeAngles.X,pawn.EyeAngles.Y,(ulong)player.Buttons,pawn.MovementServices?.As<CCSPlayer_MovementServices>().DuckAmount??0,(pawn.Flags&1)!=0);
  }
  private void WriteJumpIndex(JumpDemonstration session,string status){

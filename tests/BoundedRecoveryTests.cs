@@ -2,6 +2,13 @@ using Nvm.Routes;
 using BotNav;
 public static class BoundedRecoveryTests {
  public static void Run(Action<bool,string> check){
+  check(!LadderExitSteering.CanDismount(790,824)&&!LadderExitSteering.CanDismount(814,824),"crouch ladder exit keeps climbing when still below the pipe floor");
+  check(LadderExitSteering.CanDismount(824,824)&&LadderExitSteering.CanDismount(826,824),"pipe-height exit can start without descending first");
+  var rightExit=LadderExitSteering.SideDirection(16,6,-90);var leftExit=LadderExitSteering.SideDirection(-30,6,-90);
+  check(rightExit.X>.99f&&MathF.Abs(rightExit.Y)<.01f&&leftExit.X<-.99f,"pipe exit follows landing side along ladder plane, rather than turning away from the face");
+  check(!LadderExitSteering.OnExitSurface(false,false,824,824,30)&&!LadderExitSteering.OnExitSurface(true,false,824,824,30),"pipe handoff waits for physical walking and ground contact");
+  check(LadderExitSteering.OnExitSurface(true,true,824,824,30)&&!LadderExitSteering.OnExitSurface(true,true,712,824,30),"only reaching the new surface finishes the side-slide exit");
+  check(TraversalRecovery.DropHeight(136)&&!TraversalRecovery.DropHeight(16)&&!TraversalRecovery.DropHeight(600),"fast drop accepts the demonstrated floor gap but rejects tiny steps and unbounded falls");
   var jumpWatch=new PositionJumpWatch();
   check(!jumpWatch.Observe(0,0,0,0)&&!jumpWatch.Observe(.25f,60,0,0),"ordinary running does not reseed routes");
   check(jumpWatch.Observe(.5f,1000,0,0),"large external position jump invalidates stale route state");
