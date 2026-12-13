@@ -31,6 +31,7 @@ public sealed partial class ZRTools {
  private void InvalidateRouteTools(){routeCacheMap=routeCacheStamp="";routeMarkersDirty=true;}
  private void RouteToolsChanged(){InvalidateRouteTools();RefreshAutoBotsDefault();UpdateRouteMarkers();}
  private void RegisterRouteMarkers(){
+  RegisterDiagnosticMarkers();
   AddCommand("css_zr_route_arrows_show","Server console: enable arrows for a connected route admin by name or SteamID",(p,c)=>{
    if(p!=null)return;
    if(c.ArgCount!=2){c.ReplyToCommand("Usage: css_zr_route_arrows_show name-or-steamid");return;}
