@@ -7,7 +7,11 @@ using Nvm.Routes;
 namespace BotNav;
 public partial class BotNavPlugin {
  private sealed class AutomaticRoute {
-  public readonly DirectApproachWatch DirectApproach=new();
+  public readonly DirectApproachWatch DirectApproach=new(),CrawlAlignmentWatch=new();
+  public readonly PositionJumpWatch PositionWatch=new();
+  public RouteGraph? JumpReanchorGraph;public bool JumpReanchorPending;
+  public float LastCrawlAlignmentProbe=-100;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
+
   public required CCSPlayerController Bot;
   public required Vector[] Points;
   public required RouteGraph Graph;
@@ -86,6 +90,7 @@ public partial class BotNavPlugin {
    }
 
    route.Bot=bot;
+   if(UpdatePositionJump(route,pawn,now))continue;
    if(route.RecoveryWaiting){
     int nearby=NearestAllowedRoutePoint(route,o);
     if(nearby<0){if(now-route.LastIssue>=1){InvokeMoveTo(pawn.Bot,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;}continue;}

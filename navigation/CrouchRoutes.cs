@@ -11,10 +11,21 @@ public partial class BotNavPlugin {
   if(pawn.Bot is {} bot&&pawn.MovementServices is {} move){bot.IsCrouching=false;bot.ButtonFlags&=~DuckMask;move.QueuedButtonDownMask&=~DuckMask;move.QueuedButtonChangeMask|=DuckMask;}
  }
  private void ClearCrouches(){foreach(var pair in crouchInputs.ToArray())if(pair.Value.Bot.IsValid&&pair.Value.Bot.PlayerPawn.Value is {IsValid:true} pawn&&pawn.Handle==pair.Key)ClearCrouch(pawn);crouchInputs.Clear();}
+ private bool TryCrawlLeg(CCSPlayerPawn pawn,Vector from,Vector requested,out Vector fitted){
+  fitted=requested;float dx=requested.X-from.X,dy=requested.Y-from.Y,length=MathF.Sqrt(dx*dx+dy*dy);if(length>256)return false;
+  var ground=Trace.TraceHullShape(new Vector(requested.X,requested.Y,requested.Z+8),new Vector(requested.X,requested.Y,requested.Z-18),new Vector(-4,-4,0),new Vector(4,4,2),pawn,ladderGeometry);
+  if(!ground.DidHit()||ground.IsAllSolid||ground.Normal.Z<.5f||Math.Abs(ground.EndPos.Z-requested.Z)>18)return false;
+  fitted=new Vector(requested.X,requested.Y,ground.EndPos.Z);
+  var body=Trace.TraceHullShape(from,fitted,new Vector(-16,-16,4),new Vector(16,16,54),pawn,ladderGeometry);if(body.DidHit()||body.IsAllSolid)return false;
+  int count=Math.Max(1,(int)MathF.Ceiling(length/32));float floor=from.Z;
+  for(int i=1;i<=count;i++){float f=(float)i/count,x=from.X+dx*f,y=from.Y+dy*f;var support=Trace.TraceHullShape(new Vector(x,y,floor+18),new Vector(x,y,floor-18),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);if(!support.DidHit()||support.IsAllSolid||support.Normal.Z<.5f||Math.Abs(support.EndPos.Z-floor)>18)return false;floor=support.EndPos.Z;}
+  return Math.Abs(floor-fitted.Z)<=18;
+ }
  private void UpdateCrouchRoute(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   if(pawn.AbsOrigin is not {} o)return;
   // Jump pulses exclusively own duck until landing/timeout.
   if(jumpSequences.ContainsKey(pawn.Handle)){crouchInputs.Remove(pawn.Handle);return;}
+  if(route.CrawlAlignmentTarget!=route.Cursor.TargetIndex){route.CrawlAlignmentTarget=route.Cursor.TargetIndex;route.CrawlAlignmentGoal=null;}
   var destination=route.Points[route.Cursor.TargetIndex];
   bool required=RouteCrouch.Required(route.Graph,route.Cursor);
   if(required&&!route.LadderActive&&destination.Z-o.Z>18&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&33)==1){
@@ -54,8 +65,22 @@ public partial class BotNavPlugin {
   if(!required){ClearCrouch(pawn);return;}
   Vector? goal=null;var target=route.Points[route.Cursor.TargetIndex];
   if(!route.Finished&&!route.LadderActive&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&Math.Pow(target.X-o.X,2)+Math.Pow(target.Y-o.Y,2)<=192*192&&Math.Abs(target.Z-o.Z)<=32){
-   var corridor=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z),new Vector(target.X,target.Y,target.Z),new Vector(-16,-16,4),new Vector(16,16,54),pawn,jumpCollision);
-   if(!corridor.DidHit()&&!corridor.IsAllSolid)goal=target;
+   if(TryCrawlLeg(pawn,o,target,out var fitted)){goal=fitted;route.CrawlAlignmentGoal=null;}
+   else {
+    bool stalled=route.CrawlAlignmentWatch.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
+    if(route.CrawlAlignmentGoal is {} cached&&Math.Pow(cached.X-o.X,2)+Math.Pow(cached.Y-o.Y,2)>12*12&&TryCrawlLeg(pawn,o,cached,out var checkedGoal))goal=checkedGoal;
+    else if(stalled&&now-route.LastCrawlAlignmentProbe>=.5f){
+     route.CrawlAlignmentGoal=null;route.LastCrawlAlignmentProbe=now;float best=float.MaxValue;
+     foreach(var offset in TraversalRecovery.CrawlOffsets(target.X-o.X,target.Y-o.Y)){
+      var candidate=new Vector(o.X+offset.X,o.Y+offset.Y,o.Z);
+      if(!TryCrawlLeg(pawn,o,candidate,out var aligned)||!TryCrawlLeg(pawn,aligned,target,out _))continue;
+      float score=offset.X*offset.X+offset.Y*offset.Y+MathF.Pow(target.X-aligned.X,2)+MathF.Pow(target.Y-aligned.Y,2);
+      if(score<best){best=score;goal=aligned;}
+     }
+     route.CrawlAlignmentGoal=goal;
+     if(goal!=null)Console.WriteLine($"[ZRCrouch] ALIGN bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; goal={goal}; position={o}");
+    }
+   }
   }
   // Follow the horizontal exit across the platform first; a diagonal trace to the lower floor hits the box itself.
   if(goal==null&&!route.Finished&&!route.LadderActive&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&RouteCrouch.LocalDrop(target.Z-o.Z)){
@@ -88,7 +113,9 @@ public partial class BotNavPlugin {
     if(jumpSequences.ContainsKey(pawn.Handle))continue;
     bot.IsCrouching=true;bot.ButtonFlags|=DuckMask;move.QueuedButtonDownMask|=DuckMask;move.QueuedButtonChangeMask|=DuckMask;
     if(input.Goal is not {} goal||pawn.AbsOrigin is not {} o||jumpSequences.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||automaticRoutes.TryGetValue(pawn.Handle,out var route)&&route.LadderActive)continue;
-    float dx=goal.X-o.X,dy=goal.Y-o.Y,yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
+    float dx=goal.X-o.X,dy=goal.Y-o.Y;
+    if(dx*dx+dy*dy<=10*10){bot.ForwardSpeed=bot.LeftSpeed=0;move.CmdForwardMove=move.CmdLeftMove=0;bot.ButtonFlags&=~MoveMask;move.QueuedButtonDownMask&=~MoveMask;move.QueuedButtonChangeMask|=MoveMask;continue;}
+    float yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
     bot.LookYaw=yaw;bot.LookPitch=0;bot.InhibitLookAroundTimestamp=Server.CurrentTime+1;bot.LookAtSpot.X=goal.X;bot.LookAtSpot.Y=goal.Y;bot.LookAtSpot.Z=o.Z+pawn.ViewOffset.Z;bot.LookAtSpotTimestamp=Server.CurrentTime;bot.LookAtSpotDuration=.4f;
     pawn.EyeAngles.Y=yaw;pawn.V_angle.Y=yaw;bot.IsRunning=true;bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;
     bot.ButtonFlags=(bot.ButtonFlags&~MoveMask)|8;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~MoveMask)|8;move.QueuedButtonChangeMask|=MoveMask;
