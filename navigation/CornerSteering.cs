@@ -7,10 +7,15 @@ public partial class BotNavPlugin {
  private readonly Dictionary<nint,CornerInput> cornerInputs=new();
  private readonly Dictionary<nint,string> cornerNotes=new();
  private void UpdateCornerSteering(AutomaticRoute route,CCSPlayerPawn pawn,float now){
-  cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for short walk-corner approach";
-  if(route.Finished||route.Pursuing||route.LadderActive||!route.Graph.TightCorners[route.Cursor.TargetIndex]||route.Traversal[route.Cursor.TargetIndex].Movement!="walk"||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  bool continuing=cornerInputs.TryGetValue(pawn.Handle,out var previous)&&now-previous.Sampled<=.6f&&ReferenceEquals(previous.Goal,route.Points[route.Cursor.TargetIndex]);
+  cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for a short visible walk approach";
+  if(route.Finished||route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement!="walk"||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  bool stalled=route.DirectApproach.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
+  if(!route.Graph.TightCorners[route.Cursor.TargetIndex]&&!stalled&&!continuing){cornerNotes[pawn.Handle]="native navigation first: waiting for two seconds within a 24-unit area";return;}
   var goal=route.Points[route.Cursor.TargetIndex];float dx=goal.X-o.X,dy=goal.Y-o.Y,distance=MathF.Sqrt(dx*dx+dy*dy);
-  if(distance<8||distance>160||Math.Abs(goal.Z-o.Z)>24){cornerNotes[pawn.Handle]=$"distance/height: distance={distance:F1}; delta_z={goal.Z-o.Z:F1}";return;}
+  if(distance<8||distance>256||Math.Abs(goal.Z-o.Z)>24){cornerNotes[pawn.Handle]=$"distance/height: distance={distance:F1}; delta_z={goal.Z-o.Z:F1}";return;}
+  var sight=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+pawn.ViewOffset.Z),new Vector(goal.X,goal.Y,goal.Z+36),pawn,jumpCollision);
+  if(sight.DidHit()||sight.IsAllSolid){cornerNotes[pawn.Handle]="target is not directly visible";return;}
   // Ignore only the walkable step-height at the feet; the upper body must have a clear corridor.
   var body=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(goal.X,goal.Y,goal.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,jumpCollision);
   if(body.DidHit()||body.IsAllSolid){var e=body.HitEntity();cornerNotes[pawn.Handle]=$"body blocked: entity={(e.IsValid?e.DesignerName:"world/none")}; hit={body.EndPos}; solid={body.IsAllSolid}";return;}
@@ -23,7 +28,7 @@ public partial class BotNavPlugin {
    floor=support.EndPos.Z;
   }
   if(Math.Abs(floor-goal.Z)>18){cornerNotes[pawn.Handle]=$"endpoint floor mismatch: {floor:F1} vs goal {goal.Z:F1}";return;}
-  cornerNotes[pawn.Handle]="validated forward steering";
+  cornerNotes[pawn.Handle]="validated visible point, body clearance and floor support";
   cornerInputs[pawn.Handle]=new(route.Bot,goal,now);
  }
  private void RegisterCornerSteering(){
@@ -34,7 +39,9 @@ public partial class BotNavPlugin {
    foreach(var pair in cornerInputs.ToArray()){
     var input=pair.Value;if(!input.Bot.IsValid||input.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key||Server.CurrentTime-input.Sampled>.6f||automaticMapEnding||routeRunning){cornerInputs.Remove(pair.Key);continue;}
     if(pawn.Bot is not {} bot||pawn.MovementServices is not {} move||pawn.AbsOrigin is not {} o||jumpSequences.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle))continue;
-    float dx=input.Goal.X-o.X,dy=input.Goal.Y-o.Y,yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
+    float dx=input.Goal.X-o.X,dy=input.Goal.Y-o.Y;
+    if(dx*dx+dy*dy<=12*12){bot.ForwardSpeed=bot.LeftSpeed=0;move.CmdForwardMove=move.CmdLeftMove=0;bot.ButtonFlags&=~MoveMask;move.QueuedButtonDownMask&=~MoveMask;move.QueuedButtonChangeMask|=MoveMask;continue;}
+    float yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
     bot.LookYaw=yaw;bot.LookPitch=0;bot.InhibitLookAroundTimestamp=Server.CurrentTime+1;bot.LookAtSpot.X=input.Goal.X;bot.LookAtSpot.Y=input.Goal.Y;bot.LookAtSpot.Z=o.Z+pawn.ViewOffset.Z;bot.LookAtSpotTimestamp=Server.CurrentTime;bot.LookAtSpotDuration=.4f;
     pawn.EyeAngles.Y=yaw;pawn.V_angle.Y=yaw;bot.IsRunning=true;bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;
     bot.ButtonFlags=(bot.ButtonFlags&~MoveMask)|8;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~MoveMask)|8;move.QueuedButtonChangeMask|=MoveMask;

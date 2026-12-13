@@ -7,6 +7,16 @@ public static class RouteSnapshotTests {
   check(RouteJump.CanReach(20,0,2,true)&&!RouteJump.CanReach(40,0,0,true)&&!RouteJump.CanReach(0,0,30,true)&&!RouteJump.CanReach(0,0,0,false),"jump takeoff requires close grounded contact");
   check(RouteJump.Toggle("crouch")=="jump","existing crouch point can be explicitly converted into a jump point");
   check(RouteJump.Toggle("attack")=="jump","re-click can replace an attack movement type with jump");
+  var direct=new BotNav.DirectApproachWatch();
+  check(!direct.Observe(0,1,0,0,0)&&!direct.Observe(1.9f,1,0,0,0),"direct fallback waits before overriding native navigation");
+  check(direct.Observe(2,1,10,0,0),"two seconds in the same small area enables checked direct fallback");
+  check(!direct.Observe(3,1,30,0,0)&&!direct.Observe(4.9f,1,30,0,0),"leaving the area resets the direct fallback delay");
+  check(!direct.Observe(5,2,30,0,0),"new route target gets a fresh native navigation attempt");
+  var liftGraph=new RouteGraph(new[]{new GraphPoint(0,0,339),new GraphPoint(10,25,852),new GraphPoint(0,160,852)},new[]{new[]{0,1,2}});
+  var liftCursor=new GraphCursor(liftGraph,0);
+  check(liftCursor.IsVerticalBoarding(0)&&!liftCursor.IsVerticalBoarding(1),"captured elevator point pair identifies the boarding waypoint");
+  check(liftCursor.Observe(100,0,337,128,64,128)==null&&liftCursor.TargetIndex==0,"elevator boarding cannot be consumed while bot is still outside the car");
+  check(liftCursor.Observe(10,0,337,128,64,128)?.Point==0&&liftCursor.TargetIndex==1,"physically entering elevator accepts boarding point");
   var dir=RouteJump.Direction(0,-100);check(dir is {} d&&d.X==0&&d.Y==-1&&RouteJump.Direction(0,0)==null,"jump follows outgoing edge direction");
   check(RouteJump.HoldForward(1,2,3,false)&&RouteJump.HoldForward(2.5f,2,3,true)&&!RouteJump.HoldForward(2.5f,2,3,false)&&!RouteJump.HoldForward(3,2,3,true),"forward held throughout flight with hard timeout");
   var jumpGraph=new RouteGraph(new[]{new GraphPoint(0,0,0,"jump"),new GraphPoint(150,0,0)},new[]{new[]{0,1}});

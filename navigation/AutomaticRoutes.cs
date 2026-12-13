@@ -7,6 +7,7 @@ using Nvm.Routes;
 namespace BotNav;
 public partial class BotNavPlugin {
  private sealed class AutomaticRoute {
+  public readonly DirectApproachWatch DirectApproach=new();
   public required CCSPlayerController Bot;
   public required Vector[] Points;
   public required RouteGraph Graph;
@@ -119,7 +120,7 @@ public partial class BotNavPlugin {
    if(route.Finished){CorrectZombieGoal(route,pawn,now,pursuing);continue;}
    CorrectZombieGoal(route,pawn,now,pursuing);
    // One native goal per leg, plus a refresh after native pursuit or a stalled leg.
-   if(!(crouchInputs.TryGetValue(pawn.Handle,out var crawl)&&crawl.Goal!=null)&&!breakableInputs.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle)&&!route.LadderActive&&!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
+   if(!cornerInputs.ContainsKey(pawn.Handle)&&!(crouchInputs.TryGetValue(pawn.Handle,out var crawl)&&crawl.Goal!=null)&&!breakableInputs.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle)&&!route.LadderActive&&!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
     var goal=route.Points[route.Cursor.TargetIndex];InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);
     route.LastIssue=now;route.LastProgress=now;
     Console.WriteLine($"[ZRNavigation] AUTO MOVE bot={bot.PlayerName}; point={route.Stage+1}; resume={resume}; position={o}; target={goal}");
