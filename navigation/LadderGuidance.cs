@@ -4,6 +4,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 namespace BotNav;
 public partial class BotNavPlugin {
  private readonly Dictionary<nint,CCSPlayerController> guidedLadders=new();
+ private readonly TraceOptions ladderGeometry=new(){InteractsAs=Contents.Player,InteractsWith=Masks.All,InteractsExclude=Contents.Trigger|Contents.Player|Contents.Npc};
  private const ulong LadderMoveMask=8|16|512|1024;
  private static void ClearLadderInput(CCSPlayerPawn pawn){
   if(pawn.Bot==null||pawn.MovementServices==null)return;
@@ -13,6 +14,16 @@ public partial class BotNavPlugin {
  }
  private void ClearLadderGuidance(){foreach(var pair in guidedLadders)if(pair.Value.IsValid&&pair.Value.PlayerPawn.Value is {IsValid:true} p&&p.Handle==pair.Key)ClearLadderInput(p);guidedLadders.Clear();}
  private void RegisterLadderGuidance(){
+  AddCommand("css_zr_ladder_status","Server console ladder exit clearance diagnostics",(p,c)=>{
+   if(p!=null)return;
+   foreach(var route in automaticRoutes.Values){var pawn=route.Bot.PlayerPawn.Value;if(pawn is not {IsValid:true,LifeState:0}||pawn.AbsOrigin is not {} o)continue;
+    int index=route.Cursor.TargetIndex;var target=route.Points[index];if(!route.LadderActive&&route.Traversal[index].Movement!="ladder"&&pawn.MoveType!=MoveType_t.MOVETYPE_LADDER)continue;
+    bool crouch=route.Traversal[index].Movement=="crouch";var floor=Trace.TraceHullShape(new Vector(target.X,target.Y,target.Z+18),new Vector(target.X,target.Y,target.Z-24),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
+    var end=new Vector(target.X,target.Y,crouch&&floor.DidHit()?floor.EndPos.Z+.03125f:target.Z+2);var from=new Vector(o.X,o.Y,o.Z+(crouch?0:2));var mins=new Vector(-16,-16,crouch?4:0);var maxs=new Vector(16,16,crouch?54:72);
+    var occupied=Trace.TraceHullShape(from,end,mins,maxs,pawn,jumpCollision);var geometry=Trace.TraceHullShape(from,end,mins,maxs,pawn,ladderGeometry);
+    c.ReplyToCommand($"[ZRLadder] bot={route.Bot.PlayerName}; point={index+1}; movement={route.Traversal[index].Movement}; active={route.LadderActive}; exiting={route.LadderExiting}; pos={o}; target={end}; original_hit={occupied.DidHit()}; original_entity={(occupied.HitEntity().IsValid?occupied.HitEntity().DesignerName:"world/none")}; geometry_hit={geometry.DidHit()}; geometry_solid={geometry.IsAllSolid}; geometry_entity={(geometry.HitEntity().IsValid?geometry.HitEntity().DesignerName:"world/none")}; floor={floor.DidHit()&&!floor.IsAllSolid}; floor_z={floor.EndPos.Z:F3}");
+   }
+  });
   RegisterListener<Listeners.OnMapEnd>(ClearLadderGuidance);
   RegisterListener<Listeners.OnTick>(()=>{
    var active=new HashSet<nint>();
@@ -35,10 +46,10 @@ public partial class BotNavPlugin {
      bool rightFloor=baseHeight.HasValue?MathF.Abs(o.Z-baseHeight.Value)<=48:target.Z-o.Z<=256;
      if(attached)mountReady=true;
      else if(rightFloor&&(pawn.Flags&1)!=0&&approach.ForwardGap>=-12){
-      var corridor=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+2),new Vector(target.X,target.Y,o.Z+2),new Vector(-16,-16,0),new Vector(16,16,72),pawn,jumpCollision);
+      var corridor=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z),new Vector(target.X,target.Y,o.Z),new Vector(-16,-16,4),new Vector(16,16,pawn.Bot.IsCrouching?54:72),pawn,ladderGeometry);
       mountReady=!corridor.DidHit()&&!corridor.IsAllSolid;
       if(mountReady)foreach(float part in new[]{.25f,.5f,.75f,1f}){
-       float x=o.X+dx*part,y=o.Y+dy*part;var support=Trace.TraceHullShape(new Vector(x,y,o.Z+20),new Vector(x,y,o.Z-32),new Vector(-8,-8,0),new Vector(8,8,2),pawn,jumpCollision);
+       float x=o.X+dx*part,y=o.Y+dy*part;var support=Trace.TraceHullShape(new Vector(x,y,o.Z+20),new Vector(x,y,o.Z-32),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
        if(!support.DidHit()||support.IsAllSolid||support.Normal.Z<.5f||MathF.Abs(support.EndPos.Z-o.Z)>18){mountReady=false;break;}
       }
      }
@@ -66,9 +77,9 @@ public partial class BotNavPlugin {
 
     if(!route.LadderExiting&&!ladder&&MathF.Abs(target.Z-o.Z)<=48&&horizontal<=192&&now-route.LastLadderExitProbe>=.25f){
      route.LastLadderExitProbe=now;bool crouch=instruction.Movement=="crouch";
-     var floor=Trace.TraceHullShape(new Vector(target.X,target.Y,target.Z+18),new Vector(target.X,target.Y,target.Z-24),new Vector(-8,-8,0),new Vector(8,8,2),pawn,jumpCollision);
-     float exitZ=crouch&&floor.DidHit()?floor.EndPos.Z+.125f:target.Z+2;
-     var exit=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+(crouch?0:2)),new Vector(target.X,target.Y,exitZ),new Vector(-16,-16,crouch?4:0),new Vector(16,16,crouch?54:72),pawn,jumpCollision);
+     var floor=Trace.TraceHullShape(new Vector(target.X,target.Y,target.Z+18),new Vector(target.X,target.Y,target.Z-24),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
+     float exitZ=crouch&&floor.DidHit()?floor.EndPos.Z+.03125f:target.Z+2;
+     var exit=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+(crouch?0:2)),new Vector(target.X,target.Y,exitZ),new Vector(-16,-16,crouch?4:0),new Vector(16,16,crouch?54:72),pawn,ladderGeometry);
      if(!exit.DidHit()&&!exit.IsAllSolid&&floor.DidHit()&&!floor.IsAllSolid&&floor.Normal.Z>=.5f){route.LadderExitYaw=MathF.Atan2(dy,dx)*180/MathF.PI;route.LadderExiting=true;route.LadderExitStarted=now;Console.WriteLine($"[ZRNavigation] LADDER EXIT bot={controller.PlayerName}; point={index+1}; crouch={crouch}; yaw={route.LadderExitYaw:F1}; position={o}");}
     }
     if(route.LadderExiting&&instruction.Movement=="crouch"&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&!route.LadderExitJumped&&now-route.LadderExitStarted>=.6f){route.LadderExitJumped=true;route.LadderExitJumpAt=now;Console.WriteLine($"[ZRNavigation] LADDER DISMOUNT bot={controller.PlayerName}; point={index+1}; crouch=True; position={o}");}

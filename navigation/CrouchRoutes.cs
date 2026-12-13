@@ -17,7 +17,7 @@ public partial class BotNavPlugin {
   if(jumpSequences.ContainsKey(pawn.Handle)){crouchInputs.Remove(pawn.Handle);return;}
   var destination=route.Points[route.Cursor.TargetIndex];
   bool required=RouteCrouch.Required(route.Graph,route.Cursor);
-  if(required&&destination.Z-o.Z>18&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&33)==1){
+  if(required&&!route.LadderActive&&destination.Z-o.Z>18&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&33)==1){
    var stand=Trace.TraceHullShape(o,o,new Vector(-16,-16,0),new Vector(16,16,72),pawn,jumpCollision);
    if(!stand.DidHit()&&!stand.IsAllSolid){
     ClearCrouch(pawn);
