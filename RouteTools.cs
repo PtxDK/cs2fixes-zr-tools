@@ -143,7 +143,7 @@ public sealed partial class ZRTools {
   RegisterAttackPointCommands();
   foreach(string command in new[]{"css_zr_route_delete_all","css_zrroutedeleteall"})AddCommand(command,"Delete the aimed point and all connections without reconnecting paths",(p,c)=>{if(p!=null)DeleteRoutePointAndConnections(p);});
   foreach(string command in new[]{"css_zr_route_crouch","css_zrroutecrouch"})AddCommand(command,"Place a crouch point or convert the aimed point",(p,c)=>{if(p!=null)AddRoutePoint(p,crouch:true);});
-  foreach(string command in new[]{"css_zr_route_jump","css_zrroutejump"})AddCommand(command,"Cycle the aimed point: normal / jump / slow / wait",(p,c)=>{if(p!=null)ToggleAimedJumpPoint(p);});
+  foreach(string command in new[]{"css_zr_route_jump","css_zrroutejump"})AddCommand(command,"Cycle the aimed point: normal / jump / slow / wait / crouch",(p,c)=>{if(p!=null)ToggleAimedJumpPoint(p);});
   AddCommand("css_zr_route_ladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
   AddCommand("css_zrrouteladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
   RegisterLadderSurfaceProbe();
@@ -179,7 +179,7 @@ public sealed partial class ZRTools {
    api.AddMenuOption(menu,"Add attack point on aimed breakable",a=>{AddRoutePoint(a,attack:true);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Clear aimed attack point (walk)",a=>{ClearAimedAttackPoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Add ladder climb point at crosshair",a=>{AddRoutePoint(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
-   api.AddMenuOption(menu,"Cycle aimed point: normal / jump / slow / WAIT",a=>{ToggleAimedJumpPoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
+   api.AddMenuOption(menu,"Cycle aimed point: normal / jump / slow / WAIT / CROUTCH",a=>{ToggleAimedJumpPoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Delete aimed point (reconnect path)",a=>{DeleteRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Delete aimed point + all connections",a=>{DeleteRoutePointAndConnections(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start branch from aimed point",a=>{StartRoute(a,true);api.OpenMenu(RouteEditorMenu(a),a);});

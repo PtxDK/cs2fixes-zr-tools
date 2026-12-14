@@ -17,7 +17,7 @@ public static class RouteBeamText {
  public static RouteLadderMarker.Line[] Lines(string word,float x,float y,float z,float yaw){
   float angle=(float.IsFinite(yaw)?yaw:0)*MathF.PI/180,rightX=MathF.Sin(angle),rightY=-MathF.Cos(angle);
   var result=new List<RouteLadderMarker.Line>();float offset=-(word.Length*8-2)/2f;
-  foreach(char letter in word){foreach(var stroke in Glyphs[letter]){float a=(offset+stroke[0])*3,b=stroke[1]*3,c=(offset+stroke[2])*3,d=stroke[3]*3;result.Add(new(x+rightX*a,y+rightY*a,z+12+b,x+rightX*c,y+rightY*c,z+12+d));}offset+=8;}
+  foreach(char letter in word){foreach(var stroke in Glyphs[letter]){float a=(offset+stroke[0] )*2.1f,b=stroke[1]*2.1f,c=(offset+stroke[2])*2.1f,d=stroke[3]*2.1f;result.Add(new(x+rightX*a,y+rightY*a,z+12+b,x+rightX*c,y+rightY*c,z+12+d));}offset+=8;}
   return result.ToArray();
  }
 }

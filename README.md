@@ -146,7 +146,7 @@ Deleting the point immediately after an active insertion anchor keeps the anchor
 
 ### Jump points
 
-With a route active/highlighted, aim at any existing point and press the normal `css_zr_route_point` bind again to cycle normal → jump → slow → WAIT → normal. This works for middle points, finished routes and insertion mode. Ladder, crouch and attack types first become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
+With a route active/highlighted, aim at any existing point and press the normal `css_zr_route_point` bind again to cycle normal → jump → slow → WAIT → CROUTCH → normal. This works for middle points, finished routes and insertion mode. Ladder and attack types first become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
 
 Place the next point beyond the obstacle to supply the jump direction. Bots approach within 28 units horizontally and 24 vertically, drive forward for **300 ms**, then crouch-jump while holding forward through flight. Allow room before the obstacle for that run-up. There is no planned side shuffle. Duck begins after takeoff; native goal refreshes yield during jump control. Recovery alternates normal/crouch jumps by cycle even if sideways movement resets its progress counter. Jump icons are raised upward arrows in the selected/inactive route color. Bots read updated drafts on their next round/spawn route reset.
 
@@ -252,7 +252,7 @@ Server-console diagnostics: `css_zr_route_ladder_probe <point> [point ...]` insp
 
 ### Slow-walk route points
 
-With a route active, click an existing point using `css_zr_route_point` to cycle **normal → jump → slow → WAIT → normal**. Slow points display SLOW using blue beam lettering. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
+With a route active, click an existing point using `css_zr_route_point` to cycle **normal → jump → slow → WAIT → CROUTCH → normal**. Slow points display SLOW using blue beam lettering. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
 
 A slow point holds the walk button from halfway along its incoming leg until halfway along the chosen outgoing leg. At junctions the bot uses the branch it actually follows. Adjacent slow points keep walking continuously. This applies to human and zombie bots, including pursuit while inside that route segment. The existing 250 ms navigation update computes the zone; input application performs no extra collision traces. Saved edits are picked up when a bot acquires a fresh route snapshot (for example after respawn or the next round).
 
@@ -264,4 +264,4 @@ Bots approach within 24 units, then stand still and choose the next branch once.
 
 Placement edits apply to newly acquired route snapshots, such as the next spawn or round. Waiting is transient bot state and is cleared by those resets.
 
-WAIT, CROUTCH and SLOW are drawn upright with thin blue beam strokes, three times their original size, individually facing each route viewer. The small white text contains point numbers only. WAIT uses 12 strokes, CROUTCH 30, SLOW 19, and U six. Each viewer sees only their own lettering; its orientation refreshes once per second without recreating beams or performing traces. Active route lettering and connections are green; inactive route lettering and connections are blue.
+WAIT, CROUTCH and SLOW are drawn upright with thin blue beam strokes, 2.1 times their original size (30% smaller than the initial upright version), individually facing each route viewer. The small white text contains point numbers only. WAIT uses 12 strokes, CROUTCH 30, SLOW 19, and U six. Each viewer sees only their own lettering; its orientation refreshes once per second without recreating beams or performing traces. Active route lettering and connections are green; inactive route lettering and connections are blue.

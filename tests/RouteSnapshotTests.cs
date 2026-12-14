@@ -2,10 +2,10 @@ using Nvm.Routes;
 using System.Text.Json;
 public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
-  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="walk","jump point toggles without topology changes");
+  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="crouch"&&RouteJump.Toggle("crouch")=="walk","jump point toggles without topology changes");
   check(RouteJump.Toggle("ladder")=="jump","re-click can replace a ladder movement type with jump");
   check(RouteJump.CanReach(20,0,2,true)&&!RouteJump.CanReach(40,0,0,true)&&!RouteJump.CanReach(0,0,30,true)&&!RouteJump.CanReach(0,0,0,false),"jump takeoff requires close grounded contact");
-  check(RouteJump.Toggle("crouch")=="jump","existing crouch point can be explicitly converted into a jump point");
+  check(RouteJump.Toggle("crouch")=="walk","crouch point cycles back to normal movement");
   check(RouteJump.Toggle("attack")=="jump","re-click can replace an attack movement type with jump");
   var slowGraph=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,0,"slow"),new GraphPoint(200,0,0)},new[]{new[]{0,1,2}});
   check(!RouteSlow.Required(slowGraph,0,1,false,49,0,0)&&RouteSlow.Required(slowGraph,0,1,false,50,0,0),"slow zone begins at incoming midpoint");
@@ -32,7 +32,7 @@ public static class RouteSnapshotTests {
   var beamWait=Nvm.ZRTools.RouteBeamText.Lines("WAIT",0,0,0,0);var beamCrouch=Nvm.ZRTools.RouteBeamText.Lines("CROUTCH",0,0,0,0);
   check(beamWait.Length==12&&beamCrouch.Length==30,"WAIT and CROUTCH use compact beam lettering");
   check(Nvm.ZRTools.RouteBeamText.Lines("U",0,0,0,0).Length==6,"U uses six lines");
-  check(beamWait.All(l=>l.X1==0&&l.X2==0)&&beamWait.Min(l=>Math.Min(l.Z1,l.Z2))==12&&beamWait.Max(l=>Math.Max(l.Z1,l.Z2))==42,"beam text is upright and three times larger with a thirty-unit letter height");
+  check(beamWait.All(l=>l.X1==0&&l.X2==0)&&beamWait.Min(l=>Math.Min(l.Z1,l.Z2))==12&&beamWait.Max(l=>Math.Max(l.Z1,l.Z2))==33,"beam text is upright with a twenty-one-unit letter height after a thirty percent size reduction");
   var turned=Nvm.ZRTools.RouteBeamText.Lines("WAIT",0,0,0,90);check(Math.Abs(turned[0].X1+beamWait[0].Y1)<.001f&&Math.Abs(turned[0].Y1-beamWait[0].X1)<.001f,"beam lettering rotates with the saved placement yaw");
   check(Nvm.ZRTools.RouteBeamText.Lines("SLOW",0,0,0,0).Length==19&&RouteWait.Label("slow")=="SLOW","SLOW uses the same blue beam alphabet");
   var selectedLetterEdges=new[]{new RouteMarkerEdge(2,3)};
