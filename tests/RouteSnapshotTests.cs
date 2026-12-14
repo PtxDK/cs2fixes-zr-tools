@@ -2,11 +2,22 @@ using Nvm.Routes;
 using System.Text.Json;
 public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
-  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="walk","jump point toggles without topology changes");
+  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="walk","jump point toggles without topology changes");
   check(RouteJump.Toggle("ladder")=="jump","re-click can replace a ladder movement type with jump");
   check(RouteJump.CanReach(20,0,2,true)&&!RouteJump.CanReach(40,0,0,true)&&!RouteJump.CanReach(0,0,30,true)&&!RouteJump.CanReach(0,0,0,false),"jump takeoff requires close grounded contact");
   check(RouteJump.Toggle("crouch")=="jump","existing crouch point can be explicitly converted into a jump point");
   check(RouteJump.Toggle("attack")=="jump","re-click can replace an attack movement type with jump");
+  var slowGraph=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,0,"slow"),new GraphPoint(200,0,0)},new[]{new[]{0,1,2}});
+  check(!RouteSlow.Required(slowGraph,0,1,false,49,0,0)&&RouteSlow.Required(slowGraph,0,1,false,50,0,0),"slow zone begins at incoming midpoint");
+  check(RouteSlow.Required(slowGraph,1,2,false,150,0,0)&&!RouteSlow.Required(slowGraph,1,2,false,151,0,0),"slow zone ends at outgoing midpoint");
+  check(RouteSlow.Required(slowGraph,0,1,false,90,0,0)&&RouteSlow.Required(slowGraph,1,2,false,90,0,0),"early waypoint arrival keeps slow input continuous");
+  check(!RouteSlow.Required(slowGraph,1,2,true,100,0,0),"completed route releases slow input");
+  check(RouteSlow.Required(slowGraph,-1,1,false,80,0,0)&&!RouteSlow.Required(slowGraph,-1,1,false,20,0,0),"spawn selects incoming slow leg without cursor history");
+  var slope=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(0,0,100,"slow"),new GraphPoint(100,0,100)},new[]{new[]{0,1,2}});
+  check(!RouteSlow.Required(slope,0,1,false,0,0,49)&&RouteSlow.Required(slope,0,1,false,0,0,51),"slow midpoint supports vertical and sloping segments");
+  var split=new RouteGraph(new[]{new GraphPoint(0,0,0,"slow"),new GraphPoint(100,0,0),new GraphPoint(0,200,0)},new[]{new[]{0,1},new[]{0,2}});
+  check(RouteSlow.Required(split,0,2,false,0,90,0)&&!RouteSlow.Required(split,0,2,false,0,110,0),"junction slow zone follows chosen outgoing branch");
+  check(RouteSlow.Marker(0,0,0,0).Length==2,"slow marker uses two short bars");
   var direct=new BotNav.DirectApproachWatch();
   check(!direct.Observe(0,1,0,0,0)&&!direct.Observe(1.9f,1,0,0,0),"direct fallback waits before overriding native navigation");
   check(direct.Observe(2,1,10,0,0),"two seconds in the same small area enables checked direct fallback");

@@ -28,7 +28,7 @@ public partial class BotNavPlugin {
   public int Stage=>Cursor.Stage;
   public bool Finished=>Cursor.Finished;
   public float LastVisible=-100,LastIssue,LastProgress;
-  public bool Pursuing,RecoveryWaiting;
+  public bool Pursuing,RecoveryWaiting,SlowWalking;
   public float EnemyX,EnemyY,EnemyZ,LastDiagnostic,LastDamage=-100;
   public bool HasEnemyPosition;
  }
@@ -98,6 +98,7 @@ public partial class BotNavPlugin {
     if(nearby<0){if(now-route.LastIssue>=1){InvokeMoveTo(pawn.Bot,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;}continue;}
     route.Cursor.RecoverAt(nearby);route.RecoveryWaiting=false;route.LastIssue=-100;route.LastProgress=now;
    }
+   route.SlowWalking=RouteSlow.Required(route.Graph,route.Cursor.LastReached,route.Cursor.TargetIndex,route.Finished,o.X,o.Y,o.Z);
    UpdateCrouchRoute(route,pawn,now);
    if(UpdateAttackPointRoute(route,pawn,now)){cornerInputs.Remove(pawn.Handle);continue;}
    var enemy=pawn.Bot.Enemy.Value;
@@ -120,6 +121,7 @@ public partial class BotNavPlugin {
     if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
     Console.WriteLine($"[ZRNavigation] AUTO {(reached.Backward?"REJOIN":"ARRIVED")} bot={bot.PlayerName}; point={reached.Point+1}; next={route.Stage+1}; completed={reached.Completed}");
    }
+   route.SlowWalking=RouteSlow.Required(route.Graph,route.Cursor.LastReached,route.Cursor.TargetIndex,route.Finished,o.X,o.Y,o.Z);
    UpdateCrouchRoute(route,pawn,now);UpdateCornerSteering(route,pawn,now);
    if(route.Finished)route.LadderActive=false;
    if(!cornerInputs.ContainsKey(pawn.Handle)&&!crouchInputs.ContainsKey(pawn.Handle)&&!breakableInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle))CheckGroundRouteRecovery(route,pawn,now);

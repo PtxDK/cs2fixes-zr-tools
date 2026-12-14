@@ -13,7 +13,7 @@ public sealed class RouteGraph {
  public bool[] DescendingLadders {get;}
  public RouteGraph(GraphPoint[] points,IEnumerable<int[]> routes,IEnumerable<(int From,int To,double Percent)>? weights=null){
   if(points.Length>4096||points.Any(p=>!float.IsFinite(p.X)||!float.IsFinite(p.Y)||!float.IsFinite(p.Z)))throw new InvalidOperationException("Invalid route points.");
-  if(points.Any(p=>p.Movement is not ("walk" or "ladder" or "jump" or "attack" or "crouch")||(p.Movement=="ladder"&&(!p.LadderYaw.HasValue||!float.IsFinite(p.LadderYaw.Value)))))throw new InvalidOperationException("Invalid route movement instruction.");
+  if(points.Any(p=>p.Movement is not ("walk" or "slow" or "ladder" or "jump" or "attack" or "crouch")||(p.Movement=="ladder"&&(!p.LadderYaw.HasValue||!float.IsFinite(p.LadderYaw.Value)))))throw new InvalidOperationException("Invalid route movement instruction.");
   if(points.Any(p=>p.Movement=="attack"&&(p.Attack is not {} a||!float.IsFinite(a.X)||!float.IsFinite(a.Y)||!float.IsFinite(a.Z)||Math.Abs(a.X)>1000000||Math.Abs(a.Y)>1000000||Math.Abs(a.Z)>1000000||a.EntityClass.Length>256||a.EntityName.Length>256)))throw new InvalidOperationException("Invalid attack target.");
   Points=points;var edges=points.Select(_=>new HashSet<int>()).ToArray();
   foreach(var route in routes){if(route.Length>4096||route.Any(i=>i<0||i>=points.Length))throw new InvalidOperationException("Invalid route node reference.");for(int i=1;i<route.Length;i++){if(route[i]==route[i-1])throw new InvalidOperationException("A route cannot link a point to itself.");edges[route[i-1]].Add(route[i]);}}

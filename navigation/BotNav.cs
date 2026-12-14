@@ -118,7 +118,7 @@ public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
     public override void Unload(bool hotReload)
     {
         StopJumpDemonstrations("plugin_unloaded");StopMovementDemonstrations("plugin_unloaded");automaticRouteTimer?.Kill();
-        ClearSwimming();ClearBreakables();automaticRoutes.Clear();
+        ClearSlowGuidance();ClearSwimming();ClearBreakables();automaticRoutes.Clear();
         EndRoute();
         ClearLadderGuidance();ClearCrouches();ClearStuckWatches();cornerInputs.Clear();cornerNotes.Clear();CancelJumpPulses();
         _controlled.Clear();

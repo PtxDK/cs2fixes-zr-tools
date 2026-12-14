@@ -51,7 +51,7 @@ public partial class BotNavPlugin {
      var queue=new Queue<(int Point,int Depth)>();var seen=new HashSet<int>();queue.Enqueue((route.Cursor.TargetIndex,0));int approach=-1;double best=double.MaxValue;
      while(queue.Count>0){var item=queue.Dequeue();if(!seen.Add(item.Point))continue;
       var point=route.Points[item.Point];double distance=Math.Pow(point.X-o.X,2)+Math.Pow(point.Y-o.Y,2);
-      if(item.Depth>0&&route.Cursor.CanRejoin(item.Point)&&Math.Abs(point.Z-o.Z)<=24&&distance<=256*256&&route.Traversal[item.Point].Movement is "walk" or "jump"&&distance<best){approach=item.Point;best=distance;}
+      if(item.Depth>0&&route.Cursor.CanRejoin(item.Point)&&Math.Abs(point.Z-o.Z)<=24&&distance<=256*256&&route.Traversal[item.Point].Movement is "walk" or "slow" or "jump"&&distance<best){approach=item.Point;best=distance;}
       if(item.Depth<GraphCursor.BackwardPointLimit)foreach(int previous in route.Graph.Previous[item.Point])queue.Enqueue((previous,item.Depth+1));
      }
      if(approach>=0&&route.Cursor.RecoverAt(approach)){route.LastIssue=-100;route.LastProgress=now;Console.WriteLine($"[ZRCrouch] RECOVER LOW APPROACH bot={route.Bot.PlayerName}; point={approach+1}; position={o}");}
