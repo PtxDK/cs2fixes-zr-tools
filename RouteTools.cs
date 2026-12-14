@@ -89,7 +89,7 @@ public sealed partial class ZRTools {
   var view=GetRouteAimView(p);var attackPick=attack?PickAttackPoint(view):ladder||crouch?null:TryPickAttackPoint(view);attack=attackPick!=null;var picked=attack||crouch?null:ladder?PickLadderPoint(view):TryPickLadderPoint(view);ladder=picked!=null;var at=attackPick?.Stand??picked?.Position??AimFloor(view);int existing=NearPoint(d,at,32,route.Points.ToHashSet());
   if(existing<0&&!ladder&&!attack){at=FitRouteMovement(view,at,ref crouch);existing=NearPoint(d,at,32,route.Points.ToHashSet());}
   if(crouch&&existing>=0){SetCrouchPoint(p,d,existing);return;}
-  if(ladder&&existing>=0&&d.Points[existing].Movement!="ladder")throw new InvalidOperationException("A normal point already exists there. Aim a little farther up the ladder for a new climb point.");
+  if(ladder&&existing>=0){SetLadderPoint(p,d,existing,picked!.Yaw);return;}
   if(attack&&existing>=0){SetAttackPoint(p,d,existing,attackPick!.Target);return;}
   if(!ladder&&route.Points.Count>0&&existing==route.Points[^1]){ChangeJumpPoint(p,d,existing);return;}
   if(route.Closed)throw new InvalidOperationException("This route is finished. Start a new route or undo its last point.");
@@ -146,6 +146,7 @@ public sealed partial class ZRTools {
   foreach(string command in new[]{"css_zr_route_jump","css_zrroutejump"})AddCommand(command,"Toggle the aimed route point between walk and jump",(p,c)=>{if(p!=null)ToggleAimedJumpPoint(p);});
   AddCommand("css_zr_route_ladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
   AddCommand("css_zrrouteladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
+  RegisterLadderSurfaceProbe();
   AddCommand("css_zr_route_probe_at","Read-only placement replay at coordinates",PlacementProbeAt);
   AddCommand("css_zr_route_probe","Read-only placement trace diagnostics",PlacementProbe);
   AddCommand("css_zrrouteprobe","Read-only placement trace diagnostics",PlacementProbe);

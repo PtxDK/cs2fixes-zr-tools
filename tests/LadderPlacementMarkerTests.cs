@@ -6,6 +6,8 @@ public static class LadderPlacementMarkerTests {
   check(!LadderPointDetection.IsLadder(true,false,false,0,false),"ordinary vertical wall never becomes a ladder point");
   check(!LadderPointDetection.IsLadder(true,false,false,1,true),"horizontal ladder landing remains normal floor placement");
   check(!LadderPointDetection.IsLadder(false,false,false,0,true)&&!LadderPointDetection.IsLadder(true,true,false,0,true)&&!LadderPointDetection.IsLadder(true,false,true,0,true),"misses, embedded rays and players cannot auto-create climb instructions");
+  check(LadderPointDetection.IsLadder(true,false,false,.7071f,true),"verified inclined ladder face is not mistaken for ordinary floor");
+  check(!LadderPointDetection.IsLadder(true,false,false,.99f,true),"nearly horizontal ladder landing stays a floor point");
   var lines=RouteLadderMarker.Lines(10,20,30,90);
   check(lines.Length==6,"ladder marker has exactly six lines");
   check(lines.Count(l=>l.Z1!=l.Z2)==2&&lines.Count(l=>l.Z1==l.Z2)==4,"ladder marker has two rails and four rungs");

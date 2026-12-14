@@ -243,3 +243,9 @@ zr_auto_infinite_ammo 10
 ```
 
 For two automatic bots per connected player without a subtraction: set `zr_auto_bots_per_player 2` and `zr_auto_bots_offset 0`. Use `zr_auto_infinite_ammo 0` to disable the ratio feature. [The example cfg](config-examples/zr-tools-population.cfg) leaves ammo automation off until you choose a threshold.
+
+### Ladder surface detection and repair
+
+Normal point placement checks the ladder collision layer behind decorative rungs and accepts inclined ladder surfaces. The explicit ladder placement tool can convert an existing point without moving it or changing its connections.
+
+Server-console diagnostics: `css_zr_route_ladder_probe <point> [point ...]` inspects saved points; `css_zr_route_ladder_repair <point> [point ...]` converts confirmed ladder surfaces. A reference can be a current point number or an invariant `X,Y,Z` coordinate token, useful when editing renumbers points. Repair preserves existing ladder types and facing, and uses consistent adjacent ladder facing when available. Existing bots need a fresh navigation route snapshot to use saved type changes.
