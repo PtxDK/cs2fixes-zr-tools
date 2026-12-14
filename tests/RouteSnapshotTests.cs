@@ -32,9 +32,11 @@ public static class RouteSnapshotTests {
   var beamWait=Nvm.ZRTools.RouteBeamText.Lines("WAIT",0,0,0,0);var beamCrouch=Nvm.ZRTools.RouteBeamText.Lines("CROUTCH",0,0,0,0);
   check(beamWait.Length==12&&beamCrouch.Length==30,"WAIT and CROUTCH use compact beam lettering");
   check(Nvm.ZRTools.RouteBeamText.Lines("U",0,0,0,0).Length==6,"U uses six lines");
-  check(beamWait.All(l=>l.Z1==6&&l.Z2==6)&&beamWait.Max(l=>Math.Max(l.Y1,l.Y2))-beamWait.Min(l=>Math.Min(l.Y1,l.Y2))>20,"beam text lies flat with baseline perpendicular to viewing direction");
+  check(beamWait.All(l=>l.X1==0&&l.X2==0)&&beamWait.Min(l=>Math.Min(l.Z1,l.Z2))==12&&beamWait.Max(l=>Math.Max(l.Z1,l.Z2))==42,"beam text is upright and three times larger with a thirty-unit letter height");
   var turned=Nvm.ZRTools.RouteBeamText.Lines("WAIT",0,0,0,90);check(Math.Abs(turned[0].X1+beamWait[0].Y1)<.001f&&Math.Abs(turned[0].Y1-beamWait[0].X1)<.001f,"beam lettering rotates with the saved placement yaw");
   check(Nvm.ZRTools.RouteBeamText.Lines("SLOW",0,0,0,0).Length==19&&RouteWait.Label("slow")=="SLOW","SLOW uses the same blue beam alphabet");
+  var selectedLetterEdges=new[]{new RouteMarkerEdge(2,3)};
+  check(RouteMarkerSelection.PointSelected(selectedLetterEdges,2)&&RouteMarkerSelection.PointSelected(selectedLetterEdges,3)&&!RouteMarkerSelection.PointSelected(selectedLetterEdges,4),"lettering highlights selected route start and end points only");
   var direct=new BotNav.DirectApproachWatch();
   check(!direct.Observe(0,1,0,0,0)&&!direct.Observe(1.9f,1,0,0,0),"direct fallback waits before overriding native navigation");
   check(direct.Observe(2,1,10,0,0),"two seconds in the same small area enables checked direct fallback");

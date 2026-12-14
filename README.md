@@ -264,4 +264,4 @@ Bots approach within 24 units, then stand still and choose the next branch once.
 
 Placement edits apply to newly acquired route snapshots, such as the next spawn or round. Waiting is transient bot state and is cleared by those resets.
 
-WAIT, CROUTCH and SLOW are drawn flat using compact blue beam strokes, oriented across the saved viewing direction. The small white text contains point numbers only. WAIT uses 12 strokes, CROUTCH 30, SLOW 19, and U six. Lettering uses a single shared blue layer for route viewers; route selection still colors the connections.
+WAIT, CROUTCH and SLOW are drawn upright with thin blue beam strokes, three times their original size, individually facing each route viewer. The small white text contains point numbers only. WAIT uses 12 strokes, CROUTCH 30, SLOW 19, and U six. Each viewer sees only their own lettering; its orientation refreshes once per second without recreating beams or performing traces. Active route lettering and connections are green; inactive route lettering and connections are blue.

@@ -1,5 +1,5 @@
 namespace Nvm.ZRTools;
-// Compact single-stroke capitals laid flat on the route plane; no font/text entities.
+// Compact single-stroke capitals standing upright above the route point; no font/text entities.
 public static class RouteBeamText {
  private static readonly Dictionary<char,float[][]> Glyphs=new(){
   ['S']=new[]{new float[]{6,10,0,10},new float[]{0,10,0,5},new float[]{0,5,6,5},new float[]{6,5,6,0},new float[]{6,0,0,0}},
@@ -15,9 +15,9 @@ public static class RouteBeamText {
   ['H']=new[]{new float[]{0,0,0,10},new float[]{6,0,6,10},new float[]{0,5,6,5}}
  };
  public static RouteLadderMarker.Line[] Lines(string word,float x,float y,float z,float yaw){
-  float angle=(float.IsFinite(yaw)?yaw:0)*MathF.PI/180,forwardX=MathF.Cos(angle),forwardY=MathF.Sin(angle),rightX=forwardY,rightY=-forwardX;
+  float angle=(float.IsFinite(yaw)?yaw:0)*MathF.PI/180,rightX=MathF.Sin(angle),rightY=-MathF.Cos(angle);
   var result=new List<RouteLadderMarker.Line>();float offset=-(word.Length*8-2)/2f;
-  foreach(char letter in word){foreach(var stroke in Glyphs[letter]){float a=offset+stroke[0],b=stroke[1]-5,c=offset+stroke[2],d=stroke[3]-5;result.Add(new(x+rightX*a+forwardX*b,y+rightY*a+forwardY*b,z+6,x+rightX*c+forwardX*d,y+rightY*c+forwardY*d,z+6));}offset+=8;}
+  foreach(char letter in word){foreach(var stroke in Glyphs[letter]){float a=(offset+stroke[0])*3,b=stroke[1]*3,c=(offset+stroke[2])*3,d=stroke[3]*3;result.Add(new(x+rightX*a,y+rightY*a,z+12+b,x+rightX*c,y+rightY*c,z+12+d));}offset+=8;}
   return result.ToArray();
  }
 }
