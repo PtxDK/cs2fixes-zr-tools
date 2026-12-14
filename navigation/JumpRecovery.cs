@@ -118,7 +118,7 @@ public partial class BotNavPlugin {
   foreach(var key in recoveryMemory.Keys.Where(k=>!live.Contains(k)).ToArray())recoveryMemory.Remove(key);
  }
  private void RecoverObstacle(CCSPlayerController controller,CCSPlayerPawn pawn,Vector routeTarget){
-  if(automaticRoutes.TryGetValue(pawn.Handle,out var pending)&&pending.JumpReanchorPending)return;
+  if(automaticRoutes.TryGetValue(pawn.Handle,out var pending)&&(pending.JumpReanchorPending||pending.WaitingAtPoint))return;
   if(attackPointRuns.TryGetValue(pawn.Handle,out var attackRun)&&!Nvm.Routes.RouteAttack.AllowObstacleRecovery(attackRun.Cycle.Phase))return;
   if(cornerInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle)||pawn.Bot==null||pawn.AbsOrigin==null||jumpSequences.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle))return;
   if(automaticRoutes.TryGetValue(pawn.Handle,out var climbing)&&climbing.LadderActive)return;

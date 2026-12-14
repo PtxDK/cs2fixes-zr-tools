@@ -146,7 +146,7 @@ Deleting the point immediately after an active insertion anchor keeps the anchor
 
 ### Jump points
 
-With a route active/highlighted, aim at any existing point and press the normal `css_zr_route_point` bind again to cycle normal → jump → slow → normal. This works for middle points, finished routes and insertion mode. Ladder, crouch and attack types first become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
+With a route active/highlighted, aim at any existing point and press the normal `css_zr_route_point` bind again to cycle normal → jump → slow → WAIT → normal. This works for middle points, finished routes and insertion mode. Ladder, crouch and attack types first become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
 
 Place the next point beyond the obstacle to supply the jump direction. Bots approach within 28 units horizontally and 24 vertically, drive forward for **300 ms**, then crouch-jump while holding forward through flight. Allow room before the obstacle for that run-up. There is no planned side shuffle. Duck begins after takeoff; native goal refreshes yield during jump control. Recovery alternates normal/crouch jumps by cycle even if sideways movement resets its progress counter. Jump icons are raised upward arrows in the selected/inactive route color. Bots read updated drafts on their next round/spawn route reset.
 
@@ -252,6 +252,14 @@ Server-console diagnostics: `css_zr_route_ladder_probe <point> [point ...]` insp
 
 ### Slow-walk route points
 
-With a route active, click an existing point using `css_zr_route_point` to cycle **normal → jump → slow → normal**. Slow points show two short bars. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
+With a route active, click an existing point using `css_zr_route_point` to cycle **normal → jump → slow → WAIT → normal**. Slow points show two short bars. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
 
 A slow point holds the walk button from halfway along its incoming leg until halfway along the chosen outgoing leg. At junctions the bot uses the branch it actually follows. Adjacent slow points keep walking continuously. This applies to human and zombie bots, including pursuit while inside that route segment. The existing 250 ms navigation update computes the zone; input application performs no extra collision traces. Saved edits are picked up when a bot acquires a fresh route snapshot (for example after respawn or the next round).
+
+### WAIT points for elevators and timed transport
+
+Cycle an existing point to **WAIT** with `css_zr_route_point` or the route editor's cycle item. Place it inside the elevator where bots should stand, connected to the landing/exit point (which may be far away or at a different height). The marker reads `WAIT`; crouch markers now read `CROUTCH`. Point numbers and connection lines remain visible.
+
+Bots approach within 24 units, then stand still and choose the next branch once. They ride with the platform instead of trying to return to the original boarding height. Every 0.5 seconds, a waiting bot checks whether its selected exit is within 192 horizontal units and 18 vertical units, has a clear standing corridor, and has supported floor along the exit. A closed door, open shaft or distant landing keeps the bot waiting. Waiting overrides enemy pursuit and obstacle jumping, and is exempt from the 20-second stuck kill. It sends no Use/E input: keep an attack/use point before WAIT if the elevator needs activation. A terminal WAIT holds indefinitely until round reset, respawn or external position relocation; no arbitrary timer releases a bot into a shaft. Actual map teleports use the existing position-jump reanchor instead of counting as successful traversal.
+
+Placement edits apply to newly acquired route snapshots, such as the next spawn or round. Waiting is transient bot state and is cleared by those resets.

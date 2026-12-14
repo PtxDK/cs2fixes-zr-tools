@@ -80,7 +80,7 @@ public sealed partial class ZRTools {
  }
  private void DrawRoutePointLabel(int index,SavedRoutePoint point){
   var text=Utilities.CreateEntityByName<CPointWorldText>("point_worldtext");if(text==null){routeMarkersDirty=true;return;}
-  text.MessageText=(index+1).ToString(System.Globalization.CultureInfo.InvariantCulture);text.FontName="Arial";
+  string instruction=RouteWait.Label(point.Movement);text.MessageText=(index+1).ToString(System.Globalization.CultureInfo.InvariantCulture)+(instruction.Length>0?"\n"+instruction:"");text.FontName="Arial";
   text.Enabled=true;text.Fullbright=true;text.DrawBackground=false;text.FontSize=32;text.WorldUnitsPerPx=.25f;text.Color=Color.White;
   text.JustifyHorizontal=PointWorldTextJustifyHorizontal_t.POINT_WORLD_TEXT_JUSTIFY_HORIZONTAL_CENTER;
   text.JustifyVertical=PointWorldTextJustifyVertical_t.POINT_WORLD_TEXT_JUSTIFY_VERTICAL_BOTTOM;
@@ -88,7 +88,7 @@ public sealed partial class ZRTools {
   text.Teleport(new Vector(point.X,point.Y,point.Z+44),new QAngle(0,0,0),null);text.DispatchSpawn();routePointLabels.Add(text);
  }
  private void DrawRouteMarker(RouteMarkerEdge edge,bool active,SavedRoutePoint[] points){
-  var p=points[edge.From];var next=edge.To>=0?points[edge.To]:null;
+  var p=points[edge.From];if(p.Movement is "wait" or "crouch")return;var next=edge.To>=0?points[edge.To]:null;
   var lines=p.Movement=="slow"?RouteSlow.Marker(p.X,p.Y,p.Z,next==null?p.Yaw:MathF.Atan2(next.Y-p.Y,next.X-p.X)*180/MathF.PI):p.Movement=="attack"&&p.Attack is {} attack?RouteAttack.Marker(p.X,p.Y,p.Z,p.Yaw,attack):p.Movement=="crouch"?RouteCrouch.Marker(p.X,p.Y,p.Z):p.Movement=="jump"?RouteJump.Marker(p.X,p.Y,p.Z,next==null?p.Yaw:MathF.Atan2(next.Y-p.Y,next.X-p.X)*180/MathF.PI):p.Movement=="ladder"?RouteLadderMarker.Lines(p.X,p.Y,p.Z,p.LadderYaw??p.Yaw):RouteArrow.Lines(p.X,p.Y,p.Z,next?.X,next?.Y,p.Yaw).Select(l=>new RouteLadderMarker.Line(l.X1,l.Y1,l.Z,l.X2,l.Y2,l.Z)).ToArray();
   foreach(var line in lines){
    var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null){routeMarkersDirty=true;continue;}beam.Render=active?Color.Lime:Color.DeepSkyBlue;beam.Width=2;beam.EndWidth=2;

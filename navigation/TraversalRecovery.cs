@@ -27,7 +27,7 @@ public static class TraversalRecovery {
  public static bool DropHeight(float height)=>height>=32&&height<=256;
  public static int NearbyAfterJump(RouteGraph graph,float x,float y,float z){
   int result=-1;float best=float.MaxValue;
-  for(int i=0;i<graph.Points.Length;i++){var p=graph.Points[i];if(p.Movement is not ("walk" or "slow" or "crouch" or "jump")||MathF.Abs(p.Z-z)>32)continue;float dx=p.X-x,dy=p.Y-y,dz=p.Z-z,dist=dx*dx+dy*dy;if(dist>256*256)continue;float score=dist+4*dz*dz;if(score<best){result=i;best=score;}}
+  for(int i=0;i<graph.Points.Length;i++){var p=graph.Points[i];if(p.Movement is not ("walk" or "slow" or "wait" or "crouch" or "jump")||MathF.Abs(p.Z-z)>32)continue;float dx=p.X-x,dy=p.Y-y,dz=p.Z-z,dist=dx*dx+dy*dy;if(dist>256*256)continue;float score=dist+4*dz*dz;if(score<best){result=i;best=score;}}
   return result;
  }
  public static (float X,float Y)[] CrawlOffsets(float dx,float dy){float length=MathF.Sqrt(dx*dx+dy*dy);if(length<1)return Array.Empty<(float,float)>();return new[]{24f,-24,48,-48,72,-72}.Select(side=>(-dy/length*side,dx/length*side)).ToArray();}

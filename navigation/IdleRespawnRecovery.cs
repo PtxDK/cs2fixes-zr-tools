@@ -25,6 +25,7 @@ public partial class BotNavPlugin {
     bool held=_controlled.TryGetValue(controller.Slot,out var control)&&control.Hold;
     bool eligible=!automaticMapEnding&&!routeRunning&&!held&&Config.EnableAutomaticSavedRoutes&&controller.TeamNum==2&&pawn is {IsValid:true,LifeState:0}&&pawn.Bot!=null&&o!=null&&active&&(!route!.Finished||attackPointRuns.ContainsKey(pawn.Handle));
     bool queued=pawn!=null&&attackPointRuns.TryGetValue(pawn.Handle,out var run)&&(run.SlotNumber<0||run.WaitingGate&&run.Cycle.Phase==Nvm.Routes.AttackPhase.WaitInteraction);
+    queued|=active&&route!.WaitingAtPoint;
     bool productive=pawn!=null&&productiveBotAttacks.TryGetValue(pawn.Handle,out float last)&&now-last<=2;
     if(watch.Observe(now,eligible,productive,queued,o?.X??0,o?.Y??0,o?.Z??0,pawn!=null&&((pawn.Flags&1)!=0||pawn.MoveType==MoveType_t.MOVETYPE_LADDER||pawn.WaterLevel>0))&&controller.UserId is int id){
      Console.WriteLine($"[ZRNavigation] STUCK KILL REQUEST bot={controller.PlayerName}; userid={id}; stationary_seconds=20; productive_attack=False; queued=False; position={o}");

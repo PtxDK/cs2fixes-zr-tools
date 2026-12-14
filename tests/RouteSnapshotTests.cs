@@ -2,7 +2,7 @@ using Nvm.Routes;
 using System.Text.Json;
 public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
-  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="walk","jump point toggles without topology changes");
+  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="walk","jump point toggles without topology changes");
   check(RouteJump.Toggle("ladder")=="jump","re-click can replace a ladder movement type with jump");
   check(RouteJump.CanReach(20,0,2,true)&&!RouteJump.CanReach(40,0,0,true)&&!RouteJump.CanReach(0,0,30,true)&&!RouteJump.CanReach(0,0,0,false),"jump takeoff requires close grounded contact");
   check(RouteJump.Toggle("crouch")=="jump","existing crouch point can be explicitly converted into a jump point");
@@ -18,6 +18,17 @@ public static class RouteSnapshotTests {
   var split=new RouteGraph(new[]{new GraphPoint(0,0,0,"slow"),new GraphPoint(100,0,0),new GraphPoint(0,200,0)},new[]{new[]{0,1},new[]{0,2}});
   check(RouteSlow.Required(split,0,2,false,0,90,0)&&!RouteSlow.Required(split,0,2,false,0,110,0),"junction slow zone follows chosen outgoing branch");
   check(RouteSlow.Marker(0,0,0,0).Length==2,"slow marker uses two short bars");
+  var waitGraph=new RouteGraph(new[]{new GraphPoint(0,0,0,"wait"),new GraphPoint(0,0,600),new GraphPoint(100,0,600)},new[]{new[]{0,1,2}});
+  var waitCursor=new GraphCursor(waitGraph,0,()=>0);
+  check(waitCursor.Observe(0,0,0,128,64,128)==null&&waitCursor.TargetIndex==0,"ordinary graph arrival cannot consume a wait point");
+  waitCursor.CompleteWaitPoint();check(waitCursor.LastReached==0&&waitCursor.TargetIndex==1,"wait selects its outgoing edge once");
+  check(RouteWait.Arrived(waitGraph.Points[0],23,0,0,true)&&!RouteWait.Arrived(waitGraph.Points[0],25,0,0,true)&&!RouteWait.Arrived(waitGraph.Points[0],0,0,0,false),"wait requires precise grounded boarding");
+  check(!RouteWait.ExitNearby(waitGraph.Points[1],0,0,0)&&RouteWait.ExitNearby(waitGraph.Points[1],0,0,590),"elevator wait releases near destination height rather than original boarding height");
+  check(!RouteWait.ExitNearby(new GraphPoint(1000,0,0),0,0,0),"long horizontal wait connection cannot release early");
+  check(!RouteWait.Release(true,false,true)&&!RouteWait.Release(true,true,false)&&!RouteWait.Release(false,true,true)&&RouteWait.Release(true,true,true),"wait exit requires proximity corridor and floor support");
+  check(RouteWait.Label("wait")=="WAIT"&&RouteWait.Label("crouch")=="CROUTCH"&&RouteWait.Label("walk")=="","wait and crouch labels use requested text");
+  int waitRolls=0;var waitSplit=new RouteGraph(new[]{new GraphPoint(0,0,0,"wait"),new GraphPoint(100,0,0),new GraphPoint(0,100,0)},new[]{new[]{0,1},new[]{0,2}});var splitWait=new GraphCursor(waitSplit,0,()=>{waitRolls++;return .9;});splitWait.CompleteWaitPoint();
+  check(splitWait.TargetIndex==2&&waitRolls==1,"wait junction selects one branch and does not reroll while held");
   var direct=new BotNav.DirectApproachWatch();
   check(!direct.Observe(0,1,0,0,0)&&!direct.Observe(1.9f,1,0,0,0),"direct fallback waits before overriding native navigation");
   check(direct.Observe(2,1,10,0,0),"two seconds in the same small area enables checked direct fallback");

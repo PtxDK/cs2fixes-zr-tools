@@ -28,7 +28,7 @@ public partial class BotNavPlugin {
   public int Stage=>Cursor.Stage;
   public bool Finished=>Cursor.Finished;
   public float LastVisible=-100,LastIssue,LastProgress;
-  public bool Pursuing,RecoveryWaiting,SlowWalking;
+  public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int WaitNode=-1;public float WaitProbeAt=-100;
   public float EnemyX,EnemyY,EnemyZ,LastDiagnostic,LastDamage=-100;
   public bool HasEnemyPosition;
  }
@@ -93,6 +93,7 @@ public partial class BotNavPlugin {
 
    route.Bot=bot;
    if(UpdatePositionJump(route,pawn,now))continue;
+   if(UpdateWaitPoint(route,pawn,now))continue;
    if(route.RecoveryWaiting){
     int nearby=NearestAllowedRoutePoint(route,o);
     if(nearby<0){if(now-route.LastIssue>=1){InvokeMoveTo(pawn.Bot,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;}continue;}
