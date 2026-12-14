@@ -97,6 +97,25 @@ public sealed class GraphCursor {
   return Arrive(reached);
  }
  public void SealAttackPassage(){foreach(int i in history)passedAttackApproach.Add(i);}
+ public bool FollowConnectedClimb(float x,float y,float z){
+  int i=TargetIndex;
+  if(Finished||graph.Points[i].Movement!="walk"||graph.Next[i].Length!=1||z<graph.Points[i].Z+20)return false;
+  int next=graph.Next[i][0];var n=graph.Points[next];
+  if(n.Movement!="ladder"||graph.DescendingLadders[next]||Math.Pow(n.X-x,2)+Math.Pow(n.Y-y,2)>64*64)return false;
+  Arrive(i);return true;
+ }
+ public int LowerClimb(float x,float y,float z){
+  if(Finished||graph.Points[TargetIndex].Z-z<96)return -1;
+  int best=-1;double distance=double.MaxValue;
+  foreach(int i in backwardWindow){
+   var p=graph.Points[i];float dz=p.Z-z;
+   if(!CanRejoin(i)||p.Movement!="ladder"||graph.DescendingLadders[i]||dz< -16||dz>180)continue;
+   double xy=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2);
+   if(xy>64*64||xy+dz*dz>=distance)continue;
+   best=i;distance=xy+dz*dz;
+  }
+  return best;
+ }
  public GraphArrival CompleteWaitPoint(){if(Finished||graph.Points[TargetIndex].Movement!="wait")throw new InvalidOperationException("No wait point is targeted.");return Arrive(TargetIndex);}
  public GraphArrival CompleteAttackPoint(){if(Finished||graph.Points[TargetIndex].Movement!="attack")throw new InvalidOperationException("No attack point is targeted.");return Arrive(TargetIndex);}
  private GraphArrival Arrive(int reached){

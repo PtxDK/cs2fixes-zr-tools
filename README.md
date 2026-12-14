@@ -265,3 +265,11 @@ Bots approach within 24 units, then stand still and choose the next branch once.
 Placement edits apply to newly acquired route snapshots, such as the next spawn or round. Waiting is transient bot state and is cleared by those resets.
 
 WAIT, CROUTCH and SLOW are drawn upright with thin blue beam strokes, 2.1 times their original size (30% smaller than the initial upright version), individually facing each route viewer. The small white text contains point numbers only. WAIT uses 12 strokes, CROUTCH 30, SLOW 19, and U six. Each viewer sees only their own lettering; its orientation refreshes once per second without recreating beams or performing traces. Active route lettering and connections are green; inactive route lettering and connections are blue.
+
+### Consecutive ladder climbs
+
+Use ladder markers along each ascent and a walk point on each landing. Keep the next ladder connected directly to that landing. For a low pipe, use a crouch point on the exit side. A WAIT point is for transport and suspends ladder control.
+
+Once attached, bots can combine forward and right strafe at a 45-degree yaw offset on intermediate ascending segments. The final climb uses forward input and the existing exit steering. Successful landings allow another mount after 150 ms. A bot already attached above a walk landing can advance to its sole connected ascending ladder within 64 horizontal units. After a fall, recovery searches the bounded history for a nearby lower climb.
+
+For Moria trials, stop counting at the first simultaneous map teleport. Track each branch separately. Require continuous ascent from the lower ladder through intermediate heights and a walking exit on the upper platform. Exclude WAIT travel and external relocations. On Raccoon, verify the transition from ladder movement to a crouched traversal along the pipe.

@@ -94,6 +94,14 @@ public partial class BotNavPlugin {
    route.Bot=bot;
    if(UpdatePositionJump(route,pawn,now))continue;
    if(UpdateWaitPoint(route,pawn,now))continue;
+   if(pawn.MoveType==MoveType_t.MOVETYPE_LADDER){
+    bool advanced=route.Cursor.FollowConnectedClimb(o.X,o.Y,o.Z);
+    int lower=!advanced&&o.Z<route.LadderPeakZ-96?route.Cursor.LowerClimb(o.X,o.Y,o.Z):-1;
+    if(advanced||lower>=0&&route.Cursor.RecoverAt(lower)){
+     route.LadderActive=route.LadderAttached=route.LadderExiting=false;route.LadderRetryAfter=0;route.LadderPeakZ=o.Z;route.LastIssue=-100;route.LastProgress=now;
+     Console.WriteLine($"[ZRNavigation] LADDER TRANSFER bot={bot.PlayerName}; next={route.Cursor.TargetIndex+1}; fall={lower>=0}");
+    }
+   }
    if(route.RecoveryWaiting){
     int nearby=NearestAllowedRoutePoint(route,o);
     if(nearby<0){if(now-route.LastIssue>=1){InvokeMoveTo(pawn.Bot,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;}continue;}
@@ -116,7 +124,7 @@ public partial class BotNavPlugin {
    bool jumpInProgress=jumpSequences.ContainsKey(pawn.Handle);
    bool jumpTakeoff=route.Traversal[route.Cursor.TargetIndex].Movement=="jump";
    bool awaitLanding=route.FailedApproachGoal!=null||jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
-   GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,Config.WaypointRadius,Config.WaypointHeightTolerance,Config.WaypointRadius,route.LadderActive||pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
+   GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,Config.WaypointRadius,Config.WaypointHeightTolerance,Config.WaypointRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
    if(arrival is {} reached){
     route.LastProgress=now;route.LastIssue=-100;
     if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}

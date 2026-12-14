@@ -37,6 +37,10 @@ public static class RouteSnapshotTests {
   check(Nvm.ZRTools.RouteBeamText.Lines("SLOW",0,0,0,0).Length==19&&RouteWait.Label("slow")=="SLOW","SLOW uses the same blue beam alphabet");
   var selectedLetterEdges=new[]{new RouteMarkerEdge(2,3)};
   check(RouteMarkerSelection.PointSelected(selectedLetterEdges,2)&&RouteMarkerSelection.PointSelected(selectedLetterEdges,3)&&!RouteMarkerSelection.PointSelected(selectedLetterEdges,4),"lettering highlights selected route start and end points only");
+  var chain=new RouteGraph(new[]{new GraphPoint(0,0,500,"ladder",-90),new GraphPoint(0,0,600),new GraphPoint(0,-20,760,"ladder",-90)},new[]{new[]{0,1,2}});
+  var transfer=new GraphCursor(chain,1);
+  check(!transfer.FollowConnectedClimb(90,-20,640)&&!transfer.FollowConnectedClimb(0,-20,600)&&transfer.FollowConnectedClimb(0,-20,640)&&transfer.TargetIndex==2,"attached transfer requires height and the connected ladder corridor");
+  check(transfer.LowerClimb(0,0,490)==0&&transfer.LowerClimb(100,0,490)==-1,"fall recovery stays on nearby earlier climbs");
   var direct=new BotNav.DirectApproachWatch();
   check(!direct.Observe(0,1,0,0,0)&&!direct.Observe(1.9f,1,0,0,0),"direct fallback waits before overriding native navigation");
   check(direct.Observe(2,1,10,0,0),"two seconds in the same small area enables checked direct fallback");
