@@ -34,7 +34,6 @@ public sealed partial class ZRTools {
   try{view=GetRouteAimView(admin);destination=FitRoutePoint(view,AimFloor(view));}
   catch(Exception e){admin.PrintToChat(ChatText.Error(e.Message));return;}
   var existing=Utilities.GetPlayers().Where(p=>p.IsBot).Select(p=>p.Handle).ToHashSet();
-  if(existing.Count>=Math.Max(0,Config.AutoBotsPopulationCap-AutoHumanCount())){admin.PrintToChat(ChatText.Error("The configured player/bot population cap has been reached."));return;}
   string map=Server.MapName;float yaw=view.Angles.Y;
   // Increase quota once; the automatic controller preserves this manual extra after success.
   spawningBot=true;AllowSpectatorBotJoining();Server.ExecuteCommand("bot_quota_mode normal");Server.ExecuteCommand("bot_join_team T");Server.ExecuteCommand($"bot_quota {existing.Count+1}");

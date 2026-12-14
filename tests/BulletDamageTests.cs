@@ -7,11 +7,23 @@ public static class BulletDamageTests {
   BoundedRecoveryTests.Run(check);
   check(AutoBotPopulation.WithManual(1,1)==2,"manual bot survives alongside one automatic bot");
   check(AutoBotPopulation.WithManual(3,2)==4,"manual bots add to automatic target rather than disabling it");
-  check(AutoBotPopulation.WithManual(1,1,13,false)==1,"spectator-only manual test works with automatic population disabled");
+  check(AutoBotPopulation.WithManual(1,1,automatic:false)==1,"spectator-only manual test works with automatic population disabled");
   check(AutoBotPopulation.WithManual(0,3)==0,"manual bots do not keep empty server populated");
-  check(AutoBotPopulation.WithManual(12,5)==1&&AutoBotPopulation.WithManual(13,5)==0,"manual extras respect population cap");
-  check(AutoBotPopulation.WithManual(1,int.MaxValue)==12,"large manual count cannot overflow quota");
+  check(AutoBotPopulation.WithManual(12,5)==16&&AutoBotPopulation.WithManual(13,5)==17,"manual extras and automatic bots no longer stop at thirteen players");
+  check(AutoBotPopulation.WithManual(1,int.MaxValue)==int.MaxValue,"large manual count cannot overflow quota");
 
+  check(AutoBotPopulation.DesiredBots(20)==19&&AutoBotPopulation.DesiredBots(64)==63,"default automatic population keeps scaling above thirteen players");
+  check(AutoBotPopulation.DesiredBots(3,2,0,0)==6,"per-player multiplier and offset customize automatic population");
+  check(AutoBotPopulation.DesiredBots(3,.5,0,0)==2,"fractional bot ratios round upward");
+  check(AutoBotPopulation.DesiredBots(20,1,-1,1,4)==4&&AutoBotPopulation.WithManual(20,10,1,-1,1,4)==14,"optional maximum caps automatic bots only, not manual extras");
+  check(AutoBotPopulation.DesiredBots(3,0,0,0)==0&&AutoBotPopulation.DesiredBots(1,0,0,3)==3,"minimum and zero automatic population can be configured");
+  check(AutoBotPopulation.DesiredBots(8,totalLimit:13)==5&&AutoBotPopulation.DesiredBots(13,totalLimit:13)==0&&AutoBotPopulation.WithManual(13,5,totalLimit:13)==5,"optional total population limit recreates old automatic behavior without capping manual extras");
+  check(!AutoBotPopulation.Valid(double.NaN,0,0,0)&&!AutoBotPopulation.Valid(1,-65,0,0),"invalid population commands cannot produce non-finite or out-of-range settings");
+  check(!AutoInfiniteAmmoPolicy.Enabled(0,1,100)&&!AutoInfiniteAmmoPolicy.Enabled(65,1,100),"automatic ammo is disabled at zero and rejects unsupported thresholds");
+  check(!AutoInfiniteAmmoPolicy.Enabled(10,1,9)&&AutoInfiniteAmmoPolicy.Enabled(10,1,10),"one living human enables ammo exactly at ten zombies");
+  check(!AutoInfiniteAmmoPolicy.Enabled(10,2,19)&&AutoInfiniteAmmoPolicy.Enabled(10,2,20),"two living humans need twenty zombies");
+  check(!AutoInfiniteAmmoPolicy.Enabled(10,0,20)&&!AutoInfiniteAmmoPolicy.Enabled(10,1,0),"no living humans or zombies cannot activate ratio ammo");
+  check(AutoInfiniteAmmoPolicy.Enabled(64,1,64)&&!AutoInfiniteAmmoPolicy.Enabled(64,int.MaxValue,int.MaxValue),"upper ammo threshold and overflow-safe ratio math work");
   var state=new BulletDamageState();check(state.Multiplier(1,true)==1,"bullet multiplier defaults to one");
   state.SetSelf(1,2.5);check(state.Multiplier(1,true)==2.5&&state.Multiplier(2,true)==1,"self fractional multiplier does not affect other players");
   check(state.Multiplier(1,false)==1&&state.Multiplier(1,true)==1,"permission removal revokes self multiplier");

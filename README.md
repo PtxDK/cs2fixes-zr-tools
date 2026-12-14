@@ -73,7 +73,7 @@ Finished meshes belong in `navmeshes/`, each with `<map>.nav.metadata.json` prov
 
 ## Automatic zombie bot population
 
-Enable `zr_auto_bots 1` from the server console or use Admin > Zombie Escape tools > Automatic bot population. `zr_auto_bots 0` disables the mode and removes bots. By default it enables on maps with saved route points and disables on maps without them. Overrides last for the current map; `zr_auto_bots auto` restores the map default. Set `AutoBotsDefaultMode` to `configured` to use `AutoBotsEnabled` as a fixed default. With connected humans present, desired bots = min(max(1, humans-1), 13-humans): one human gets one bot, three humans get two bots, seven get six, then bot count decreases to zero at thirteen humans. No humans means no bots. Population is reconciled on joins/leaves/maps and every second, counting authenticated spectators/dead humans too. Manual crosshair spawning requires automatic mode OFF; kick-all disables the mode. First-infection bot priority is preserved.
+Automatic population defaults to maps with saved route points. `zr_auto_bots 1` forces it ON, `zr_auto_bots 0` disables it and removes bots, and `zr_auto_bots auto` restores the configured map/default policy. Explicit enable/disable overrides and population settings persist across map changes, until changed or the plugin/config is reloaded. With connected real players present, the default automatic target is `max(1, players - 1)` with no plugin population cap; 13 players now request 12 bots. Dead players and authenticated spectators still count as connected players. No real players means no bots. See the configurable commands below; engine/server slots remain authoritative.
 
 ## Visualizing route points
 
@@ -140,7 +140,7 @@ Deleting the point immediately after an active insertion anchor keeps the anchor
 
 `!damagemultiplier <number>` and `!damagemultiplier_all <number>` now accept nonnegative finite numbers, including decimals and scientific notation. Examples: `2.5`, `2500`, `0.25`. `1` restores normal damage; `0` suppresses bullet damage. No-argument personal toggle retains the existing 1x/1000x shortcut. Menu presets are available under Fun; custom values use chat. Very large multipliers are accepted, but individual scaled hits are capped at 1,000,000,000 damage to stay within native entity-health bounds. Counter-based boss limitations remain unchanged.
 
-**Admin > Fun > Infinite ammo (server-wide, no reload)** controls `sv_infinite_ammo 1`. Chat: `!infiniteammo 1`, `!infiniteammo 0`, or `!infiniteammo` to toggle; console/bind: `css_infinite_ammo`. Permission: `@css/cheats`. It applies immediately mid-round to the whole server, including later joiners. Disabling selects mode 0. The plugin restores the previous engine value on map end/unload if its last setting is still active, respecting external changes. CS2Fixes `cs2f_infinite_reserve_ammo` is reserve-only and is left unchanged; it does not provide the requested no-reload behavior.
+**Admin > Fun > Infinite ammo (server-wide, no reload)** controls `sv_infinite_ammo 1`. Chat: `!infiniteammo 1`, `!infiniteammo 0`, or `!infiniteammo` to toggle; console/bind: `css_infinite_ammo`. Permission: `@css/cheats`. It applies immediately mid-round to the whole server, including later joiners. Disabling selects mode 0. The plugin restores the previous engine value on map end/unload if its last setting is still active, respecting external changes. CS2Fixes `cs2f_infinite_reserve_ammo` is reserve-only and is left unchanged; it does not provide the requested no-reload behavior. A manual ON/OFF/toggle disables `zr_auto_infinite_ammo` first, so manual control is not immediately overwritten. A `status` query does not change automatic control.
 
 ## Bot movement and editing (v0.11.3)
 
@@ -156,9 +156,9 @@ Bots steer toward the current route point or visible enemy and send upward/downw
 
 ### Manual zombie bots alongside automatic population
 
-**Admin > Zombie Escape tools > Spawn zombie bot at crosshair** works while automatic population is enabled and from **free-fly spectator mode**, including an admin alone. Manual bots count as extras on top of the automatic target within the combined population cap. Connected spectators count as people. Explicit manual spawns become zombies immediately; ordinary automatic round-start bots still wait for native first infection.
+**Admin > Zombie Escape tools > Spawn zombie bot at crosshair** works while automatic population is enabled and from **free-fly spectator mode**, including an admin alone. Manual bots count as extras on top of the automatic target without a plugin-imposed maximum. Optional automatic bot/population limits do not remove manual extras; engine/server slots still apply. Connected spectators count as people. Before initial infection, both manual and automatic bots start human and wait for native first infection. After that phase, manual spawns become zombies.
 
-The engine's `bot_join_after_player` restriction is temporarily disabled while manual bots exist and restored afterward. Placement uses the route editor's camera and standing-clearance checks. Failed requests roll back quota, kicking a manual bot removes its reservation, map changes clear reservations, and the last person's departure removes unattended manual bots. Disabling automatic bots or kicking all bots retains its remove-all behavior. Manual reservations are runtime state and reset on core reload/server restart.
+The engine's `bot_join_after_player` restriction is temporarily disabled while manual bots exist and restored afterward. Placement uses the route editor's camera and standing-clearance checks. Failed requests roll back quota, kicking a manual bot removes its reservation, map changes clear reservations, and the last person's departure removes unattended manual bots. Disabling automatic bots or kicking all bots retains its remove-all behavior. Manual reservations are runtime state, reset on map/server restart; existing extra bots are adopted on core hot reload.
 
 ### Breakable path blockers
 
@@ -193,3 +193,53 @@ Point visualization includes small white numbers matching the junction menu's on
 [Traversal recovery candidates](docs/traversal-recovery.md) cover ladder-to-pipe continuation, checked sideways crawl alignment and stale-state cleanup after external position jumps.
 
 [Human movement captures](docs/movement-demonstrations.md) record ladder/walk/crouch demonstrations separately from ten-jump captures, without changing physics.
+
+## Configurable automatic bots and ratio-based no-reload ammo
+
+These are plugin console **commands**, so they can be placed in a `.cfg` executed after ZR Tools loads (for example `exec zr-tools-population.cfg`). They are not engine ConVars. The server-console spelling below is directly usable in cfg files. Player console/bind aliases and compact chat commands are listed explicitly. Queries without a value leave settings unchanged.
+
+| Server console / cfg | Player console / bind | Chat | Values and defaults |
+|---|---|---|---|
+| `zr_auto_bots [0\|1\|auto]` | `css_zrautobots` | `!zrautobots` | `0` disables/removes bots; `1` enables; `auto` restores route/config default; no argument reports status |
+| `zr_auto_bots_per_player [X]` | `css_zr_auto_bots_per_player` | `!zrautobotsperplayer` | Decimal `0..64`, default `1` |
+| `zr_auto_bots_offset [X]` | `css_zr_auto_bots_offset` | `!zrautobotsoffset` | Integer `-64..64`, default `-1` |
+| `zr_auto_bots_min [X]` | `css_zr_auto_bots_min` | `!zrautobotsmin` | Integer `0..64`, default `1`; applies only while a real player is connected |
+| `zr_auto_bots_max [X]` | `css_zr_auto_bots_max` | `!zrautobotsmax` | Integer `0..64`, default `0`: unlimited automatic bots |
+| `zr_auto_bots_population_cap [X]` | `css_zr_auto_bots_population_cap` | `!zrautobotspopulationcap` | Integer `0..64`, default `0`: unlimited; otherwise limits connected players + automatic bots |
+| `zr_auto_infinite_ammo [X]` | `css_zr_auto_infinite_ammo` | `!zrautoinfiniteammo` | Integer `0..64`, default `0`: disabled; no argument or `status` reports current ratio and engine ammo value |
+
+Underscored chat aliases matching the player-console commands are also available, such as `!zr_auto_infinite_ammo` and `!zr_auto_bots_per_player`; the compact forms in the table are recommended. The population commands also have compact console aliases matching chat: `css_zrautobotsperplayer`, `css_zrautobotsoffset`, `css_zrautobotsmin`, `css_zrautobotsmax`, `css_zrautobotspopulationcap`. Ammo also has `css_zrautoinfiniteammo`. Automatic population settings require the configured `PlayerManagementPermission` (default `@css/slay`); ammo commands require `@css/cheats`. Server console is trusted.
+
+Population calculation with connected real players:
+
+```text
+automatic = max(minimum, ceil(players * per_player + offset))
+# Then apply max if nonzero, and population_cap - players if nonzero.
+requested bots = automatic + manually added extras
+```
+
+Zero connected real players requests zero bots. With the new defaults: 1 player requests 1 automatic bot, 3 request 2, 8 request 7 and 13 request 12. Fractional ratios round upward. An optional maximum wins over the minimum when they conflict. Manual extras have no plugin limit and are added after automatic limits; actual server capacity can still prevent spawning.
+
+The old automatic shape can be restored using `zr_auto_bots_population_cap 13` with the other population defaults. This only caps the automatic part, not manual extras. The obsolete JSON key `AutoBotsPopulationCap` is no longer used. Persistent startup defaults are `AutoBotsPerPlayer`, `AutoBotsOffset`, `AutoBotsMinimum`, `AutoBotsMaximum`, `AutoBotsTotalPopulationLimit`, `AutoBotsDefaultMode`, `AutoBotsEnabled`, and `AutoInfiniteAmmoThreshold` in `ZRTools.json`; see [the config example](config-examples/ZRTools.json). Runtime commands do not write the JSON file. Restart/config reload restores those file defaults.
+
+### Ammo ratio and mid-round behavior
+
+`zr_auto_infinite_ammo 10` gives server-wide **no-reload ammo** (`sv_infinite_ammo 1`) when living zombies are at least ten times the number of living humans. One living human needs 10 zombies; two need 20; three need 30. Equality counts. Below the threshold the controller selects mode `0`, so reloads/ammo usage return. Zero living humans does not activate the rule. Thresholds `1..64` are supported; `0` disables automatic ownership and restores the previous engine value if the controller still owns it.
+
+Here **humans** and **zombies** mean living CT/T roles, including bots in those roles; dead players, spectators and HLTV do not count. This differs from population sizing, which counts connected real players regardless of their current role. Infection, cure, death, respawn, joins/leaves and round changes are reflected via queued event updates and a half-second reconciliation timer. There are no per-tick ratio checks. The setting is server-wide and therefore also applies to players joining later.
+
+The ratio threshold persists across maps until changed, but plugin unload or config reload restores file defaults. On map end/unload, engine ownership is released safely. Manual `!infiniteammo 0|1`, `css_infinite_ammo 0|1`, its compact alias `css_infiniteammo`, or the Fun menu disables the automatic threshold before applying the manual choice. `!infiniteammo status` reports without disabling it. Direct engine changes while the automatic controller is enabled are reconciled back to the ratio result; use the plugin's manual command to take control.
+
+Example cfg (run after plugin load):
+
+```cfg
+zr_auto_bots auto
+zr_auto_bots_per_player 1
+zr_auto_bots_offset -1
+zr_auto_bots_min 1
+zr_auto_bots_max 0
+zr_auto_bots_population_cap 0
+zr_auto_infinite_ammo 10
+```
+
+For two automatic bots per connected player without a subtraction: set `zr_auto_bots_per_player 2` and `zr_auto_bots_offset 0`. Use `zr_auto_infinite_ammo 0` to disable the ratio feature. [The example cfg](config-examples/zr-tools-population.cfg) leaves ammo automation off until you choose a threshold.

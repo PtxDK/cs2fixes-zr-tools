@@ -39,8 +39,8 @@ Check(InitialInfectionPlan.HumanSlots(20,1,7,1,2)==2,"ratio-derived quota subtra
 Check(InitialInfectionPlan.HumanSlots(1,1,7,3,2)==1,"human remainder limited to eligible humans");
 Check(InitialInfectionPlan.HumanSlots(1,1,7,2,3)==0,"minimum population still applies");
 
-foreach(var (humans,expected) in new[]{(0,0),(1,1),(2,1),(3,2),(4,3),(5,4),(6,5),(7,6),(8,5),(9,4),(10,3),(11,2),(12,1),(13,0),(14,0),(64,0)})Check(AutoBotPopulation.DesiredBots(humans)==expected,$"auto bots: {humans} humans -> {expected} bots");
-for(int humans=0;humans<=64;humans++){int bots=AutoBotPopulation.DesiredBots(humans);Check(bots>=0&&(humans>=13?bots==0:humans+bots<=13),$"auto bot population boundary at {humans}");}
+foreach(var (humans,expected) in new[]{(0,0),(1,1),(2,1),(3,2),(7,6),(13,12),(14,13),(64,63)})Check(AutoBotPopulation.DesiredBots(humans)==expected,$"auto bots: {humans} humans -> {expected} bots");
+for(int humans=0;humans<=64;humans++){int bots=AutoBotPopulation.DesiredBots(humans);Check(bots==(humans==0?0:Math.Max(1,humans-1)),$"uncapped auto bot formula at {humans}");}
 Check(AutoBotPopulation.DesiredBots(-1)==0,"negative population cannot spawn bots");
 
 Check(AutoBotPopulation.Enabled(true,false,1,null),"one route point enables auto bots");

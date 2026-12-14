@@ -12,15 +12,16 @@ public sealed partial class ZRTools {
  private void RegisterAutoBots(bool hotReload=false){
   autoBotsRegistered=true;autoBotsEnabled=false;RefreshAutoBotsDefault();
   if(hotReload){
-   int automatic=AutoBotPopulation.WithManual(AutoHumanCount(),0,Config.AutoBotsPopulationCap,autoBotsEnabled);
+   int automatic=AutoBotPopulation.WithManual(AutoHumanCount(),0,Config.AutoBotsPerPlayer,Config.AutoBotsOffset,Config.AutoBotsMinimum,Config.AutoBotsMaximum,Config.AutoBotsTotalPopulationLimit,autoBotsEnabled);
    foreach(var bot in Utilities.GetPlayers().Where(b=>b.IsValid&&b.IsBot).Skip(automatic))manualBots.Add(bot.Handle);
    if(manualBots.Count>0){AllowSpectatorBotJoining();Console.WriteLine($"[ZRTools] Preserved {manualBots.Count} extra bots across hot reload.");}
   }
+  RegisterAutoBotSettings();
   AddCommand("zr_auto_bots","Automatic bot population: zr_auto_bots [0|1|auto]",AutoBotsCommand);
   AddCommand("css_zrautobots","Query/toggle automatic bot population",AutoBotsCommand);
   RegisterListener<Listeners.OnClientPutInServer>(_=>Server.NextWorldUpdate(ReconcileAutoBots));
   RegisterListener<Listeners.OnClientDisconnectPost>(_=>Server.NextWorldUpdate(ReconcileAutoBots));
-  RegisterListener<Listeners.OnMapStart>(_=>{ResetManualBots();autoBotsMapOverride=null;InvalidateRouteTools();lastAutoHumans=lastAutoTarget=-1;Server.NextWorldUpdate(ReconcileAutoBots);});
+  RegisterListener<Listeners.OnMapStart>(_=>{ResetManualBots();InvalidateRouteTools();lastAutoHumans=lastAutoTarget=-1;Server.NextWorldUpdate(ReconcileAutoBots);});
   RegisterListener<Listeners.OnMapEnd>(ResetManualBots);
   autoBotTimer=AddTimer(1,ReconcileAutoBots,TimerFlags.REPEAT);
  }
@@ -32,7 +33,7 @@ public sealed partial class ZRTools {
    if(value is not ("0" or "1" or "true" or "false" or "auto")){info.ReplyToCommand("Usage: zr_auto_bots [0|1|auto]");return;}
    if(value=="auto"){autoBotsMapOverride=null;RefreshAutoBotsDefault();ReconcileAutoBots();}else SetAutoBots(value is "1" or "true");
   }
-  int humans=AutoHumanCount();info.ReplyToCommand($"[ZRTools] zr_auto_bots={(autoBotsEnabled?1:0)}; humans={humans}; target_bots={DesiredBotTarget(humans)}; manual_bots={manualBots.Count}; population_cap={Config.AutoBotsPopulationCap}; mode={(autoBotsMapOverride.HasValue?"override":"map-default")}; route_points={CurrentRoutePoints().Length}");
+  int humans=AutoHumanCount();info.ReplyToCommand($"[ZRTools] zr_auto_bots={(autoBotsEnabled?1:0)}; humans={humans}; target_bots={DesiredBotTarget(humans)}; manual_bots={manualBots.Count}; automatic_max={(Config.AutoBotsMaximum==0?"unlimited":Config.AutoBotsMaximum.ToString())}; automatic_population_cap={(Config.AutoBotsTotalPopulationLimit==0?"unlimited":Config.AutoBotsTotalPopulationLimit.ToString())}; mode={(autoBotsMapOverride.HasValue?"override":"map-default")}; route_points={CurrentRoutePoints().Length}");
  }
  private void SetAutoBots(bool enabled){autoBotsMapOverride=enabled;ApplyAutoBots(enabled);ReconcileAutoBots();}
  private void RefreshAutoBotsDefault()=>ApplyAutoBots(AutoBotPopulation.Enabled(Config.AutoBotsDefaultMode=="route",Config.AutoBotsEnabled,CurrentRoutePoints().Length,autoBotsMapOverride));
@@ -45,7 +46,7 @@ public sealed partial class ZRTools {
  private object AutoBotsMenu(CCSPlayerController admin){
   var menu=api!.CreateMenuWithBack($"Automatic bots: {(autoBotsEnabled?"ON":"OFF")}","zr_tools",admin);
   int humans=AutoHumanCount(),target=DesiredBotTarget(humans);
-  api.AddMenuOption(menu,$"Humans: {humans}; target bots: {target}; manual extras: {manualBots.Count}; cap: {Config.AutoBotsPopulationCap}",_=>{},true);
+  api.AddMenuOption(menu,$"Humans: {humans}; target bots: {target}; manual extras: {manualBots.Count}; automatic max: {(Config.AutoBotsMaximum==0?"unlimited":Config.AutoBotsMaximum.ToString())}",_=>{},true);
   api.AddMenuOption(menu,autoBotsEnabled?"Disable and remove bots":"Enable automatic bots",p=>{if(!CanManage(p))return;SetAutoBots(!autoBotsEnabled);api.OpenMenu(AutoBotsMenu(p),p);});
   api.AddMenuOption(menu,"Use map default",p=>{if(!CanManage(p))return;autoBotsMapOverride=null;RefreshAutoBotsDefault();ReconcileAutoBots();api.OpenMenu(AutoBotsMenu(p),p);});
   return menu;
@@ -62,7 +63,7 @@ public sealed partial class ZRTools {
   if(ConVar<string>.Find("bot_join_team") is {} join&&join.Value!="T")join.Value="T";
   if(quota.Value!=target)quota.Value=target;
   if(humans!=lastAutoHumans||target!=lastAutoTarget){
-   Console.WriteLine($"[ZRTools] AUTO BOTS humans={humans}; target={target}; actual={Utilities.GetPlayers().Count(p=>p.IsBot)}; cap={Config.AutoBotsPopulationCap}");
+   Console.WriteLine($"[ZRTools] AUTO BOTS humans={humans}; target={target}; actual={Utilities.GetPlayers().Count(p=>p.IsBot)}; automatic_max={(Config.AutoBotsMaximum==0?"unlimited":Config.AutoBotsMaximum.ToString())}");
    lastAutoHumans=humans;lastAutoTarget=target;
   }
  }

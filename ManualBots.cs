@@ -24,5 +24,5 @@ public sealed partial class ZRTools {
   ResetManualBots();
   if(!autoBotsEnabled&&ConVar<int>.Find("bot_quota") is {} quota)quota.Value=Math.Max(0,quota.Value-count);
  }
- private int DesiredBotTarget(int humans)=>AutoBotPopulation.WithManual(humans,manualBots.Count,Config.AutoBotsPopulationCap,autoBotsEnabled);
+ private int DesiredBotTarget(int humans)=>AutoBotPopulation.WithManual(humans,manualBots.Count,Config.AutoBotsPerPlayer,Config.AutoBotsOffset,Config.AutoBotsMinimum,Config.AutoBotsMaximum,Config.AutoBotsTotalPopulationLimit,autoBotsEnabled);
 }

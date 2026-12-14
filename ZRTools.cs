@@ -18,7 +18,12 @@ public sealed class ToolsConfig : BasePluginConfig {
  public bool DefaultEnabled {get;set;}=false;
  public string AutoBotsDefaultMode {get;set;}="route";
  public bool AutoBotsEnabled {get;set;}=false;
- public int AutoBotsPopulationCap {get;set;}=13;
+ public double AutoBotsPerPlayer {get;set;}=1;
+ public int AutoBotsOffset {get;set;}=-1;
+ public int AutoBotsMinimum {get;set;}=1;
+ public int AutoBotsMaximum {get;set;}=0;
+ public int AutoBotsTotalPopulationLimit {get;set;}=0;
+ public int AutoInfiniteAmmoThreshold {get;set;}=0;
  public bool PreferZombieBotsAtInitialInfection {get;set;}=true;
  public string PlayerManagementPermission {get;set;}="@css/slay";
 }
@@ -27,7 +32,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleVersion=>"0.12.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
- public void OnConfigParsed(ToolsConfig config){if(config.AutoBotsPopulationCap<2||config.AutoBotsPopulationCap>64)throw new InvalidOperationException("AutoBotsPopulationCap must be between 2 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
+ public void OnConfigParsed(ToolsConfig config){if(!AutoBotPopulation.Valid(config.AutoBotsPerPlayer,config.AutoBotsOffset,config.AutoBotsMinimum,config.AutoBotsMaximum,config.AutoBotsTotalPopulationLimit))throw new InvalidOperationException("Invalid automatic bot population settings.");if(config.AutoInfiniteAmmoThreshold<0||config.AutoInfiniteAmmoThreshold>64)throw new InvalidOperationException("AutoInfiniteAmmoThreshold must be between 0 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoAmmoRegistered)SetAutoInfiniteAmmoThreshold(config.AutoInfiniteAmmoThreshold);if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
  private ICS2_SimpleAdminApi? api;
  private readonly ImmunityState state=new();
  private PinnedFunction? infect;
@@ -242,6 +247,6 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);
   initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
  }
- public override void Unload(bool hotReload){ClearDiagnosticMarkers();RestoreBotSpeed();RestoreInfiniteAmmo();api?.UnregisterMenu("fun","zr_infinite_ammo");bulletDamage.Reset();api?.UnregisterMenu("fun","zr_bullet_damage");api?.UnregisterMenu("fun","zr_bullet_damage_all");api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
+ public override void Unload(bool hotReload){ClearDiagnosticMarkers();StopAutoInfiniteAmmo();RestoreBotSpeed();RestoreInfiniteAmmo();api?.UnregisterMenu("fun","zr_infinite_ammo");bulletDamage.Reset();api?.UnregisterMenu("fun","zr_bullet_damage");api?.UnregisterMenu("fun","zr_bullet_damage_all");api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
 }
 

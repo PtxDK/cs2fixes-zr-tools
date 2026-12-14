@@ -5,7 +5,12 @@
   "PreferZombieBotsAtInitialInfection": true,
   "PlayerManagementPermission": "@css/slay",
   "AutoBotsEnabled": false,
-  "AutoBotsPopulationCap": 13,
   "ConfigVersion": 1,
-  "AutoBotsDefaultMode": "route"
+  "AutoBotsDefaultMode": "route",
+  "AutoBotsPerPlayer": 1,
+  "AutoBotsOffset": -1,
+  "AutoBotsMinimum": 1,
+  "AutoBotsMaximum": 0,
+  "AutoInfiniteAmmoThreshold": 0,
+  "AutoBotsTotalPopulationLimit": 0
 }
