@@ -29,6 +29,12 @@ public static class RouteSnapshotTests {
   check(RouteWait.Label("wait")=="WAIT"&&RouteWait.Label("crouch")=="CROUTCH"&&RouteWait.Label("walk")=="","wait and crouch labels use requested text");
   int waitRolls=0;var waitSplit=new RouteGraph(new[]{new GraphPoint(0,0,0,"wait"),new GraphPoint(100,0,0),new GraphPoint(0,100,0)},new[]{new[]{0,1},new[]{0,2}});var splitWait=new GraphCursor(waitSplit,0,()=>{waitRolls++;return .9;});splitWait.CompleteWaitPoint();
   check(splitWait.TargetIndex==2&&waitRolls==1,"wait junction selects one branch and does not reroll while held");
+  var beamWait=Nvm.ZRTools.RouteBeamText.Lines("WAIT",0,0,0,0);var beamCrouch=Nvm.ZRTools.RouteBeamText.Lines("CROUTCH",0,0,0,0);
+  check(beamWait.Length==12&&beamCrouch.Length==30,"WAIT and CROUTCH use compact beam lettering");
+  check(Nvm.ZRTools.RouteBeamText.Lines("U",0,0,0,0).Length==6,"U uses six lines");
+  check(beamWait.All(l=>l.Z1==6&&l.Z2==6)&&beamWait.Max(l=>Math.Max(l.Y1,l.Y2))-beamWait.Min(l=>Math.Min(l.Y1,l.Y2))>20,"beam text lies flat with baseline perpendicular to viewing direction");
+  var turned=Nvm.ZRTools.RouteBeamText.Lines("WAIT",0,0,0,90);check(Math.Abs(turned[0].X1+beamWait[0].Y1)<.001f&&Math.Abs(turned[0].Y1-beamWait[0].X1)<.001f,"beam lettering rotates with the saved placement yaw");
+  check(Nvm.ZRTools.RouteBeamText.Lines("SLOW",0,0,0,0).Length==19&&RouteWait.Label("slow")=="SLOW","SLOW uses the same blue beam alphabet");
   var direct=new BotNav.DirectApproachWatch();
   check(!direct.Observe(0,1,0,0,0)&&!direct.Observe(1.9f,1,0,0,0),"direct fallback waits before overriding native navigation");
   check(direct.Observe(2,1,10,0,0),"two seconds in the same small area enables checked direct fallback");

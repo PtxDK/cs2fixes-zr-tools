@@ -252,7 +252,7 @@ Server-console diagnostics: `css_zr_route_ladder_probe <point> [point ...]` insp
 
 ### Slow-walk route points
 
-With a route active, click an existing point using `css_zr_route_point` to cycle **normal → jump → slow → WAIT → normal**. Slow points show two short bars. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
+With a route active, click an existing point using `css_zr_route_point` to cycle **normal → jump → slow → WAIT → normal**. Slow points display SLOW using blue beam lettering. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
 
 A slow point holds the walk button from halfway along its incoming leg until halfway along the chosen outgoing leg. At junctions the bot uses the branch it actually follows. Adjacent slow points keep walking continuously. This applies to human and zombie bots, including pursuit while inside that route segment. The existing 250 ms navigation update computes the zone; input application performs no extra collision traces. Saved edits are picked up when a bot acquires a fresh route snapshot (for example after respawn or the next round).
 
@@ -263,3 +263,5 @@ Cycle an existing point to **WAIT** with `css_zr_route_point` or the route edito
 Bots approach within 24 units, then stand still and choose the next branch once. They ride with the platform instead of trying to return to the original boarding height. Every 0.5 seconds, a waiting bot checks whether its selected exit is within 192 horizontal units and 18 vertical units, has a clear standing corridor, and has supported floor along the exit. A closed door, open shaft or distant landing keeps the bot waiting. Waiting overrides enemy pursuit and obstacle jumping, and is exempt from the 20-second stuck kill. It sends no Use/E input: keep an attack/use point before WAIT if the elevator needs activation. A terminal WAIT holds indefinitely until round reset, respawn or external position relocation; no arbitrary timer releases a bot into a shaft. Actual map teleports use the existing position-jump reanchor instead of counting as successful traversal.
 
 Placement edits apply to newly acquired route snapshots, such as the next spawn or round. Waiting is transient bot state and is cleared by those resets.
+
+WAIT, CROUTCH and SLOW are drawn flat using compact blue beam strokes, oriented across the saved viewing direction. The small white text contains point numbers only. WAIT uses 12 strokes, CROUTCH 30, SLOW 19, and U six. Lettering uses a single shared blue layer for route viewers; route selection still colors the connections.
