@@ -41,6 +41,13 @@ public static class RouteSnapshotTests {
   var transfer=new GraphCursor(chain,1);
   check(!transfer.FollowConnectedClimb(90,-20,640)&&!transfer.FollowConnectedClimb(0,-20,600)&&transfer.FollowConnectedClimb(0,-20,640)&&transfer.TargetIndex==2,"attached transfer requires height and the connected ladder corridor");
   check(transfer.LowerClimb(0,0,490)==0&&transfer.LowerClimb(100,0,490)==-1,"fall recovery stays on nearby earlier climbs");
+  var transferWatch=new BotNav.LadderExitSteering.TransferWatch();
+  check(!transferWatch.Stalled(3,0,0,0,0)&&!transferWatch.Stalled(3,.5f,0,0,5)&&transferWatch.Stalled(3,.75f,0,0,6),"stationary ladder transfer requires sustained loss of progress");
+  check(!transferWatch.Stalled(3,1,0,0,24)&&!transferWatch.Stalled(4,2,0,0,24)&&!transferWatch.Stalled(-1,4,0,0,24),"climbing, target change and detachment reset transfer recovery");
+  var missed=BotNav.LadderApproachSteering.Remount(-4,50,-90);
+  check(missed.Y>.95f&&missed.Aligning&&BotNav.LadderApproachSteering.Remount(0,-24,-90).Y<0,"missed mount reverses toward the ladder and resumes forward when back in front");
+  var bridgePoint=new GraphPoint(2489,-764,318);
+  check(RouteGraph.PrecisionCrossing("ze_lotr_mines_of_moria_p",bridgePoint)&&!RouteGraph.PrecisionCrossing("ze_raccoon_facility_p",bridgePoint)&&!RouteGraph.PrecisionCrossing("ze_lotr_mines_of_moria_p",bridgePoint with{Movement="jump"}),"bridge precision is scoped to Moria walk points only");
   var direct=new BotNav.DirectApproachWatch();
   check(!direct.Observe(0,1,0,0,0)&&!direct.Observe(1.9f,1,0,0,0),"direct fallback waits before overriding native navigation");
   check(direct.Observe(2,1,10,0,0),"two seconds in the same small area enables checked direct fallback");

@@ -46,12 +46,13 @@ public partial class BotNavPlugin {
     if((route.DropColumn!=null||route.Graph.DescendingLadders[index])&&UpdateFastDrop(route,pawn,now)){active.Add(pawn.Handle);guidedLadders[pawn.Handle]=controller;continue;}
     bool ladder=instruction.Movement=="ladder";
     int priorLadder=route.Graph.Previous[index].FirstOrDefault(i=>route.Traversal[i].Movement=="ladder",-1);
-    bool adoptExit=!ladder&&priorLadder>=0&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER;
+    bool stalled=route.StalledTransfer==index&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&horizontal<=144;
+    bool adoptExit=stalled||!ladder&&priorLadder>=0&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER;
     int direction=route.Graph.DescendingLadders[ladder?index:priorLadder>=0?priorLadder:index]?-1:1;
     float face=instruction.LadderYaw??(priorLadder>=0?route.Traversal[priorLadder].LadderYaw:null)??route.LadderYaw;
     var approach=LadderApproachSteering.Calculate(dx,dy,instruction.LadderYaw??route.LadderYaw);
     bool mountReady=false;
-    if(!route.LadderActive&&(ladder||adoptExit)&&now>=route.LadderRetryAfter&&horizontal<=320&&now-route.LastLadderMountProbe>=.25f){
+    if(!route.LadderActive&&(ladder||adoptExit)&&(stalled||now>=route.LadderRetryAfter)&&horizontal<=320&&now-route.LastLadderMountProbe>=.25f){
      route.LastLadderMountProbe=now;
      bool attached=pawn.MoveType==MoveType_t.MOVETYPE_LADDER;float? baseHeight=LadderApproachSteering.BaseHeight(route.Graph,index);
      bool rightFloor=baseHeight.HasValue?MathF.Abs(o.Z-baseHeight.Value)<=48:target.Z-o.Z<=256;
@@ -110,9 +111,23 @@ public partial class BotNavPlugin {
     }
     if(route.LadderExiting){yaw=instruction.Movement=="crouch"?route.LadderYaw:route.LadderExitYaw;pitch=instruction.Movement=="crouch"?0:-20;}
 
+    if(stalled&&!route.LadderExiting){
+     // Move sideways off an obstruction while continuing to climb, or cross a level rung.
+     if(target.Z-o.Z<=20){yaw=MathF.Atan2(dy,dx)*180/MathF.PI;pitch=12;}
+     else {yaw=MathF.Atan2(dy,dx)*180/MathF.PI;pitch=-55;}
+    }
     float moveX=MathF.Cos(yaw*MathF.PI/180),moveY=MathF.Sin(yaw*MathF.PI/180),speed=250;
     if(route.LadderExiting&&instruction.Movement=="crouch"){moveX=route.LadderExitSideX;moveY=route.LadderExitSideY;}
-    if(ladder&&!route.LadderAttached&&pawn.MoveType==MoveType_t.MOVETYPE_WALK){moveX=approach.X;moveY=approach.Y;if(approach.Aligning)speed=140;}
+    if(ladder&&!route.LadderAttached&&pawn.MoveType==MoveType_t.MOVETYPE_WALK){
+     if(route.LadderDirection>0&&approach.ForwardGap< -8&&(pawn.Flags&1)!=0){
+      if(now-route.LastLadderMountProbe>=.25f){
+       route.LastLadderMountProbe=now;
+       var floor=Trace.TraceHullShape(new Vector(o.X+dx*.5f,o.Y+dy*.5f,o.Z+18),new Vector(o.X+dx*.5f,o.Y+dy*.5f,o.Z-20),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
+       if(horizontal>100||!floor.DidHit()||floor.IsAllSolid||floor.Normal.Z<.5f){route.LadderActive=false;route.LastIssue=-100;continue;}
+      }
+      approach=LadderApproachSteering.Remount(dx,dy,face);
+     }
+     moveX=approach.X;moveY=approach.Y;if(approach.Aligning)speed=140;}
     // Combine forward and right only on the middle of a confirmed ascending chain.
     bool diagonal=ladder&&route.LadderDirection>0&&!route.LadderExiting&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&target.Z-o.Z>48&&route.Graph.Next[index].Any(i=>route.Traversal[i].Movement=="ladder");
     if(diagonal){yaw=route.LadderYaw+45;pitch=-45;}

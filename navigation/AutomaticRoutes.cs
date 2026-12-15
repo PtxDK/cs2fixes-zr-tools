@@ -8,6 +8,7 @@ namespace BotNav;
 public partial class BotNavPlugin {
  private sealed class AutomaticRoute {
   public readonly DirectApproachWatch DirectApproach=new(),CrawlAlignmentWatch=new();
+  public readonly LadderExitSteering.TransferWatch TransferWatch=new();public int StalledTransfer=-1;
   public readonly PositionJumpWatch PositionWatch=new();
   public readonly FailedApproachWatch FailedApproach=new();public Vector? FailedApproachGoal;public int FailedApproachPoint=-1;
   public RouteGraph? JumpReanchorGraph;public bool JumpReanchorPending;
@@ -92,7 +93,11 @@ public partial class BotNavPlugin {
    }
 
    route.Bot=bot;
+   route.StalledTransfer=-1;
    if(UpdatePositionJump(route,pawn,now))continue;
+   int transferNode=route.Cursor.TargetIndex;
+   bool betweenClimbs=!route.Finished&&!route.WaitingAtPoint&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&route.Traversal[transferNode].Movement=="walk"&&route.Graph.Next[transferNode].Length==1&&route.Traversal[route.Graph.Next[transferNode][0]].Movement=="ladder"&&!route.Graph.DescendingLadders[route.Graph.Next[transferNode][0]];
+   if(route.TransferWatch.Stalled(betweenClimbs?transferNode:-1,now,o.X,o.Y,o.Z))route.StalledTransfer=transferNode;
    if(UpdateWaitPoint(route,pawn,now))continue;
    if(pawn.MoveType==MoveType_t.MOVETYPE_LADDER){
     bool advanced=route.Cursor.FollowConnectedClimb(o.X,o.Y,o.Z);

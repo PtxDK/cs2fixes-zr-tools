@@ -14,6 +14,13 @@ public static class LadderApproachSteering {
   return null;
  }
  public readonly record struct Input(float X,float Y,bool Aligning,float ForwardGap);
+ // Once guidance owns an approach, a missed mount must not keep pushing away from the face.
+ public static Input Remount(float dx,float dy,float faceYaw){
+  var input=Calculate(dx,dy,faceYaw);
+  if(input.ForwardGap>=-8)return input;
+  float distance=MathF.Sqrt(dx*dx+dy*dy);
+  return new(dx/distance,dy/distance,true,input.ForwardGap);
+ }
  public static Input Calculate(float dx,float dy,float faceYaw){
   float angle=faceYaw*MathF.PI/180,fx=MathF.Cos(angle),fy=MathF.Sin(angle),sx=-fy,sy=fx;
   float lateral=dx*sx+dy*sy,forward=dx*fx+dy*fy;

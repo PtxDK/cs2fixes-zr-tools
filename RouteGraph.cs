@@ -48,8 +48,15 @@ public sealed class RouteGraph {
   if(routes.Length>1024)throw new InvalidOperationException("Too many routes.");
   if(version==2){var ids=root.GetProperty("routes").EnumerateArray().Select(p=>p.GetProperty("id").GetString()).ToArray();if(ids.Any(string.IsNullOrWhiteSpace)||ids.Distinct().Count()!=ids.Length)throw new InvalidOperationException("Route IDs must be unique.");if(routes.SelectMany(p=>p).Distinct().Count()!=points.Length)throw new InvalidOperationException("Unreferenced route point.");}
     var weights=root.TryGetProperty("weights",out var w)?w.EnumerateArray().Select(e=>(e.GetProperty("from").GetInt32(),e.GetProperty("to").GetInt32(),e.GetProperty("percent").GetDouble())).ToArray():null;
-  return new(points,routes,weights);
+  var graph=new RouteGraph(points,routes,weights);
+  for(int i=0;i<points.Length;i++)if(PrecisionCrossing(map,points[i]))graph.TightCorners[i]=true;
+  return graph;
  }
+ // Moria bridge approaches. Match world geometry so route renumbering cannot move the rule.
+ public static bool PrecisionCrossing(string map,GraphPoint p)=>
+  map=="ze_lotr_mines_of_moria_p"&&p.Movement=="walk"&&
+  (p.X is >=2300 and <=2550&&p.Y is >=-1800 and <=-500&&p.Z is >=290 and <=390||
+   p.X is >=1900 and <=2020&&p.Y is >=-1850 and <=-1000&&p.Z is >=-85 and <=-40);
  public int Nearest(float x,float y,float z){int nearest=-1;double best=double.MaxValue;for(int i=0;i<Points.Length;i++){var p=Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);if(d<best){nearest=i;best=d;}}return nearest;}
 }
 public readonly record struct GraphArrival(int Point,bool Backward,bool Completed);

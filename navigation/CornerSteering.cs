@@ -14,16 +14,18 @@ public partial class BotNavPlugin {
   if(!route.Graph.TightCorners[route.Cursor.TargetIndex]&&!stalled&&!continuing){cornerNotes[pawn.Handle]="native navigation first: waiting for two seconds within a 24-unit area";return;}
   var goal=route.Points[route.Cursor.TargetIndex];float dx=goal.X-o.X,dy=goal.Y-o.Y,distance=MathF.Sqrt(dx*dx+dy*dy);
   if(distance<8||distance>256||Math.Abs(goal.Z-o.Z)>24){cornerNotes[pawn.Handle]=$"distance/height: distance={distance:F1}; delta_z={goal.Z-o.Z:F1}";return;}
-  var sight=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+pawn.ViewOffset.Z),new Vector(goal.X,goal.Y,goal.Z+36),pawn,jumpCollision);
+  // Other bots crossing the bridge should not invalidate the static footing check.
+  var geometry=Nvm.Routes.RouteGraph.PrecisionCrossing(Server.MapName,route.Traversal[route.Cursor.TargetIndex])?ladderGeometry:jumpCollision;
+  var sight=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+pawn.ViewOffset.Z),new Vector(goal.X,goal.Y,goal.Z+36),pawn,geometry);
   if(sight.DidHit()||sight.IsAllSolid){cornerNotes[pawn.Handle]="target is not directly visible";return;}
   // Ignore only the walkable step-height at the feet; the upper body must have a clear corridor.
-  var body=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(goal.X,goal.Y,goal.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,jumpCollision);
+  var body=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(goal.X,goal.Y,goal.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,geometry);
   if(body.DidHit()||body.IsAllSolid){var e=body.HitEntity();cornerNotes[pawn.Handle]=$"body blocked: entity={(e.IsValid?e.DesignerName:"world/none")}; hit={body.EndPos}; solid={body.IsAllSolid}";return;}
   int samples=Math.Max(1,(int)MathF.Ceiling(distance/32));float floor=o.Z;
   for(int i=1;i<=samples;i++){
    float f=(float)i/samples,x=o.X+dx*f,y=o.Y+dy*f;
    // A foot-sized support hull bridges tiny seams just as a player's collision hull does.
-   var support=Trace.TraceHullShape(new Vector(x,y,floor+18),new Vector(x,y,floor-18),new Vector(-16,-16,0),new Vector(16,16,2),pawn,jumpCollision);
+   var support=Trace.TraceHullShape(new Vector(x,y,floor+18),new Vector(x,y,floor-18),new Vector(-16,-16,0),new Vector(16,16,2),pawn,geometry);
    var entity=support.HitEntity();if(!support.DidHit()||support.IsAllSolid||support.Normal.Z<.65f||Math.Abs(support.EndPos.Z-floor)>18||entity.IsValid&&entity.DesignerName=="player"){cornerNotes[pawn.Handle]=$"support blocked: sample={i}/{samples}; xy={x:F1},{y:F1}; hit={support.DidHit()}; solid={support.IsAllSolid}; normal={support.Normal.Z:F2}; floor={floor:F1}; end={support.EndPos}; entity={(entity.IsValid?entity.DesignerName:"world/none")}";return;}
    floor=support.EndPos.Z;
   }
