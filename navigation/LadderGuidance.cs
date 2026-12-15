@@ -46,7 +46,12 @@ public partial class BotNavPlugin {
     if((route.DropColumn!=null||route.Graph.DescendingLadders[index])&&UpdateFastDrop(route,pawn,now)){active.Add(pawn.Handle);guidedLadders[pawn.Handle]=controller;continue;}
     bool ladder=instruction.Movement=="ladder";
     int priorLadder=route.Graph.Previous[index].FirstOrDefault(i=>route.Traversal[i].Movement=="ladder",-1);
-    bool adoptExit=!ladder&&priorLadder>=0&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER;
+    // A bot can catch a low ladder on the short platform leading to the
+    // last climb. Steer to the walk marker until it reaches the deck.
+    bool crossDeck=route.Moria&&instruction.Movement=="walk"&&priorLadder<0&&
+     pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&horizontal<=144&&Math.Abs(target.Z-o.Z)<=40&&
+     route.Graph.Next[index].Any(n=>route.Traversal[n].Movement=="ladder"&&!route.Graph.DescendingLadders[n]);
+    bool adoptExit=!ladder&&(priorLadder>=0||crossDeck)&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER;
     int direction=route.Graph.DescendingLadders[ladder?index:priorLadder>=0?priorLadder:index]?-1:1;
     float face=instruction.LadderYaw??(priorLadder>=0?route.Traversal[priorLadder].LadderYaw:null)??route.LadderYaw;
     var approach=LadderApproachSteering.Calculate(dx,dy,instruction.LadderYaw??route.LadderYaw);
@@ -57,10 +62,13 @@ public partial class BotNavPlugin {
      bool rightFloor=baseHeight.HasValue?MathF.Abs(o.Z-baseHeight.Value)<=48:target.Z-o.Z<=256;
      if(attached)mountReady=true;
      else if(rightFloor&&(pawn.Flags&1)!=0&&approach.ForwardGap>=-12){
-      var corridor=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z),new Vector(target.X,target.Y,o.Z),new Vector(-16,-16,4),new Vector(16,16,pawn.Bot.IsCrouching?54:72),pawn,ladderGeometry);
+      // A sloping ladder marker is above and behind its walkable foot.
+      // Test the approach up to the face rather than asking for floor inside it.
+      float fraction=route.Moria&&ladder&&direction>0&&horizontal<=128?Math.Max(0,1-24/Math.Max(1,horizontal)):1;
+      var corridor=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z),new Vector(o.X+dx*fraction,o.Y+dy*fraction,o.Z),new Vector(-16,-16,4),new Vector(16,16,pawn.Bot.IsCrouching?54:72),pawn,ladderGeometry);
       mountReady=!corridor.DidHit()&&!corridor.IsAllSolid;
       if(mountReady)foreach(float part in new[]{.25f,.5f,.75f,1f}){
-       float x=o.X+dx*part,y=o.Y+dy*part;var support=Trace.TraceHullShape(new Vector(x,y,o.Z+20),new Vector(x,y,o.Z-32),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
+       float x=o.X+dx*part*fraction,y=o.Y+dy*part*fraction;var support=Trace.TraceHullShape(new Vector(x,y,o.Z+20),new Vector(x,y,o.Z-32),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
        if(!support.DidHit()||support.IsAllSolid||support.Normal.Z<.5f||MathF.Abs(support.EndPos.Z-o.Z)>18){mountReady=false;break;}
       }
      }
@@ -77,7 +85,7 @@ public partial class BotNavPlugin {
     route.LadderPeakZ=MathF.Max(route.LadderPeakZ,o.Z);
     bool detached=pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&1)!=0&&(ladder&&horizontal>128||route.LadderDirection>0&&o.Z<route.LadderPeakZ-64);
     if(detached){
-     route.LadderActive=false;route.LadderRetryAfter=now+10;
+     route.LadderActive=false;route.LadderRetryAfter=now+(route.Moria?.75f:10);
      Console.WriteLine($"[ZRNavigation] LADDER ABANDON bot={controller.PlayerName}; reason=left-ladder; position={o}");
      RejoinGroundRoute(route,pawn,now,"left-ladder");continue;
     }
@@ -115,6 +123,36 @@ public partial class BotNavPlugin {
     if(ladder&&!route.LadderAttached&&pawn.MoveType==MoveType_t.MOVETYPE_WALK){moveX=approach.X;moveY=approach.Y;if(approach.Aligning)speed=140;}
     // Combine forward and right only on the middle of a confirmed ascending chain.
     bool diagonal=ladder&&route.LadderDirection>0&&!route.LadderExiting&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&target.Z-o.Z>48&&route.Graph.Next[index].Any(i=>route.Traversal[i].Movement=="ladder");
+    // Moria's inclined faces are separated by very short landings. Match the
+    // recorded forward-only climbs and centre before crossing the next lip.
+    if(route.Moria&&route.LadderDirection>0&&o.Y is < -2600 and > -3600&&!route.LadderExiting){
+     diagonal=false;
+     if(!ladder&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER){
+      // Stay centred until the lip, before turning onto a clear landing.
+      pitch=target.Z-o.Z>48?-42:-22;
+      float lateral=-dx*moveY+dy*moveX;
+      float steer=Math.Clamp(lateral/72,-.2f,.2f);
+      (moveX,moveY)=(moveX-moveY*steer,moveY+moveX*steer);
+     }
+     if(crossDeck&&horizontal>1){
+      moveX=dx/horizontal;moveY=dy/horizontal;
+      yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
+     }
+     if(ladder){
+      yaw=face;pitch=target.Z-o.Z>64?-42:-23;
+      float angle=face*MathF.PI/180,fx=MathF.Cos(angle),fy=MathF.Sin(angle);
+      float side=-dx*fy+dy*fx;
+      float correction=Math.Abs(side)<6?0:Math.Clamp(side/48,-.35f,.35f);
+      moveX=fx-fy*correction;moveY=fy+fx*correction;
+      if(pawn.MoveType==MoveType_t.MOVETYPE_WALK){
+       if(approach.ForwardGap< -20&&target.Z>o.Z+24){
+        moveX=-fx;moveY=-fy;speed=145;
+       }else if(MathF.Abs(side)>12){
+        moveX=approach.X;moveY=approach.Y;speed=145;
+       }
+      }
+     }
+    }
     if(diagonal){yaw=route.LadderYaw+45;pitch=-45;}
     route.LadderAimYaw=LadderExitSteering.Turn(route.LadderAimYaw,yaw,now-route.LastLadderAim);route.LastLadderAim=now;yaw=route.LadderAimYaw;
     var bot=pawn.Bot;float radians=yaw*MathF.PI/180;

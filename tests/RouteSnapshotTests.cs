@@ -2,7 +2,7 @@ using Nvm.Routes;
 using System.Text.Json;
 public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
-  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="crouch"&&RouteJump.Toggle("crouch")=="walk","jump point toggles without topology changes");
+  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="stack"&&RouteJump.Toggle("stack")=="crouch"&&RouteJump.Toggle("crouch")=="walk","jump point toggles without topology changes");
   check(RouteJump.Toggle("ladder")=="jump","re-click can replace a ladder movement type with jump");
   check(RouteJump.CanReach(20,0,2,true)&&!RouteJump.CanReach(40,0,0,true)&&!RouteJump.CanReach(0,0,30,true)&&!RouteJump.CanReach(0,0,0,false),"jump takeoff requires close grounded contact");
   check(RouteJump.Toggle("crouch")=="walk","crouch point cycles back to normal movement");
@@ -18,6 +18,16 @@ public static class RouteSnapshotTests {
   var split=new RouteGraph(new[]{new GraphPoint(0,0,0,"slow"),new GraphPoint(100,0,0),new GraphPoint(0,200,0)},new[]{new[]{0,1},new[]{0,2}});
   check(RouteSlow.Required(split,0,2,false,0,90,0)&&!RouteSlow.Required(split,0,2,false,0,110,0),"junction slow zone follows chosen outgoing branch");
   check(RouteSlow.Marker(0,0,0,0).Length==2,"slow marker uses two short bars");
+  check(BotNav.MoriaBridge.Bend(1980,-864,-65,1957,-1098,-58) is {X:1918,Y:-934},"Moria bend follows supported side of the lower bridge");
+  check(BotNav.MoriaBridge.Bend(1980,-864,320,1957,-1098,-58)==null&&BotNav.MoriaBridge.Bend(1980,-1012,-65,1957,-1098,-58)==null&&BotNav.MoriaBridge.Bend(1980,-864,-65,1981,-836,-64)==null,"bridge hint ignores other elevations, exits and reverse travel");
+  var stack=new GraphPoint(0,0,0,"stack");
+  var windows=new StackWindows();
+  check(windows.Join(stack,0,2)==22&&windows.Join(stack,0,21)==22&&windows.Join(stack,1,7)==27,"STACK shares one deadline only at the same point");
+  check(windows.Join(stack,0,22)==42,"STACK starts a new window after release");
+  windows.Clear();check(windows.Join(stack,0,23)==43,"round clears stack windows");
+  var sc=new GraphCursor(new RouteGraph(new[]{stack,new GraphPoint(100,0,0)},new[]{new[]{0,1}}),0,()=>0);
+  check(sc.Observe(0,0,0,128,64,128)==null&&sc.TargetIndex==0,"STACK cannot be consumed as ordinary walk");
+  sc.CompleteWaitPoint();check(sc.TargetIndex==1&&Nvm.ZRTools.RouteBeamText.Lines(RouteWait.Label("stack"),0,0,0,0).Length==16,"STACK resumes normally and renders");
   var waitGraph=new RouteGraph(new[]{new GraphPoint(0,0,0,"wait"),new GraphPoint(0,0,600),new GraphPoint(100,0,600)},new[]{new[]{0,1,2}});
   var waitCursor=new GraphCursor(waitGraph,0,()=>0);
   check(waitCursor.Observe(0,0,0,128,64,128)==null&&waitCursor.TargetIndex==0,"ordinary graph arrival cannot consume a wait point");

@@ -120,15 +120,16 @@ Default 1x; resets on map change, disconnect or plugin/server restart. All-playe
 
 ## Live route snapshots
 
-The examples and release include all nonempty ZE layouts retrieved on 2026-12-10. They preserve route topology, weights, ladder instructions and editor metadata. These are editable drafts, not guarantees of autonomous completion.
+The examples and release include all nonempty ZE layouts retrieved on 2026-12-15. They preserve route topology, weights, ladder instructions and editor metadata. These are editable drafts, not guarantees of autonomous completion.
 
 | Map | Points | Routes |
 | --- | ---: | ---: |
 | [BoatEscape](examples/routes/ze_boatescape101_p.draft.json) | 70 | 1 |
 | [Dark Souls](examples/routes/ze_dark_souls.draft.json) | 250 | 6 |
 | [Jurassic Park](examples/routes/ze_jurassicpark_p.draft.json) | 150 | 2 |
-| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 204 | 5 |
+| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 272 | 10 |
 | [Naruto](examples/routes/ze_naruto_z.draft.json) | 119 | 3 |
+| [Raccoon Facility](examples/routes/ze_raccoon_facility_p.draft.json) | 357 | 25 |
 
 [Snapshot timestamps and checksums](examples/routes/live-snapshot.json) identify the exact export. Route editing continues live; retrieve a new snapshot before publishing later work. Existing live drafts are preserved by Ansible.
 
@@ -146,7 +147,7 @@ Deleting the point immediately after an active insertion anchor keeps the anchor
 
 ### Jump points
 
-With a route active/highlighted, aim at any existing point and press the normal `css_zr_route_point` bind again to cycle normal → jump → slow → WAIT → CROUTCH → normal. This works for middle points, finished routes and insertion mode. Ladder and attack types first become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
+With a route active/highlighted, aim at any existing point and press the normal `css_zr_route_point` bind again to cycle normal → jump → slow → WAIT → STACK → CROUTCH → normal. This works for middle points, finished routes and insertion mode. Ladder and attack types first become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
 
 Place the next point beyond the obstacle to supply the jump direction. Bots approach within 28 units horizontally and 24 vertically, drive forward for **300 ms**, then crouch-jump while holding forward through flight. Allow room before the obstacle for that run-up. There is no planned side shuffle. Duck begins after takeoff; native goal refreshes yield during jump control. Recovery alternates normal/crouch jumps by cycle even if sideways movement resets its progress counter. Jump icons are raised upward arrows in the selected/inactive route color. Bots read updated drafts on their next round/spawn route reset.
 
@@ -252,7 +253,7 @@ Server-console diagnostics: `css_zr_route_ladder_probe <point> [point ...]` insp
 
 ### Slow-walk route points
 
-With a route active, click an existing point using `css_zr_route_point` to cycle **normal → jump → slow → WAIT → CROUTCH → normal**. Slow points display SLOW using blue beam lettering. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
+With a route active, click an existing point using `css_zr_route_point` to cycle **normal → jump → slow → WAIT → STACK → CROUTCH → normal**. Slow points display SLOW using blue beam lettering. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
 
 A slow point holds the walk button from halfway along its incoming leg until halfway along the chosen outgoing leg. At junctions the bot uses the branch it actually follows. Adjacent slow points keep walking continuously. This applies to human and zombie bots, including pursuit while inside that route segment. The existing 250 ms navigation update computes the zone; input application performs no extra collision traces. Saved edits are picked up when a bot acquires a fresh route snapshot (for example after respawn or the next round).
 
@@ -273,3 +274,7 @@ Use ladder markers along each ascent and a walk point on each landing. Keep the 
 Once attached, bots can combine forward and right strafe at a 45-degree yaw offset on intermediate ascending segments. The final climb uses forward input and the existing exit steering. Successful landings allow another mount after 150 ms. A bot already attached above a walk landing can advance to its sole connected ascending ladder within 64 horizontal units. After a fall, recovery searches the bounded history for a nearby lower climb.
 
 For Moria trials, stop counting at the first simultaneous map teleport. Track each branch separately. Require continuous ascent from the lower ladder through intermediate heights and a walking exit on the upper platform. Exclude WAIT travel and external relocations. On Raccoon, verify the transition from ladder movement to a crouched traversal along the pipe.
+
+### STACK rally point
+
+With the route active, click a WAIT point again using `css_zr_route_point` to change it to STACK. Put it on solid ground with an outgoing route. The first grounded bot within 24 units starts a shared 20-second timer. Later arrivals wait only for the remaining time. Bots resume their own routes together on the next navigation update, with independent junction choices and normal pursuit. No group persists. The next arrival starts a new timer. Round and map starts clear the timers. STACK does not check elevator exits, so keep WAIT for platform crossings.

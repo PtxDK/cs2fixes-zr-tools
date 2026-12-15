@@ -4,6 +4,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 using Nvm.Routes;
 namespace BotNav;
 public partial class BotNavPlugin {
+ private readonly StackWindows stackWindows=new();
  private bool WaitExitClear(CCSPlayerPawn pawn,GraphPoint next){
   var o=pawn.AbsOrigin!;
   bool nearby=RouteWait.ExitNearby(next,o.X,o.Y,o.Z);if(!nearby)return false;
@@ -22,9 +23,11 @@ public partial class BotNavPlugin {
  private bool UpdateWaitPoint(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   var o=pawn.AbsOrigin!;
   if(!route.WaitingAtPoint){
-   if(route.Finished||route.Traversal[route.Cursor.TargetIndex].Movement!="wait")return false;
+   if(route.Finished||route.Traversal[route.Cursor.TargetIndex].Movement is not ("wait" or "stack"))return false;
    int node=route.Cursor.TargetIndex;
    if(pawn.MoveType!=MoveType_t.MOVETYPE_WALK||!RouteWait.Arrived(route.Traversal[node],o.X,o.Y,o.Z,(pawn.Flags&1)!=0))return false;
+   var point=route.Traversal[node];
+   route.StackUntil=point.Movement=="stack"?stackWindows.Join(point,node,now):0;
    route.Cursor.CompleteWaitPoint();route.WaitNode=node;route.WaitingAtPoint=true;route.WaitProbeAt=-100;
    Release(route.Bot.Slot);ClearCrouch(pawn);cornerInputs.Remove(pawn.Handle);RemoveBreakable(pawn);RemoveSwimming(pawn);attackPointRuns.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);
    if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
@@ -33,9 +36,13 @@ public partial class BotNavPlugin {
    Console.WriteLine($"[ZRNavigation] WAIT BEGIN bot={route.Bot.PlayerName}; point={node+1}; next={(route.Finished?0:route.Cursor.TargetIndex+1)}");
   }
   route.Pursuing=false;route.HasEnemyPosition=false;route.LastVisible=-100;route.SlowWalking=false;route.LastProgress=route.GroundProgress=now;
+  if(route.StackUntil>0&&now>=route.StackUntil){
+   route.StackUntil=0;route.WaitingAtPoint=false;route.WaitNode=-1;route.LastIssue=-100;
+   recoveryMemory.Remove(pawn.Handle);return false;
+  }
   if(now-route.WaitProbeAt>=.5f){
    route.WaitProbeAt=now;
-   if(!route.Finished&&(pawn.Flags&1)!=0&&WaitExitClear(pawn,route.Traversal[route.Cursor.TargetIndex])){
+   if(route.StackUntil==0&&!route.Finished&&(pawn.Flags&1)!=0&&WaitExitClear(pawn,route.Traversal[route.Cursor.TargetIndex])){
     route.WaitingAtPoint=false;route.WaitNode=-1;route.LastIssue=-100;recoveryMemory.Remove(pawn.Handle);
     Console.WriteLine($"[ZRNavigation] WAIT END bot={route.Bot.PlayerName}; next={route.Cursor.TargetIndex+1}; exit_supported=True");return false;
    }
@@ -51,6 +58,8 @@ public partial class BotNavPlugin {
   bot.ButtonFlags&=~mask;move.QueuedButtonDownMask&=~mask;move.QueuedButtonChangeMask|=mask;
  }
  private void RegisterWaitGuidance(){
+  RegisterListener<Listeners.OnMapStart>(_=>stackWindows.Clear());
+  RegisterEventHandler<EventRoundStart>((e,i)=>{stackWindows.Clear();return HookResult.Continue;});
   RegisterListener<Listeners.OnTick>(()=>{foreach(var route in automaticRoutes.Values)if(route.WaitingAtPoint&&route.Bot.IsValid&&route.Bot.PlayerPawn.Value is {IsValid:true,LifeState:0} pawn)HoldWaitInput(pawn);});
  }
 }

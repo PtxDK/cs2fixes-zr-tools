@@ -10,6 +10,28 @@ public partial class BotNavPlugin {
   bool continuing=cornerInputs.TryGetValue(pawn.Handle,out var previous)&&now-previous.Sampled<=.6f&&ReferenceEquals(previous.Goal,route.Points[route.Cursor.TargetIndex]);
   cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for a short visible walk approach";
   if(route.Finished||route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement!="walk"||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  // Keep the approach on the recorded line instead of cutting across the bridge bends.
+  var waypoint=route.Points[route.Cursor.TargetIndex];
+  if(route.Moria&&o.Y>-3600&&o.Z> -90&&waypoint.Y>-3600&&Math.Abs(waypoint.Z-o.Z)<65&&
+     Math.Pow(waypoint.X-o.X,2)+Math.Pow(waypoint.Y-o.Y,2)<560*560&&
+     ((pawn.Flags&1)!=0||continuing)&&now-route.LastProgress<4){
+   // Lower bridge: the two saved markers straddle a bend. Follow the
+   // inside of the deck while crossing it, then return to the saved goal.
+   if(MoriaBridge.Bend(o.X,o.Y,o.Z,waypoint.X,waypoint.Y,waypoint.Z) is {} bend)
+    waypoint=new Vector(bend.X,bend.Y,bend.Z);
+   // Look just beyond the next navigation sample. A far slope must not
+   // invalidate the clear stretch immediately in front of the bot.
+   float wx=waypoint.X-o.X,wy=waypoint.Y-o.Y;
+   float part=o.Z<0?Math.Min(1,100/Math.Max(1,MathF.Sqrt(wx*wx+wy*wy))):1;
+   var clear=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+20),new Vector(o.X+wx*part,o.Y+wy*part,o.Z+20+(waypoint.Z-o.Z)*part),new Vector(-12,-12,0),new Vector(12,12,48),pawn,ladderGeometry);
+   if(!clear.IsAllSolid&&!clear.DidHit()){
+    if(o.Z<0){
+     var deck=Trace.TraceHullShape(new Vector(o.X+wx*part,o.Y+wy*part,o.Z+32),new Vector(o.X+wx*part,o.Y+wy*part,o.Z-48),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
+     if(!deck.DidHit()||deck.IsAllSolid||deck.Normal.Z<.5f)return;
+    }
+    cornerInputs[pawn.Handle]=new(route.Bot,waypoint,now);return;
+   }
+  }
   bool stalled=route.DirectApproach.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
   if(!route.Graph.TightCorners[route.Cursor.TargetIndex]&&!stalled&&!continuing){cornerNotes[pawn.Handle]="native navigation first: waiting for two seconds within a 24-unit area";return;}
   var goal=route.Points[route.Cursor.TargetIndex];float dx=goal.X-o.X,dy=goal.Y-o.Y,distance=MathF.Sqrt(dx*dx+dy*dy);

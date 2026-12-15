@@ -14,6 +14,7 @@ public partial class BotNavPlugin {
   public float LastCrawlAlignmentProbe=-100;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
   public Vector? DropColumn;public float DropFloorZ,DropStarted,LastDropProbe=-100;
 
+  public readonly bool Moria=Server.MapName=="ze_lotr_mines_of_moria_p";
   public required CCSPlayerController Bot;
   public required Vector[] Points;
   public required RouteGraph Graph;
@@ -27,8 +28,9 @@ public partial class BotNavPlugin {
   public required GraphCursor Cursor;
   public int Stage=>Cursor.Stage;
   public bool Finished=>Cursor.Finished;
+
   public float LastVisible=-100,LastIssue,LastProgress;
-  public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int WaitNode=-1;public float WaitProbeAt=-100;
+  public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int WaitNode=-1;public float StackUntil;public float WaitProbeAt=-100;
   public float EnemyX,EnemyY,EnemyZ,LastDiagnostic,LastDamage=-100;
   public bool HasEnemyPosition;
  }
@@ -96,7 +98,8 @@ public partial class BotNavPlugin {
    if(UpdateWaitPoint(route,pawn,now))continue;
    if(pawn.MoveType==MoveType_t.MOVETYPE_LADDER){
     bool advanced=route.Cursor.FollowConnectedClimb(o.X,o.Y,o.Z);
-    int lower=!advanced&&o.Z<route.LadderPeakZ-96?route.Cursor.LowerClimb(o.X,o.Y,o.Z):-1;
+    // A fall can end on a different ladder after guidance already cleared its peak.
+    int lower=!advanced&&(o.Z<route.LadderPeakZ-96||route.Moria&&route.Traversal[route.Cursor.TargetIndex].Z-o.Z>320)?route.Cursor.LowerClimb(o.X,o.Y,o.Z):-1;
     if(advanced||lower>=0&&route.Cursor.RecoverAt(lower)){
      route.LadderActive=route.LadderAttached=route.LadderExiting=false;route.LadderRetryAfter=0;route.LadderPeakZ=o.Z;route.LastIssue=-100;route.LastProgress=now;
      Console.WriteLine($"[ZRNavigation] LADDER TRANSFER bot={bot.PlayerName}; next={route.Cursor.TargetIndex+1}; fall={lower>=0}");
@@ -124,7 +127,8 @@ public partial class BotNavPlugin {
    bool jumpInProgress=jumpSequences.ContainsKey(pawn.Handle);
    bool jumpTakeoff=route.Traversal[route.Cursor.TargetIndex].Movement=="jump";
    bool awaitLanding=route.FailedApproachGoal!=null||jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
-   GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,Config.WaypointRadius,Config.WaypointHeightTolerance,Config.WaypointRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
+   bool narrow=route.Moria&&o.Y>-2650&&route.Traversal[route.Cursor.TargetIndex].Movement=="walk";
+   GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,narrow?36:Config.WaypointRadius,Config.WaypointHeightTolerance,narrow?36:Config.WaypointRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
    if(arrival is {} reached){
     route.LastProgress=now;route.LastIssue=-100;
     if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
