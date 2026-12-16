@@ -29,7 +29,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.12.0";
+ public override string ModuleVersion=>"0.13.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config){if(!AutoBotPopulation.Valid(config.AutoBotsPerPlayer,config.AutoBotsOffset,config.AutoBotsMinimum,config.AutoBotsMaximum,config.AutoBotsTotalPopulationLimit))throw new InvalidOperationException("Invalid automatic bot population settings.");if(config.AutoInfiniteAmmoThreshold<0||config.AutoInfiniteAmmoThreshold>64)throw new InvalidOperationException("AutoInfiniteAmmoThreshold must be between 0 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoAmmoRegistered)SetAutoInfiniteAmmoThreshold(config.AutoInfiniteAmmoThreshold);if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}

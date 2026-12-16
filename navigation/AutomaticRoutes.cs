@@ -7,6 +7,7 @@ using Nvm.Routes;
 namespace BotNav;
 public partial class BotNavPlugin {
  private sealed class AutomaticRoute {
+  public HillRun? Hill;
   public readonly DirectApproachWatch DirectApproach=new(),CrawlAlignmentWatch=new();
   public readonly PositionJumpWatch PositionWatch=new();
   public readonly FailedApproachWatch FailedApproach=new();public Vector? FailedApproachGoal;public int FailedApproachPoint=-1;
@@ -119,6 +120,7 @@ public partial class BotNavPlugin {
    bool pursuing=visible||now-route.LastVisible<=Config.PursuitGraceSeconds;
    if(pursuing)route.LastProgress=now;
    bool resume=route.Pursuing&&!pursuing;route.Pursuing=pursuing;
+   if(GuideHill(route,pawn,now))continue;
    bool Accessible(int index){
     if(route.Traversal[index].Movement=="ladder")return true;
     var point=route.Points[index];var trace=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+36),new Vector(point.X,point.Y,point.Z+36),pawn,jumpCollision);

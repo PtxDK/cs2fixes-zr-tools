@@ -3,15 +3,50 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 namespace BotNav;
 public partial class BotNavPlugin {
- private sealed record CornerInput(CCSPlayerController Bot,Vector Goal,float Sampled);
+ private sealed record CornerInput(CCSPlayerController Bot,Vector Goal,float Sampled,float StopRadius=12);
  private readonly Dictionary<nint,CornerInput> cornerInputs=new();
  private readonly Dictionary<nint,string> cornerNotes=new();
+ private bool TrySupportedApproach(CCSPlayerPawn pawn,Vector origin,Vector goal,float now,CCSPlayerController bot,bool terminal){
+  float dx=goal.X-origin.X,dy=goal.Y-origin.Y,distance=MathF.Sqrt(dx*dx+dy*dy);
+  if(distance>(terminal?640:420)||Math.Abs(goal.Z-origin.Z)>22||(pawn.Flags&1)==0)return false;
+  // A finished bot can still drift under native navigation. Hold locally until pursuit starts.
+  if(terminal&&distance<=56){
+   cornerNotes[pawn.Handle]="holding route endpoint";
+   cornerInputs[pawn.Handle]=new(bot,goal,now,56);
+   return true;
+  }
+  if(distance<12)return false;
+  // Called by the route update, never by the per-tick input writer.
+  bool Dynamic(Vector at){
+   var tr=Trace.TraceHullShape(new Vector(at.X,at.Y,at.Z+12),new Vector(at.X,at.Y,at.Z-16),new Vector(-6,-6,0),new Vector(6,6,2),pawn,ladderGeometry);
+   if(!tr.DidHit()||tr.IsAllSolid||tr.Normal.Z<.65f)return false;
+   var e=tr.HitEntity();
+   return e.IsValid&&e.DesignerName is "func_physbox" or "func_breakable" or "func_brush" or "func_movelinear" or "func_door";
+  }
+  if(!terminal&&!Dynamic(goal)&&!Dynamic(origin))return false;
+  var body=Trace.TraceHullShape(new Vector(origin.X,origin.Y,origin.Z+18),new Vector(goal.X,goal.Y,goal.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,ladderGeometry);
+  if(body.DidHit()||body.IsAllSolid)return false;
+  // Check the actual deck each update. A removed segment must invalidate steering immediately.
+  int steps=(int)MathF.Ceiling(distance/32);float floor=origin.Z;
+  for(int i=1;i<=steps;i++){
+   float f=(float)i/steps,x=origin.X+f*dx,y=origin.Y+f*dy;
+   var tr=Trace.TraceHullShape(new Vector(x,y,floor+18),new Vector(x,y,floor-18),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
+   if(!tr.DidHit()||tr.IsAllSolid||tr.Normal.Z<.65f)return false;
+   floor=tr.EndPos.Z;
+  }
+  if(Math.Abs(floor-goal.Z)>18)return false;
+  cornerNotes[pawn.Handle]=terminal?"returning to route endpoint":"supported dynamic floor";
+  cornerInputs[pawn.Handle]=new(bot,goal,now,terminal?56:12);
+  return true;
+ }
  private void UpdateCornerSteering(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   bool continuing=cornerInputs.TryGetValue(pawn.Handle,out var previous)&&now-previous.Sampled<=.6f&&ReferenceEquals(previous.Goal,route.Points[route.Cursor.TargetIndex]);
   cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for a short visible walk approach";
-  if(route.Finished||route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement!="walk"||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement!="walk"||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
   // Keep the approach on the recorded line instead of cutting across the bridge bends.
   var waypoint=route.Points[route.Cursor.TargetIndex];
+  bool terminal=route.Finished||route.Graph.Next[route.Cursor.TargetIndex].Length==0;
+  if(TrySupportedApproach(pawn,o,waypoint,now,route.Bot,terminal)||route.Finished)return;
   if(route.Moria&&o.Y>-3600&&o.Z> -90&&waypoint.Y>-3600&&Math.Abs(waypoint.Z-o.Z)<65&&
      Math.Pow(waypoint.X-o.X,2)+Math.Pow(waypoint.Y-o.Y,2)<560*560&&
      ((pawn.Flags&1)!=0||continuing)&&now-route.LastProgress<4){
@@ -58,11 +93,12 @@ public partial class BotNavPlugin {
   RegisterListener<Listeners.OnMapEnd>(()=>{cornerInputs.Clear();cornerNotes.Clear();});
   RegisterEventHandler<EventRoundStart>((e,i)=>{cornerInputs.Clear();cornerNotes.Clear();return HookResult.Continue;});
   RegisterListener<Listeners.OnTick>(()=>{
+   DriveHills();
    foreach(var pair in cornerInputs.ToArray()){
     var input=pair.Value;if(!input.Bot.IsValid||input.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key||Server.CurrentTime-input.Sampled>.6f||automaticMapEnding||routeRunning){cornerInputs.Remove(pair.Key);continue;}
     if(pawn.Bot is not {} bot||pawn.MovementServices is not {} move||pawn.AbsOrigin is not {} o||jumpSequences.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle))continue;
     float dx=input.Goal.X-o.X,dy=input.Goal.Y-o.Y;
-    if(dx*dx+dy*dy<=12*12){bot.ForwardSpeed=bot.LeftSpeed=0;move.CmdForwardMove=move.CmdLeftMove=0;bot.ButtonFlags&=~MoveMask;move.QueuedButtonDownMask&=~MoveMask;move.QueuedButtonChangeMask|=MoveMask;continue;}
+    if(dx*dx+dy*dy<=input.StopRadius*input.StopRadius){bot.ForwardSpeed=bot.LeftSpeed=0;move.CmdForwardMove=move.CmdLeftMove=0;bot.ButtonFlags&=~MoveMask;move.QueuedButtonDownMask&=~MoveMask;move.QueuedButtonChangeMask|=MoveMask;continue;}
     float yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
     bot.LookYaw=yaw;bot.LookPitch=0;bot.InhibitLookAroundTimestamp=Server.CurrentTime+1;bot.LookAtSpot.X=input.Goal.X;bot.LookAtSpot.Y=input.Goal.Y;bot.LookAtSpot.Z=o.Z+pawn.ViewOffset.Z;bot.LookAtSpotTimestamp=Server.CurrentTime;bot.LookAtSpotDuration=.4f;
     pawn.EyeAngles.Y=yaw;pawn.V_angle.Y=yaw;bot.IsRunning=true;bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;

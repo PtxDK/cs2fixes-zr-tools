@@ -17,12 +17,19 @@ public sealed partial class ZRTools {
    if(manualBots.Count>0){AllowSpectatorBotJoining();Console.WriteLine($"[ZRTools] Preserved {manualBots.Count} extra bots across hot reload.");}
   }
   RegisterAutoBotSettings();
+  AddCommandListener("bot_kick",(player,info)=>{
+   if(info.ArgCount!=1||(player!=null&&!CanManage(player))||!autoBotsEnabled)return HookResult.Continue;
+   // Pause before disconnect callbacks run. Let the original command perform the kick.
+   autoBotsMapOverride=false;
+   ApplyAutoBots(false,issueKick:false);
+   return HookResult.Continue;
+  },HookMode.Pre);
   AddCommand("zr_auto_bots","Automatic bot population: zr_auto_bots [0|1|auto]",AutoBotsCommand);
   AddCommand("css_zrautobots","Query/toggle automatic bot population",AutoBotsCommand);
   RegisterListener<Listeners.OnClientPutInServer>(_=>Server.NextWorldUpdate(ReconcileAutoBots));
   RegisterListener<Listeners.OnClientDisconnectPost>(_=>Server.NextWorldUpdate(ReconcileAutoBots));
   RegisterListener<Listeners.OnMapStart>(_=>{ResetManualBots();InvalidateRouteTools();lastAutoHumans=lastAutoTarget=-1;Server.NextWorldUpdate(ReconcileAutoBots);});
-  RegisterListener<Listeners.OnMapEnd>(ResetManualBots);
+  RegisterListener<Listeners.OnMapEnd>(()=>{autoBotsMapOverride=null;ResetManualBots();});
   autoBotTimer=AddTimer(1,ReconcileAutoBots,TimerFlags.REPEAT);
  }
  private int AutoHumanCount()=>Utilities.GetPlayers().Count(p=>p.IsValid&&!p.IsBot&&!p.IsHLTV&&p.SteamID!=0&&p.Connected==PlayerConnectedState.Connected);
@@ -37,10 +44,10 @@ public sealed partial class ZRTools {
  }
  private void SetAutoBots(bool enabled){autoBotsMapOverride=enabled;ApplyAutoBots(enabled);ReconcileAutoBots();}
  private void RefreshAutoBotsDefault()=>ApplyAutoBots(AutoBotPopulation.Enabled(Config.AutoBotsDefaultMode=="route",Config.AutoBotsEnabled,CurrentRoutePoints().Length,autoBotsMapOverride));
- private void ApplyAutoBots(bool enabled){
+ private void ApplyAutoBots(bool enabled,bool issueKick=true){
   if(autoBotsEnabled==enabled)return;
   bool wasEnabled=autoBotsEnabled;autoBotsEnabled=enabled;lastAutoHumans=lastAutoTarget=-1;
-  if(!enabled&&wasEnabled){ResetManualBots();Server.ExecuteCommand("bot_quota 0");Server.ExecuteCommand("bot_kick");}
+  if(!enabled&&wasEnabled){ResetManualBots();Server.ExecuteCommand("bot_quota 0");if(issueKick)Server.ExecuteCommand("bot_kick");}
   Console.WriteLine($"[ZRTools] Automatic bot population {(enabled?"enabled":"disabled")}.");
  }
  private object AutoBotsMenu(CCSPlayerController admin){

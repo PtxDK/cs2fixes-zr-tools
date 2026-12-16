@@ -73,6 +73,8 @@ Finished meshes belong in `navmeshes/`, each with `<map>.nav.metadata.json` prov
 
 ## Automatic zombie bot population
 
+Run `bot_kick` from the server console or admin RCON to kick all bots and pause automatic replacements for the current map. Use `zr_auto_bots auto` to restore the map default or `zr_auto_bots 1` to resume immediately. Targeted kicks leave automatic population unchanged.
+
 Automatic population defaults to maps with saved route points. `zr_auto_bots 1` forces it ON, `zr_auto_bots 0` disables it and removes bots, and `zr_auto_bots auto` restores the configured map/default policy. Explicit enable/disable overrides and population settings persist across map changes, until changed or the plugin/config is reloaded. With connected real players present, the default automatic target is `max(1, players - 1)` with no plugin population cap; 13 players now request 12 bots. Dead players and authenticated spectators still count as connected players. No real players means no bots. See the configurable commands below; engine/server slots remain authoritative.
 
 ## Visualizing route points
@@ -172,6 +174,14 @@ Bots detect damageable `func_breakable`, `func_physbox`, physics and dynamic pro
 Optional `configs/plugins/ZRTools/map-audio.json` maps map names to sound-event names and absolute public-volume caps from 0 to 1. See `config-examples/map-audio.json` for the two Dark Souls metal-door events (cap 0.2; authored volume 5.0). This handles direct brush-door sounds that do not expose the point_soundevent GUID output used by Stripper. Existing Stripper music controls remain independent. No standalone map-specific audio DLL or client settings change is required.
 
 Recognized outgoing start messages and later updates for their GUID are limited for every recipient. Event hashes support original and lowercase names. Sound position and other well-formed packed parameters are preserved. Existing quieter volumes are never raised. Invalid packet layouts are left untouched and counted, active GUID tracking is bounded, and missing configuration disables the feature. Rules reload on map start; `css_zr_audio_reload` applies edits to subsequent sound starts without restarting the map. `css_zr_audio_status` reports rules, adjusted/rejected messages and tracked events. Runtime edits remain protected by IaC's seed-only copy.
+
+## v0.13.0 - Mount Doom and bot controls
+
+- The Mount Doom example includes 320 points. The uphill branch runs from 310 through 320 to 311. Two consecutive jump markers on short rising legs let bots accelerate before takeoff, regain footing and jump again.
+- Bots steer directly across supported movable floors and return to a nearby final walking point when the path is clear and pursuit ends.
+- Server console or admin RCON `bot_kick` pauses automatic replacement for the map. Use `zr_auto_bots auto` to restore the map default.
+
+The focused hill test started bots below the climb after the escape barriers and push zone were disabled. 31 of 32 continued past the hill in the final test. The plugin leaves objective triggers under map control.
 
 ## v0.12.0: route editing and bot traversal
 
