@@ -6,3 +6,8 @@ public sealed class ImmunityState {
  public void Set(ulong steamId,bool enabled) => overrides[steamId]=enabled;
  public void ResetMap()=>overrides.Clear();
 }
+
+public static class KnifePolicy {
+ public static bool Block(int attacker,int victim,bool immune)=>attacker==2&&victim==3&&immune;
+ public static bool Friendly(int attacker,int victim)=>attacker==3&&victim==3;
+}

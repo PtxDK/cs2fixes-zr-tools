@@ -6,7 +6,7 @@ namespace BotNav;
 public partial class BotNavPlugin {
  private sealed class AttackRun {
   public required AutomaticRoute Route;public required int Node;public required int Next;public required Vector Slot;
-  public string LastTrace="not sampled";
+  public float YieldUntil,RetryYield;public string LastTrace="not sampled";
   public CBaseEntity? KnownTarget;public int SlotNumber=-1;public float LastGoal=-100,LastSlot=-100;public AttackCycle Cycle=new();public bool DoorUseSent,WaitingGate;public string DoorState="none";
  }
  private readonly Dictionary<nint,AttackRun> attackPointRuns=new();
@@ -16,10 +16,13 @@ public partial class BotNavPlugin {
  }
  private bool TryAttackSlot(AttackRun run,CCSPlayerPawn pawn,float now){
   if(run.SlotNumber>=0)return true;
-  if(now-run.LastSlot<1)return run.SlotNumber>=0;run.LastSlot=now;
+  if(now-run.LastSlot<.5f)return run.SlotNumber>=0;run.LastSlot=now;
   var point=run.Route.Traversal[run.Node];var target=point.Attack!;
   for(int slot=0;slot<3;slot++){
    var xy=RouteAttack.Slot(target.X,target.Y,point.X,point.Y,slot);var at=new Vector(xy.X,xy.Y,point.Z);
+   if(slot!=0&&run.Route.Graph.AttackGroups[run.Node].Any(i=>i!=run.Node&&
+      run.Route.Traversal[i].Attack is {} adjacent&&Math.Abs(adjacent.Z-target.Z)<48&&
+      !AttackSpacing.OwnSide(at.X,at.Y,target.X,target.Y,adjacent.X,adjacent.Y)))continue;
    if(attackPointRuns.Values.Any(other=>!ReferenceEquals(other,run)&&other.SlotNumber>=0&&Math.Pow(other.Slot.X-at.X,2)+Math.Pow(other.Slot.Y-at.Y,2)<38*38&&Math.Abs(other.Slot.Z-at.Z)<72))continue;
    var ground=Trace.TraceEndShape(new Vector(at.X,at.Y,at.Z+24),new Vector(at.X,at.Y,at.Z-64),pawn,jumpCollision);
    if(!ground.DidHit()||ground.IsAllSolid||ground.Normal.Z<.5f||ground.HitEntity().IsValid&&ground.HitEntity().DesignerName=="player")continue;
@@ -27,6 +30,7 @@ public partial class BotNavPlugin {
    at.Z=ground.EndPos.Z+2;
    var fit=Trace.TraceHullShape(at,at,new Vector(-16,-16,0),new Vector(16,16,72),pawn,jumpCollision);
    if(fit.IsAllSolid)continue;
+   if(KnifeLaneBlocked(pawn,at,target.X-at.X,target.Y-at.Y))continue;
    run.Slot=at;run.SlotNumber=slot;run.LastGoal=-100;
    Console.WriteLine($"[ZRNavigation] ATTACK SLOT bot={run.Route.Bot.PlayerName}; point={run.Node+1}; slot={slot}; position={at}");return true;
   }
@@ -83,7 +87,22 @@ public partial class BotNavPlugin {
   }
   float slotDistance=MathF.Sqrt(MathF.Pow(o.X-run.Slot.X,2)+MathF.Pow(o.Y-run.Slot.Y,2));
   bool knife=ObstacleKnifePulse.IsKnife(ActiveKnifeWeaponName(pawn));
-  bool clearShot=same&&range<=(knownDoor?96:78)&&knife;
+  // Check the knife lane on the route timer. Only the rear bot yields.
+  if(now<run.YieldUntil){RemoveBreakable(pawn);return true;}
+  bool crowded=range<=96&&KnifeLaneBlocked(pawn,o,ex,ey);
+  if(crowded&&run.Cycle.Phase==AttackPhase.Attack&&now>=run.RetryYield&&(pawn.Flags&1)!=0){
+   run.RetryYield=now+1.5f;
+   float scaleBack=36/MathF.Max(1,MathF.Sqrt(ex*ex+ey*ey));
+   var back=new Vector(o.X-ex*scaleBack,o.Y-ey*scaleBack,o.Z+2);
+   var sweep=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+2),back,new Vector(-16,-16,0),new Vector(16,16,70),pawn,jumpCollision);
+   var floor=Trace.TraceEndShape(back,new Vector(back.X,back.Y,o.Z-16),pawn,jumpCollision);
+   if(!sweep.DidHit()&&!sweep.IsAllSolid&&floor.DidHit()&&!floor.IsAllSolid&&floor.Normal.Z>=.7f&&
+      !(floor.HitEntity().IsValid&&floor.HitEntity().DesignerName=="player")){
+    RemoveBreakable(pawn);run.YieldUntil=now+.4f;run.LastGoal=-100;
+    InvokeMoveTo(pawn.Bot,back.X,back.Y,floor.EndPos.Z,RouteType.Fastest);return true;
+   }
+  }
+  bool clearShot=!crowded&&same&&range<=(knownDoor?96:62)&&knife;
   var weapon=pawn.WeaponServices?.ActiveWeapon.Value;int primary=weapon?.NextPrimaryAttackTick??0;
   Vector? next=run.Next>=0?route.Points[run.Next]:null;
   bool passed=next!=null&&RouteAttack.Passed(o.X,o.Y,o.Z,marked.X,marked.Y,marked.Z,next.X,next.Y,next.Z)&&RouteAttack.CrossedFace(o.X,o.Y,marked.X,marked.Y,target);
@@ -100,7 +119,7 @@ public partial class BotNavPlugin {
    breakableInputs[pawn.Handle]=new(route.Bot,hit!.Handle,hit.DesignerName,hit.Health,new Vector(trace.EndPos.X,trace.EndPos.Y,trace.EndPos.Z),now,true,!knownDoor||knownInfo.UseAllowed&&!run.DoorUseSent,run.Cycle.Phase!=AttackPhase.WaitInteraction);return true;
   }
   RemoveBreakable(pawn);Vector goal=run.Cycle.Phase==AttackPhase.Probe&&next!=null?next:run.Slot;
-  if(now-run.LastGoal>=.75f||before!=run.Cycle.Phase){InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);run.LastGoal=now;}
+  if(now-run.LastGoal>=.35f||before!=run.Cycle.Phase){InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);run.LastGoal=now;}
   return true;
  }
 }

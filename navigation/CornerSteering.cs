@@ -6,7 +6,7 @@ public partial class BotNavPlugin {
  private sealed record CornerInput(CCSPlayerController Bot,Vector Goal,float Sampled,float StopRadius=12);
  private readonly Dictionary<nint,CornerInput> cornerInputs=new();
  private readonly Dictionary<nint,string> cornerNotes=new();
- private bool TrySupportedApproach(CCSPlayerPawn pawn,Vector origin,Vector goal,float now,CCSPlayerController bot,bool terminal){
+ private bool TrySupportedApproach(CCSPlayerPawn pawn,Vector origin,Vector goal,float now,CCSPlayerController bot,bool terminal,bool corridor=false){
   float dx=goal.X-origin.X,dy=goal.Y-origin.Y,distance=MathF.Sqrt(dx*dx+dy*dy);
   if(distance>(terminal?640:420)||Math.Abs(goal.Z-origin.Z)>22||(pawn.Flags&1)==0)return false;
   // A finished bot can still drift under native navigation. Hold locally until pursuit starts.
@@ -23,7 +23,7 @@ public partial class BotNavPlugin {
    var e=tr.HitEntity();
    return e.IsValid&&e.DesignerName is "func_physbox" or "func_breakable" or "func_brush" or "func_movelinear" or "func_door";
   }
-  if(!terminal&&!Dynamic(goal)&&!Dynamic(origin))return false;
+  if(!corridor&&!terminal&&!Dynamic(goal)&&!Dynamic(origin))return false;
   var body=Trace.TraceHullShape(new Vector(origin.X,origin.Y,origin.Z+18),new Vector(goal.X,goal.Y,goal.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,ladderGeometry);
   if(body.DidHit()||body.IsAllSolid)return false;
   // Check the actual deck each update. A removed segment must invalidate steering immediately.
@@ -35,16 +35,111 @@ public partial class BotNavPlugin {
    floor=tr.EndPos.Z;
   }
   if(Math.Abs(floor-goal.Z)>18)return false;
-  cornerNotes[pawn.Handle]=terminal?"returning to route endpoint":"supported dynamic floor";
+  cornerNotes[pawn.Handle]=corridor?"Moria pillar bypass":terminal?"returning to route endpoint":"supported dynamic floor";
   cornerInputs[pawn.Handle]=new(bot,goal,now,terminal?56:12);
+  return true;
+ }
+ private bool GuideBoarding(AutomaticRoute route,CCSPlayerPawn pawn,float now){
+  var o=pawn.AbsOrigin!;
+  if(jumpSequences.ContainsKey(pawn.Handle))return true;
+  int ride=Array.FindIndex(route.Traversal,p=>p.Movement=="ride"&&Math.Abs(p.X-11591)<100&&Math.Abs(p.Y+10836)<100);
+  if(ride<0)ride=Array.FindIndex(route.Traversal,p=>Math.Abs(p.X-11968)<48&&Math.Abs(p.Y+10836)<70&&Math.Abs(p.Z-82)<40);
+  if(ride<0)return false;
+  var target=route.Points[route.Cursor.TargetIndex];
+  if(target.X>o.X+20&&target.X<route.Points[ride].X&&Math.Abs(target.Y+10836)<100)ride=route.Cursor.TargetIndex;
+  var goal=route.Points[ride];
+  if(route.Cursor.TargetIndex!=ride){
+   // A narrow turn at the bottom of the descent can remain targeted even after crossing both boxes.
+   route.Cursor=new Nvm.Routes.GraphCursor(route.Graph,ride);route.LastIssue=-100;route.LastProgress=now;
+  }
+  route.SlowWalking=false;RemoveBreakable(pawn);
+  float x=Math.Min(goal.X,o.X+110);
+  float y=goal.Y;
+  bool stop=false;
+  float floor=o.Z;
+  for(int i=1;i<=4;i++){
+   float px=o.X+(x-o.X)*i/4,py=o.Y+(y-o.Y)*i/4;
+   var tr=Trace.TraceHullShape(new Vector(px,py,floor+20),new Vector(px,py,floor-46),new Vector(-6,-6,0),new Vector(6,6,2),pawn,ladderGeometry);
+   if(tr.HitEntity().IsValid&&tr.HitEntity().DesignerName=="func_clip_vphysics")continue;
+   if(!tr.DidHit()||tr.IsAllSolid||tr.Normal.Z<.55f){stop=true;break;}
+   floor=tr.EndPos.Z;
+  }
+  cornerNotes[pawn.Handle]=stop?"Moria waiting for stair support":"Moria stair boarding";
+  cornerInputs[pawn.Handle]=stop?new(route.Bot,new Vector(o.X,o.Y,o.Z),now,256):new(route.Bot,new Vector(x,y,floor),now,8);
+  return true;
+ }
+ private bool GuideStairLane(AutomaticRoute route,CCSPlayerPawn pawn,float now){
+  var o=pawn.AbsOrigin!;
+  if(pawn.MoveType!=MoveType_t.MOVETYPE_WALK)return false;
+  if(jumpSequences.ContainsKey(pawn.Handle))return true;
+  route.SlowWalking=false;RemoveBreakable(pawn);
+  // Probe for the actual ledges. The lower floor remains walkable after a box disappears.
+  if((pawn.Flags&1)!=0){
+   var low=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(o.X+116,o.Y,o.Z+18),
+    new Vector(-12,-12,0),new Vector(12,12,24),pawn,ladderGeometry);
+   if(low.DidHit()||o.X is >10740 and <10775&&o.Z<545){
+    float slope=MoriaBridge.StairAim(o.Y),norm=MathF.Sqrt(1+slope*slope);
+    if(StartJumpPulse(route.Bot,true,1/norm,slope/norm,planned:true)){
+     cornerInputs.Remove(pawn.Handle);
+     var pulse=jumpSequences[pawn.Handle];
+     // This is a local obstacle, not a route jump. Release forward at landing for the next box.
+     pulse.TakeoffPoint=-1;pulse.MoveUntil=pulse.JumpAt+.55f;
+     Console.WriteLine($"[ZRNavigation] STAIR JUMP bot={route.Bot.PlayerName}; position={o}; face={low.EndPos}");
+     return true;
+    }
+   }
+  }
+  cornerNotes[pawn.Handle]="Moria stair center";
+  cornerInputs[pawn.Handle]=new(route.Bot,new Vector(o.X+130,-10836,o.Z),now);
   return true;
  }
  private void UpdateCornerSteering(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   bool continuing=cornerInputs.TryGetValue(pawn.Handle,out var previous)&&now-previous.Sampled<=.6f&&ReferenceEquals(previous.Goal,route.Points[route.Cursor.TargetIndex]);
   cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for a short visible walk approach";
-  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement!="walk"||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "lock")||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
   // Keep the approach on the recorded line instead of cutting across the bridge bends.
   var waypoint=route.Points[route.Cursor.TargetIndex];
+  if(route.Moria&&!route.Finished&&MoriaBridge.Pillars(o.X,o.Y,o.Z,waypoint.X,waypoint.Y,waypoint.Z)&&(pawn.Flags&1)!=0){
+   // Walk back to the aisle before turning. Never jump against a column to reach a distant goal.
+   if(o.Z<1676){
+    // Once inside the pit, jump toward the exit lip instead of strafing into its sides.
+    if(o.X>=3930&&o.X<=4200&&StartJumpPulse(route.Bot,true,1,0,planned:true)){
+     cornerNotes[pawn.Handle]="Moria trap exit jump";return;
+    }
+   }else{
+    float side=o.Y<=-10560?-1:1;
+    bool Walk(float x,float y)=>TrySupportedApproach(pawn,o,new Vector(x,y,1696),now,route.Bot,false,true);
+    var first=MoriaBridge.PillarGoal(o.X,o.Y,side);
+    if(Walk(first.X,first.Y))return;
+    var other=MoriaBridge.PillarGoal(o.X,o.Y,-side);
+    if(other!=first&&Walk(other.X,other.Y))return;
+    // At a pillar edge a diagonal may clip the column. Move parallel to the face first.
+    if(Math.Abs(first.Y-o.Y)>48&&Walk(o.X,first.Y))return;
+    if(o.X>=3850&&o.X<4220&&Walk(4250,-10560))return;
+   }
+  }
+  if(route.Moria&&!route.Finished&&MoriaBridge.Deck(o.X,o.Y,o.Z,waypoint.X,waypoint.Y,waypoint.Z) is {} crossing&&(pawn.Flags&1)!=0){
+   // Validate only the next stride corridor on each route update, even on a long leg.
+   // A missing span must stop native pursuit too, otherwise it runs straight into the pit.
+   float deckFloor=o.Z;
+   for(int i=1;i<=6;i++){
+    float f=i/6f,x=o.X+(crossing.X-o.X)*f,y=o.Y+(crossing.Y-o.Y)*f;
+    var tr=Trace.TraceHullShape(new Vector(x,y,deckFloor+18),new Vector(x,y,deckFloor-18),new Vector(-6,-6,0),new Vector(6,6,2),pawn,ladderGeometry);
+    if(!tr.DidHit()||tr.IsAllSolid||tr.Normal.Z<.65f){
+     cornerNotes[pawn.Handle]=$"Moria deck unsupported at {i}/6";
+     // Do not freeze a full stride before a distant gap. Keep two samples of margin.
+     float safe=Math.Max(0,i-3)/6f;
+     if(now-route.LastDeckLog>=2){
+      route.LastDeckLog=now;
+      Console.WriteLine($"[ZRNavigation] DECK LIMIT bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; origin={o}; sample={i}; hit={tr.DidHit()}; solid={tr.IsAllSolid}; normal={tr.Normal.Z:F2}; floor={deckFloor:F1}; hold={safe==0}");
+     }
+     cornerInputs[pawn.Handle]=new(route.Bot,new Vector(o.X+(crossing.X-o.X)*safe,o.Y+(crossing.Y-o.Y)*safe,o.Z),now,safe==0?256:12);return;
+    }
+    deckFloor=tr.EndPos.Z;
+   }
+   cornerNotes[pawn.Handle]="Moria deck center";
+   cornerInputs[pawn.Handle]=new(route.Bot,new Vector(crossing.X,crossing.Y,deckFloor),now);return;
+  }
   bool terminal=route.Finished||route.Graph.Next[route.Cursor.TargetIndex].Length==0;
   if(TrySupportedApproach(pawn,o,waypoint,now,route.Bot,terminal)||route.Finished)return;
   if(route.Moria&&o.Y>-3600&&o.Z> -90&&waypoint.Y>-3600&&Math.Abs(waypoint.Z-o.Z)<65&&
@@ -89,6 +184,15 @@ public partial class BotNavPlugin {
   cornerInputs[pawn.Handle]=new(route.Bot,goal,now);
  }
  private void RegisterCornerSteering(){
+  AddCommand("css_zr_stair_floor","Console: sample Moria stair floor",(p,c)=>{
+   if(p!=null||Server.MapName!="ze_lotr_mines_of_moria_p")return;
+   var samples=new List<string>();
+   for(int x=10400;x<12100;x+=40){
+    var tr=Trace.TraceEndShape(new Vector(x,-10836,690),new Vector(x,-10836,-150),null,ladderGeometry);
+    samples.Add($"{x}="+(tr.DidHit()?$"{tr.EndPos.Z:F0}"+(tr.HitEntity().IsValid?tr.HitEntity().DesignerName:""):"-"));
+   }
+   c.ReplyToCommand("[ZRStairs] "+string.Join(" ",samples));
+  });
   AddCommand("css_zr_corner_status","Server console: inspect corner corridor support and target",(p,c)=>{if(p!=null)return;foreach(var route in automaticRoutes.Values)if(route.Bot.IsValid&&route.Bot.PlayerPawn.Value is {IsValid:true} pawn)c.ReplyToCommand($"[ZRNavigation] corner_bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; tight={route.Graph.TightCorners[route.Cursor.TargetIndex]}; position={pawn.AbsOrigin}; goal={route.Points[route.Cursor.TargetIndex]}; note={cornerNotes.GetValueOrDefault(pawn.Handle,"not sampled")}");});
   RegisterListener<Listeners.OnMapEnd>(()=>{cornerInputs.Clear();cornerNotes.Clear();});
   RegisterEventHandler<EventRoundStart>((e,i)=>{cornerInputs.Clear();cornerNotes.Clear();return HookResult.Continue;});

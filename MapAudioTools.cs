@@ -30,8 +30,13 @@ public sealed partial class ZRTools {
  private HookResult LimitMapAudio(UserMessage message,bool start){
   float cap;string name;
   if(start){
+   if(TryFriendlyKnife(message,out uint replacement)){
+    message.SetUInt("soundevent_hash",replacement);
+    cap=.2f;name="Knife.Slash (friendly)";friendlySwaps++;
+   }else{
    if(!mapAudioRules.TryGetValue(Server.MapName,out var events)||!events.TryGetValue(message.ReadUInt("soundevent_hash"),out var rule))return HookResult.Continue;
    (name,cap)=rule;
+   }
    if(message.HasField("soundevent_guid")){int guid=message.ReadInt("soundevent_guid");if(audioGuids.Count>=4096)audioGuids.Remove(audioGuids.Keys.First());audioGuids[guid]=cap;}
   }else{if(!audioGuids.TryGetValue(message.ReadInt("soundevent_guid"),out cap))return HookResult.Continue;name="active sound update";}
   byte[] original=message.HasField("packed_params")?message.ReadBytes("packed_params"):Array.Empty<byte>();var limited=MapAudioCodec.Limit(original,cap);
@@ -44,6 +49,6 @@ public sealed partial class ZRTools {
   RegisterListener<Listeners.OnMapStart>(_=>{audioAdjusted=audioRejected=0;LoadMapAudio();});RegisterListener<Listeners.OnMapEnd>(audioGuids.Clear);
   HookUserMessage(208,m=>LimitMapAudio(m,true));HookUserMessage(210,m=>LimitMapAudio(m,false));HookUserMessage(209,m=>{audioGuids.Remove(m.ReadInt("soundevent_guid"));return HookResult.Continue;});
   AddCommand("css_zr_audio_reload","Reload map-audio.json without restarting sounds",(p,c)=>{if(p!=null&&!CanManage(p))return;c.ReplyToCommand(LoadMapAudio()?"Map audio rules reloaded; next sound starts use them.":"Audio config invalid; see server log.");});
-  AddCommand("css_zr_audio_status","Report server-side map audio limits",(p,c)=>{if(p!=null&&!CanManage(p))return;c.ReplyToCommand($"[ZRMapAudio] map={Server.MapName}; rules={(mapAudioRules.TryGetValue(Server.MapName,out var rules)?rules.Count:0)}; adjusted={audioAdjusted}; rejected={audioRejected}; active={audioGuids.Count}");});
+  AddCommand("css_zr_audio_status","Report server-side map audio limits",(p,c)=>{if(p!=null&&!CanManage(p))return;c.ReplyToCommand($"[ZRMapAudio] map={Server.MapName}; rules={(mapAudioRules.TryGetValue(Server.MapName,out var rules)?rules.Count:0)}; adjusted={audioAdjusted}; rejected={audioRejected}; active={audioGuids.Count}; friendly_contacts={friendlyContacts}; friendly_swaps={friendlySwaps}; blocked_knives={blockedKnives}");});
  }
 }

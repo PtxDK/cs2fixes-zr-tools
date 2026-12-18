@@ -2,6 +2,8 @@ namespace Nvm.ZRTools;
 // Compact single-stroke capitals standing upright above the route point; no font/text entities.
 public static class RouteBeamText {
  private static readonly Dictionary<char,float[][]> Glyphs=new(){
+  ['D']=new[]{new float[]{0,0,0,10},new float[]{0,10,4,10},new float[]{4,10,6,8},new float[]{6,8,6,2},new float[]{6,2,4,0},new float[]{4,0,0,0}},
+  ['E']=new[]{new float[]{0,0,0,10},new float[]{0,10,6,10},new float[]{0,5,5,5},new float[]{0,0,6,0}},
   ['K']=new[]{new float[]{0,0,0,10},new float[]{0,5,6,10},new float[]{0,5,6,0}},
   ['S']=new[]{new float[]{6,10,0,10},new float[]{0,10,0,5},new float[]{0,5,6,5},new float[]{6,5,6,0},new float[]{6,0,0,0}},
   ['L']=new[]{new float[]{0,10,0,0},new float[]{0,0,6,0}},

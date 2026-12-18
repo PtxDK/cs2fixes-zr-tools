@@ -29,9 +29,9 @@ public partial class BotNavPlugin {
   public required GraphCursor Cursor;
   public int Stage=>Cursor.Stage;
   public bool Finished=>Cursor.Finished;
-
+  public float LastDeckLog=-100;public float LastApproach,BestDistance=float.PositiveInfinity,NoPathSince=-1,RecoveryRetryAfter;
   public float LastVisible=-100,LastIssue,LastProgress;
-  public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int WaitNode=-1;public float StackUntil;public float WaitProbeAt=-100;
+  public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int WaitNode=-1;public float StackUntil;public float WaitProbeAt=-100;public uint RideGround;public float RideStarted;
   public float EnemyX,EnemyY,EnemyZ,LastDiagnostic,LastDamage=-100;
   public bool HasEnemyPosition;
  }
@@ -83,6 +83,7 @@ public partial class BotNavPlugin {
   if(automaticMapEnding||!Config.EnableAutomaticSavedRoutes||!_moveToReady||!NavMem.Ready||routeRunning)return;
   var live=new HashSet<nint>();
   foreach(var bot in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum is 2 or 3)){
+   if(AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is nint ctHandle&&ctHandle==bot.Handle)continue;
    if(bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.AbsOrigin==null)continue;
    live.Add(pawn.Handle);var o=pawn.AbsOrigin;float now=Server.CurrentTime;
    if(automaticRoutes.TryGetValue(pawn.Handle,out var route)&&(!route.Bot.IsValid||route.Bot.Handle!=bot.Handle)){automaticRoutes.Remove(pawn.Handle);route=null;}
@@ -117,7 +118,16 @@ public partial class BotNavPlugin {
    var enemy=pawn.Bot.Enemy.Value;
    bool visible=!route.LadderActive&&bot.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
    if(visible){route.LastVisible=now;if(enemy!.AbsOrigin is {} eo){route.EnemyX=eo.X;route.EnemyY=eo.Y;route.EnemyZ=eo.Z;route.HasEnemyPosition=true;}}
-   bool pursuing=visible||now-route.LastVisible<=Config.PursuitGraceSeconds;
+   var destination=route.Points[route.Cursor.TargetIndex];
+   bool deck=route.Moria&&!route.Finished&&route.Traversal[route.Cursor.TargetIndex].Movement is ("walk" or "lock")&&
+    MoriaBridge.Approach(o.X,o.Y,o.Z,destination.X,destination.Y,destination.Z);
+   bool pillars=route.Moria&&!route.Finished&&route.Traversal[route.Cursor.TargetIndex].Movement is ("walk" or "lock")&&
+    MoriaBridge.Pillars(o.X,o.Y,o.Z,destination.X,destination.Y,destination.Z);
+   bool stairs=route.Moria&&!route.Finished&&MoriaBridge.StairLane(o.X,o.Y,o.Z,destination.X,destination.Y);
+   bool boarding=route.Moria&&!route.Finished&&MoriaBridge.StairBoard(o.X,o.Y,o.Z,destination.X,destination.Y);
+   bool ignoreSight=boarding||stairs||deck||pillars||route.Cursor.RouteLocked;
+   if(ignoreSight){route.LastVisible=-100;route.HasEnemyPosition=false;}
+   bool pursuing=!ignoreSight&&(visible||now-route.LastVisible<=Config.PursuitGraceSeconds);
    if(pursuing)route.LastProgress=now;
    bool resume=route.Pursuing&&!pursuing;route.Pursuing=pursuing;
    if(GuideHill(route,pawn,now))continue;
@@ -133,8 +143,15 @@ public partial class BotNavPlugin {
    GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,narrow?36:Config.WaypointRadius,Config.WaypointHeightTolerance,narrow?36:Config.WaypointRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
    if(arrival is {} reached){
     route.LastProgress=now;route.LastIssue=-100;
-    if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
+    if(!stairs&&route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
     Console.WriteLine($"[ZRNavigation] AUTO {(reached.Backward?"REJOIN":"ARRIVED")} bot={bot.PlayerName}; point={reached.Point+1}; next={route.Stage+1}; completed={reached.Completed}");
+   }
+   if(boarding&&!route.Finished&&GuideBoarding(route,pawn,now))continue;
+   if(stairs&&!route.Finished&&GuideStairLane(route,pawn,now))continue;
+   // A junction can select the locked leg during this same update.
+   if(route.Cursor.RouteLocked){
+    route.LastVisible=-100;route.HasEnemyPosition=false;
+    if(pursuing){route.Pursuing=pursuing=false;resume=true;route.LastIssue=-100;}
    }
    route.SlowWalking=RouteSlow.Required(route.Graph,route.Cursor.LastReached,route.Cursor.TargetIndex,route.Finished,o.X,o.Y,o.Z);
    UpdateCrouchRoute(route,pawn,now);UpdateCornerSteering(route,pawn,now);

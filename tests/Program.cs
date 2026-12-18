@@ -1,6 +1,15 @@
 using Nvm.ZRTools;
 var state=new ImmunityState();
 void Check(bool ok,string name){if(!ok)throw new Exception(name);Console.WriteLine("PASS "+name);}
+Check(KnifePolicy.Block(2,3,true)&&!KnifePolicy.Block(2,3,false)&&!KnifePolicy.Block(3,3,true)&&!KnifePolicy.Block(2,2,true),"knife immunity requires zombie attacker and immune human");
+Check(KnifePolicy.Friendly(3,3)&&!KnifePolicy.Friendly(2,3)&&!KnifePolicy.Friendly(3,2),"friendly knife audio only for humans");
+Check(CtStep.UseCtEditor(false,false,false)&&!CtStep.UseCtEditor(false,false,true),"CT bind places on empty ground and deletes isolated zombie points");
+Check(CtStep.UseCtEditor(false,true,false)&&CtStep.UseCtEditor(false,true,true)&&CtStep.UseCtEditor(true,false,true),"CT bind repeat and button protect nearby zombie points");
+var lever=CtStep.Button(386.43f,-5519.47f,1698,346.03f,-5535.10f,1733.21f);
+Check(lever.Action=="USE"&&lever.Pitch is >32 and <35&&lever.Yaw is >-160 and <-158&&lever.MatchesButton(346,-5536,1718)&&!lever.MatchesButton(400,-5536,1718),"CT lever Moria facing and repeat selection");
+var ctTest=new CtStep(300,400,0,0,0,"TOUCH",1.25f);
+Check(ctTest.Valid&&ctTest.SecondsFrom(0,0,0)==3.25f&&!(ctTest with{Delay=-1}).Valid,"CT marker travel and delay");
+Check(CtStep.Next("TOUCH")=="PICKUP"&&CtStep.Next("PICKUP")=="USE"&&CtStep.Next("USE")=="HOLD"&&CtStep.Next("HOLD")=="TOUCH","CT marker cycle");
 BotRespawnTests.Run(Check);
 LadderPlacementMarkerTests.Run(Check);
 BulletDamageTests.Run(Check);
@@ -38,6 +47,30 @@ Check(InitialInfectionPlan.HumanSlots(3,2,7,2,2)==0,"two bots fill both infectio
 Check(InitialInfectionPlan.HumanSlots(20,1,7,1,2)==2,"ratio-derived quota subtracts existing bot");
 Check(InitialInfectionPlan.HumanSlots(1,1,7,3,2)==1,"human remainder limited to eligible humans");
 Check(InitialInfectionPlan.HumanSlots(1,1,7,2,3)==0,"minimum population still applies");
+
+var routePoints=new[]{new BotNav.RoutePoint(0,0,0),new BotNav.RoutePoint(200,0,0),new BotNav.RoutePoint(400,0,0),new BotNav.RoutePoint(600,0,0)};
+var cursor=new BotNav.RouteCursor(routePoints,1);
+cursor.Observe(0,0,0,50,32,40);
+Check(cursor.Observe(200,0,0,50,32,40) is {Backward:false}&&cursor.Stage==2,"route advances at reached point");
+cursor.Observe(400,0,0,50,32,40);
+Check(cursor.Stage==3,"route reaches later point");
+Check(cursor.Observe(200,0,0,50,32,40) is {Backward:true}&&cursor.Stage==2,"return to earlier point resets forward cursor");
+Check(cursor.Observe(200,0,0,50,32,40)==null&&cursor.Stage==2,"remaining near prior point does not repeatedly rewind");
+Check(cursor.Observe(600,0,0,50,32,40) is {Completed:true}&&cursor.Finished,"later forward point still skips intermediate points");
+Check(cursor.Observe(400,0,0,50,32,40) is {Backward:true}&&!cursor.Finished&&cursor.Stage==3,"completed route resumes after falling back to earlier point");
+var heightCursor=new BotNav.RouteCursor(routePoints,1);
+Check(heightCursor.Observe(200,0,-200,50,32,40)==null&&heightCursor.Stage==1,"pool below waypoint does not falsely count as arrival");
+var recoveryCursor=new BotNav.RouteCursor(routePoints,2);
+recoveryCursor.Observe(450,0,-100,50,32,40);
+Check(recoveryCursor.TryBacktrack(450,0,-100,8,40,32,out var firstAnchor)&&firstAnchor<2,"stalled route selects an earlier anchor");
+Check(recoveryCursor.TryBacktrack(450,0,-100,8,40,32,out var secondAnchor)&&secondAnchor!=firstAnchor,"failed anchor tries a different earlier point");
+Check(!recoveryCursor.TryBacktrack(450,0,-100,8,40,32,out _),"recovery attempts are bounded");
+recoveryCursor.ResetAttempts();
+Check(recoveryCursor.TryBacktrack(450,0,-100,8,40,32,out var retryAnchor),"cooldown permits later recovery retry");
+var rp=routePoints[retryAnchor];
+Check(recoveryCursor.Observe(rp.X,rp.Y,rp.Z,50,32,40) is {Backward:true}&&recoveryCursor.Stage==retryAnchor+1&&recoveryCursor.RecoveryAnchor==-1,"reaching recovery anchor resumes forward route");
+
+Check(cursor.TryBacktrack(450,0,-100,8,40,32,out var rewindAnchor)&&rewindAnchor<cursor.Stage,"recovery anchors remain behind the current cursor after rewind");
 
 foreach(var (humans,expected) in new[]{(0,0),(1,1),(2,1),(3,2),(7,6),(13,12),(14,13),(64,63)})Check(AutoBotPopulation.DesiredBots(humans)==expected,$"auto bots: {humans} humans -> {expected} bots");
 for(int humans=0;humans<=64;humans++){int bots=AutoBotPopulation.DesiredBots(humans);Check(bots==(humans==0?0:Math.Max(1,humans-1)),$"uncapped auto bot formula at {humans}");}

@@ -40,10 +40,24 @@ public sealed partial class ZRTools {
   if(!result.Success)throw new InvalidOperationException(crouch?"No room for a crouching bot close to that surface.":"No room for a standing bot close to that surface. Aim a little farther from walls or low ceilings.");
   return NativePoint(result.Position);
  }
+ // Physics clips can cover the camera. Only marker picking may look through them.
+ private TraceResult MarkerSight(RouteAimView v){
+  var hit=Trace.TraceShape(v.Eye,v.Angles,v.Pawn,placementCollision);
+  if(TraceEntity(hit)!="func_clip_vphysics")return hit;
+  float yaw=v.Angles.Y*MathF.PI/180,pitch=v.Angles.X*MathF.PI/180;
+  var dir=new Vector(MathF.Cos(pitch)*MathF.Cos(yaw),MathF.Cos(pitch)*MathF.Sin(yaw),-MathF.Sin(pitch));
+  var end=v.Eye+dir*8192f;
+  var start=hit.EndPos;
+  for(int n=0;n<32&&TraceEntity(hit)=="func_clip_vphysics";n++){
+   start=start+dir*2f;
+   hit=Trace.TraceEndShape(start,end,v.Pawn,placementCollision);
+  }
+  return hit;
+ }
  private int AimedSavedRoutePoint(CCSPlayerController player,SavedRouteDraft draft){
   var view=GetRouteAimView(player);float yaw=view.Angles.Y*MathF.PI/180,pitch=view.Angles.X*MathF.PI/180;
   var direction=new PlacementPoint(MathF.Cos(pitch)*MathF.Cos(yaw),MathF.Cos(pitch)*MathF.Sin(yaw),-MathF.Sin(pitch));
-  var hit=Trace.TraceShape(view.Eye,view.Angles,view.Pawn,placementCollision);
+  var hit=MarkerSight(view);
   float limit=8192;if(hit.DidHit()){float x=hit.EndPos.X-view.Eye.X,y=hit.EndPos.Y-view.Eye.Y,z=hit.EndPos.Z-view.Eye.Z;limit=MathF.Min(limit,MathF.Sqrt(x*x+y*y+z*z)+8);}
   var candidates=new List<PlacementPoint>();var indices=new List<int>();
   var selected=editingRoutes.TryGetValue(player.SteamID,out string? id)?draft.Routes?.FirstOrDefault(route=>route.Id==id)?.Points.ToHashSet():null;

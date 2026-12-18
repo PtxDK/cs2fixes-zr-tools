@@ -59,7 +59,7 @@ public sealed partial class ZRTools {
  }
  private HookResult PreventBotCure(DynamicHook hook)=>ZombieBotSpawn(hook);
  private HookResult ZombieBotSpawn(DynamicHook hook) {
-  var p=Controller(hook.GetParam<nint>(0));if(p==null||!p.IsBot||awaitingInitialInfection)return HookResult.Continue;
+  var p=Controller(hook.GetParam<nint>(0));if(p==null||!p.IsBot||IsCtActor(p)||awaitingInitialInfection)return HookResult.Continue;
   debugWinGuard.Run(()=>infect!.Invoke(p.Handle,p.Handle,true));
   return HookResult.Handled;
  }

@@ -5,7 +5,7 @@ namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
  private sealed class InsertionCursor {
   public required string RouteId,Expected;
-  public int After,Next;
+  public int After,Next;public bool Quick;
   public readonly List<(string Before,int After)> History=new();
  }
  private readonly Dictionary<ulong,InsertionCursor> routeInsertions=new();
@@ -44,6 +44,15 @@ public sealed partial class ZRTools {
   if(point==cursor.Next){FinishInsertion(p);return;}
   if(!ladder&&point==route.Points[cursor.After]){ChangeJumpPoint(p,d,point);return;}
   if(point==route.Points[cursor.After])throw new InvalidOperationException("That is already the last inserted/starting point.");
+  if(point>=0&&(route.Points.Contains(point)||RouteInsertion.WouldLoop(graph.Next,route.Points[cursor.After],point)||RouteInsertion.WouldLoop(graph.Next,point,cursor.Next)))
+   throw new InvalidOperationException("That insertion would loop back. Aim directly at the marker to select it.");
+  if(point<0&&cursor.Quick&&!route.Closed&&cursor.After==route.Points.Count-2&&graph.Next[cursor.Next].Length==0&&
+     RouteInsertion.BeyondEnd(graph.Points[route.Points[cursor.After]],graph.Points[cursor.Next],at.X,at.Y,at.Z)){
+   if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");
+   point=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow,attack?"attack":ladder?"ladder":crouch?"crouch":"walk",picked?.Yaw,attackPick?.Target));
+   route.Points.Add(point);CommitEditor(d);routeInsertions.Remove(p.SteamID);
+   p.PrintToChat(ChatText.Prefix+$"Extended past endpoint #{cursor.Next+1} to #{point+1}.");return;
+  }
   if(point<0){if(d.Points.Count>=4096)throw new InvalidOperationException("Maximum point count reached.");point=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow,attack?"attack":ladder?"ladder":crouch?"crouch":"walk",picked?.Yaw,attackPick?.Target));}
   var plan=RouteInsertion.Plan(d.Routes.Select(r=>r.Points.ToArray()).ToArray(),routeIndex,cursor.After,point);d.Routes[routeIndex]=route with{Points=plan.Routes[routeIndex].ToList()};
   d=d with{Weights=RouteInsertion.Weights(d.Weights!.Select(w=>(w.From,w.To,w.Percent)),plan,point,point<graph.Next.Length&&graph.Next[point].Contains(plan.Next)).Select(w=>new SavedWeight(w.From,w.To,w.Percent)).ToList()};

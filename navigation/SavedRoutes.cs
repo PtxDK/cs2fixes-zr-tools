@@ -11,11 +11,12 @@ public partial class BotNavPlugin {
    if(routeRunning){info.ReplyToCommand("Route already running; !zrnavstop cancels it.");return;}
    if(!_moveToReady||!NavMem.Ready){info.ReplyToCommand("Native navigation is unavailable; check the server log.");return;}
    if(Utilities.GetPlayers().Any(p=>p.IsBot)){info.ReplyToCommand("Remove existing bots before starting the route run.");return;}
-   Vector[] points; float acceptanceRadius=Config.WaypointRadius,verticalTolerance=Config.WaypointHeightTolerance,pursuitGrace=Config.PursuitGraceSeconds;
+   Vector[] points;bool[] locks; float acceptanceRadius=Config.WaypointRadius,verticalTolerance=Config.WaypointHeightTolerance,pursuitGrace=Config.PursuitGraceSeconds;
    try {
     string file=Path.GetFullPath(Path.Combine(ModuleDirectory,"../../configs/plugins/ZRTools/routes",Server.MapName+".draft.json"));
     using var doc=System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
     if(doc.RootElement.GetProperty("map").GetString()!=Server.MapName)throw new Exception("Draft map mismatch");
+    locks=doc.RootElement.GetProperty("points").EnumerateArray().Select(p=>p.TryGetProperty("movement",out var m)&&m.GetString()=="lock").ToArray();
     points=doc.RootElement.GetProperty("points").EnumerateArray().Select(p=>new Vector(p.GetProperty("x").GetSingle(),p.GetProperty("y").GetSingle(),p.GetProperty("z").GetSingle())).ToArray();
     if(points.Length<2||points.Length>4096||points.Any(p=>!float.IsFinite(p.X)||!float.IsFinite(p.Y)||!float.IsFinite(p.Z)))throw new Exception("Invalid point count or coordinates");
    }catch(Exception e){info.ReplyToCommand("Could not load route: "+e.Message);return;}
@@ -42,6 +43,7 @@ public partial class BotNavPlugin {
      double xy=Math.Sqrt(Math.Pow(o.X-target.X,2)+Math.Pow(o.Y-target.Y,2));
      var enemy=bp.Bot.Enemy.Value;
      bool visibleHuman=bp.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
+     if(locks[stage]||stage>0&&locks[stage-1]){visibleHuman=false;lastVisibleTick=-1000;}
      if(visibleHuman)lastVisibleTick=ticks;
      bool pursuing=visibleHuman||ticks-lastVisibleTick<=(int)(pursuitGrace*10);
      bool lostPursuit=wasPursuing&&!pursuing;

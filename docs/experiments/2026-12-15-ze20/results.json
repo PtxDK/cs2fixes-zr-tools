@@ -1,0 +1,1048 @@
+[
+  {
+    "run": 1,
+    "map": "ze_lotr_mines_of_moria_p",
+    "zombies": 32,
+    "last": 130,
+    "seconds": 107,
+    "slow": [
+      [
+        242,
+        305
+      ],
+      [
+        19,
+        29
+      ],
+      [
+        150,
+        19
+      ],
+      [
+        104,
+        18
+      ],
+      [
+        103,
+        13
+      ]
+    ],
+    "jumps": [
+      [
+        242,
+        21
+      ],
+      [
+        10,
+        3
+      ],
+      [
+        7,
+        1
+      ]
+    ],
+    "warps": 25,
+    "deck": 17,
+    "finished": 0,
+    "mainlen": 155,
+    "milestones": [
+      27,
+      8,
+      0,
+      0
+    ],
+    "radius": 128,
+    "direct": 0,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "08a7f833a5128535f5ba13bc0c66a31baa8cf00ae7e27c91949db60ff3b5061f"
+  },
+  {
+    "run": 2,
+    "map": "ze_lotr_mines_of_moria_p",
+    "zombies": 32,
+    "last": 134,
+    "seconds": 111,
+    "slow": [
+      [
+        103,
+        111
+      ],
+      [
+        242,
+        52
+      ],
+      [
+        116,
+        38
+      ],
+      [
+        141,
+        35
+      ],
+      [
+        104,
+        33
+      ]
+    ],
+    "jumps": [
+      [
+        242,
+        17
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        10,
+        2
+      ],
+      [
+        103,
+        1
+      ]
+    ],
+    "warps": 23,
+    "deck": 15,
+    "finished": 0,
+    "mainlen": 155,
+    "milestones": [
+      25,
+      5,
+      0,
+      0
+    ],
+    "radius": 64,
+    "direct": 1,
+    "edits": {
+      "7": "slow",
+      "10": "slow"
+    },
+    "assisted": false,
+    "route_sha256": "08a7f833a5128535f5ba13bc0c66a31baa8cf00ae7e27c91949db60ff3b5061f"
+  },
+  {
+    "run": 3,
+    "map": "ze_lotr_mines_of_moria_p",
+    "zombies": 32,
+    "last": 134,
+    "seconds": 111,
+    "slow": [
+      [
+        242,
+        53
+      ],
+      [
+        16,
+        47
+      ],
+      [
+        103,
+        34
+      ],
+      [
+        118,
+        23
+      ],
+      [
+        19,
+        19
+      ]
+    ],
+    "jumps": [
+      [
+        242,
+        19
+      ],
+      [
+        209,
+        3
+      ],
+      [
+        10,
+        2
+      ],
+      [
+        185,
+        2
+      ]
+    ],
+    "warps": 29,
+    "deck": 16,
+    "finished": 0,
+    "mainlen": 155,
+    "milestones": [
+      26,
+      6,
+      0,
+      0
+    ],
+    "radius": 48,
+    "direct": 1,
+    "edits": {
+      "16": "slow"
+    },
+    "assisted": false,
+    "route_sha256": "08a7f833a5128535f5ba13bc0c66a31baa8cf00ae7e27c91949db60ff3b5061f"
+  },
+  {
+    "run": 4,
+    "map": "ze_naruto_z",
+    "zombies": 32,
+    "last": 117,
+    "seconds": 96,
+    "slow": [
+      [
+        22,
+        183
+      ],
+      [
+        17,
+        100
+      ],
+      [
+        25,
+        13
+      ],
+      [
+        20,
+        6
+      ],
+      [
+        10,
+        3
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 92,
+    "milestones": [
+      14,
+      0,
+      0,
+      0
+    ],
+    "radius": 128,
+    "direct": 0,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "8ea036fb4bac61190b2cb055346fa54da6a69b1f0de20a89204bc3c86de8a756",
+    "landmark": 14
+  },
+  {
+    "run": 5,
+    "map": "ze_naruto_z",
+    "zombies": 32,
+    "last": 117,
+    "seconds": 93,
+    "slow": [
+      [
+        22,
+        168
+      ],
+      [
+        17,
+        57
+      ],
+      [
+        25,
+        9
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        94,
+        2
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 92,
+    "milestones": [
+      14,
+      0,
+      0,
+      0
+    ],
+    "radius": 52,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "8ea036fb4bac61190b2cb055346fa54da6a69b1f0de20a89204bc3c86de8a756",
+    "landmark": 15
+  },
+  {
+    "run": 6,
+    "map": "ze_naruto_z",
+    "zombies": 32,
+    "last": 117,
+    "seconds": 100,
+    "slow": [
+      [
+        22,
+        86
+      ],
+      [
+        28,
+        59
+      ],
+      [
+        25,
+        36
+      ],
+      [
+        27,
+        9
+      ],
+      [
+        19,
+        7
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 92,
+    "milestones": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "radius": 86,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "8ea036fb4bac61190b2cb055346fa54da6a69b1f0de20a89204bc3c86de8a756",
+    "landmark": 32
+  },
+  {
+    "run": 7,
+    "map": "ze_boatescape101_p",
+    "zombies": 32,
+    "last": 109,
+    "seconds": 87,
+    "slow": [
+      [
+        15,
+        1011
+      ],
+      [
+        36,
+        15
+      ],
+      [
+        14,
+        6
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 70,
+    "milestones": [
+      2,
+      2,
+      0,
+      0
+    ],
+    "radius": 128,
+    "direct": 0,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "ec64c11619861903ae0872ac9e895010f887d3338d477befb79a7d77094ea095",
+    "landmark": 2
+  },
+  {
+    "run": 8,
+    "map": "ze_boatescape101_p",
+    "zombies": 32,
+    "last": 109,
+    "seconds": 89,
+    "slow": [
+      [
+        15,
+        1061
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        35,
+        1
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 70,
+    "milestones": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "radius": 52,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "ec64c11619861903ae0872ac9e895010f887d3338d477befb79a7d77094ea095",
+    "landmark": 1
+  },
+  {
+    "run": 9,
+    "map": "ze_boatescape101_p",
+    "zombies": 32,
+    "last": 109,
+    "seconds": 85,
+    "slow": [
+      [
+        17,
+        113
+      ],
+      [
+        35,
+        110
+      ],
+      [
+        36,
+        75
+      ],
+      [
+        15,
+        56
+      ],
+      [
+        18,
+        51
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 70,
+    "milestones": [
+      23,
+      14,
+      0,
+      0
+    ],
+    "radius": 68,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "ec64c11619861903ae0872ac9e895010f887d3338d477befb79a7d77094ea095",
+    "landmark": 30
+  },
+  {
+    "run": 10,
+    "map": "ze_jurassicpark_p",
+    "zombies": 32,
+    "last": 124,
+    "seconds": 112,
+    "slow": [
+      [
+        13,
+        632
+      ],
+      [
+        22,
+        49
+      ],
+      [
+        23,
+        29
+      ],
+      [
+        3,
+        23
+      ],
+      [
+        14,
+        17
+      ]
+    ],
+    "jumps": [
+      [
+        22,
+        5
+      ]
+    ],
+    "warps": 5,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 128,
+    "milestones": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "radius": 128,
+    "direct": 0,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "fbb4bc63d1dc31ec6b957cdcc5006510b3902ede9d14f8703fbe23c9b0146f20",
+    "landmark": 9
+  },
+  {
+    "run": 11,
+    "map": "ze_jurassicpark_p",
+    "zombies": 32,
+    "last": 124,
+    "seconds": 106,
+    "slow": [
+      [
+        13,
+        576
+      ],
+      [
+        3,
+        35
+      ],
+      [
+        14,
+        7
+      ],
+      [
+        23,
+        7
+      ],
+      [
+        7,
+        6
+      ]
+    ],
+    "jumps": [
+      [
+        22,
+        1
+      ]
+    ],
+    "warps": 1,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 128,
+    "milestones": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "radius": 52,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "fbb4bc63d1dc31ec6b957cdcc5006510b3902ede9d14f8703fbe23c9b0146f20",
+    "landmark": 3
+  },
+  {
+    "run": 12,
+    "map": "ze_jurassicpark_p",
+    "zombies": 32,
+    "last": 124,
+    "seconds": 109,
+    "slow": [
+      [
+        13,
+        340
+      ],
+      [
+        12,
+        204
+      ],
+      [
+        22,
+        183
+      ],
+      [
+        23,
+        56
+      ],
+      [
+        3,
+        38
+      ]
+    ],
+    "jumps": [
+      [
+        22,
+        15
+      ]
+    ],
+    "warps": 15,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 128,
+    "milestones": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "radius": 65,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "fbb4bc63d1dc31ec6b957cdcc5006510b3902ede9d14f8703fbe23c9b0146f20",
+    "landmark": 22
+  },
+  {
+    "run": 13,
+    "map": "ze_dark_souls",
+    "zombies": 32,
+    "last": 114,
+    "seconds": 100,
+    "slow": [
+      [
+        35,
+        338
+      ],
+      [
+        24,
+        73
+      ],
+      [
+        34,
+        54
+      ],
+      [
+        23,
+        28
+      ],
+      [
+        16,
+        23
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 223,
+    "milestones": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "radius": 128,
+    "direct": 0,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "71c04f6cd223df2467606341933bb14be3d8471ca3c996820bb9acf844ccf083",
+    "landmark": 0
+  },
+  {
+    "run": 14,
+    "map": "ze_dark_souls",
+    "zombies": 32,
+    "last": 154,
+    "seconds": 141,
+    "slow": [
+      [
+        14,
+        978
+      ],
+      [
+        3,
+        20
+      ],
+      [
+        30,
+        9
+      ],
+      [
+        31,
+        6
+      ],
+      [
+        32,
+        3
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 223,
+    "milestones": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "radius": 52,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "71c04f6cd223df2467606341933bb14be3d8471ca3c996820bb9acf844ccf083",
+    "landmark": 0
+  },
+  {
+    "run": 15,
+    "map": "ze_dark_souls",
+    "zombies": 32,
+    "last": 170,
+    "seconds": 152,
+    "slow": [
+      [
+        126,
+        209
+      ],
+      [
+        130,
+        131
+      ],
+      [
+        146,
+        91
+      ],
+      [
+        55,
+        63
+      ],
+      [
+        128,
+        43
+      ]
+    ],
+    "jumps": [
+      [
+        130,
+        12
+      ],
+      [
+        129,
+        6
+      ],
+      [
+        128,
+        5
+      ],
+      [
+        50,
+        1
+      ]
+    ],
+    "warps": 25,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 223,
+    "milestones": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "radius": 128,
+    "direct": 0,
+    "edits": {},
+    "assisted": true,
+    "route_sha256": "71c04f6cd223df2467606341933bb14be3d8471ca3c996820bb9acf844ccf083",
+    "landmark": 14
+  },
+  {
+    "run": 16,
+    "map": "ze_dark_souls",
+    "zombies": 32,
+    "last": 154,
+    "seconds": 137,
+    "slow": [
+      [
+        126,
+        151
+      ],
+      [
+        128,
+        91
+      ],
+      [
+        55,
+        72
+      ],
+      [
+        146,
+        59
+      ],
+      [
+        141,
+        58
+      ]
+    ],
+    "jumps": [
+      [
+        130,
+        8
+      ],
+      [
+        128,
+        8
+      ],
+      [
+        129,
+        5
+      ],
+      [
+        47,
+        1
+      ]
+    ],
+    "warps": 22,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 223,
+    "milestones": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "radius": 64,
+    "direct": 1,
+    "edits": {},
+    "assisted": true,
+    "route_sha256": "71c04f6cd223df2467606341933bb14be3d8471ca3c996820bb9acf844ccf083",
+    "landmark": 19
+  },
+  {
+    "run": 17,
+    "map": "ze_raccoon_facility_p",
+    "zombies": 32,
+    "last": 154,
+    "seconds": 129,
+    "slow": [
+      [
+        37,
+        105
+      ],
+      [
+        62,
+        84
+      ],
+      [
+        80,
+        68
+      ],
+      [
+        243,
+        59
+      ],
+      [
+        268,
+        41
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 65,
+    "milestones": [
+      23,
+      22,
+      15,
+      10
+    ],
+    "radius": 128,
+    "direct": 0,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "ef728378000691be550b396403d6639cf8ba36633727f7015f579f65bc493bb0",
+    "landmark": [
+      23,
+      18,
+      15,
+      0
+    ],
+    "lift_board_upper": [
+      4,
+      0
+    ]
+  },
+  {
+    "run": 18,
+    "map": "ze_raccoon_facility_p",
+    "zombies": 32,
+    "last": 154,
+    "seconds": 132,
+    "slow": [
+      [
+        243,
+        78
+      ],
+      [
+        80,
+        69
+      ],
+      [
+        91,
+        63
+      ],
+      [
+        244,
+        38
+      ],
+      [
+        37,
+        33
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 65,
+    "milestones": [
+      23,
+      22,
+      9,
+      6
+    ],
+    "radius": 52,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "ef728378000691be550b396403d6639cf8ba36633727f7015f579f65bc493bb0",
+    "landmark": [
+      32,
+      21,
+      10,
+      1
+    ],
+    "lift_board_upper": [
+      4,
+      1
+    ]
+  },
+  {
+    "run": 19,
+    "map": "ze_raccoon_facility_p",
+    "zombies": 32,
+    "last": 154,
+    "seconds": 130,
+    "slow": [
+      [
+        37,
+        110
+      ],
+      [
+        62,
+        76
+      ],
+      [
+        243,
+        65
+      ],
+      [
+        80,
+        63
+      ],
+      [
+        91,
+        55
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 65,
+    "milestones": [
+      21,
+      21,
+      12,
+      8
+    ],
+    "radius": 128,
+    "direct": 0,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "ef728378000691be550b396403d6639cf8ba36633727f7015f579f65bc493bb0",
+    "landmark": [
+      22,
+      13,
+      10,
+      0
+    ],
+    "lift_board_upper": [
+      4,
+      0
+    ]
+  },
+  {
+    "run": 20,
+    "map": "ze_raccoon_facility_p",
+    "zombies": 32,
+    "last": 154,
+    "seconds": 131,
+    "slow": [
+      [
+        37,
+        106
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        91,
+        44
+      ],
+      [
+        62,
+        31
+      ],
+      [
+        244,
+        29
+      ]
+    ],
+    "jumps": [],
+    "warps": 0,
+    "deck": 0,
+    "finished": 0,
+    "mainlen": 65,
+    "milestones": [
+      24,
+      23,
+      9,
+      5
+    ],
+    "radius": 52,
+    "direct": 1,
+    "edits": {},
+    "assisted": false,
+    "route_sha256": "ef728378000691be550b396403d6639cf8ba36633727f7015f579f65bc493bb0",
+    "landmark": [
+      27,
+      11,
+      9,
+      0
+    ],
+    "lift_board_upper": [
+      3,
+      0
+    ]
+  }
+]

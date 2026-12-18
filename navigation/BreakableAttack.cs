@@ -2,6 +2,7 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Admin;
+using Nvm.Routes;
 namespace BotNav;
 public partial class BotNavPlugin {
  private sealed record BreakableInput(CCSPlayerController Controller,nint Target,string Name,int Health,Vector Hit,float Sampled,bool HoldPosition=false,bool AllowUse=true,bool HoldAttack=true);
@@ -23,6 +24,15 @@ public partial class BotNavPlugin {
   foreach(var pair in breakableInputs.ToArray())if(pair.Value.Controller is {IsValid:true} bot&&bot.PlayerPawn.Value is {IsValid:true} pawn&&pawn.Handle==pair.Key)RemoveBreakable(pawn);
   breakableInputs.Clear();breakableLogTimes.Clear();attackPointRuns.Clear();
  }
+ // Route and recovery timers only. Do not scan pawns in the per-tick input writer.
+ private bool KnifeLaneBlocked(CCSPlayerPawn pawn,Vector origin,float dx,float dy){
+  foreach(var other in automaticRoutes.Values){
+   if(!other.Bot.IsValid||other.Bot.TeamNum!=pawn.TeamNum||
+      other.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0,AbsOrigin:{} at} mate||mate.Handle==pawn.Handle)continue;
+   if(AttackSpacing.Blocks(dx,dy,at.X-origin.X,at.Y-origin.Y,at.Z-origin.Z))return true;
+  }
+  return false;
+ }
  private void UpdateBreakableAttack(AutomaticRoute route,CCSPlayerPawn pawn,float now,bool diagnostic=false){
   if(pawn.Bot==null||pawn.AbsOrigin is not {} o||(pawn.Flags&32)!=0||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||route.LadderActive||route.Finished&&!route.Pursuing){RemoveBreakable(pawn);return;}
   var target=route.Pursuing&&route.HasEnemyPosition?new Vector(route.EnemyX,route.EnemyY,route.EnemyZ):route.Points[route.Cursor.TargetIndex];
@@ -37,7 +47,7 @@ public partial class BotNavPlugin {
    if(!trace.DidHit()||trace.IsAllSolid||hit is not {IsValid:true}||!BreakableObstacle.Eligible(hit.DesignerName,hit.Health,hit.TakesDamage))continue;
    obstacle=hit;contact=new Vector(trace.EndPos.X,trace.EndPos.Y,trace.EndPos.Z);break;
   }
-  if(obstacle==null||contact==null||!ObstacleKnifePulse.IsKnife(ActiveKnifeWeaponName(pawn))){RemoveBreakable(pawn);return;}
+  if(obstacle==null||contact==null||KnifeLaneBlocked(pawn,o,contact.X-o.X,contact.Y-o.Y)||!ObstacleKnifePulse.IsKnife(ActiveKnifeWeaponName(pawn))){RemoveBreakable(pawn);return;}
   if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
   bool changed=!breakableInputs.TryGetValue(pawn.Handle,out var previous)||previous.Target!=obstacle.Handle;
   breakableInputs[pawn.Handle]=new(route.Bot,obstacle.Handle,obstacle.DesignerName,obstacle.Health,contact,now);

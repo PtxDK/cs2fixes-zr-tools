@@ -1,0 +1,53 @@
+--- a/navigation/AutomaticRoutes.cs
++++ b/navigation/AutomaticRoutes.cs
+@@ -73,6 +73,8 @@
+  private RouteGraph? ReadAutomaticPoints(){
+   try{
+    string file=Path.GetFullPath(Path.Combine(ModuleDirectory,"../../configs/plugins/ZRTools/routes",Server.MapName+".draft.json"));
++   var trial=Path.Combine(ModuleDirectory,"trial20",Server.MapName+".draft.json");
++   if(File.Exists(trial))file=trial;
+    if(!File.Exists(file))return null;
+    var graph=RouteGraph.Parse(File.ReadAllText(file),Server.MapName);
+    return graph.Points.Length<2?null:graph;
+@@ -128,7 +130,7 @@
+    bool jumpTakeoff=route.Traversal[route.Cursor.TargetIndex].Movement=="jump";
+    bool awaitLanding=route.FailedApproachGoal!=null||jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
+    bool narrow=route.Moria&&o.Y>-2650&&route.Traversal[route.Cursor.TargetIndex].Movement=="walk";
+-   GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,narrow?36:Config.WaypointRadius,Config.WaypointHeightTolerance,narrow?36:Config.WaypointRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
++   GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,narrow?Math.Min(36,trialRadius):trialRadius,Config.WaypointHeightTolerance,narrow?Math.Min(36,trialRadius):trialRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
+    if(arrival is {} reached){
+     route.LastProgress=now;route.LastIssue=-100;
+     if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
+--- a/navigation/CornerSteering.cs
++++ b/navigation/CornerSteering.cs
+@@ -33,7 +33,7 @@
+    }
+   }
+   bool stalled=route.DirectApproach.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
+-  if(!route.Graph.TightCorners[route.Cursor.TargetIndex]&&!stalled&&!continuing){cornerNotes[pawn.Handle]="native navigation first: waiting for two seconds within a 24-unit area";return;}
++  if(!trialDirect&&!route.Graph.TightCorners[route.Cursor.TargetIndex]&&!stalled&&!continuing){cornerNotes[pawn.Handle]="native navigation first: waiting for two seconds within a 24-unit area";return;}
+   var goal=route.Points[route.Cursor.TargetIndex];float dx=goal.X-o.X,dy=goal.Y-o.Y,distance=MathF.Sqrt(dx*dx+dy*dy);
+   if(distance<8||distance>256||Math.Abs(goal.Z-o.Z)>24){cornerNotes[pawn.Handle]=$"distance/height: distance={distance:F1}; delta_z={goal.Z-o.Z:F1}";return;}
+   var sight=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+pawn.ViewOffset.Z),new Vector(goal.X,goal.Y,goal.Z+36),pawn,jumpCollision);
+--- a/navigation/RunTelemetry.cs
++++ b/navigation/RunTelemetry.cs
+@@ -3,12 +3,18 @@
+ using System.Text.Json;
+ namespace BotNav;
+ public partial class BotNavPlugin {
++ private int trialRadius=128;
++ private bool trialDirect;
+  private void RegisterRunTelemetry(){
++  AddCommand("css_zr_trial20","Server only",(p,c)=>{
++   if(p!=null||c.ArgCount!=3||!int.TryParse(c.GetArg(1),out var n)||n<24||n>160)return;
++   trialRadius=n;trialDirect=c.GetArg(2)=="1";c.ReplyToCommand($"TRIAL20 radius={trialRadius} direct={trialDirect}");
++  });
+   AddCommand("css_zr_run_snapshot","Server console autonomous route experiment snapshot",(p,c)=>{
+    if(p!=null)return;
+    var bots=Utilities.GetPlayers().Where(b=>b.IsValid&&b.IsBot).Select(b=>{
+     var pawn=b.PlayerPawn.Value;var o=pawn is {IsValid:true}?pawn.AbsOrigin:null;automaticRoutes.TryGetValue(pawn?.Handle??0,out var route);attackPointRuns.TryGetValue(pawn?.Handle??0,out var attack);
+-    return new{userid=b.UserId,name=b.PlayerName,team=b.TeamNum,alive=pawn is {IsValid:true,LifeState:0},pos=o==null?null:new[]{o.X,o.Y,o.Z},velocity=pawn is {IsValid:true}?pawn.AbsVelocity.Length():0,move=pawn is {IsValid:true}?pawn.MoveType.ToString():"none",duck=pawn?.Bot?.IsCrouching??false,target=route==null?0:route.Cursor.TargetIndex+1,progress=route==null?0:route.Cursor.ProgressTarget+1,movement=route==null?"none":route.Traversal[route.Cursor.TargetIndex].Movement,finished=route?.Finished??false,pursuing=route?.Pursuing??false,ladder=route?.LadderActive??false,ladderExit=route?.LadderExiting??false,recoveryWait=route?.RecoveryWaiting??false,attackPoint=attack==null?0:attack.Node+1,attackPhase=attack?.Cycle.Phase.ToString(),swings=attack?.Cycle.Swings??0,gateWait=attack?.WaitingGate??false,door=attack?.DoorState,queued=attack!=null&&attack.SlotNumber<0,cornerSteering=cornerInputs.ContainsKey(pawn?.Handle??0)};
++    return new{waiting=route?.WaitingAtPoint??false,grounded=pawn!=null&&(pawn.Flags&1)!=0,userid=b.UserId,name=b.PlayerName,team=b.TeamNum,alive=pawn is {IsValid:true,LifeState:0},pos=o==null?null:new[]{o.X,o.Y,o.Z},velocity=pawn is {IsValid:true}?pawn.AbsVelocity.Length():0,move=pawn is {IsValid:true}?pawn.MoveType.ToString():"none",duck=pawn?.Bot?.IsCrouching??false,target=route==null?0:route.Cursor.TargetIndex+1,progress=route==null?0:route.Cursor.ProgressTarget+1,movement=route==null?"none":route.Traversal[route.Cursor.TargetIndex].Movement,finished=route?.Finished??false,pursuing=route?.Pursuing??false,ladder=route?.LadderActive??false,ladderExit=route?.LadderExiting??false,recoveryWait=route?.RecoveryWaiting??false,attackPoint=attack==null?0:attack.Node+1,attackPhase=attack?.Cycle.Phase.ToString(),swings=attack?.Cycle.Swings??0,gateWait=attack?.WaitingGate??false,door=attack?.DoorState,queued=attack!=null&&attack.SlotNumber<0,cornerSteering=cornerInputs.ContainsKey(pawn?.Handle??0)};
+    }).ToArray();
+    foreach(var bot in bots)c.ReplyToCommand("[ZRRunSnapshot] "+JsonSerializer.Serialize(new{utc=DateTime.UtcNow,gameTime=Server.CurrentTime,map=Server.MapName,bots=new[]{bot}}));
+   });

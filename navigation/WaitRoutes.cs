@@ -20,13 +20,23 @@ public partial class BotNavPlugin {
   }
   return RouteWait.Release(nearby,!trace.DidHit()&&!trace.IsAllSolid,supported);
  }
+ private static uint RideSupport(CCSPlayerPawn pawn){
+  var ground=pawn.GroundEntity.Value;
+  return (pawn.Flags&1)!=0&&ground is {IsValid:true}&&RouteWait.Platform(ground.DesignerName)?pawn.GroundEntity.Raw:0;
+ }
  private bool UpdateWaitPoint(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   var o=pawn.AbsOrigin!;
   if(!route.WaitingAtPoint){
-   if(route.Finished||route.Traversal[route.Cursor.TargetIndex].Movement is not ("wait" or "stack"))return false;
+   if(route.Finished||route.Traversal[route.Cursor.TargetIndex].Movement is not ("wait" or "stack" or "ride"))return false;
    int node=route.Cursor.TargetIndex;
    if(pawn.MoveType!=MoveType_t.MOVETYPE_WALK||!RouteWait.Arrived(route.Traversal[node],o.X,o.Y,o.Z,(pawn.Flags&1)!=0))return false;
    var point=route.Traversal[node];
+   if(point.Movement=="ride"){
+    if(route.Graph.Next[node].Length==0)return false;
+    route.RideGround=RideSupport(pawn);
+    if(route.RideGround==0)return false;
+    route.RideStarted=now;
+   }
    route.StackUntil=point.Movement=="stack"?stackWindows.Join(point,node,now):0;
    route.Cursor.CompleteWaitPoint();route.WaitNode=node;route.WaitingAtPoint=true;route.WaitProbeAt=-100;
    Release(route.Bot.Slot);ClearCrouch(pawn);cornerInputs.Remove(pawn.Handle);RemoveBreakable(pawn);RemoveSwimming(pawn);attackPointRuns.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);
@@ -42,6 +52,12 @@ public partial class BotNavPlugin {
   }
   if(now-route.WaitProbeAt>=.5f){
    route.WaitProbeAt=now;
+   if(route.Traversal[route.WaitNode].Movement=="ride"&&
+      (RideSupport(pawn)!=route.RideGround||now-route.RideStarted>=60)){
+    // Lost the platform or missed an exit. Never hold a fallen bot in midair.
+    route.WaitingAtPoint=false;route.WaitNode=-1;route.LastIssue=-100;
+    recoveryMemory.Remove(pawn.Handle);return false;
+   }
    if(route.StackUntil==0&&!route.Finished&&(pawn.Flags&1)!=0&&WaitExitClear(pawn,route.Traversal[route.Cursor.TargetIndex])){
     route.WaitingAtPoint=false;route.WaitNode=-1;route.LastIssue=-100;recoveryMemory.Remove(pawn.Handle);
     Console.WriteLine($"[ZRNavigation] WAIT END bot={route.Bot.PlayerName}; next={route.Cursor.TargetIndex+1}; exit_supported=True");return false;

@@ -12,7 +12,7 @@ Routes are directed in placement order. At each junction arrival, each bot indep
 
 Bots begin at the nearest point across all routes, with vertical separation weighted to avoid selecting another floor. Existing human pursuit, running, jump recovery, and map NAV loading remain active. Bots can rejoin a point after chasing an enemy. Route and percentage snapshots load when a bot starts/reset its route, including the next round; existing followers keep their current snapshot until then.
 
-**Show bot route arrows** displays every outgoing edge. Your selected editing route is GREEN and other routes are BLUE, including terminal X markers. Shared connections are green when they belong to your selection. Each admin sees colors for their own selection; selecting an editing route does not disable any bot routes. Colors update within one second of selection changes. They are private to admins who enable the visualization. The menu identifies destinations by point number.
+**Show bot route arrows** displays every outgoing edge. Zombie routes are light red and CT markers are sky blue. Selected zombie routes use brighter, thicker lines, including terminal X markers. Shared connections are highlighted when they belong to your selection. Each admin sees colors for their own selection; selecting an editing route does not disable any bot routes. Colors update within one second of selection changes. They are private to admins who enable the visualization. The menu identifies destinations by point number.
 
 Live files remain `configs/plugins/ZRTools/routes/<map>.draft.json`. Legacy version-1 linear routes load unchanged and become version 2 on the first editor save. Version 2 has one global `points` array, a `routes` array of `{id, points: [indices], closed}` records, and optional `weights` records `{from, to, percent}`. Shared indices define merges/splits; indices in JSON are zero-based, while menus show one-based point numbers. Percentage groups must include all exits and total 100. Files are validated and saved atomically. Live editing does not automatically commit to Git, and Ansible preserves existing live route files.
 
@@ -44,7 +44,7 @@ Route point placement, branch selection and point deletion work from a free-fly 
 
 Aim near an existing point, then choose **Bot route editor > Insert points after aimed point** (`css_zr_route_insert`, chat `!zrrouteinsert`). The route is inferred automatically from the point, which must have a successor. A matching active route is preferred; otherwise shared points and repeated occurrences offer a choice of matching route segment. No separate route-selection step is required.
 
-Your normal add-point bind now inserts between the starting point and its original successor: `A -> B` becomes `A -> N1 -> N2 -> B`. Each point saves immediately and the entire original suffix remains connected. Insertion also works inside finished/merged routes without reopening their endpoint. Green arrows update to show the edited path.
+Your normal add-point bind now inserts between the starting point and its original successor: `A -> B` becomes `A -> N1 -> N2 -> B`. Each point saves immediately and the entire original suffix remains connected. Insertion also works inside finished/merged routes without reopening their endpoint. Highlighted arrows update to show the edited path.
 
 Choose **Finish inserting (return to append)**, run `css_zr_route_insert_stop` / `!zrrouteinsertstop`, or aim at the original successor and add to finish without duplicating it. Starting/selecting another route or changing maps also ends insertion. While insertion is active, the undo bind restores the most recent insertion, including point/weight state (up to 32 recent inserts); after finishing, undo returns to its normal last-point behavior. Concurrent route-file changes cancel insertion/undo safely and ask you to select the gap again.
 
@@ -52,7 +52,7 @@ Only the selected route sequence changes. If another route shares the original e
 
 ## Arrow visibility for the current server session
 
-**Show/Hide bot route arrows** is inside **Bot route editor**. Each admin's choice is held in memory by SteamID, survives map changes and reconnects, and resets when the plugin/server restarts. No preference file is written. Editing-route selection still resets per map; multiple routes initially appear blue until you select one.
+**Show/Hide bot route arrows** is inside **Bot route editor**. Each admin's choice is held in memory by SteamID, survives map changes and reconnects, and resets when the plugin/server restarts. No preference file is written. Editing-route selection still resets per map; multiple routes initially appear light red until you select one.
 
 ## Deleting points while inserting
 

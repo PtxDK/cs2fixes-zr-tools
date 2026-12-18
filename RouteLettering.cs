@@ -15,7 +15,7 @@ public sealed partial class ZRTools {
    var group=new RouteLetterGroup{Point=point,Viewer=viewer.SteamID,Yaw=RouteLetterYaw(viewer,point)};
    foreach(var line in RouteBeamText.Lines(RouteWait.Label(point.Movement),point.X,point.Y,point.Z,group.Yaw)){
     var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null){routeMarkersDirty=true;continue;}
-    bool selected=routeViewerEdges.TryGetValue(viewer.Slot,out var edges)&&RouteMarkerSelection.PointSelected(edges,edge.From);beam.Render=selected?Color.Lime:Color.DeepSkyBlue;beam.Width=.5f;beam.EndWidth=.5f;
+    bool selected=routeViewerEdges.TryGetValue(viewer.Slot,out var edges)&&RouteMarkerSelection.PointSelected(edges,edge.From);beam.Render=selected?SelectedZombieMarker:ZombieMarker;beam.Width=beam.EndWidth=selected?.7f:.5f;
     SetRouteLetterBeam(beam,line);beam.DispatchSpawn();group.Beams.Add(beam);routeBeams.Add(new(beam,edge,false,true,viewer.SteamID));
    }
    routeLettering.Add(group);

@@ -2,6 +2,18 @@ using Nvm.ZRTools;
 namespace Nvm.Routes;
 public enum AttackPhase { Approach, Attack, Probe, Return, WaitInteraction, Complete }
 // Decisions are sampled by the existing route timer, never a new per-tick trace.
+public static class AttackSpacing {
+ // Avoid reserving an angled stance on the neighboring panel of a double door.
+ public static bool OwnSide(float x,float y,float tx,float ty,float otherX,float otherY){
+  float dx=otherX-tx,dy=otherY-ty,d2=dx*dx+dy*dy;
+  return d2<32*32||d2>96*96||2*((x-tx)*dx+(y-ty)*dy)<=d2;
+ }
+ // All offsets are relative to the attacker. Ignore allies behind or beyond the panel.
+ public static bool Blocks(float dx,float dy,float x,float y,float z){
+  float length2=dx*dx+dy*dy,dot=x*dx+y*dy,cross=x*dy-y*dx;
+  return Math.Abs(z)<56&&dot>0&&dot<length2&&cross*cross<24*24*length2;
+ }
+}
 public sealed class AttackCycle {
  public AttackPhase Phase {get;private set;}=AttackPhase.Approach;
  public int Swings {get;private set;}

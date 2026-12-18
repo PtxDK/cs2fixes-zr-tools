@@ -1,0 +1,15 @@
+namespace Nvm.ZRTools;
+public sealed record CtStep(float X,float Y,float Z,float Pitch,float Yaw,string Action,float Delay,float? ButtonX=null,float? ButtonY=null,float? ButtonZ=null){
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool Valid=>float.IsFinite(X)&&float.IsFinite(Y)&&float.IsFinite(Z)&&float.IsFinite(Pitch)&&float.IsFinite(Yaw)&&Delay is >=0 and <=600&&Action is "TOUCH" or "PICKUP" or "USE" or "HOLD";
+ public bool MatchesButton(float x,float y,float z)=>ButtonX is float bx&&ButtonY is float by&&ButtonZ is float bz&&
+  (x-bx)*(x-bx)+(y-by)*(y-by)+(z-bz)*(z-bz)<=32*32;
+ public static CtStep Button(float x,float y,float z,float tx,float ty,float tz){
+  float dx=tx-x,dy=ty-y,dz=tz-z-64;
+  if(dx*dx+dy*dy+dz*dz>72*72)throw new InvalidOperationException("No standing position within use range of this button.");
+  return new(x,y,z,-MathF.Atan2(dz,MathF.Sqrt(dx*dx+dy*dy))*180/MathF.PI,MathF.Atan2(dy,dx)*180/MathF.PI,"USE",0,tx,ty,tz);
+ }
+ public static bool UseCtEditor(bool button,bool ct,bool zombie)=>button||ct||!zombie;
+ public static string Next(string action)=>action switch{"TOUCH"=>"PICKUP","PICKUP"=>"USE","USE"=>"HOLD",_=>"TOUCH"};
+ public float SecondsFrom(float x,float y,float z)=>Delay+MathF.Max(.5f,MathF.Sqrt((X-x)*(X-x)+(Y-y)*(Y-y)+(Z-z)*(Z-z))/250);
+}

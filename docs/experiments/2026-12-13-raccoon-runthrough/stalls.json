@@ -1,0 +1,656 @@
+{
+  "started": "20261213T214749Z",
+  "updated": "2026-12-13T21:51:35.448025+00:00",
+  "active": false,
+  "polls": 112,
+  "clusters": [
+    {
+      "id": "S01",
+      "category": "route_stall",
+      "position": [
+        281.06277,
+        -239.96875,
+        0.03125
+      ],
+      "first_utc": "2026-12-13T21:47:55.2500398Z",
+      "last_utc": "2026-12-13T21:47:55.2500398Z",
+      "max_seconds": 6.06,
+      "bots": [
+        "Akutan"
+      ],
+      "points": [
+        39
+      ],
+      "targets": [
+        [
+          178.71,
+          -185.96,
+          2.03
+        ]
+      ],
+      "samples": 1
+    },
+    {
+      "id": "S02",
+      "category": "route_stall",
+      "position": [
+        528.18054,
+        -1511.5125,
+        344.03125
+      ],
+      "first_utc": "2026-12-13T21:48:07.3750247Z",
+      "last_utc": "2026-12-13T21:48:09.3906344Z",
+      "max_seconds": 8.08,
+      "bots": [
+        "Kong"
+      ],
+      "points": [
+        186
+      ],
+      "targets": [
+        [
+          355.83,
+          -1540.94,
+          346.03
+        ]
+      ],
+      "samples": 2
+    },
+    {
+      "id": "S03",
+      "category": "intentional_or_interaction_wait",
+      "position": [
+        -45.33146,
+        -3493.365,
+        336.03125
+      ],
+      "first_utc": "2026-12-13T21:48:43.7500336Z",
+      "last_utc": "2026-12-13T21:48:43.7500336Z",
+      "max_seconds": 6.06,
+      "bots": [
+        "Kong"
+      ],
+      "points": [
+        248
+      ],
+      "targets": [
+        [
+          -147.93,
+          -3389.23,
+          338.03
+        ]
+      ],
+      "samples": 1
+    },
+    {
+      "id": "S04",
+      "category": "route_stall",
+      "position": [
+        -8.860924,
+        -4383.0576,
+        848.03125
+      ],
+      "first_utc": "2026-12-13T21:49:14.0469615Z",
+      "last_utc": "2026-12-13T21:49:18.0938497Z",
+      "max_seconds": 8.08,
+      "bots": [
+        "Doc",
+        "Hood"
+      ],
+      "points": [
+        115
+      ],
+      "targets": [
+        [
+          -1.3,
+          -4540.56,
+          850.03
+        ]
+      ],
+      "samples": 3
+    },
+    {
+      "id": "S05",
+      "category": "route_stall",
+      "position": [
+        -46.792843,
+        -3923.0645,
+        887.5781
+      ],
+      "first_utc": "2026-12-13T21:49:32.2345027Z",
+      "last_utc": "2026-12-13T21:49:34.2500703Z",
+      "max_seconds": 8.08,
+      "bots": [
+        "Gustov"
+      ],
+      "points": [
+        104
+      ],
+      "targets": [
+        [
+          -71.62,
+          -3003.54,
+          338.03
+        ]
+      ],
+      "samples": 2
+    },
+    {
+      "id": "S06",
+      "category": "ladder_stall",
+      "position": [
+        275.80087,
+        -6122.937,
+        848.03125
+      ],
+      "first_utc": "2026-12-13T21:49:48.3906639Z",
+      "last_utc": "2026-12-13T21:49:58.488325Z",
+      "max_seconds": 16.17,
+      "bots": [
+        "Hobart",
+        "Hood"
+      ],
+      "points": [
+        126
+      ],
+      "targets": [
+        [
+          284.64,
+          -6041.0,
+          771.85
+        ]
+      ],
+      "samples": 9
+    },
+    {
+      "id": "S07",
+      "category": "ladder_stall",
+      "position": [
+        -106.387405,
+        -7015.9893,
+        825.96875
+      ],
+      "first_utc": "2026-12-13T21:49:54.4532064Z",
+      "last_utc": "2026-12-13T21:50:02.5352785Z",
+      "max_seconds": 14.16,
+      "bots": [
+        "Aggressor",
+        "Kao",
+        "Kong"
+      ],
+      "points": [
+        135
+      ],
+      "targets": [
+        [
+          -92.46,
+          -7010.42,
+          825.9
+        ]
+      ],
+      "samples": 11
+    },
+    {
+      "id": "S08",
+      "category": "crouch_stall",
+      "position": [
+        -92.469986,
+        -7965.6685,
+        896.03125
+      ],
+      "first_utc": "2026-12-13T21:50:12.6444907Z",
+      "last_utc": "2026-12-13T21:50:32.8477336Z",
+      "max_seconds": 20.2,
+      "bots": [
+        "Kong",
+        "Kao",
+        "Hood"
+      ],
+      "points": [
+        135,
+        288
+      ],
+      "targets": [
+        [
+          -92.46,
+          -7010.42,
+          825.9
+        ],
+        [
+          -178.86,
+          -8043.08,
+          956.16
+        ]
+      ],
+      "samples": 22
+    },
+    {
+      "id": "S09",
+      "category": "intentional_or_interaction_wait",
+      "position": [
+        -42.378796,
+        -8008.178,
+        956.03125
+      ],
+      "first_utc": "2026-12-13T21:50:20.7227243Z",
+      "last_utc": "2026-12-13T21:50:20.7227243Z",
+      "max_seconds": 6.06,
+      "bots": [
+        "Gustov"
+      ],
+      "points": [
+        355
+      ],
+      "targets": [
+        [
+          -47.76,
+          -8143.37,
+          898.03
+        ]
+      ],
+      "samples": 1
+    },
+    {
+      "id": "S10",
+      "category": "crouch_stall",
+      "position": [
+        53.67747,
+        -7898.86,
+        896.03125
+      ],
+      "first_utc": "2026-12-13T21:50:24.7539227Z",
+      "last_utc": "2026-12-13T21:50:59.1133228Z",
+      "max_seconds": 14.14,
+      "bots": [
+        "Boxcar",
+        "Orin",
+        "Hood"
+      ],
+      "points": [
+        294,
+        293,
+        354
+      ],
+      "targets": [
+        [
+          46.63,
+          -8053.71,
+          898.03
+        ],
+        [
+          45.49,
+          -7954.38,
+          956.16
+        ],
+        [
+          -51.9,
+          -8011.4,
+          956.06
+        ]
+      ],
+      "samples": 14
+    },
+    {
+      "id": "S11",
+      "category": "crouch_stall",
+      "position": [
+        -210.82205,
+        -8457.939,
+        896.03125
+      ],
+      "first_utc": "2026-12-13T21:50:26.785184Z",
+      "last_utc": "2026-12-13T21:50:59.1133103Z",
+      "max_seconds": 18.19,
+      "bots": [
+        "Hobart",
+        "Kao",
+        "Gustov",
+        "Kong"
+      ],
+      "points": [
+        345,
+        359
+      ],
+      "targets": [
+        [
+          -229.52,
+          -8549.58,
+          896.06
+        ],
+        [
+          -93.01,
+          -8506.94,
+          950.06
+        ]
+      ],
+      "samples": 12
+    },
+    {
+      "id": "S12",
+      "category": "intentional_or_interaction_wait",
+      "position": [
+        -174.3001,
+        -7990.366,
+        896.03125
+      ],
+      "first_utc": "2026-12-13T21:50:28.8008453Z",
+      "last_utc": "2026-12-13T21:50:28.8008453Z",
+      "max_seconds": 6.06,
+      "bots": [
+        "Akutan"
+      ],
+      "points": [
+        285
+      ],
+      "targets": [
+        [
+          -486.58,
+          -6857.0,
+          868.44
+        ]
+      ],
+      "samples": 1
+    },
+    {
+      "id": "S13",
+      "category": "intentional_or_interaction_wait",
+      "position": [
+        -210.82205,
+        -8457.939,
+        896.03125
+      ],
+      "first_utc": "2026-12-13T21:50:28.8008527Z",
+      "last_utc": "2026-12-13T21:50:30.8164084Z",
+      "max_seconds": 10.09,
+      "bots": [
+        "Hobart"
+      ],
+      "points": [
+        345
+      ],
+      "targets": [
+        [
+          -229.52,
+          -8549.58,
+          896.06
+        ]
+      ],
+      "samples": 2
+    },
+    {
+      "id": "S14",
+      "category": "crouch_stall",
+      "position": [
+        -218.19037,
+        -7803.0317,
+        896.03125
+      ],
+      "first_utc": "2026-12-13T21:50:28.8008917Z",
+      "last_utc": "2026-12-13T21:50:49.0042014Z",
+      "max_seconds": 26.27,
+      "bots": [
+        "Aggressor"
+      ],
+      "points": [
+        135
+      ],
+      "targets": [
+        [
+          -92.46,
+          -7010.42,
+          825.9
+        ]
+      ],
+      "samples": 11
+    },
+    {
+      "id": "S15",
+      "category": "route_stall",
+      "position": [
+        -164.05998,
+        -7993.9136,
+        896.03125
+      ],
+      "first_utc": "2026-12-13T21:50:32.8477259Z",
+      "last_utc": "2026-12-13T21:50:32.8477259Z",
+      "max_seconds": 6.06,
+      "bots": [
+        "Severn"
+      ],
+      "points": [
+        347
+      ],
+      "targets": [
+        [
+          127.36,
+          -3675.97,
+          339.03
+        ]
+      ],
+      "samples": 1
+    },
+    {
+      "id": "S16",
+      "category": "route_stall",
+      "position": [
+        141,
+        133,
+        -143.96875
+      ],
+      "first_utc": "2026-12-13T21:51:09.2015374Z",
+      "last_utc": "2026-12-13T21:51:09.2015374Z",
+      "max_seconds": 6.06,
+      "bots": [
+        "Orin"
+      ],
+      "points": [
+        42
+      ],
+      "targets": [
+        [
+          160.85,
+          -136.55,
+          -141.97
+        ]
+      ],
+      "samples": 1
+    }
+  ],
+  "position_discontinuities": [
+    {
+      "utc": "2026-12-13T21:48:59.9219536Z",
+      "bot": "Akutan",
+      "from": [
+        325.30945,
+        -2312.616,
+        344.03125
+      ],
+      "to": [
+        98.554214,
+        -3923.0635,
+        865.1406
+      ],
+      "seconds": 2.031199999999444,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:48:59.9219582Z",
+      "bot": "Hobart",
+      "from": [
+        353.36584,
+        -2047.176,
+        344.03125
+      ],
+      "to": [
+        30.81352,
+        -3923.063,
+        848.03125
+      ],
+      "seconds": 2.031199999999444,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:48:59.9219618Z",
+      "bot": "Orin",
+      "from": [
+        -378.6001,
+        -1206.4954,
+        0.03125
+      ],
+      "to": [
+        -73.623955,
+        -4290.0825,
+        848.03125
+      ],
+      "seconds": 2.031199999999444,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:48:59.9219662Z",
+      "bot": "Kao",
+      "from": [
+        596.8285,
+        -1496.6025,
+        344.03125
+      ],
+      "to": [
+        -190.73904,
+        -4173.034,
+        848.03125
+      ],
+      "seconds": 2.031199999999444,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:50:04.5508043Z",
+      "bot": "Hobart",
+      "from": [
+        283.76318,
+        -6048.2,
+        766.0781
+      ],
+      "to": [
+        -116.4496,
+        -7876.4023,
+        904.5469
+      ],
+      "seconds": 2.0156000000006316,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:50:04.5508265Z",
+      "bot": "Severn",
+      "from": [
+        154.826,
+        -3993.281,
+        848.03125
+      ],
+      "to": [
+        -108.73105,
+        -7865.6064,
+        896.03125
+      ],
+      "seconds": 2.0156000000006316,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:50:04.5508349Z",
+      "bot": "Hood",
+      "from": [
+        259.27682,
+        -6122.937,
+        848.03125
+      ],
+      "to": [
+        -110.42558,
+        -7816.494,
+        936.71875
+      ],
+      "seconds": 2.0156000000006316,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:51:21.3265492Z",
+      "bot": "Akutan",
+      "from": [
+        1774.7596,
+        -232.85698,
+        -111.96875
+      ],
+      "to": [
+        -373.6552,
+        -126.558205,
+        -143.96875
+      ],
+      "seconds": 2.015799999999217,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:51:21.326562Z",
+      "bot": "Kao",
+      "from": [
+        -1877.3192,
+        -113.36754,
+        -71.96875
+      ],
+      "to": [
+        87.88872,
+        127.77067,
+        -143.96875
+      ],
+      "seconds": 2.015799999999217,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:51:21.3265741Z",
+      "bot": "Boxcar",
+      "from": [
+        -1828.4059,
+        230.05186,
+        -79.96875
+      ],
+      "to": [
+        -326.12802,
+        -106.70831,
+        -143.96875
+      ],
+      "seconds": 2.015799999999217,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:51:21.3265783Z",
+      "bot": "Hood",
+      "from": [
+        -1903.937,
+        230.03297,
+        -71.96875
+      ],
+      "to": [
+        253.22807,
+        -178.46844,
+        -143.96875
+      ],
+      "seconds": 2.015799999999217,
+      "reason": "position discontinuity; never counted as traversal success"
+    },
+    {
+      "utc": "2026-12-13T21:51:21.3265824Z",
+      "bot": "Aggressor",
+      "from": [
+        -1328.3911,
+        113.49034,
+        -7.968752
+      ],
+      "to": [
+        339.637,
+        -182.55038,
+        -143.96875
+      ],
+      "seconds": 2.015799999999217,
+      "reason": "position discontinuity; never counted as traversal success"
+    }
+  ],
+  "criteria": "5 seconds within 48 units; queues/gate waits/combat/active attack separated; position discontinuities excluded from traversal success; candidate stalls require review",
+  "stopped": "2026-12-13T21:51:35.448460+00:00",
+  "raw_evidence_server": "/var/tmp/zr-raccoon-observation/20261213T214749Z"
+}

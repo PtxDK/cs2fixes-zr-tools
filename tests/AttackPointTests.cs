@@ -63,6 +63,8 @@ public static class AttackPointTests {
   probe.Update(14,false,false,10,true,false);check(probe.Phase==AttackPhase.Complete,"actual forward progress completes the point");
   check(RouteAttack.Passed(100,0,0,0,0,0,200,0,0)&&!RouteAttack.Passed(-100,0,0,0,0,0,200,0,0),"proceed success requires forward rather than backward travel");
   check(!RouteAttack.Passed(100,0,300,0,0,0,200,0,0),"a different floor cannot falsely complete passage");
+  check(!AttackSpacing.OwnSide(854,-5533,830,-5496,830,-5537)&&AttackSpacing.OwnSide(857,-5461,830,-5496,830,-5537)&&AttackSpacing.OwnSide(874,-5497,830,-5496,830,-5537),"Moria panel keeps center and outer stance only");
+  check(!AttackSpacing.OwnSide(859,-5504,830,-5537,830,-5496)&&AttackSpacing.OwnSide(851,-5576,830,-5537,830,-5496),"Moria panel two mirrors stance selection");
   var slots=Enumerable.Range(0,3).Select(i=>RouteAttack.Slot(0,0,54,0,i)).ToArray();
   check(slots.All(p=>p.X>0),"attack slots stay on the accessible side of the marked face");
   check(slots.SelectMany((a,i)=>slots.Skip(i+1).Select(b=>MathF.Sqrt(MathF.Pow(a.X-b.X,2)+MathF.Pow(a.Y-b.Y,2)))).All(d=>d>=36),"front attack slots have standing-body separation");

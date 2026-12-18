@@ -111,6 +111,7 @@ public partial class BotNavPlugin {
   if(!Config.EnableAutomaticJumpRecovery||!NavMem.Ready)return;
   var live=new HashSet<nint>();
   foreach(var controller in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum is 2 or 3)){
+   if(AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is nint ctHandle&&ctHandle==controller.Handle)continue;
    if(controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.AbsOrigin==null)continue;
    live.Add(pawn.Handle);var goal=GetGoal(controller.Slot);
    RecoverObstacle(controller,pawn,new Vector(goal?.X??pawn.AbsOrigin.X,goal?.Y??pawn.AbsOrigin.Y,goal?.Z??pawn.AbsOrigin.Z));
@@ -119,6 +120,7 @@ public partial class BotNavPlugin {
  }
  private void RecoverObstacle(CCSPlayerController controller,CCSPlayerPawn pawn,Vector routeTarget){
   if(automaticRoutes.TryGetValue(pawn.Handle,out var pending)&&(pending.JumpReanchorPending||pending.WaitingAtPoint))return;
+  if(pending is {Moria:true,Finished:false}&&pawn.AbsOrigin is {} pos&&MoriaBridge.StairLane(pos.X,pos.Y,pos.Z,pending.Points[pending.Cursor.TargetIndex].X,pending.Points[pending.Cursor.TargetIndex].Y))return;
   if(attackPointRuns.TryGetValue(pawn.Handle,out var attackRun)&&!Nvm.Routes.RouteAttack.AllowObstacleRecovery(attackRun.Cycle.Phase))return;
   if(cornerInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle)||pawn.Bot==null||pawn.AbsOrigin==null||jumpSequences.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle))return;
   if(automaticRoutes.TryGetValue(pawn.Handle,out var climbing)&&climbing.LadderActive)return;
@@ -136,7 +138,7 @@ public partial class BotNavPlugin {
    if(!TryReadPathSnapshot(pawn.Bot,out var currentPath,out _)||currentPath.Nodes.Length==0||Math.Pow(currentPath.Nodes[^1].Position.X-target.X,2)+Math.Pow(currentPath.Nodes[^1].Position.Y-target.Y,2)>32*32)directionTarget=target;
   }
   var enemy=pawn.Bot.Enemy.Value;
-  if(directionTarget==null&&controller.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0,TeamNum:3}&&enemy.AbsOrigin!=null)directionTarget=enemy.AbsOrigin;
+  if(directionTarget==null&&automatic?.Cursor.RouteLocked!=true&&controller.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0,TeamNum:3}&&enemy.AbsOrigin!=null)directionTarget=enemy.AbsOrigin;
   if(directionTarget==null)return;
   double dx=directionTarget.X-o.X,dy=directionTarget.Y-o.Y,length=Math.Sqrt(dx*dx+dy*dy);if(length<40)return;
   float x=o.X+(float)(dx/length)*48,y=o.Y+(float)(dy/length)*48;var mins=new Vector(-16,-16,0);
@@ -158,7 +160,7 @@ public partial class BotNavPlugin {
   var hit=low.HitEntity();if(hit.IsValid&&hit.DesignerName=="player")return;
   var head=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+1),new Vector(o.X,o.Y,o.Z+52),mins,new Vector(16,16,72),pawn,jumpCollision);
   bool crouch=RouteJump.UseCrouch(head.DidHit(),memory.Cycle);
-  bool knife=ObstacleKnifePulse.CanStart(now,memory.LastKnife,ActiveKnifeWeaponName(pawn))&&(pawn.Bot.ButtonFlags&AttackMask)==0&&(pawn.MovementServices==null||(pawn.MovementServices.QueuedButtonDownMask&AttackMask)==0);
+  bool knife=!KnifeLaneBlocked(pawn,o,(float)(64*dx/length),(float)(64*dy/length))&&ObstacleKnifePulse.CanStart(now,memory.LastKnife,ActiveKnifeWeaponName(pawn))&&(pawn.Bot.ButtonFlags&AttackMask)==0&&(pawn.MovementServices==null||(pawn.MovementServices.QueuedButtonDownMask&AttackMask)==0);
   if(StartJumpPulse(controller,crouch,(float)(dx/length),(float)(dy/length),true,knife)){
    if(knife)memory.LastKnife=now;
    memory.Attempts++;memory.Cycle++;memory.LastAttempt=now;
