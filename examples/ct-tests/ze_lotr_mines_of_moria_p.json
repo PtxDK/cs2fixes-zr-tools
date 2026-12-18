@@ -1,0 +1,26 @@
+[
+  {
+    "x": 389.3217,
+    "y": -5519.8027,
+    "z": 1698,
+    "pitch": 31.806318,
+    "yaw": -160.2367,
+    "action": "USE",
+    "delay": 0,
+    "buttonX": 346.03125,
+    "buttonY": -5535.357,
+    "buttonZ": 1733.4718
+  },
+  {
+    "x": 11962.43,
+    "y": -10885.257,
+    "z": 83.031296,
+    "pitch": 0,
+    "yaw": 26.469666,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null
+  }
+]

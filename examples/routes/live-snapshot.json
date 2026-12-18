@@ -1,5 +1,5 @@
 {
-  "retrieved_at_utc": "2026-12-15T01:10:09.728397+00:00",
+  "retrieved_at_utc": "2026-12-18T16:00:14.700354+00:00",
   "maps": [
     {
       "file": "ze_boatescape101_p.draft.json",
@@ -25,9 +25,16 @@
     {
       "file": "ze_lotr_mines_of_moria_p.draft.json",
       "map": "ze_lotr_mines_of_moria_p",
-      "points": 272,
-      "routes": 10,
-      "sha256": "08a7f833a5128535f5ba13bc0c66a31baa8cf00ae7e27c91949db60ff3b5061f"
+      "points": 323,
+      "routes": 14,
+      "sha256": "a41c7bd62fe79f999ba2b9a39360fac78e44c2088df1d2fe086c7b102bcdd01e"
+    },
+    {
+      "file": "ze_lotr_mount_doom_p.draft.json",
+      "map": "ze_lotr_mount_doom_p",
+      "points": 320,
+      "routes": 5,
+      "sha256": "aa2f99a7b53c9dfa82a48a7db3b444758a927d09d74c6438543d46ab3cb174e9"
     },
     {
       "file": "ze_naruto_z.draft.json",
@@ -42,6 +49,14 @@
       "points": 357,
       "routes": 25,
       "sha256": "ef728378000691be550b396403d6639cf8ba36633727f7015f579f65bc493bb0"
+    }
+  ],
+  "ct_tests": [
+    {
+      "file": "ze_lotr_mines_of_moria_p.json",
+      "map": "ze_lotr_mines_of_moria_p",
+      "markers": 2,
+      "sha256": "29af988d0c9340797cdd195d0fa0560a9736db7b3d7e51011708f1aab7f6ec8f"
     }
   ]
 }
