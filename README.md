@@ -178,6 +178,12 @@ Optional `configs/plugins/ZRTools/map-audio.json` maps map names to sound-event 
 
 Recognized outgoing start messages and later updates for their GUID are limited for every recipient. Event hashes support original and lowercase names. Sound position and other well-formed packed parameters are preserved. Existing quieter volumes are never raised. Invalid packet layouts are left untouched and counted, active GUID tracking is bounded, and missing configuration disables the feature. Rules reload on map start; `css_zr_audio_reload` applies edits to subsequent sound starts without restarting the map. `css_zr_audio_status` reports rules, adjusted/rejected messages and tracked events. Runtime edits remain protected by IaC's seed-only copy.
 
+## v0.14.0 - CT markers and route editing
+
+- Aim at a CT marker with `css_zr_route_point` to remove it. Use `css_zr_route_delete` to cycle CT actions, delete an aimed zombie point or place a CT marker on empty ground.
+- Updated Moria stair steering, recovery, knife handling and route visibility.
+- Includes seven zombie route snapshots and two Moria CT test markers.
+
 ## v0.13.0 - Mount Doom and bot controls
 
 - The Mount Doom example includes 320 points. The uphill branch runs from 310 through 320 to 311. Two consecutive jump markers on short rising legs let bots accelerate before takeoff, regain footing and jump again.
