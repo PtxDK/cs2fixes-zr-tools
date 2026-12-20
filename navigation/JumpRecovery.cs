@@ -39,7 +39,12 @@ public partial class BotNavPlugin {
   float now=Server.CurrentTime;bool automatic=dirX!=0||dirY!=0;
   int side=recoveryMemory.TryGetValue(pawn.Handle,out var memory)&&memory.Cycle%2!=0?-1:1;
   float preparation=planned?RouteJump.RunUpSeconds:automatic?(Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds+Config.PreJumpSeconds):(crouch?.3f:0);
-  jumpSequences[pawn.Handle]=new(){Controller=controller,Planned=planned,Started=now,JumpAt=now+preparation,JumpUntil=now+preparation+Config.JumpPressSeconds,DuckUntil=now+preparation+Config.DuckAfterJumpSeconds,MoveUntil=now+preparation+(planned?1.2f:Config.ForwardAfterJumpSeconds),X=dirX,Y=dirY,StartZ=pawn.AbsOrigin!.Z,Crouch=crouch,Auto=automatic,Side=side,Knife=knife,KnifeAt=now+(automatic?Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds:0)};
+  // Closely spaced consecutive jumps have no room for a full run-up
+  // or another 1.2 seconds of forward movement after landing.
+  bool chain=planned&&automaticRoutes.TryGetValue(pawn.Handle,out var path)&&path.Cursor.LastReached>=0&&
+   RouteJump.ShortChain(path.Traversal[path.Cursor.LastReached],path.Traversal[path.Cursor.TargetIndex]);
+  if(chain)preparation=.07f;
+  jumpSequences[pawn.Handle]=new(){Controller=controller,Planned=planned,Started=now,JumpAt=now+preparation,JumpUntil=now+preparation+Config.JumpPressSeconds,DuckUntil=now+preparation+Config.DuckAfterJumpSeconds,MoveUntil=now+preparation+(chain?.42f:planned?1.2f:Config.ForwardAfterJumpSeconds),X=dirX,Y=dirY,StartZ=pawn.AbsOrigin!.Z,Crouch=crouch,Auto=automatic,Side=side,Knife=knife,KnifeAt=now+(automatic?Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds:0)};
   if(planned&&automaticRoutes.TryGetValue(pawn.Handle,out var route)){
    jumpSequences[pawn.Handle].TakeoffPoint=route.Cursor.LastReached;
    jumpSequences[pawn.Handle].LandingPoint=route.Cursor.TargetIndex;

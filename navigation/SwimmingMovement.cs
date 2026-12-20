@@ -25,6 +25,30 @@ public partial class BotNavPlugin {
   var target=pursuing&&route.HasEnemyPosition?new Vector(route.EnemyX,route.EnemyY,route.EnemyZ):route.Points[route.Cursor.TargetIndex];
   if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
   route.LadderActive=false;
+  // A fall can leave the surface route overhead. Only recover to a visible
+  // start of another path, never directly to a later action or endpoint.
+  if(!pursuing&&!route.Cursor.RouteLocked&&route.Cursor.TrialFork<0&&
+     route.Traversal[route.Cursor.TargetIndex].Movement=="walk"&&target.Z-o.Z>=384&&
+     pawn.WaterLevel>=.75f&&now-route.LastProgress>=2&&now>=route.NextSwimRejoin){
+   route.NextSwimRejoin=now+2;
+   int entry=-1;float best=float.PositiveInfinity;
+   for(int i=0;i<route.Traversal.Length;i++){
+    if(route.Graph.Previous[i].Length!=0||route.Graph.Next[i].Length==0||route.Traversal[i].Movement!="walk")continue;
+    var q=route.Points[i];float dx=q.X-o.X,dy=q.Y-o.Y,dz=q.Z-o.Z;
+    if(!SwimmingSteering.LowerLane(target.Z-o.Z,dx,dy,dz))continue;
+    float cost=dx*dx+dy*dy+dz*dz;
+    if(cost<best){best=cost;entry=i;}
+   }
+   if(entry>=0){
+    var q=route.Points[entry];
+    var lane=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(q.X,q.Y,q.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,ladderGeometry);
+    if(!lane.DidHit()&&!lane.IsAllSolid){
+     Console.WriteLine($"[ZRNavigation] SWIM REJOIN old={route.Cursor.TargetIndex+1}; entry={entry+1}; traversal_success=False");
+     route.Cursor=new Nvm.Routes.GraphCursor(route.Graph,entry);route.LastProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
+     recoveryMemory.Remove(pawn.Handle);Release(route.Bot.Slot);target=q;
+    }
+   }
+  }
   int index=route.Cursor.TargetIndex;
   var exits=route.Graph.Next[index];
   bool descending=!pursuing&&route.Traversal[index].Movement=="walk"&&exits.Length==1&&

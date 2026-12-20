@@ -100,10 +100,18 @@ public partial class BotNavPlugin {
  private void UpdateCornerSteering(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   bool continuing=cornerInputs.TryGetValue(pawn.Handle,out var previous)&&now-previous.Sampled<=.6f&&ReferenceEquals(previous.Goal,route.Points[route.Cursor.TargetIndex]);
   cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for a short visible walk approach";
-  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "try" or "lock" or "ride" or "jump")||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "try" or "lock" or "ride" or "jump" or "stack" or "wait")||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
   // Keep the approach on the recorded line instead of cutting across the bridge bends.
   var waypoint=route.Points[route.Cursor.TargetIndex];
   bool stalled=route.DirectApproach.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
+  // Keep the pack aligned when approaching a gathering point on a ledge.
+  // Never jump or sidestep to the marker. Only override native guidance on a
+  // short, supported approach. UpdateWaitPoint handles the hold itself.
+  if(route.Traversal[route.Cursor.TargetIndex].Movement is "stack" or "wait"){
+   if(Math.Abs(waypoint.Z-o.Z)<=18&&Math.Pow(waypoint.X-o.X,2)+Math.Pow(waypoint.Y-o.Y,2)<=288*288)
+    TrySupportedApproach(pawn,o,waypoint,now,route.Bot,false,true);
+   return;
+  }
   // Native navigation sometimes stops short of a marked takeoff on a ramp.
   // Follow a supported downhill run-up before the bot starts obstacle recovery.
   if(route.Traversal[route.Cursor.TargetIndex].Movement=="jump"){

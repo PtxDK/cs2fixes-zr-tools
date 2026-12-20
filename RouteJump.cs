@@ -3,6 +3,8 @@ namespace Nvm.Routes;
 // Jump points are takeoff positions. Their outgoing graph edge supplies the travel direction.
 public static class RouteJump {
  public const float RunUpSeconds=.3f;
+ public static bool ShortChain(GraphPoint start,GraphPoint end)=>start.Movement=="jump"&&end.Movement=="jump"&&
+  Math.Abs(start.Z-end.Z)<=20&&Math.Pow(start.X-end.X,2)+Math.Pow(start.Y-end.Y,2)<=192*192;
  public const float BoxDuckDelay=.03f;
  public static bool RaisedCrouch(float dz)=>dz>18&&dz<=68;
  public static bool FailedRaisedLanding(float targetZ,float actualZ,bool grounded)=>grounded&&targetZ-actualZ>18;

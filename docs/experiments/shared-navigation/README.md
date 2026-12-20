@@ -17,3 +17,17 @@ The earlier December 15 Moria runs recorded 13-20 climbs under different route a
 The initial Jurassic Park bot spawn crashed before playback. Staggered population succeeded. Raccoon marker 3 had floor support but an obstructed hull. Naruto marker 3 did not yield a weapon. Both held there. POTC changes layout between rounds and has no older controlled reference. Early counts on Naruto and one POTC approach remain lower. Post-teleport samples are useful for obstacle diagnostics only.
 
 Run `python audit.py TRIAL --reference OLD_ROUTE_JSON --points 17 23 50 123` on a directory containing observations.log, route.json and ct.json. The log needs ZRCT position samples and ZRRunSnapshot rows. The last CT proximity is a diagnostic only. Check physical traversal and every zombie before declaring a clear. All map coordinates in the scorer are offline measurements.
+
+## Speed follow-up
+
+After the [six dedicated POTC runs](potc.md), repeat the five active CT layouts. Only use map names and coordinates in offline scoring. Runtime guidance depends on the local movement instruction, connected edges, measured clearance and movement state. Preserve configured fork weights. Do not mark any of these maps complete.
+
+| Map | Observations |
+| --- | --- |
+| Jurassic Park | Before underwater recovery, 0 of 31 at current point 116 in the first speed run. Subsequent runs had 20, 21, 21 and 24 there. Final uninterrupted counts at 110, 111, 113, 116 and 136 were 24, 25, 25, 24 and 20. First arrival at 116 was 55.27 seconds. Counts are independent, not proof of a particular sequence. |
+| Moria | Both ladder lanes saw traffic. Speed runs had 9 then 4 climbs. Steering toward supported gathering points reduced displacements from 39 to 19 in the next run with 5 climbs. A further run cut off early at 86.55 seconds with 3 climbs. Spawn mix and different observation windows make attribution uncertain. |
+| Raccoon | The last test reached 19, 18 and 1 at historical checkpoints 99, 107 and 126. CT 3 still reported a solid hull. |
+| Naruto | The last test reached 29, 1 and 6 at historical checkpoints 23, 31 and 55. CT 3 did not acquire the recorded weapon. |
+| POTC | One local arrival at 155 with short chain timing. On the other layout, widening downhill tolerance and shortening the long jump run-up produced only five local arrivals at 72. Removed both experiments. The rollback had 11 at 72 and 8 at 93. No final swim verification. |
+
+After the five-map runs, the rollback was verified on the two recorded layouts containing long downward jump edges. Keep the 300 ms run-up on ordinary jumps. The short chain exception applies only between close, nearly level consecutive jump instructions. Swim recovery requires a submerged bot well below its target and a clear hull to a nearby entry node. It does not award completion.

@@ -4,6 +4,8 @@ public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
   check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="stack"&&RouteJump.Toggle("stack")=="ride"&&RouteJump.Toggle("ride")=="crouch"&&RouteJump.Toggle("crouch")=="lock"&&RouteJump.Toggle("lock")=="try"&&RouteJump.Toggle("try")=="walk","jump point toggles without topology changes");
   check(Nvm.ZRTools.RouteBeamText.Lines(RouteWait.Label("try"),0,0,0,0).Length==10,"TRY label");
+  var launch=new GraphPoint(0,0,0,"jump");var low=new GraphPoint(300,0,-120);
+  check(RouteJump.ShortChain(launch,new GraphPoint(146,0,0,"jump"))&&!RouteJump.ShortChain(launch,new GraphPoint(146,0,0))&&!RouteJump.ShortChain(launch,low),"short jump chains preserve ordinary jump run-up");
   var stairs=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(110,0,0),new GraphPoint(150,0,56),new GraphPoint(240,0,130,"jump")},new[]{new[]{0,1,2,3}});
   var fallen=new GraphCursor(stairs,3);
   check(fallen.LowerTakeoffApproach(120,0,0,_=>true)==1,"fallen jumper can rejoin nearest connected lower approach");
@@ -159,6 +161,8 @@ public static class RouteSnapshotTests {
   check(BotNav.SwimmingSteering.Calculate(200,0,-20,true).Up==-1,"follow submerged downhill segments");
   check(BotNav.SwimmingSteering.Calculate(200,0,-20,true,true).Up==0,"release duck to run on bottom");
   check(BotNav.SwimmingSteering.Calculate(200,0,-20).Up==0&&BotNav.SwimmingSteering.Calculate(200,0,40,true).Up==1,"do not dive on a level path or exit");
+  check(BotNav.SwimmingSteering.LowerLane(500,350,125,-220)&&!BotNav.SwimmingSteering.LowerLane(150,350,125,-220),"water rejoin only when far below original goal");
+  check(!BotNav.SwimmingSteering.LowerLane(500,490,250,-120)&&!BotNav.SwimmingSteering.LowerLane(500,300,0,180),"swim rejoin excludes distant and overhead starts");
   var swim=BotNav.SwimmingSteering.Calculate(300,400,70);check(MathF.Abs(swim.X-.6f)<.001f&&MathF.Abs(swim.Y-.8f)<.001f&&swim.Up==1,"swim steers forward and ascends toward a higher waypoint");
   check(BotNav.SwimmingSteering.Calculate(0,0,-80).Up==-1&&BotNav.SwimmingSteering.Calculate(100,0,20).Up==0,"swim supports deeper points without forcing upward motion on level routes");
   check(BotNav.SwimmingSteering.Calculate(0,0,0)==new BotNav.SwimDirection(0,0,0),"swim waypoint coincidence produces no invalid direction");

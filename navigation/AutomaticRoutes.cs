@@ -15,7 +15,7 @@ public partial class BotNavPlugin {
   public float LastCrawlAlignmentProbe=-100;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
   public Vector? DropColumn;public float DropFloorZ,DropStarted,LastDropProbe=-100;
 
-  public required bool[] Inclined;public bool NarrowLane;public float NextBypass,StackReleasedUntil,TakeoffApproachUntil;
+  public required bool[] Inclined;public bool NarrowLane;public float NextBypass,StackReleasedUntil,TakeoffApproachUntil,NextSwimRejoin;
   public required CCSPlayerController Bot;
   public required Vector[] Points;
   public required RouteGraph Graph;
