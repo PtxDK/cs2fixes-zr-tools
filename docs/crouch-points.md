@@ -2,7 +2,7 @@
 
 Use `css_zr_route_crouch` (chat `!zrroutecrouch`) or **Bot route editor → Add crouch point at crosshair**. It adds a point, or converts the aimed existing point. In insertion mode it retains the original continuation.
 
-The usual `css_zr_route_point` automatically falls back to crouched clearance when standing placement fails. Crouch points use a 32×32×54 hull instead of the standing 72-unit height. Their marker shows a crouched figure under a low roof.
+The usual `css_zr_zombie_waypoint` automatically falls back to crouched clearance when standing placement fails. Crouch points use a 32×32×54 hull instead of the standing 72-unit height. Their marker shows a crouched figure under a low roof.
 
 Place several points close together along narrow pipes or crawl spaces, then a normal point outside the low ceiling. Bots crouch while approaching crouch points and through the outgoing leg, and stand only after reaching a normal point with standing clearance. Ladder exits toward crouch points check crouched clearance. Native jump recovery is suppressed during crouch traversal.
 
@@ -27,7 +27,7 @@ Automatic placement also compares fitted standing and crouching positions. If st
 Captured classification case: Raccoon feet (-239.95932, -8538.243, 896.03125), crouch fit at original XY and Z=896.0625, standing fit shifted sixteen units along Y. Standing hull checks remain unchanged. When a fall leaves a crouch destination above the reachable jump range, the movement controller releases premature crouch (if headroom permits) and searches at most eight connected predecessor steps for a nearby approach at the bot's current floor height.
 
 
-With a route active, aim at any existing marker and press the normal `css_zr_route_point` bind again. Any non-jump movement type becomes jump; jump becomes walk. This works for middle points, finished routes and insertion mode. Conversion clears obsolete attack and ladder metadata while preserving route edges. With no active route the first click selects its route; points outside the active route retain merge behavior. Explicit `css_zr_route_jump` / `!zrroutejump` and the menu toggle use the same conversion.
+With a route active, aim at any existing marker and press the normal `css_zr_zombie_waypoint` bind again. Any non-jump movement type becomes jump; jump becomes walk. This works for middle points, finished routes and insertion mode. Conversion clears obsolete attack and ladder metadata while preserving route edges. With no active route the first click selects its route; points outside the active route retain merge behavior. Explicit `css_zr_route_jump` / `!zrroutejump` and the menu toggle use the same conversion.
 
 Route visualization includes a small white world-text number above every point. Labels match the one-based point numbers in junction menus, including shared points. They follow the same private route-arrow visibility toggle and are removed with the markers on refresh/unload/map change. Each point uses one text entity, without extra beams to draw digit strokes.
 

@@ -1,7 +1,11 @@
 namespace Nvm.ZRTools;
-public sealed record CtStep(float X,float Y,float Z,float Pitch,float Yaw,string Action,float Delay,float? ButtonX=null,float? ButtonY=null,float? ButtonZ=null){
+public sealed record CtStep(float X,float Y,float Z,float Pitch,float Yaw,string Action,float Delay,float? ButtonX=null,float? ButtonY=null,float? ButtonZ=null,
+ float? Arrival=null,string? SourceClass=null,string? SourceName=null,string? Output=null,uint? SourceIndex=null){
+ public bool DuplicateOf(CtStep other)=>Arrival is float t&&other.Arrival is float next&&next>=t&&next-t<.25f&&
+  SourceIndex==other.SourceIndex&&SourceClass==other.SourceClass&&SourceName==other.SourceName&&Action==other.Action;
+ public float Due(float start,float now,float x,float y,float z)=>Arrival is float t?start+t+Delay:now+SecondsFrom(x,y,z);
  [System.Text.Json.Serialization.JsonIgnore]
- public bool Valid=>float.IsFinite(X)&&float.IsFinite(Y)&&float.IsFinite(Z)&&float.IsFinite(Pitch)&&float.IsFinite(Yaw)&&Delay is >=0 and <=600&&Action is "TOUCH" or "PICKUP" or "USE" or "HOLD";
+ public bool Valid=>(Arrival==null||Arrival>=0&&float.IsFinite(Arrival.Value))&&float.IsFinite(X)&&float.IsFinite(Y)&&float.IsFinite(Z)&&float.IsFinite(Pitch)&&float.IsFinite(Yaw)&&Delay is >=0 and <=600&&Action is "TOUCH" or "PICKUP" or "USE" or "HOLD";
  public bool MatchesButton(float x,float y,float z)=>ButtonX is float bx&&ButtonY is float by&&ButtonZ is float bz&&
   (x-bx)*(x-bx)+(y-by)*(y-by)+(z-bz)*(z-bz)<=32*32;
  public static CtStep Button(float x,float y,float z,float tx,float ty,float tz){

@@ -1,6 +1,6 @@
 # Attack points for map blockades
 
-Attack points are saved route nodes with a separate aimed damage target. Use the existing `css_zr_route_point` bind: aiming at `func_breakable*`, `func_physbox*`, damageable physics/dynamic props, or damageable buttons creates an attack point automatically. Ladders and normal walkable surfaces retain their existing placement behavior. Aim around knife height on the object, on the side bots can approach from. Placement finds supported standing ground beside the object instead of using the wall contact as the bot's feet.
+Attack points are saved route nodes with a separate aimed damage target. Use the existing `css_zr_zombie_waypoint` bind: aiming at `func_breakable*`, `func_physbox*`, damageable physics/dynamic props, or damageable buttons creates an attack point automatically. Ladders and normal walkable surfaces retain their existing placement behavior. Aim around knife height on the object, on the side bots can approach from. Placement finds supported standing ground beside the object instead of using the wall contact as the bot's feet.
 
 The marker is crossed blades, with a line to an X at the saved target contact. Selected-route markers remain green and other routes blue. Route connection lines remain visible. Add multiple attack points consecutively, then a normal continuation beyond the blockade. Consecutive connected attack nodes form a group, including points on different objects. A normal walking node separates groups. The group is computed from graph links, not entity health or shared target names.
 
@@ -16,7 +16,7 @@ Decision-making, target traces, slot selection, and progress checks use the exis
 
 ## Editor and commands
 
-- `css_zr_route_point` / `!zrroutepoint`: usual multi-point placer; attack types are automatic.
+- `css_zr_zombie_waypoint` / `!zrzombiewaypoint`: usual multi-point placer; attack types are automatic.
 - `css_zr_route_attack` / `!zrrouteattack`: explicit fallback for a scripted target not detected automatically.
 - `css_zr_route_attack_clear` / `!zrrouteattackclear`: restore the aimed attack marker to walking without deleting the route links.
 - Existing insertion, deletion and undo work with attack metadata. Aiming at the target X also selects its associated route point.

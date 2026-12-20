@@ -17,11 +17,11 @@ Requires Linux x64, CounterStrikeSharp with .NET 10, CS2-SimpleAdmin API, and CS
 |---|---|---|
 | `!zrimmunity` | `css_zrimmunity` | Toggle your infection immunity for this map |
 | `!zrtools_status` | `css_zrtools_status` | Core hooks, permissions, immunity status |
-| `!zrroutepoint` | `css_zr_route_point` | Delete an aimed CT marker, otherwise select, cycle, merge or place a zombie point |
+| `!zrzombiewaypoint` | `css_zr_zombie_waypoint` | Delete an aimed CT marker, otherwise select, cycle, merge or place a zombie point |
 | `!zrrouteundo` | `css_zr_route_undo` | Remove the selected route's last point |
 | `!zrrouteinsert` | `css_zr_route_insert` | Infer a route from the aimed point and insert after it |
 | `!zrrouteinsertstop` | `css_zr_route_insert_stop` | Finish insertion and return to normal append mode |
-| `!zrroutedelete` | `css_zr_route_delete` | Delete the aimed point and reconnect its paths |
+| `!zrhumanwaypoint` | `css_zr_human_waypoint` | Place or cycle a blue CT marker, or delete an aimed zombie point and reconnect its paths |
 | `!zrroutenew` | `css_zr_route_new` | Start a separate route |
 | `!zrroutebranch` | `css_zr_route_branch` | Start a branch from the aimed existing point |
 | `!zrroutearrows` | `css_zr_route_arrows` | Toggle your private route arrows |
@@ -31,12 +31,11 @@ Requires Linux x64, CounterStrikeSharp with .NET 10, CS2-SimpleAdmin API, and CS
 | `!zrnavstatus` | `css_zrnavstatus` | Navigation readiness and recovery status |
 
 ```text
-bind "F7" "css_zr_route_point"
-bind "F8" "css_zr_route_undo"
-bind "F9" "css_zr_route_delete"
+bind "F7" "css_zr_zombie_waypoint"
+bind "F8" "css_zr_human_waypoint"
 ```
 
-Console route commands use underscores; chat commands stay compact. Old compact console names remain aliases, so existing binds continue to work.
+Replace both old waypoint binds in your CS2 console. The old commands have been removed. F7 and F8 are examples and will overwrite existing assignments. F7 edits red zombie routes and removes aimed blue CT markers. F8 edits blue CT markers and removes aimed red zombie points. Keep your preferred undo key bound to `css_zr_route_undo`. Eligible admins receive the bind examples privately once per plugin load. Use `!zrbinds` or `css_zr_binds` to see them again.
 
 The **Admin -> Zombie Escape tools** menu provides infection immunity, make human/zombie, spawn zombie at crosshair, individual/all bot kicking, automatic population, route editing, junction percentages, and route arrows. Spawn requests increase desired quota by exactly one; the previous `bot_add_t` approach could create an extra bot. Bots wait for first infection at round start; subsequent spawns become zombies. Bots cannot be cured through the tools and are excluded from the make-human menu.
 
@@ -95,7 +94,7 @@ Route editing also supports free-fly spectator mode. Follow/chase cameras must s
 
 ## v0.9.0: ladder editing, traversal and path visualization
 
-The normal point command `css_zr_route_point` / `!zrroutepoint` detects vertical ladder collision and saves a climb instruction automatically, including during insertion. Ordinary walls and horizontal landings retain normal placement. `css_zr_route_ladder` / `!zrrouteladder` remains an explicit override. Place an approach point before the ladder and a normal landing point on its open exit side. Use **Insert points after aimed point** to edit the middle of a path; ordinary placement appends to the selected route. X means that point has no outgoing connection, while brighter red indicates the selected editing route.
+The normal point command `css_zr_zombie_waypoint` / `!zrzombiewaypoint` detects vertical ladder collision and saves a climb instruction automatically, including during insertion. Ordinary walls and horizontal landings retain normal placement. `css_zr_route_ladder` / `!zrrouteladder` remains an explicit override. Place an approach point before the ladder and a normal landing point on its open exit side. Use **Insert points after aimed point** to edit the middle of a path; ordinary placement appends to the selected route. X means that point has no outgoing connection, while brighter red indicates the selected editing route.
 
 Ladder icons have exactly six lines: two rails and four rungs. Thin light red 3D lines show actual graph connections, including vertical climbs, with gaps around icons. Shared ladder junctions draw one icon. All markers retain private per-admin selection colors and the existing show/hide setting.
 
@@ -152,7 +151,7 @@ Deleting the point immediately after an active insertion anchor keeps the anchor
 
 ### Jump points
 
-When appending to an open route, click a point on another route with `css_zr_route_point` to merge immediately. Click that same point again within **3 seconds** to undo the link, restore prior junction weights and activate the destination route at that point. Cancellation requires an unchanged draft. During insertion, on a finished route or within the same route, clicking a different point selects it directly. The next new point inserts after the selection or appends at an open end. At a shared point the current route wins, otherwise the first matching route is selected. Press the normal `css_zr_route_point` bind again to cycle normal → jump → slow → WAIT → STACK → RIDE → CROUTCH → LOCK → normal. This works for middle points, finished routes and insertion mode. Ladder and attack types first become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
+When appending to an open route, click a point on another route with `css_zr_zombie_waypoint` to merge immediately. Click that same point again within **3 seconds** to undo the link, restore prior junction weights and activate the destination route at that point. Cancellation requires an unchanged draft. During insertion, on a finished route or within the same route, clicking a different point selects it directly. The next new point inserts after the selection or appends at an open end. At a shared point the current route wins, otherwise the first matching route is selected. Press the normal `css_zr_zombie_waypoint` bind again to cycle normal → jump → slow → WAIT → STACK → RIDE → CROUTCH → LOCK → normal. This works for middle points, finished routes and insertion mode. Ladder and attack types first become jump; conversion clears obsolete ladder/attack metadata and preserves every connection. With no active route, the first click selects the route. The explicit `css_zr_route_jump` command and menu toggle remain available.
 
 Place the next point beyond the obstacle to supply the jump direction. Bots approach within 28 units horizontally and 24 vertically, drive forward for **300 ms**, then crouch-jump while holding forward through flight. Allow room before the obstacle for that run-up. There is no planned side shuffle. Duck begins after takeoff; native goal refreshes yield during jump control. Recovery alternates normal/crouch jumps by cycle even if sideways movement resets its progress counter. Jump icons are raised upward arrows in the selected/inactive route color. Bots read updated drafts on their next round/spawn route reset.
 
@@ -178,9 +177,28 @@ Optional `configs/plugins/ZRTools/map-audio.json` maps map names to sound-event 
 
 Recognized outgoing start messages and later updates for their GUID are limited for every recipient. Event hashes support original and lowercase names. Sound position and other well-formed packed parameters are preserved. Existing quieter volumes are never raised. Invalid packet layouts are left untouched and counted, active GUID tracking is bounded, and missing configuration disables the feature. Rules reload on map start; `css_zr_audio_reload` applies edits to subsequent sound starts without restarting the map. `css_zr_audio_status` reports rules, adjusted/rejected messages and tracked events. Runtime edits remain protected by IaC's seed-only copy.
 
+## Recording CT markers
+
+Open Admin > Zombie Escape tools > Record CT markers. Select **Record me next round**. Stay alive on CT and enable infection immunity separately if needed.
+
+Use `!zrctrecord` in chat or `css_zr_ct_record` in the player console. Both open the recorder without arguments. Add `start` to arm next round, `stop` to cancel before the round or save during it, `status` for counts, or `review` to review and confirm a draft. The compact console alias is `css_zrctrecord`. On maps without active CT markers, admins with the menu and player management permissions get one private reminder per map load.
+
+Timing starts at the next round_start, including freeze time. Markers store the player's position, aim, elapsed server seconds, entity class, name, index and output. Standard trigger touches, button presses and post-freeze item pickups are candidates. Script-only events and outputs with another activator can be missed. Repeated outputs for the same action and entity within 250 ms coalesce.
+
+Stop before the victory zone or let the round end. Review the list in the same menu before confirming replacement. Check for incidental pickups, dangerous teleports and victory triggers. Recording never starts playback. The latest draft can be activated during the same map session. Recordings remain in `configs/plugins/ZRTools/ct-tests/recordings/<map>/` after a map change. A truncated run over 256 steps cannot be activated. The server console command `css_zr_ct_record_status` shows session and marker counts.
+
+Playback uses recorded arrival times relative to round start plus individual delay adjustments. Manual markers still use travel estimates. Blocked destinations and pickup checks can delay playback.
+
+## v0.15.0 - CT recorder and callback crash fix
+
+- Each of the 13 CT trigger and button subscriptions now has a distinct callback. This prevents a native map output from calling a discarded recorder delegate. Restart CS2 when upgrading from a test build with the earlier recorder.
+- Record timed CT actions from the next round with `!zrctrecord start`. Review the draft before replacing live markers.
+- **Rebind your waypoint keys.** The previous placement and deletion commands were removed. Use `css_zr_zombie_waypoint` and `css_zr_human_waypoint`. Admins can type `!zrbinds` for examples.
+- Admins receive a private reminder on maps without CT markers.
+
 ## v0.14.0 - CT markers and route editing
 
-- Aim at a CT marker with `css_zr_route_point` to remove it. Use `css_zr_route_delete` to cycle CT actions, delete an aimed zombie point or place a CT marker on empty ground.
+- Aim at a CT marker with `css_zr_zombie_waypoint` to remove it. Use `css_zr_human_waypoint` to cycle CT actions, delete an aimed zombie point or place a CT marker on empty ground.
 - Updated Moria stair steering, recovery, knife handling and route visibility.
 - Includes seven zombie route snapshots and two Moria CT test markers.
 
@@ -194,9 +212,9 @@ The focused hill test started bots below the climb after the escape barriers and
 
 ## v0.12.0: route editing and bot traversal
 
-The normal `css_zr_route_point` placer now detects attackable map objects, saves a separate knife target, and draws crossed-knife markers. Bots use spaced positions, approximately ten swings per batch, proceed/retry cycles, and connected attack groups for multi-object blockades. Extra bots queue and withhold attacks when players obstruct the target trace. See [attack-point placement, commands, behavior, and live-test limits](docs/attack-points.md).
+The normal `css_zr_zombie_waypoint` placer now detects attackable map objects, saves a separate knife target, and draws crossed-knife markers. Bots use spaced positions, approximately ten swings per batch, proceed/retry cycles, and connected attack groups for multi-object blockades. Extra bots queue and withhold attacks when players obstruct the target trace. See [attack-point placement, commands, behavior, and live-test limits](docs/attack-points.md).
 
-With no route selected, aim at a saved point and use `css_zr_route_point` to select its route without changing any points. Shared junctions offer a route chooser. Starting a new route explicitly keeps first-point placement behavior.
+With no route selected, aim at a saved point and use `css_zr_zombie_waypoint` to select its route without changing any points. Shared junctions offer a route chooser. Starting a new route explicitly keeps first-point placement behavior.
 
 Crouch-only pipes and low passages: use `css_zr_route_crouch` / `!zrroutecrouch`, or let the normal placer detect crouched-only clearance. See [crouch points](docs/crouch-points.md).
 
@@ -272,13 +290,13 @@ Server-console diagnostics: `css_zr_route_ladder_probe <point> [point ...]` insp
 
 ### Slow-walk route points
 
-With a point selected, click that same point using `css_zr_route_point` to cycle **normal → jump → slow → WAIT → STACK → RIDE → CROUTCH → LOCK → normal**. Slow points display SLOW using light red beam lettering. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
+With a point selected, click that same point using `css_zr_zombie_waypoint` to cycle **normal → jump → slow → WAIT → STACK → RIDE → CROUTCH → LOCK → normal**. Slow points display SLOW using light red beam lettering. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
 
 A slow point holds the walk button from halfway along its incoming leg until halfway along the chosen outgoing leg. At junctions the bot uses the branch it actually follows. Adjacent slow points keep walking continuously. This applies to human and zombie bots, including pursuit while inside that route segment. The existing 250 ms navigation update computes the zone; input application performs no extra collision traces. Saved edits are picked up when a bot acquires a fresh route snapshot (for example after respawn or the next round).
 
 ### WAIT points for elevators and timed transport
 
-Cycle an existing point to **WAIT** with `css_zr_route_point` or the route editor's cycle item. Place it inside the elevator where bots should stand, connected to the landing/exit point (which may be far away or at a different height). The marker reads `WAIT`; crouch markers now read `CROUTCH`. Point numbers and connection lines remain visible.
+Cycle an existing point to **WAIT** with `css_zr_zombie_waypoint` or the route editor's cycle item. Place it inside the elevator where bots should stand, connected to the landing/exit point (which may be far away or at a different height). The marker reads `WAIT`; crouch markers now read `CROUTCH`. Point numbers and connection lines remain visible.
 
 Bots approach within 24 units, then stand still and choose the next branch once. They ride with the platform instead of trying to return to the original boarding height. Every 0.5 seconds, a waiting bot checks whether its selected exit is within 192 horizontal units and 18 vertical units, has a clear standing corridor, and has supported floor along the exit. A closed door, open shaft or distant landing keeps the bot waiting. Waiting overrides enemy pursuit and obstacle jumping, and is exempt from the 20-second stuck kill. It sends no Use/E input: keep an attack/use point before WAIT if the elevator needs activation. A terminal WAIT holds indefinitely until round reset, respawn or external position relocation; no arbitrary timer releases a bot into a shaft. Actual map teleports use the existing position-jump reanchor instead of counting as successful traversal.
 
@@ -296,7 +314,7 @@ For Moria trials, stop counting at the first simultaneous map teleport. Track ea
 
 ### LOCK route point
 
-Use the usual `css_zr_route_point` bind on an active route to cycle from CROUTCH to LOCK. Mark the turn around a transparent barrier. Bots ignore human sightings and forget the last chase target while approaching LOCK and until they reach the following waypoint. Place that exit beyond the wall. Chain LOCK points for longer detours. Normal pursuit resumes after the exit.
+Use the usual `css_zr_zombie_waypoint` bind on an active route to cycle from CROUTCH to LOCK. Mark the turn around a transparent barrier. Bots ignore human sightings and forget the last chase target while approaching LOCK and until they reach the following waypoint. Place that exit beyond the wall. Chain LOCK points for longer detours. Normal pursuit resumes after the exit.
 
 ### RIDE platform point
 
@@ -304,7 +322,7 @@ Place **RIDE** on the moving deck at its boarding position. Put the next point o
 
 ### STACK rally point
 
-With the route active, click a WAIT point again using `css_zr_route_point` to change it to STACK. Put it on solid ground with an outgoing route. The first grounded bot within 24 units starts a shared 20-second timer. Later arrivals wait only for the remaining time. Bots resume their own routes together on the next navigation update, with independent junction choices and normal pursuit. No group persists. The next arrival starts a new timer. Round and map starts clear the timers. STACK does not check elevator exits, so keep WAIT for platform crossings.
+With the route active, click a WAIT point again using `css_zr_zombie_waypoint` to change it to STACK. Put it on solid ground with an outgoing route. The first grounded bot within 24 units starts a shared 20-second timer. Later arrivals wait only for the remaining time. Bots resume their own routes together on the next navigation update, with independent junction choices and normal pursuit. No group persists. The next arrival starts a new timer. Round and map starts clear the timers. STACK does not check elevator exits, so keep WAIT for platform crossings.
 
 ### Knife hits
 
@@ -312,7 +330,7 @@ With `!zrimmunity` enabled, human admins also ignore zombie knife damage. Other 
 
 ### CT test markers
 
-Under **Bot route editor → CT test markers**, place markers in the order one human would visit them. They are separate from zombie routes and stored in `configs/plugins/ZRTools/ct-tests/<map>.json`. Show route arrows to see sky blue CT labels. Use `bind <key> css_route_delete` to place on the floor or cycle an existing CT marker. `css_zr_route_delete` and `!zrroutedelete` cycle an aimed CT marker, delete an aimed zombie point, or place a CT marker on empty ground. CT markers take priority on overlap. Both binds place a CT USE marker facing the button from a nearby standing position and reselect it when aimed at the same button. The explicit zombie delete menu item remains available.
+Under **Bot route editor → CT test markers**, place markers in the order one human would visit them. They are separate from zombie routes and stored in `configs/plugins/ZRTools/ct-tests/<map>.json`. Show route arrows to see sky blue CT labels. `css_zr_human_waypoint` and `!zrhumanwaypoint` cycle an aimed CT marker, delete an aimed zombie point, or place a CT marker on empty ground. CT markers take priority on overlap. Both binds place a CT USE marker facing the button from a nearby standing position and reselect it when aimed at the same button. The explicit zombie delete menu item remains available.
 
 * TOUCH teleports onto a floor trigger.
 * PICKUP teleports onto a weapon and pulses Use. Playback pauses if no new inventory handle appears within three seconds.

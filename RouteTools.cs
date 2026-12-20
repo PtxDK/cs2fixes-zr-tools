@@ -181,7 +181,7 @@ public sealed partial class ZRTools {
  });
  private void DeleteRoutePoint(CCSPlayerController p)=>EditSafe(p,()=>{
   var d=ReadEditor();int node=AimedSavedRoutePoint(p,d);
-  if(node<0)throw new InvalidOperationException("Aim at a zombie marker to delete it. For CT markers use css_route_delete.");
+  if(node<0)throw new InvalidOperationException("Aim at a zombie marker to delete it. Use css_zr_zombie_waypoint to delete a CT marker.");
   var graph=RouteGraph.Parse(JsonSerializer.Serialize(d,RouteJson),d.Map);
   var plan=RouteDeletion.Plan(graph,d.Routes!.Select(r=>r.Points.ToArray()).ToArray(),node);
   var remap=plan.KeptPoints.Select((old,index)=>(old,index)).ToDictionary(i=>i.old,i=>i.index);
@@ -223,10 +223,10 @@ public sealed partial class ZRTools {
   AddCommand("css_zrrouteinsert","Insert points after the aimed point on the selected route",(p,c)=>{if(p!=null)StartInsertion(p);});
   AddCommand("css_zr_route_insert_stop","Finish inserting points",(p,c)=>{if(p!=null)FinishInsertion(p);});
   AddCommand("css_zrrouteinsertstop","Finish inserting points",(p,c)=>{if(p!=null)FinishInsertion(p);});
-  AddCommand("css_zr_route_delete","Cycle CT marker, delete zombie point or place CT marker on empty ground",(p,c)=>{if(p!=null)DeleteOrEditCt(p);});
-  AddCommand("css_zrroutedelete","Cycle CT marker, delete zombie point or place CT marker on empty ground",(p,c)=>{if(p!=null)DeleteOrEditCt(p);});
-  AddCommand("css_zr_route_point","Delete aimed CT marker or select, cycle, place or merge a zombie point. Repeat on the merge within 3s to cancel and switch routes.",(p,c)=>{if(p!=null)AddRoutePoint(p,quick:true);});
-  AddCommand("css_zrroutepoint","Delete aimed CT marker or select, cycle, place or merge a zombie point. Repeat on the merge within 3s to cancel and switch routes.",(p,c)=>{if(p!=null)AddRoutePoint(p,quick:true);});
+  AddCommand("css_zr_human_waypoint","Cycle CT marker, delete zombie point or place CT marker on empty ground",(p,c)=>{if(p!=null)DeleteOrEditCt(p);});
+  AddCommand("css_zrhumanwaypoint","Cycle CT marker, delete zombie point or place CT marker on empty ground",(p,c)=>{if(p!=null)DeleteOrEditCt(p);});
+  AddCommand("css_zr_zombie_waypoint","Delete aimed CT marker or select, cycle, place or merge a zombie point. Repeat on the merge within 3s to cancel and switch routes.",(p,c)=>{if(p!=null)AddRoutePoint(p,quick:true);});
+  AddCommand("css_zrzombiewaypoint","Delete aimed CT marker or select, cycle, place or merge a zombie point. Repeat on the merge within 3s to cancel and switch routes.",(p,c)=>{if(p!=null)AddRoutePoint(p,quick:true);});
   AddCommand("css_zr_route_undo","Undo the selected route's last point",(p,c)=>{if(p!=null)UndoRoutePoint(p);});
   AddCommand("css_zrrouteundo","Undo the selected route's last point",(p,c)=>{if(p!=null)UndoRoutePoint(p);});
   AddCommand("css_zr_route_new","Start a separate route",(p,c)=>{if(p!=null)StartRoute(p,false);});

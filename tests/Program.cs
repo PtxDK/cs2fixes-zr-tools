@@ -7,6 +7,9 @@ Check(CtStep.UseCtEditor(false,false,false)&&!CtStep.UseCtEditor(false,false,tru
 Check(CtStep.UseCtEditor(false,true,false)&&CtStep.UseCtEditor(false,true,true)&&CtStep.UseCtEditor(true,false,true),"CT bind repeat and button protect nearby zombie points");
 var lever=CtStep.Button(386.43f,-5519.47f,1698,346.03f,-5535.10f,1733.21f);
 Check(lever.Action=="USE"&&lever.Pitch is >32 and <35&&lever.Yaw is >-160 and <-158&&lever.MatchesButton(346,-5536,1718)&&!lever.MatchesButton(400,-5536,1718),"CT lever Moria facing and repeat selection");
+var sample=new CtStep(10,20,30,0,90,"TOUCH",0,Arrival:15.625f,SourceIndex:42);
+Check(sample.Due(100,110,0,0,0)==115.625f&&sample.DuplicateOf(sample with{Arrival=15.7f}),"recording uses absolute round time and coalesces touch/trigger");
+Check(!sample.DuplicateOf(sample with{SourceIndex=43})&&!sample.DuplicateOf(sample with{Arrival=16})&&!(sample with{Arrival=float.NaN}).Valid,"distinct triggers and repeat arrivals survive");
 var ctTest=new CtStep(300,400,0,0,0,"TOUCH",1.25f);
 Check(ctTest.Valid&&ctTest.SecondsFrom(0,0,0)==3.25f&&!(ctTest with{Delay=-1}).Valid,"CT marker travel and delay");
 Check(CtStep.Next("TOUCH")=="PICKUP"&&CtStep.Next("PICKUP")=="USE"&&CtStep.Next("USE")=="HOLD"&&CtStep.Next("HOLD")=="TOUCH","CT marker cycle");

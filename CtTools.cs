@@ -84,6 +84,7 @@ public sealed partial class ZRTools {
  });
  private object CtMenu(CCSPlayerController p){
   var menu=api!.CreateMenuWithBack("CT test markers","zr_tools",p);
+  api.AddMenuOption(menu,"Record CT triggers / review",a=>{if(CanManage(a))api.OpenMenu(CaptureMenu(a),a);});
   void Item(string title,string op,float delta=0)=>api.AddMenuOption(menu,title,a=>{EditCt(a,op,delta);api.OpenMenu(CtMenu(a),a);});
   Item("Place / cycle TOUCH, PICKUP, USE, HOLD","cycle");
   Item("Record USE here facing my aim","here");
@@ -97,7 +98,7 @@ public sealed partial class ZRTools {
    var steps=CtSteps();
    for(int i=0;i<steps.Count;i++){
     var s=steps[i];var label=Utilities.CreateEntityByName<CPointWorldText>("point_worldtext");if(label==null)continue;
-    label.MessageText=$"CT {i+1} {s.Action} +{s.Delay:0.##}s";label.Enabled=true;label.Fullbright=true;label.DrawBackground=false;label.FontName="Arial";label.FontSize=32;label.WorldUnitsPerPx=.25f;label.Color=CtMarker;
+    label.MessageText=s.Arrival is float arrival?$"CT {i+1} {s.Action} @{arrival+s.Delay:F2}s":$"CT {i+1} {s.Action} +{s.Delay:0.##}s";label.Enabled=true;label.Fullbright=true;label.DrawBackground=false;label.FontName="Arial";label.FontSize=32;label.WorldUnitsPerPx=.25f;label.Color=CtMarker;
     label.JustifyHorizontal=PointWorldTextJustifyHorizontal_t.POINT_WORLD_TEXT_JUSTIFY_HORIZONTAL_CENTER;label.ReorientMode=PointWorldTextReorientMode_t.POINT_WORLD_TEXT_REORIENT_AROUND_UP;
     label.Teleport(new Vector(s.X,s.Y,s.Z+32),new QAngle(0,0,0),null);label.DispatchSpawn();routePointLabels.Add(label);
    }
@@ -141,7 +142,7 @@ public sealed partial class ZRTools {
    if(ctActor==null)return;
    AppDomain.CurrentDomain.SetData(CtKey,ctActor.Handle);
    var pos=ctActor.PlayerPawn.Value!.AbsOrigin!;
-   ctDue=now+ctSteps[0].SecondsFrom(pos.X,pos.Y,pos.Z);
+   ctDue=ctSteps[0].Due(ctStart,now,pos.X,pos.Y,pos.Z);
    Console.WriteLine($"[ZRCT] actor={ctActor.UserId} map={ctMap} steps={ctSteps.Count}");
   }
   if(!ctActor.IsValid||ctActor.TeamNum!=3||ctActor.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn){Console.WriteLine("[ZRCT] ABORT actor lost");StopCt();return;}
@@ -166,10 +167,10 @@ public sealed partial class ZRTools {
   ctUse=s.Action is "USE" or "PICKUP";ctRelease=now+.15f;
   ctIndex++;
   Console.WriteLine($"[ZRCT] requested #{ctIndex} {s.Action} elapsed={now-ctStart:F2}s lateness={now-ctDue:F2}s");
-  if(ctIndex<ctSteps.Count)ctDue=now+ctSteps[ctIndex].SecondsFrom(s.X,s.Y,s.Z);
+  if(ctIndex<ctSteps.Count)ctDue=ctSteps[ctIndex].Due(ctStart,now,s.X,s.Y,s.Z);
  }
  private void RegisterCt(){
-  AddCommand("css_route_delete","Place or cycle a CT test marker",(p,c)=>{if(p!=null)EditCt(p,"cycle");});
+  RegisterCtCapture();
   AddCommand("css_zr_ct_delay","Set delay before aimed CT marker (seconds)",(p,c)=>{
    if(p!=null&&c.ArgCount==2&&float.TryParse(c.GetArg(1),NumberStyles.Float,CultureInfo.InvariantCulture,out float d)&&d is >=0 and <=600)EditCt(p,"delay",d);
    else c.ReplyToCommand("Usage: css_zr_ct_delay 0..600");

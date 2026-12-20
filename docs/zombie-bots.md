@@ -8,7 +8,7 @@ Native AI handles sight, pursuit and combat. With a generated NAV, a zombie can 
 
 ## Draft recording and playback
 
-Bind `css_zr_route_point` to a key. Each press saves the floor point under the crosshair. `css_zr_route_undo` removes the last point. Drafts are per-map and persist across restarts. The live editor file is separate from DLL release files; deployments must not overwrite ongoing in-game edits.
+Bind `css_zr_zombie_waypoint` to a key. Each press saves the floor point under the crosshair. `css_zr_route_undo` removes the last point. Drafts are per-map and persist across restarts. The live editor file is separate from DLL release files; deployments must not overwrite ongoing in-game edits.
 
 `!zrnavroute` reads a snapshot of the draft, requires at least two points and no existing bots, spawns one zombie, and places it at point 1. This initial placement is the only teleport in playback. It sends a single native MoveTo for the next point and checks arrival at 10 Hz. It does not reissue MoveTo every 0.1 seconds: that earlier approach frequently stalled.
 
@@ -90,7 +90,7 @@ Dark Souls doorway around X -3930 / Y -9950 has a 17-unit sill. A standing hull 
 
 Ladder exit handoff: active climbs accept crossed/passed ladder markers within a 64-unit horizontal climbing corridor, so 250 ms samples cannot miss a 16-unit height band. Normal landing points are not consumed while still attached or airborne. Once attached, the helper keeps the climbing face instead of turning back to a middle marker, latches one collision-checked exit direction, turns at a bounded 240 degrees/second and yields once grounded on the landing. Route ordering must place all base points before the climb; a base point after the landing explicitly commands a return down the ladder.
 
-Normal `css_zr_route_point` / `!zrroutepoint` placement automatically saves a ladder climb instruction when the aimed vertical surface has the game's ladder collision flag. This also applies while inserting points. Ordinary walls and horizontal landings retain normal placement. `css_zr_route_ladder` remains an explicit override. Saved ladder points appear as a small upright ladder with exactly six lines: two rails and four rungs, preserving private selected-green / other-blue coloring. A shared ladder junction draws one icon rather than overlapping icons for every exit.
+Normal `css_zr_zombie_waypoint` / `!zrzombiewaypoint` placement automatically saves a ladder climb instruction when the aimed vertical surface has the game's ladder collision flag. This also applies while inserting points. Ordinary walls and horizontal landings retain normal placement. `css_zr_route_ladder` remains an explicit override. Saved ladder points appear as a small upright ladder with exactly six lines: two rails and four rungs, preserving private selected-green / other-blue coloring. A shared ladder junction draws one icon rather than overlapping icons for every exit.
 
 ## Rejoining an escape route after a fall (v0.9.0)
 

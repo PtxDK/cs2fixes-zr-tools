@@ -12,6 +12,6 @@ Bot route editor → **Delete aimed point + all connections**. Console bind `css
 
 This removes the aimed saved point from every route and cuts all incoming/outgoing connections through it. Remaining path sections are saved as separate routes, retaining their other points and edges. No replacement links are created. Only affected incoming weight groups are reset. Cut ends reopen for editing, and active insertion sessions end safely.
 
-The ordinary **Delete aimed point (reconnect path)** action and `css_zr_route_delete` retain their existing reconnecting behavior. Both support floating markers and prefer the active route when overlapping saved copies exist.
+The ordinary **Delete aimed point (reconnect path)** action and `css_zr_human_waypoint` retain their existing reconnecting behavior. Both support floating markers and prefer the active route when overlapping saved copies exist.
 
 The former Unpin junction option has been removed from the percentages submenu. This deployment does not delete or rewrite any existing map points automatically; the new destructive edit runs only when an admin selects it.
