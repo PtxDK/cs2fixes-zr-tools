@@ -136,19 +136,18 @@ Default 1x; resets on map change, disconnect or plugin/server restart. All-playe
 
 ## Live route snapshots
 
-The repository includes all seven live ZE layouts retrieved on 2026-12-18. These editable drafts preserve route topology, weights, ladder instructions and editor metadata.
+The eight live ZE layouts preserve route topology, weights, movement instructions and editor metadata. CT test actions are stored separately from zombie routes.
 
-| Map | Points | Routes |
-| --- | ---: | ---: |
-| [BoatEscape](examples/routes/ze_boatescape101_p.draft.json) | 70 | 1 |
-| [Dark Souls](examples/routes/ze_dark_souls.draft.json) | 250 | 6 |
-| [Jurassic Park](examples/routes/ze_jurassicpark_p.draft.json) | 150 | 2 |
-| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 323 | 14 |
-| [Mount Doom](examples/routes/ze_lotr_mount_doom_p.draft.json) | 320 | 5 |
-| [Naruto](examples/routes/ze_naruto_z.draft.json) | 119 | 3 |
-| [Raccoon Facility](examples/routes/ze_raccoon_facility_p.draft.json) | 357 | 25 |
-
-[Moria CT test markers](examples/ct-tests/ze_lotr_mines_of_moria_p.json) are separate from zombie routes.
+| Map | Points | Routes | CT markers |
+| --- | ---: | ---: | ---: |
+| [BoatEscape](examples/routes/ze_boatescape101_p.draft.json) | 112 | 9 | 0 |
+| [Dark Souls](examples/routes/ze_dark_souls.draft.json) | 250 | 6 | 0 |
+| [Jurassic Park](examples/routes/ze_jurassicpark_p.draft.json) | 217 | 8 | [6](examples/ct-tests/ze_jurassicpark_p.json) |
+| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 319 | 14 | [40](examples/ct-tests/ze_lotr_mines_of_moria_p.json) |
+| [Mount Doom](examples/routes/ze_lotr_mount_doom_p.draft.json) | 320 | 5 | 0 |
+| [Naruto](examples/routes/ze_naruto_z.draft.json) | 119 | 3 | [18](examples/ct-tests/ze_naruto_z.json) |
+| [Pirates of the Caribbean](examples/routes/ze_potc_p.draft.json) | 382 | 8 | [25](examples/ct-tests/ze_potc_p.json) |
+| [Raccoon Facility](examples/routes/ze_raccoon_facility_p.draft.json) | 357 | 25 | [11](examples/ct-tests/ze_raccoon_facility_p.json) |
 
 [Snapshot timestamps and checksums](examples/routes/live-snapshot.json) identify the exact export. Route editing continues live; retrieve a new snapshot before publishing later work. Existing live drafts are preserved by Ansible.
 

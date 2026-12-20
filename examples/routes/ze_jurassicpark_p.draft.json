@@ -10,7 +10,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:20.9514607Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 5012.691,
@@ -20,7 +21,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:36.1435032Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4821.266,
@@ -30,7 +32,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:42.5699187Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4678.778,
@@ -40,7 +43,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:43.6011251Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4642.2676,
@@ -50,7 +54,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:44.4761206Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4504.9272,
@@ -60,7 +65,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:45.272994Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4380.281,
@@ -70,7 +76,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:45.9917618Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4295.1514,
@@ -80,7 +87,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:49.9917733Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4279.841,
@@ -90,7 +98,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:50.7104362Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4305.753,
@@ -100,7 +109,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:12:55.7418251Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 5280.69,
@@ -110,7 +120,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:02.5699495Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 5262.843,
@@ -120,7 +131,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:03.5073297Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4764.464,
@@ -130,17 +142,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:23.8510571Z",
       "movement": "jump",
-      "ladderYaw": null
-    },
-    {
-      "x": 4759.0127,
-      "y": 2707.1528,
-      "z": -737.96204,
-      "yaw": -87.470726,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:13:30.8667816Z",
-      "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4756.9536,
@@ -150,7 +153,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:32.3041988Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4750.466,
@@ -160,7 +164,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:33.4765517Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4748.568,
@@ -170,7 +175,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:34.1323275Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4761.999,
@@ -180,7 +186,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:37.6791778Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4996.113,
@@ -190,7 +197,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:39.7885611Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 5072.223,
@@ -200,7 +208,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:40.5386337Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 5099.3433,
@@ -210,77 +219,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:13:41.194855Z",
       "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 4772.79,
-      "y": -1565,
-      "z": -1543.4745,
-      "yaw": -92.294754,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:14:46.9614517Z",
-      "movement": "ladder",
-      "ladderYaw": -90
-    },
-    {
-      "x": 4771.85,
-      "y": -1565,
-      "z": -1403.061,
-      "yaw": -92.85902,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:14:47.9453091Z",
-      "movement": "ladder",
-      "ladderYaw": -90
-    },
-    {
-      "x": 4771.7246,
-      "y": -1565,
-      "z": -1309.4691,
-      "yaw": -92.934235,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:14:48.9135334Z",
-      "movement": "ladder",
-      "ladderYaw": -90
-    },
-    {
-      "x": 4771.921,
-      "y": -1565,
-      "z": -1237.883,
-      "yaw": -79.74205,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:14:51.9760708Z",
-      "movement": "ladder",
-      "ladderYaw": -90
-    },
-    {
-      "x": 4770.6123,
-      "y": -1565,
-      "z": -1142.3782,
-      "yaw": -80.10579,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:14:52.7260873Z",
-      "movement": "ladder",
-      "ladderYaw": -90
-    },
-    {
-      "x": 4770.883,
-      "y": -1565,
-      "z": -1058.2394,
-      "yaw": -80.03053,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:14:53.5854742Z",
-      "movement": "ladder",
-      "ladderYaw": -90
-    },
-    {
-      "x": 4770.7476,
-      "y": -1565,
-      "z": -973.2139,
-      "yaw": -80.06816,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:14:54.3827903Z",
-      "movement": "ladder",
-      "ladderYaw": -90
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4772.192,
@@ -290,7 +230,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:14:55.2886113Z",
       "movement": "ladder",
-      "ladderYaw": -90
+      "ladderYaw": -90,
+      "attack": null
     },
     {
       "x": 4772.1426,
@@ -300,7 +241,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:14:58.3511778Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4778.3643,
@@ -310,7 +252,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:14:59.3510715Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4801.736,
@@ -320,7 +263,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:15:00.538577Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4818.8936,
@@ -330,7 +274,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:15:02.4293165Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4792.0015,
@@ -340,7 +285,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:15:07.3042831Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4779.4204,
@@ -350,7 +296,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:15:07.8203203Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4766.2603,
@@ -360,7 +307,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:15:08.3042285Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4757.2305,
@@ -370,7 +318,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:15:08.866768Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4716.2256,
@@ -380,7 +329,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:15:09.6636235Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 4368.335,
@@ -390,177 +340,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:15:13.7417985Z",
       "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 4331.079,
-      "y": -4715.338,
-      "z": -797.96875,
-      "yaw": 170.87012,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:15:41.9453545Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 4173.937,
-      "y": -4886.3994,
-      "z": -1816.9688,
-      "yaw": -141.85368,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:15:45.8667702Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 4034.6624,
-      "y": -5009.5225,
-      "z": -1817.5255,
-      "yaw": -140.33626,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:15:46.8042354Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 3849.5378,
-      "y": -5183.271,
-      "z": -1819.6802,
-      "yaw": -138.88182,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:15:47.6323861Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 3567.8657,
-      "y": -5255.012,
-      "z": -1816.9686,
-      "yaw": -177.49203,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:15:49.5701864Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 3178.725,
-      "y": -5298.5557,
-      "z": -1819.1683,
-      "yaw": -175.48575,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:15:50.4292536Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 2716.8943,
-      "y": -5332.5464,
-      "z": -1815.0273,
-      "yaw": -177.16612,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:15:51.6014277Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 2576.9158,
-      "y": -5275.591,
-      "z": -1821.5491,
-      "yaw": 149.9413,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:04.1011328Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 2515,
-      "y": -5271.158,
-      "z": -1760.7621,
-      "yaw": 158.4182,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:05.0698174Z",
-      "movement": "ladder",
-      "ladderYaw": -180
-    },
-    {
-      "x": 2515,
-      "y": -5269.527,
-      "z": -1671.4463,
-      "yaw": 158.09209,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:05.9296193Z",
-      "movement": "ladder",
-      "ladderYaw": -180
-    },
-    {
-      "x": 2515,
-      "y": -5265.6074,
-      "z": -1586.3893,
-      "yaw": 157.31465,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:06.58545Z",
-      "movement": "ladder",
-      "ladderYaw": -180
-    },
-    {
-      "x": 2515,
-      "y": -5267.826,
-      "z": -1495.7329,
-      "yaw": 157.75365,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:07.3980093Z",
-      "movement": "ladder",
-      "ladderYaw": -180
-    },
-    {
-      "x": 2515,
-      "y": -5269.0244,
-      "z": -1420.8159,
-      "yaw": 157.99196,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:08.0542072Z",
-      "movement": "ladder",
-      "ladderYaw": -180
-    },
-    {
-      "x": 2515,
-      "y": -5268.0786,
-      "z": -1332.054,
-      "yaw": 157.80382,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:08.7416872Z",
-      "movement": "ladder",
-      "ladderYaw": -180
-    },
-    {
-      "x": 2515,
-      "y": -5267.194,
-      "z": -1232.1948,
-      "yaw": 157.62822,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:09.3980031Z",
-      "movement": "ladder",
-      "ladderYaw": -180
-    },
-    {
-      "x": 2515,
-      "y": -5267.004,
-      "z": -1097.6963,
-      "yaw": 157.59059,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:10.0855226Z",
-      "movement": "ladder",
-      "ladderYaw": -180
-    },
-    {
-      "x": 2515,
-      "y": -5267.3833,
-      "z": -903.4175,
-      "yaw": 157.66585,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:16:11.4451641Z",
-      "movement": "ladder",
-      "ladderYaw": -180
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 2489.3926,
@@ -570,7 +351,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:14.8981244Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 2297.2402,
@@ -580,7 +362,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:16.2118059Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 2070.4836,
@@ -590,7 +373,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:36.9765319Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 1836.4581,
@@ -600,7 +384,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:37.8514572Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 1715.9271,
@@ -610,7 +395,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:38.476257Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 1528.7761,
@@ -620,7 +406,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:39.5386904Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 1512.5203,
@@ -630,7 +417,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:40.6636613Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 1505.118,
@@ -640,7 +428,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:41.3355629Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 1503.9037,
@@ -650,7 +439,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:51.4136599Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 1310.8567,
@@ -660,7 +450,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:52.4761893Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 1134.7686,
@@ -670,7 +461,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:53.3671339Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 921.51074,
@@ -680,7 +472,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:54.2261925Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 663.4997,
@@ -690,7 +483,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:56.8980187Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 476.5271,
@@ -700,7 +494,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:16:57.8355708Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 349.08524,
@@ -710,7 +505,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:01.0083393Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 313.6391,
@@ -720,7 +516,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:03.6480896Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 196.4337,
@@ -730,7 +527,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:04.9137578Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 187.0217,
@@ -740,7 +538,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:08.9449322Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": 55.23709,
@@ -750,7 +549,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:11.492159Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -87.52737,
@@ -760,7 +560,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:13.0543399Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -112.66963,
@@ -770,7 +571,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:15.1012488Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -129.26494,
@@ -780,7 +582,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:15.8046227Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -109.2003,
@@ -790,7 +593,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:16.7262934Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -174.43365,
@@ -800,27 +604,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:17.4449836Z",
       "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -72.88275,
-      "y": 103.70399,
-      "z": -797.96875,
-      "yaw": -176.8779,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:17:18.1792917Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -211.83548,
-      "y": 799.532,
-      "z": -797.96875,
-      "yaw": 178.68289,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:17:18.882435Z",
-      "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -403.35828,
@@ -830,7 +615,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:19.7265559Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -632.2647,
@@ -840,7 +626,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:22.5543576Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -955.455,
@@ -850,7 +637,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:23.0231596Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -1507.9186,
@@ -860,7 +648,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:23.5864579Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -1966.8978,
@@ -870,7 +659,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:24.101239Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -2518.6697,
@@ -880,7 +670,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:24.6796388Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -3128.8848,
@@ -890,7 +681,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:25.2886867Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -3588.4958,
@@ -900,7 +692,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:25.8513141Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4127,
@@ -910,17 +703,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:26.492866Z",
       "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -4611.036,
-      "y": 1766.1355,
-      "z": -797.96875,
-      "yaw": -72.33244,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:17:27.023128Z",
-      "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4834.6206,
@@ -930,7 +714,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:27.5702663Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4868.978,
@@ -940,7 +725,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:32.4920047Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4871.35,
@@ -950,7 +736,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:32.9610394Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4855.793,
@@ -960,7 +747,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:33.351279Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4851.144,
@@ -970,7 +758,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:33.7419775Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4892.1104,
@@ -980,7 +769,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:34.1168881Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4888.907,
@@ -990,7 +780,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:34.5701048Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4849.991,
@@ -1000,7 +791,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:34.9923203Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4905.588,
@@ -1010,7 +802,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:35.4294173Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4914.567,
@@ -1020,7 +813,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:35.8200928Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4928.0513,
@@ -1030,7 +824,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:36.257563Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4945.307,
@@ -1040,7 +835,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:36.6481931Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4952.8447,
@@ -1050,7 +846,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:36.9923197Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4944.9956,
@@ -1060,7 +857,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:37.5543991Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5003.1255,
@@ -1070,7 +868,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:38.3826271Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5084.2495,
@@ -1080,7 +879,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:39.1169264Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5308.2,
@@ -1090,7 +890,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:56.9294499Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5479.0117,
@@ -1100,27 +901,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:17:58.8357906Z",
       "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -5278.9277,
-      "y": -4917.684,
-      "z": -1131.094,
-      "yaw": -116.04711,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:17:59.6641615Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -5473.231,
-      "y": -5127.782,
-      "z": -1169.7688,
-      "yaw": -123.370476,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:18:00.5389168Z",
-      "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5303.8447,
@@ -1130,67 +912,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:18:01.3201Z",
       "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -5007.855,
-      "y": -5483.183,
-      "z": -1235.1909,
-      "yaw": -82.97909,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:18:02.1013592Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -4932.212,
-      "y": -5850.699,
-      "z": -1241.9689,
-      "yaw": -81.62476,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:18:02.7110905Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -5255.4775,
-      "y": -6033.9985,
-      "z": -1241.969,
-      "yaw": -95.43136,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:18:03.4451692Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -5065.8228,
-      "y": -6439.226,
-      "z": -1241.969,
-      "yaw": -88.38387,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:18:04.1483284Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -5304.1255,
-      "y": -6827.9614,
-      "z": -1241.9689,
-      "yaw": -98.90524,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:18:07.8982282Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": -5152.2886,
-      "y": -7158.7437,
-      "z": -1236.9688,
-      "yaw": -83.317924,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:18:09.9763967Z",
-      "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5156.6855,
@@ -1200,7 +923,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:18:10.9310337Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5151.509,
@@ -1210,7 +934,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:18:12.0716194Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5120.7856,
@@ -1220,7 +945,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:18:17.4934906Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5210.251,
@@ -1230,57 +956,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-09T22:18:18.9310623Z",
       "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 2444.0952,
-      "y": -5165.1284,
-      "z": -797.96875,
-      "yaw": -124.67341,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:31:50.7609292Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 2339.7515,
-      "y": -5108.3823,
-      "z": -797.96875,
-      "yaw": -157.32762,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:31:52.7886534Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 2382.0706,
-      "y": -5213.4883,
-      "z": -797.96875,
-      "yaw": -130.1156,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:31:53.7266718Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 2407.0918,
-      "y": -5301.1553,
-      "z": -797.96875,
-      "yaw": -115.90774,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:31:54.4616141Z",
-      "movement": "walk",
-      "ladderYaw": null
-    },
-    {
-      "x": 2292.811,
-      "y": -5195.8687,
-      "z": -797.96875,
-      "yaw": -145.37674,
-      "addedBy": 76561198031653508,
-      "addedAtUtc": "2026-12-09T22:31:55.3066201Z",
-      "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5386.4497,
@@ -1290,7 +967,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:26.7920054Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5209.4766,
@@ -1300,7 +978,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:27.6562507Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5003.4946,
@@ -1310,7 +989,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:28.5159623Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4832.54,
@@ -1320,7 +1000,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:29.4062669Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4790.639,
@@ -1330,7 +1011,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:30.1562454Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4823.8296,
@@ -1340,7 +1022,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:30.9842803Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -4999.268,
@@ -1350,7 +1033,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:31.9062167Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5123.632,
@@ -1360,7 +1044,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:32.7345887Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5271.415,
@@ -1370,7 +1055,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:33.4530931Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5370.815,
@@ -1380,7 +1066,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:37.0936426Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5470.029,
@@ -1390,7 +1077,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:39.9224922Z",
       "movement": "jump",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5580.1255,
@@ -1400,7 +1088,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:42.5311997Z",
       "movement": "jump",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5611.7617,
@@ -1410,7 +1099,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:45.4686814Z",
       "movement": "jump",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5626.281,
@@ -1420,7 +1110,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:53.4695416Z",
       "movement": "ladder",
-      "ladderYaw": 90
+      "ladderYaw": 90,
+      "attack": null
     },
     {
       "x": -5627.545,
@@ -1430,7 +1121,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:55.4061351Z",
       "movement": "ladder",
-      "ladderYaw": 90
+      "ladderYaw": 90,
+      "attack": null
     },
     {
       "x": -5627.1235,
@@ -1440,7 +1132,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:57.1404158Z",
       "movement": "ladder",
-      "ladderYaw": 90
+      "ladderYaw": 90,
+      "attack": null
     },
     {
       "x": -5627.2173,
@@ -1450,7 +1143,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:06:58.0467204Z",
       "movement": "ladder",
-      "ladderYaw": 90
+      "ladderYaw": 90,
+      "attack": null
     },
     {
       "x": -5624,
@@ -1460,7 +1154,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:07:11.3125409Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5544.3955,
@@ -1470,7 +1165,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:07:12.9688875Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5419.8643,
@@ -1480,7 +1176,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:07:13.8281956Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5299.437,
@@ -1490,7 +1187,8 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:07:14.5313233Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
     },
     {
       "x": -5186.402,
@@ -1500,7 +1198,1226 @@
       "addedBy": 76561198031653508,
       "addedAtUtc": "2026-12-10T00:07:17.6250092Z",
       "movement": "walk",
-      "ladderYaw": null
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4819.01,
+      "y": 534.3065,
+      "z": -1821.9688,
+      "yaw": 42.67369,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:37:54.7447718Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4824.7954,
+      "y": 284.72614,
+      "z": -1821.9688,
+      "yaw": -2.5956955,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:37:55.45959Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4855.4087,
+      "y": -154.69958,
+      "z": -1821.9688,
+      "yaw": 73.221176,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:38:05.1483335Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4939.927,
+      "y": -464.96356,
+      "z": -1821.9688,
+      "yaw": 37.306637,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:38:05.8828105Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4970.303,
+      "y": -780.19977,
+      "z": -1821.9688,
+      "yaw": -28.001675,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:38:06.509179Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4939.4673,
+      "y": -1028.9453,
+      "z": -1821.9688,
+      "yaw": -59.251343,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:38:07.0546187Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4867.7236,
+      "y": -1318.948,
+      "z": -1821.9688,
+      "yaw": -95.35401,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:38:08.1329578Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5122.9155,
+      "y": 661.87396,
+      "z": -797.96875,
+      "yaw": 5.730449,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:51:42.0543161Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5210.5054,
+      "y": 392.1411,
+      "z": -943.96875,
+      "yaw": -38.222214,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:51:45.3173094Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5298.4795,
+      "y": 291.64972,
+      "z": -943.96875,
+      "yaw": -38.197075,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:51:47.3406414Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5282.229,
+      "y": 133.4126,
+      "z": -935.96875,
+      "yaw": -97.62415,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:51:57.1428664Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5247.7036,
+      "y": -41.096947,
+      "z": -935.96875,
+      "yaw": -100.35797,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:51:57.867304Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5208.0894,
+      "y": -252.58356,
+      "z": -935.96875,
+      "yaw": -100.69656,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:51:58.7308264Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5168.37,
+      "y": -463.7296,
+      "z": -935.96875,
+      "yaw": -100.69656,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:51:59.594603Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5143.812,
+      "y": -620.9744,
+      "z": -935.96875,
+      "yaw": -104.558914,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:52:01.2869642Z",
+      "movement": "slow",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5301.4023,
+      "y": -730.94763,
+      "z": -929.1837,
+      "yaw": -40.01556,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:52:05.823392Z",
+      "movement": "slow",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5218.955,
+      "y": -829.9022,
+      "z": -923.1311,
+      "yaw": -124.372154,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:52:08.2155109Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5122.154,
+      "y": -951.04675,
+      "z": -915.7217,
+      "yaw": -128.66087,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:52:08.9420174Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 5008.678,
+      "y": -1090.5568,
+      "z": -907.18933,
+      "yaw": -129.42581,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:52:09.6511417Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4912.014,
+      "y": -1208.7081,
+      "z": -899.9631,
+      "yaw": -129.33801,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:52:10.2674826Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4815.76,
+      "y": -1358.3092,
+      "z": -890.8131,
+      "yaw": -118.641335,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:52:11.5249105Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4771.268,
+      "y": -1565,
+      "z": -1491.7753,
+      "yaw": -110.84092,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:53:59.085664Z",
+      "movement": "ladder",
+      "ladderYaw": -90,
+      "attack": null
+    },
+    {
+      "x": 4768.4507,
+      "y": -1565,
+      "z": -1342.6045,
+      "yaw": -111.480415,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:54:00.2737207Z",
+      "movement": "ladder",
+      "ladderYaw": -90,
+      "attack": null
+    },
+    {
+      "x": 4772.7114,
+      "y": -1565,
+      "z": -1218.3461,
+      "yaw": -97.46073,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:54:23.6058353Z",
+      "movement": "ladder",
+      "ladderYaw": -90,
+      "attack": null
+    },
+    {
+      "x": 4769.464,
+      "y": -1565,
+      "z": -1085.4358,
+      "yaw": -98.36358,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:54:24.512702Z",
+      "movement": "ladder",
+      "ladderYaw": -90,
+      "attack": null
+    },
+    {
+      "x": 4771.541,
+      "y": -1565,
+      "z": -937.51416,
+      "yaw": -97.78664,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:54:25.340201Z",
+      "movement": "ladder",
+      "ladderYaw": -90,
+      "attack": null
+    },
+    {
+      "x": 4772.1387,
+      "y": -1499.6677,
+      "z": -1821.9688,
+      "yaw": -90.564445,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:54:53.9444668Z",
+      "movement": "attack",
+      "ladderYaw": null,
+      "attack": {
+        "x": 4772.1387,
+        "y": -1553.6677,
+        "z": -1567.686,
+        "entityClass": "func_breakable",
+        "entityName": ""
+      }
+    },
+    {
+      "x": 4691.1816,
+      "y": -1573.3549,
+      "z": -1821.9688,
+      "yaw": -29.49466,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:54:57.5228028Z",
+      "movement": "attack",
+      "ladderYaw": null,
+      "attack": {
+        "x": 4745.1816,
+        "y": -1573.3811,
+        "z": -1572.369,
+        "entityClass": "func_breakable",
+        "entityName": ""
+      }
+    },
+    {
+      "x": 4855.7144,
+      "y": -1569.0216,
+      "z": -1821.9688,
+      "yaw": -161.3278,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:55:00.5232716Z",
+      "movement": "attack",
+      "ladderYaw": null,
+      "attack": {
+        "x": 4801.7144,
+        "y": -1569.0233,
+        "z": -1570.7667,
+        "entityClass": "func_breakable",
+        "entityName": ""
+      }
+    },
+    {
+      "x": 4452.0234,
+      "y": -4241.45,
+      "z": -797.96875,
+      "yaw": -102.85376,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:55:36.6818356Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4353.0474,
+      "y": -4700.7495,
+      "z": -797.96875,
+      "yaw": -130.83038,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:23.7874578Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4234.6885,
+      "y": -5039.6113,
+      "z": -1041.9688,
+      "yaw": -110.289986,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:26.2310651Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 4147.472,
+      "y": -5030.054,
+      "z": -1041.9688,
+      "yaw": 176.41402,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:40.2917225Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 3910.8252,
+      "y": -5027.8555,
+      "z": -1185.9688,
+      "yaw": -179.94939,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:43.1116519Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 3806.6238,
+      "y": -5049.4946,
+      "z": -1185.9688,
+      "yaw": -146.5929,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:44.5524568Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 3630.7078,
+      "y": -5166.36,
+      "z": -1250.9688,
+      "yaw": -145.48933,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:46.6222317Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 3491.5657,
+      "y": -5145.9507,
+      "z": -1242.8079,
+      "yaw": 173.26663,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:47.752095Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 3472.3057,
+      "y": -5203.1733,
+      "z": -1185.9688,
+      "yaw": -134.65468,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:50.7751122Z",
+      "movement": "crouch",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 3477.4583,
+      "y": -5244.286,
+      "z": -1181.5577,
+      "yaw": 166.85866,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:57.1905602Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 3283.7583,
+      "y": -5272.2236,
+      "z": -1199.5004,
+      "yaw": -177.57921,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:58.2105935Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 3146.4702,
+      "y": -5281.8774,
+      "z": -1212.2937,
+      "yaw": -179.93672,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:56:59.1695226Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 2948.552,
+      "y": -5297.912,
+      "z": -1230.7446,
+      "yaw": 175.47357,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:00.3179243Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 2830.8748,
+      "y": -5314.5913,
+      "z": -1241.7029,
+      "yaw": -178.1811,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:02.9173941Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 2723.7102,
+      "y": -5315.453,
+      "z": -1251.7205,
+      "yaw": 163.29745,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:04.4706899Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": 2515,
+      "y": -5271.9863,
+      "z": -1356.4418,
+      "yaw": 167.78702,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:06.1388729Z",
+      "movement": "ladder",
+      "ladderYaw": -180,
+      "attack": null
+    },
+    {
+      "x": 2515,
+      "y": -5269.6455,
+      "z": -1274.1906,
+      "yaw": 167.33546,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:07.1128735Z",
+      "movement": "ladder",
+      "ladderYaw": -180,
+      "attack": null
+    },
+    {
+      "x": 2515,
+      "y": -5264.2188,
+      "z": -1185.122,
+      "yaw": 166.29483,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:07.8226975Z",
+      "movement": "ladder",
+      "ladderYaw": -180,
+      "attack": null
+    },
+    {
+      "x": 2515,
+      "y": -5266.644,
+      "z": -1100.4702,
+      "yaw": 166.75883,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:08.5474427Z",
+      "movement": "ladder",
+      "ladderYaw": -180,
+      "attack": null
+    },
+    {
+      "x": 2515,
+      "y": -5267.494,
+      "z": -1015.7122,
+      "yaw": 166.92188,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:09.2423861Z",
+      "movement": "ladder",
+      "ladderYaw": -180,
+      "attack": null
+    },
+    {
+      "x": 2515,
+      "y": -5265.072,
+      "z": -918.9015,
+      "yaw": 166.4578,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:09.9688059Z",
+      "movement": "ladder",
+      "ladderYaw": -180,
+      "attack": null
+    },
+    {
+      "x": 2515,
+      "y": -5264.678,
+      "z": -839.3806,
+      "yaw": 166.38254,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:57:10.6798391Z",
+      "movement": "ladder",
+      "ladderYaw": -180,
+      "attack": null
+    },
+    {
+      "x": -195.72263,
+      "y": 49.580414,
+      "z": -797.96875,
+      "yaw": 109.92636,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:58:21.3203709Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -301.04114,
+      "y": 855.8876,
+      "z": -797.96875,
+      "yaw": 113.51286,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:58:24.5070012Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -4666.258,
+      "y": 1630.153,
+      "z": -797.96875,
+      "yaw": -153.10176,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:58:37.003721Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5005.4307,
+      "y": 119.29137,
+      "z": -797.96875,
+      "yaw": -124.14693,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:05.1403524Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5219.8525,
+      "y": -90.596535,
+      "z": -797.96875,
+      "yaw": -134.41728,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:06.2973625Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5384.6255,
+      "y": -224.84851,
+      "z": -797.96875,
+      "yaw": -139.22002,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:07.2193639Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5466.9688,
+      "y": -297.72125,
+      "z": -797.96875,
+      "yaw": -175.82378,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:13.1412555Z",
+      "movement": "attack",
+      "ladderYaw": null,
+      "attack": {
+        "x": -5520.9688,
+        "y": -297.72125,
+        "z": -765.802,
+        "entityClass": "func_breakable",
+        "entityName": ""
+      }
+    },
+    {
+      "x": -5851.771,
+      "y": -290.9845,
+      "z": -957.96875,
+      "yaw": -178.4572,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:18.7218446Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5969.2046,
+      "y": -272.92032,
+      "z": -957.96875,
+      "yaw": 172.78987,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:20.2730221Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6192.2524,
+      "y": -227.7081,
+      "z": -957.96875,
+      "yaw": 164.92726,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:21.3686329Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6304.1987,
+      "y": -184.36676,
+      "z": -949.9833,
+      "yaw": 160.33769,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:22.1680269Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6326.319,
+      "y": -174.70078,
+      "z": -893.96875,
+      "yaw": 8.892653,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T11:59:47.4203303Z",
+      "movement": "crouch",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6378.749,
+      "y": -200.13489,
+      "z": -893.96875,
+      "yaw": 99.48199,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:00:19.7810795Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6389.4946,
+      "y": -173.37845,
+      "z": -844.6068,
+      "yaw": 104.14691,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:00:22.2216646Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6419.3804,
+      "y": -116.30183,
+      "z": -797.6478,
+      "yaw": 118.78162,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:00:42.8433752Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6502.2837,
+      "y": -140.0856,
+      "z": -774.6479,
+      "yaw": -168.2612,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:00:49.0649652Z",
+      "movement": "slow",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6596.2646,
+      "y": -142.60384,
+      "z": -774.6479,
+      "yaw": 175.93817,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:00:52.4001011Z",
+      "movement": "slow",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6658.1196,
+      "y": -161.06158,
+      "z": -774.6478,
+      "yaw": 89.412224,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:01:10.2988467Z",
+      "movement": "slow",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6655.6406,
+      "y": -263.10376,
+      "z": -774.6478,
+      "yaw": 96.246574,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:01:12.6673625Z",
+      "movement": "slow",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6650.967,
+      "y": -301.81232,
+      "z": -774.6478,
+      "yaw": 166.50864,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:01:29.0205684Z",
+      "movement": "attack",
+      "ladderYaw": null,
+      "attack": {
+        "x": -6704.967,
+        "y": -301.8853,
+        "z": -731.8849,
+        "entityClass": "func_button",
+        "entityName": "LeverButton"
+      }
+    },
+    {
+      "x": -6499.6733,
+      "y": -296.17184,
+      "z": -957.96875,
+      "yaw": -117.43461,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:03.3431607Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6380.0693,
+      "y": -257.51257,
+      "z": -949.9833,
+      "yaw": -26.19352,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:04.4727629Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6260.49,
+      "y": -276.4725,
+      "z": -957.96875,
+      "yaw": -15.321337,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:05.4312025Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -6108.642,
+      "y": -341.89374,
+      "z": -957.96875,
+      "yaw": -23.948849,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:06.3417894Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5984.0054,
+      "y": -419.85187,
+      "z": -957.96875,
+      "yaw": -29.629463,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:07.0645607Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5815.9233,
+      "y": -466.19083,
+      "z": -904.578,
+      "yaw": -10.518482,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:07.9463327Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5674.3125,
+      "y": -474.3084,
+      "z": -810.1708,
+      "yaw": -0.5115631,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:08.6233817Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5585.2935,
+      "y": -457.71655,
+      "z": -797.96875,
+      "yaw": 16.342196,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:09.3158111Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5584.873,
+      "y": -289.87692,
+      "z": -797.96875,
+      "yaw": -27.146555,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:18.4288115Z",
+      "movement": "slow",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5385.132,
+      "y": -300.20975,
+      "z": -797.96875,
+      "yaw": 2.9623442,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:40.5773309Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5370.553,
+      "y": -412.1745,
+      "z": -797.96875,
+      "yaw": -93.94682,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:41.947749Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5368.2656,
+      "y": -591.28345,
+      "z": -797.96875,
+      "yaw": -90.147194,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:42.703757Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5369.5244,
+      "y": -766.17883,
+      "z": -797.96875,
+      "yaw": -90.222404,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:43.3510203Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5370.4243,
+      "y": -957.579,
+      "z": -797.96875,
+      "yaw": -90.222404,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:44.1231398Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5371.233,
+      "y": -1137.261,
+      "z": -797.96875,
+      "yaw": -90.222404,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:44.8468125Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5372.1646,
+      "y": -1344.2861,
+      "z": -797.969,
+      "yaw": -90.222404,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:45.6651596Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5373.1313,
+      "y": -1559.1232,
+      "z": -797.96924,
+      "yaw": -90.222404,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:46.5314099Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5374.1685,
+      "y": -1789.5847,
+      "z": -797.96954,
+      "yaw": -90.222404,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:47.4436198Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5375.065,
+      "y": -1988.7972,
+      "z": -797.9698,
+      "yaw": -90.222404,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:48.2485354Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5375.98,
+      "y": -2207.5398,
+      "z": -797.97003,
+      "yaw": -90.20986,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:49.1208954Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5376.8105,
+      "y": -2402.8733,
+      "z": -797.9703,
+      "yaw": -90.20986,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:49.9085037Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5377.674,
+      "y": -2605.9856,
+      "z": -797.9705,
+      "yaw": -90.20986,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:50.7118703Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5375.1753,
+      "y": -2890.8044,
+      "z": -797.9708,
+      "yaw": -89.143845,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:51.8596627Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5367.222,
+      "y": -3040.4883,
+      "z": -797.971,
+      "yaw": -84.11528,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:02:57.2103557Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5365.4946,
+      "y": -3178.151,
+      "z": -810.88135,
+      "yaw": 143.9136,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:17.0773786Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5357.949,
+      "y": -3402.2717,
+      "z": -852.13763,
+      "yaw": -89.98417,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:17.9284082Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5409.2295,
+      "y": -3631.3574,
+      "z": -894.30804,
+      "yaw": 121.81824,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:27.1180209Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5467.8413,
+      "y": -3819.5532,
+      "z": -928.95123,
+      "yaw": -139.19101,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:27.751171Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5436.791,
+      "y": -4025.4084,
+      "z": -966.8449,
+      "yaw": -101.72146,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:28.3391289Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5453.1426,
+      "y": -4239.873,
+      "z": -1006.3233,
+      "yaw": -95.55169,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:28.9400522Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5476.3936,
+      "y": -4465.236,
+      "z": -1047.8079,
+      "yaw": -95.55169,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:29.84036Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5297.082,
+      "y": -5619.891,
+      "z": -1241.9691,
+      "yaw": 100.38409,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:55.7337865Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5181.703,
+      "y": -6015.384,
+      "z": -1239.9688,
+      "yaw": -48.904575,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:03:58.2479944Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5196.9556,
+      "y": -6409.2896,
+      "z": -1240.9585,
+      "yaw": -103.07729,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:04:00.1784805Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5136.308,
+      "y": -6731.7993,
+      "z": -1236.9688,
+      "yaw": -67.58907,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:04:01.7830169Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5225.685,
+      "y": -7050.665,
+      "z": -1241.9689,
+      "yaw": -114.35075,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:04:03.9371102Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
+    },
+    {
+      "x": -5122.2285,
+      "y": -7326.1523,
+      "z": -1239.9688,
+      "yaw": -74.27301,
+      "addedBy": 76561198031653508,
+      "addedAtUtc": "2026-12-20T12:04:05.8717943Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null
     }
   ],
   "routes": [
@@ -1527,6 +2444,20 @@
         17,
         18,
         19,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
         20,
         21,
         22,
@@ -1537,7 +2468,29 @@
         27,
         28,
         29,
+        138,
         30,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
         31,
         32,
         33,
@@ -1562,13 +2515,10 @@
         52,
         53,
         54,
+        160,
+        161,
         55,
         56,
-        123,
-        124,
-        125,
-        126,
-        127,
         57,
         58,
         59,
@@ -1576,6 +2526,7 @@
         61,
         62,
         63,
+        162,
         64,
         65,
         66,
@@ -1595,10 +2546,22 @@
         80,
         81,
         82,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
         83,
         84,
         85,
-        86,
+        86
+      ],
+      "closed": false
+    },
+    {
+      "id": "route-14c6d2fd",
+      "points": [
         87,
         88,
         89,
@@ -1621,49 +2584,113 @@
         106,
         107,
         108,
+        83
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-d160f582",
+      "points": [
         109,
         110,
         111,
         112,
         113,
         114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122
+        115
       ],
-      "closed": false
+      "closed": true
     },
     {
-      "id": "route-14c6d2fd",
+      "id": "join-0f8dc943",
       "points": [
-        128,
-        129,
+        115
+      ],
+      "closed": true
+    },
+    {
+      "id": "join-4b6c3765",
+      "points": [
+        115,
+        135,
+        136,
+        137,
         130,
+        131
+      ],
+      "closed": true
+    },
+    {
+      "id": "join-39255068",
+      "points": [
+        20
+      ],
+      "closed": true
+    },
+    {
+      "id": "join-1656e24b",
+      "points": [
         131,
         132,
         133,
         134,
-        135,
-        136,
-        137,
-        138,
-        139,
-        140,
-        141,
-        142,
-        143,
-        144,
-        145,
-        146,
-        147,
-        148,
-        149,
-        119
+        20
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-c4bb14b3",
+      "points": [
+        68,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        81
       ],
       "closed": true
     }

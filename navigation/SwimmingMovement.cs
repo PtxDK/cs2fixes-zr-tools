@@ -25,8 +25,12 @@ public partial class BotNavPlugin {
   var target=pursuing&&route.HasEnemyPosition?new Vector(route.EnemyX,route.EnemyY,route.EnemyZ):route.Points[route.Cursor.TargetIndex];
   if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
   route.LadderActive=false;
-  var direction=SwimmingSteering.Calculate(target.X-o.X,target.Y-o.Y,target.Z-o.Z);swimmingInputs[pawn.Handle]=new(route.Bot,direction,now);
-  if(!swimmingLogTimes.TryGetValue(pawn.Handle,out float last)||now-last>=5){swimmingLogTimes[pawn.Handle]=now;Console.WriteLine($"[ZRNavigation] SWIM bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; water={pawn.WaterLevel:F2}; old_water={OldWaterLevel(pawn)}; up={direction.Up}; speed={pawn.AbsVelocity.Length():F1}; position={o}; target={target}");}
+  int index=route.Cursor.TargetIndex;
+  var exits=route.Graph.Next[index];
+  bool descending=!pursuing&&route.Traversal[index].Movement=="walk"&&exits.Length==1&&
+   route.Traversal[exits[0]].Movement=="walk"&&route.Traversal[exits[0]].Z<target.Z-6;
+  var direction=SwimmingSteering.Calculate(target.X-o.X,target.Y-o.Y,target.Z-o.Z,descending,(pawn.Flags&1)!=0);swimmingInputs[pawn.Handle]=new(route.Bot,direction,now);
+  if(!swimmingLogTimes.TryGetValue(pawn.Handle,out float last)||now-last>=5){swimmingLogTimes[pawn.Handle]=now;Console.WriteLine($"[ZRNavigation] SWIM bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; water={pawn.WaterLevel:F2}; old_water={OldWaterLevel(pawn)}; descending={descending}; grounded={(pawn.Flags&1)!=0}; up={direction.Up}; speed={pawn.AbsVelocity.Length():F1}; position={o}; target={target}");}
  }
  // Reuse the existing running-input writer. This only applies cached input; no point search or trace.
  private void ApplySwimming(CCSPlayerPawn pawn){

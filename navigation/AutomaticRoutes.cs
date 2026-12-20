@@ -15,7 +15,7 @@ public partial class BotNavPlugin {
   public float LastCrawlAlignmentProbe=-100;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
   public Vector? DropColumn;public float DropFloorZ,DropStarted,LastDropProbe=-100;
 
-  public required bool[] Inclined;public bool NarrowLane;public float NextBypass,StackReleasedUntil;
+  public required bool[] Inclined;public bool NarrowLane;public float NextBypass,StackReleasedUntil,TakeoffApproachUntil;
   public required CCSPlayerController Bot;
   public required Vector[] Points;
   public required RouteGraph Graph;
@@ -135,6 +135,14 @@ public partial class BotNavPlugin {
    bool jumpTakeoff=route.Traversal[route.Cursor.TargetIndex].Movement=="jump";
    bool awaitLanding=route.FailedApproachGoal!=null||jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
    bool narrow=route.NarrowLane||route.Inclined[route.Cursor.TargetIndex];
+   if(jumpTakeoff&&!awaitLanding&&!pursuing&&now-route.LastProgress>1&&now>=route.GroundRejoinAfter){
+    int approach=route.Cursor.LowerTakeoffApproach(o.X,o.Y,o.Z,Accessible);
+    if(approach>=0&&route.Cursor.RecoverAt(approach)){
+     route.LastProgress=now;route.LastIssue=-100;route.GroundRejoinAfter=now+3;
+     recoveryMemory.Remove(pawn.Handle);Release(bot.Slot);
+     Console.WriteLine($"[ZRNavigation] TAKEOFF REJOIN bot={bot.PlayerName}; approach={approach+1}");
+    }
+   }
    GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,narrow?36:Config.WaypointRadius,Config.WaypointHeightTolerance,narrow?36:Config.WaypointRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
    if(arrival is {} reached){
     route.LastProgress=now;route.LastIssue=-100;

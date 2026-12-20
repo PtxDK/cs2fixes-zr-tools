@@ -4,6 +4,10 @@ public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
   check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="stack"&&RouteJump.Toggle("stack")=="ride"&&RouteJump.Toggle("ride")=="crouch"&&RouteJump.Toggle("crouch")=="lock"&&RouteJump.Toggle("lock")=="try"&&RouteJump.Toggle("try")=="walk","jump point toggles without topology changes");
   check(Nvm.ZRTools.RouteBeamText.Lines(RouteWait.Label("try"),0,0,0,0).Length==10,"TRY label");
+  var stairs=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(110,0,0),new GraphPoint(150,0,56),new GraphPoint(240,0,130,"jump")},new[]{new[]{0,1,2,3}});
+  var fallen=new GraphCursor(stairs,3);
+  check(fallen.LowerTakeoffApproach(120,0,0,_=>true)==1,"fallen jumper can rejoin nearest connected lower approach");
+  check(fallen.LowerTakeoffApproach(120,0,0,_=>false)<0&&fallen.LowerTakeoffApproach(120,0,65,_=>true)<0,"no rejoin through walls or on ordinary jump approach");
   var forkGraph=new RouteGraph(new[]{new GraphPoint(0,0,0,"try"),new GraphPoint(128,0,0),new GraphPoint(256,0,0),new GraphPoint(0,128,0),new GraphPoint(256,128,0),new GraphPoint(512,128,0)},new[]{new[]{0,1,2,4,5},new[]{0,3,4,5}},new[]{(0,1,99d),(0,3,1d)});
   var testFork=new GraphCursor(forkGraph,0,()=>0);
   void Touch(int x,int y)=>testFork.Observe(x,y,0,32,32,32);
@@ -152,6 +156,9 @@ public static class RouteSnapshotTests {
   check(!RouteJump.UseCrouch(false,0)&&RouteJump.UseCrouch(false,1)&&!RouteJump.UseCrouch(false,2)&&RouteJump.UseCrouch(true,2),"recovery alternates crouch by cycle even after side movement resets attempt count");
   check(!BotNav.SwimmingSteering.Active(.1f,1,false,true)&&BotNav.SwimmingSteering.Active(.8f,2,false,true),"swimming steering ignores shallow water and activates at swim depth");
   check(!BotNav.SwimmingSteering.Active(1,3,true,true)&&!BotNav.SwimmingSteering.Active(1,3,false,false),"swim inputs cannot override freeze or ladder movement");
+  check(BotNav.SwimmingSteering.Calculate(200,0,-20,true).Up==-1,"follow submerged downhill segments");
+  check(BotNav.SwimmingSteering.Calculate(200,0,-20,true,true).Up==0,"release duck to run on bottom");
+  check(BotNav.SwimmingSteering.Calculate(200,0,-20).Up==0&&BotNav.SwimmingSteering.Calculate(200,0,40,true).Up==1,"do not dive on a level path or exit");
   var swim=BotNav.SwimmingSteering.Calculate(300,400,70);check(MathF.Abs(swim.X-.6f)<.001f&&MathF.Abs(swim.Y-.8f)<.001f&&swim.Up==1,"swim steers forward and ascends toward a higher waypoint");
   check(BotNav.SwimmingSteering.Calculate(0,0,-80).Up==-1&&BotNav.SwimmingSteering.Calculate(100,0,20).Up==0,"swim supports deeper points without forcing upward motion on level routes");
   check(BotNav.SwimmingSteering.Calculate(0,0,0)==new BotNav.SwimDirection(0,0,0),"swim waypoint coincidence produces no invalid direction");

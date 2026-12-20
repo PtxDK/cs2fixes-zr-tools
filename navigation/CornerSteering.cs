@@ -100,10 +100,27 @@ public partial class BotNavPlugin {
  private void UpdateCornerSteering(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   bool continuing=cornerInputs.TryGetValue(pawn.Handle,out var previous)&&now-previous.Sampled<=.6f&&ReferenceEquals(previous.Goal,route.Points[route.Cursor.TargetIndex]);
   cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for a short visible walk approach";
-  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "try" or "lock" or "ride")||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "try" or "lock" or "ride" or "jump")||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
   // Keep the approach on the recorded line instead of cutting across the bridge bends.
   var waypoint=route.Points[route.Cursor.TargetIndex];
   bool stalled=route.DirectApproach.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
+  // Native navigation sometimes stops short of a marked takeoff on a ramp.
+  // Follow a supported downhill run-up before the bot starts obstacle recovery.
+  if(route.Traversal[route.Cursor.TargetIndex].Movement=="jump"){
+   if(stalled||continuing||route.TakeoffApproachUntil>now||o.Z-waypoint.Z is >6 and <=64){
+    float gapX=waypoint.X-o.X,gapY=waypoint.Y-o.Y;
+    float gap=MathF.Sqrt(gapX*gapX+gapY*gapY);
+    if(gap is >28 and <=300&&Math.Abs(waypoint.Z-o.Z)<=64){
+     float step=Math.Min(96,gap);
+     var aim=RouteTerrain.Ahead(o.X,o.Y,waypoint.X,waypoint.Y,step);
+     var partialGoal=new Vector(aim.X,aim.Y,o.Z+(waypoint.Z-o.Z)*step/gap);
+     if(TrySupportedApproach(pawn,o,partialGoal,now,route.Bot,false,true)||
+        (waypoint.Z<o.Z-22&&GuideTerrain(route,pawn,o,waypoint,now,false)))
+      route.TakeoffApproachUntil=now+.55f;
+    }
+   }
+   return;
+  }
   // On a short landing the next walk marker can sit inside the ladder face.
   // Steer to a supported spot just in front of it before handing off to the climb.
   int index=route.Cursor.TargetIndex;

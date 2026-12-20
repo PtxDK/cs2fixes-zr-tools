@@ -147,6 +147,22 @@ public sealed class GraphCursor {
   if(n.Movement!="ladder"||graph.DescendingLadders[next]||Math.Pow(n.X-x,2)+Math.Pow(n.Y-y,2)>64*64)return false;
   Arrive(i);return true;
  }
+ // Rejoin a nearby approach after falling below a marked takeoff. Follow only
+ // the connected walk prefix. Never cross a junction or a mandatory action.
+ public int LowerTakeoffApproach(float x,float y,float z,Func<int,bool> accessible){
+  int current=TargetIndex;
+  if(Finished||trial!=null||graph.Points[current].Movement!="jump"||graph.Points[current].Z-z<96)return -1;
+  int best=-1;double distance=160*160;
+  for(int step=0;step<BackwardPointLimit;step++){
+   if(graph.Previous[current].Length!=1)break;
+   current=graph.Previous[current][0];var p=graph.Points[current];
+   if(p.Movement!="walk"||graph.Next[current].Length!=1||passedAttackApproach.Contains(current))break;
+   if(!CanRejoin(current)||Math.Abs(p.Z-z)>32)continue;
+   double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);
+   if(d<distance&&accessible(current)){distance=d;best=current;}
+  }
+  return best;
+ }
  public int LowerClimb(float x,float y,float z){
   if(Finished||graph.Points[TargetIndex].Z-z<96)return -1;
   int best=-1;double distance=double.MaxValue;
