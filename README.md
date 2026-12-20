@@ -11,6 +11,21 @@ Download **ZRTools-linux-x64.zip** from [Releases](https://github.com/PtxDK/cs2f
 
 Requires Linux x64, CounterStrikeSharp with .NET 10, CS2-SimpleAdmin API, and CS2Fixes with Zombie Reborn enabled. API assemblies and server configuration are not bundled into plugin directories. Navigation requires a usable NAV mesh; waypoint coordinates cannot replace one. Install this package only on ZR servers.
 
+## Build locally or on GitHub
+
+Every push and pull request runs [Build ZR Tools](https://github.com/PtxDK/cs2fixes-zr-tools/actions/workflows/build.yml) on a clean GitHub-hosted Linux worker. You can also use **Actions > Build ZR Tools > Run workflow**. Download the run artifact and unpack it to get `ZRTools-linux-x64.zip` and `SHA256SUMS`. Builds do not publish releases or deploy to a game server.
+
+For local development install Python 3.10+ and the .NET 10 SDK. Run from the repository root.
+
+```sh
+python tools/build.py --fast
+python tools/build.py
+```
+
+The first command compiles both plugins incrementally into `bin/Release/net10.0` and `navigation/bin/Release/net10.0`. The second also runs the state tests and writes the release ZIP and checksums to `artifacts/`. Set `DOTNET_EXE` to the SDK executable if it is outside PATH.
+
+The first build downloads pinned public CounterStrikeSharp and SimpleAdmin archives. The script verifies SHA-256 for each archive and reference DLL, then caches the DLLs in `obj/api-cache/`. To upgrade, update the URLs and digests in `tools/build.py` together. No server credentials are needed.
+
 ## Admin commands
 
 | Chat | Client console / bind command | Purpose |
