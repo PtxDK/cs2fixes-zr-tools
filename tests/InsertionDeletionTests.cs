@@ -3,6 +3,12 @@ public static class InsertionDeletionTests {
  public static void Run(Action<bool,string> check){
   RouteGraph Graph(int[][] routes,int count)=>new(Enumerable.Range(0,count).Select(i=>new GraphPoint(i*100,0,0)).ToArray(),routes);
   (RouteDeletionPlan Plan,Dictionary<int,int> Map) Delete(int[][] routes,int count,int removed){var plan=RouteDeletion.Plan(Graph(routes,count),routes,removed);return(plan,plan.KeptPoints.Select((old,index)=>(old,index)).ToDictionary(x=>x.old,x=>x.index));}
+  var merged=new[]{new[]{151,152},new[]{152,21},new[]{21,22}};
+  var exit=RouteInsertion.Continuations(merged,152).Single();
+  var inserted=RouteInsertion.Plan(merged,exit.Route,exit.After,153);
+  check(inserted.Routes[1].SequenceEqual(new[]{152,153,21})&&inserted.Routes[0].SequenceEqual(merged[0])&&inserted.Routes[2].SequenceEqual(merged[2]),"Jurassic Park inserts after 153 before ladder 22 without bypassing the new point");
+  check(RouteInsertion.Continuations(new[]{new[]{1,2},new[]{1,3}},1).Length==2,"multiple exits require explicit segment selection");
+  check(RouteInsertion.Continuations(merged,22).Length==0,"terminal point has no continuation");
   var routes=new[]{new[]{0,1,2,3,4}};
   var del=Delete(routes,5,2);var cursor=RouteInsertionDeletion.Rebase(routes[0],1,2,del.Map)!.Value;
   check(cursor.After==1&&cursor.Next==2,"deleting immediate successor retains insertion anchor and next surviving point");
@@ -24,9 +30,9 @@ public static class InsertionDeletionTests {
   var loop=new[]{new[]{0,1,2,0}};var loopDel=Delete(loop,3,2);var loopCursor=RouteInsertionDeletion.Rebase(loop[0],1,2,loopDel.Map)!.Value;
   check(loopCursor.After==1&&loopCursor.Next==0,"loop continuation survives point deletion");
   var branch=new[]{new[]{0,1},new[]{1,2,3}};var branchDel=Delete(branch,4,1);
-  var merged=RouteInsertionDeletion.Rebase(branch[0],0,1,branchDel.Map)!.Value;
+  var rebasedMerge=RouteInsertionDeletion.Rebase(branch[0],0,1,branchDel.Map)!.Value;
   var contracted=branchDel.Plan.Routes.Concat(branchDel.Plan.Connections).ToArray();var candidates=RouteInsertion.Candidates(contracted,0);
-  check(merged.Next==-1&&candidates.Select(c=>c.Next).Distinct().SequenceEqual(new[]{1}),"deleted merge endpoint exposes its unique cross-route continuation");
+  check(rebasedMerge.Next==-1&&candidates.Select(c=>c.Next).Distinct().SequenceEqual(new[]{1}),"deleted merge endpoint exposes its unique cross-route continuation");
   var junction=new[]{new[]{0,1},new[]{1,2},new[]{1,3}};var junctionDel=Delete(junction,4,1);
   check(RouteInsertion.Candidates(junctionDel.Plan.Routes.Concat(junctionDel.Plan.Connections).ToArray(),0).Select(c=>c.Next).Distinct().Count()==2,"deleting split junction preserves both branches without guessing one");
   var sideRoutes=new[]{new[]{0,1,2,3},new[]{4,5}};var unrelated=Delete(sideRoutes,6,4);

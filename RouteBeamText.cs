@@ -2,6 +2,13 @@ namespace Nvm.ZRTools;
 // Compact single-stroke capitals standing upright above the route point; no font/text entities.
 public static class RouteBeamText {
  private static readonly Dictionary<char,float[][]> Glyphs=new(){
+  ['Y']=new[]{new float[]{0,10,3,5},new float[]{6,10,3,5},new float[]{3,5,3,0}},
+  ['J']=new[]{new float[]{0,10,6,10},new float[]{5,10,5,2},new float[]{5,2,4,0},new float[]{4,0,1,0},new float[]{1,0,0,2}},
+  ['M']=new[]{new float[]{0,0,0,10},new float[]{0,10,3,5},new float[]{3,5,6,10},new float[]{6,10,6,0}},
+  ['P']=new[]{new float[]{0,0,0,10},new float[]{0,10,6,10},new float[]{6,10,6,5},new float[]{6,5,0,5}},
+  ['N']=new[]{new float[]{0,0,0,10},new float[]{0,10,6,0},new float[]{6,0,6,10}},
+  ['B']=new[]{new float[]{0,0,0,10},new float[]{0,10,5,10},new float[]{5,10,6,8},new float[]{6,8,5,5},new float[]{5,5,0,5},new float[]{5,5,6,2},new float[]{6,2,5,0},new float[]{5,0,0,0}},
+  [' ']=Array.Empty<float[]>(),
   ['D']=new[]{new float[]{0,0,0,10},new float[]{0,10,4,10},new float[]{4,10,6,8},new float[]{6,8,6,2},new float[]{6,2,4,0},new float[]{4,0,0,0}},
   ['E']=new[]{new float[]{0,0,0,10},new float[]{0,10,6,10},new float[]{0,5,5,5},new float[]{0,0,6,0}},
   ['K']=new[]{new float[]{0,0,0,10},new float[]{0,5,6,10},new float[]{0,5,6,0}},

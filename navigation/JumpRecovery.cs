@@ -119,8 +119,7 @@ public partial class BotNavPlugin {
   foreach(var key in recoveryMemory.Keys.Where(k=>!live.Contains(k)).ToArray())recoveryMemory.Remove(key);
  }
  private void RecoverObstacle(CCSPlayerController controller,CCSPlayerPawn pawn,Vector routeTarget){
-  if(automaticRoutes.TryGetValue(pawn.Handle,out var pending)&&(pending.JumpReanchorPending||pending.WaitingAtPoint))return;
-  if(pending is {Moria:true,Finished:false}&&pawn.AbsOrigin is {} pos&&MoriaBridge.StairLane(pos.X,pos.Y,pos.Z,pending.Points[pending.Cursor.TargetIndex].X,pending.Points[pending.Cursor.TargetIndex].Y))return;
+  if(automaticRoutes.TryGetValue(pawn.Handle,out var pending)&&(pending.JumpReanchorPending||pending.WaitingAtPoint||Server.CurrentTime<pending.StackReleasedUntil))return;
   if(attackPointRuns.TryGetValue(pawn.Handle,out var attackRun)&&!Nvm.Routes.RouteAttack.AllowObstacleRecovery(attackRun.Cycle.Phase))return;
   if(cornerInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle)||pawn.Bot==null||pawn.AbsOrigin==null||jumpSequences.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle))return;
   if(automaticRoutes.TryGetValue(pawn.Handle,out var climbing)&&climbing.LadderActive)return;
@@ -138,7 +137,7 @@ public partial class BotNavPlugin {
    if(!TryReadPathSnapshot(pawn.Bot,out var currentPath,out _)||currentPath.Nodes.Length==0||Math.Pow(currentPath.Nodes[^1].Position.X-target.X,2)+Math.Pow(currentPath.Nodes[^1].Position.Y-target.Y,2)>32*32)directionTarget=target;
   }
   var enemy=pawn.Bot.Enemy.Value;
-  if(directionTarget==null&&automatic?.Cursor.RouteLocked!=true&&controller.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0,TeamNum:3}&&enemy.AbsOrigin!=null)directionTarget=enemy.AbsOrigin;
+  if(AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is not nint&&directionTarget==null&&automatic?.Cursor.RouteLocked!=true&&controller.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0,TeamNum:3}&&enemy.AbsOrigin!=null)directionTarget=enemy.AbsOrigin;
   if(directionTarget==null)return;
   double dx=directionTarget.X-o.X,dy=directionTarget.Y-o.Y,length=Math.Sqrt(dx*dx+dy*dy);if(length<40)return;
   float x=o.X+(float)(dx/length)*48,y=o.Y+(float)(dy/length)*48;var mins=new Vector(-16,-16,0);

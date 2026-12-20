@@ -1,8 +1,8 @@
 # Attack points for map blockades
 
-Attack points are saved route nodes with a separate aimed damage target. Use the existing `css_zr_zombie_waypoint` bind: aiming at `func_breakable*`, `func_physbox*`, damageable physics/dynamic props, or damageable buttons creates an attack point automatically. Ladders and normal walkable surfaces retain their existing placement behavior. Aim around knife height on the object, on the side bots can approach from. Placement finds supported standing ground beside the object instead of using the wall contact as the bot's feet.
+Attack points are saved route nodes with a separate aimed damage target. Use the existing `css_zr_zombie_waypoint` bind: aiming at `func_breakable*`, `func_physbox*`, damageable physics/dynamic props, doors, or standard, physical, rotating and momentary buttons creates an attack point automatically. Confirmed ladder collision at the aimed face takes priority over automatic attack detection, even on a breakable brush. To deliberately mark the covering object for attack, use `css_zr_route_attack`. Aim around knife height on the object, on the side bots can approach from. Placement finds supported standing ground beside the object instead of using the wall contact as the bot's feet.
 
-The marker is crossed blades, with a line to an X at the saved target contact. Selected-route markers remain green and other routes blue. Route connection lines remain visible. Add multiple attack points consecutively, then a normal continuation beyond the blockade. Consecutive connected attack nodes form a group, including points on different objects. A normal walking node separates groups. The group is computed from graph links, not entity health or shared target names.
+The marker is crossed blades, with a line to an X at the saved target contact. The editor searches up to 512 units down and checks for knife-height contact with the same object. A raised breakable such as a ladder cover can be marked from below. The editor warns when it is out of knife range. Another player or a map event must lower or destroy it before bots can proceed. Route connection lines remain visible. Add multiple attack points consecutively, then a normal continuation beyond the blockade. Consecutive connected attack nodes form a group, including points on different objects. A normal walking node separates groups. The group is computed from graph links, not entity health or shared target names.
 
 ## Runtime cycle
 
@@ -23,7 +23,7 @@ Decision-making, target traces, slot selection, and progress checks use the exis
 - `css_zr_bot_attack_status`: report active bot/point, group, reserved slot, phase and swing count.
 - `css_zr_bot_obstacle`: existing trace/damage diagnostics.
 
-The admin menu adds **Add attack point on aimed breakable** and **Clear aimed attack point (walk)** inside **Zombie Escape tools → Bot route editor**. Usual management permissions apply. Spectator free-fly placement uses the same camera handling as normal points.
+Use **Zombie Route Editor > Place / cycle zombie waypoint** for automatic attack detection. Usual management permissions apply. Spectator free-fly placement uses the same camera handling as normal points.
 
 Draft schema remains version 2; old routes without `attack` metadata remain valid. Attack nodes use `movement: "attack"` and an `attack` object containing `x`, `y`, `z`, `entityClass`, and `entityName`. Target handles are not persisted across rounds. All runtime consumers must be upgraded together because older releases reject the new movement type.
 

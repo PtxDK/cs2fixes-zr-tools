@@ -3,6 +3,14 @@ using CounterStrikeSharp.API.Modules.Utils;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
  private sealed record LadderPick(Vector Position,float Yaw);
+ // The climb volume can be covered by a damageable brush. Resolve geometry first
+ // for both appending and inserting, but always respect an explicit attack request.
+ private (LadderPick? Ladder,AttackPlacement? Attack) PickRouteInteraction(RouteAimView view,bool ladder=false,bool attack=false,bool crouch=false){
+  if(attack)return (null,PickAttackPoint(view));
+  if(crouch)return (null,null);
+  var climb=ladder?PickLadderPoint(view):TryPickLadderPoint(view);
+  return climb!=null?(climb,null):(null,TryPickAttackPoint(view));
+ }
  private LadderPick? TryPickLadderPoint(RouteAimView view){
   var hit=Trace.TraceShape(view.Eye,view.Angles,view.Pawn,placementCollision);
   string entity=TraceEntity(hit);
@@ -11,7 +19,8 @@ public sealed partial class ZRTools {
    // Decorative rungs can hide the actual ladder contents from the ordinary visible-surface trace.
    float dx=hit.EndPos.X-view.Eye.X,dy=hit.EndPos.Y-view.Eye.Y,dz=hit.EndPos.Z-view.Eye.Z,length=MathF.Sqrt(dx*dx+dy*dy+dz*dz);
    if(length>0){var end=new Vector(hit.EndPos.X+dx/length*24,hit.EndPos.Y+dy/length*24,hit.EndPos.Z+dz/length*24);var behind=Trace.TraceEndShape(view.Eye,end,view.Pawn,ladderSurfaceCollision);
-    if(LadderPointDetection.IsLadder(behind.DidHit(),behind.IsAllSolid,TraceEntity(behind)=="player",behind.Normal.Z,true))return FitLadderPoint(view,behind);
+    if(LadderPointDetection.SameFace(behind.EndPos.X-hit.EndPos.X,behind.EndPos.Y-hit.EndPos.Y,behind.EndPos.Z-hit.EndPos.Z)&&
+       LadderPointDetection.IsLadder(behind.DidHit(),behind.IsAllSolid,TraceEntity(behind)=="player",behind.Normal.Z,true))return FitLadderPoint(view,behind);
    }
   }
   if(!LadderPointDetection.IsLadder(hit.DidHit(),hit.IsAllSolid,entity=="player",hit.Normal.Z,ladderSurface))return null;

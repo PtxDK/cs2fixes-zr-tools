@@ -1,6 +1,15 @@
 namespace Nvm.ZRTools;
 public sealed record CtStep(float X,float Y,float Z,float Pitch,float Yaw,string Action,float Delay,float? ButtonX=null,float? ButtonY=null,float? ButtonZ=null,
- float? Arrival=null,string? SourceClass=null,string? SourceName=null,string? Output=null,uint? SourceIndex=null){
+ float? Arrival=null,string? SourceClass=null,string? SourceName=null,string? Output=null,uint? SourceIndex=null,string? Purpose=null,string? Evidence=null){
+ public static List<CtStep> EditMarker(IReadOnlyList<CtStep> current,CtStep[] snapshot,int index,bool delete){
+  if(index<0||index>=snapshot.Length||!current.SequenceEqual(snapshot))
+   throw new InvalidOperationException("Markers changed. Reopen the editor.");
+  var result=current.ToList();
+  if(delete)result.RemoveAt(index);
+  else result[index]=result[index] with{Action=Next(result[index].Action)};
+  return result;
+ }
+ public static bool CanStartRecording(bool? warmup)=>warmup is false;
  public bool DuplicateOf(CtStep other)=>Arrival is float t&&other.Arrival is float next&&next>=t&&next-t<.25f&&
   SourceIndex==other.SourceIndex&&SourceClass==other.SourceClass&&SourceName==other.SourceName&&Action==other.Action;
  public float Due(float start,float now,float x,float y,float z)=>Arrival is float t?start+t+Delay:now+SecondsFrom(x,y,z);

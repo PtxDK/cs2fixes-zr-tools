@@ -2,6 +2,7 @@ using Nvm.ZRTools;
 using Nvm.Routes;
 public static class LadderPlacementMarkerTests {
  public static void Run(Action<bool,string> check){
+  check(LadderPointDetection.SameFace(10,-5,0)&&LadderPointDetection.SameFace(24,0,0)&&!LadderPointDetection.SameFace(20,20,0),"ladder behind a breakable must coincide with the aimed face");
   check(LadderPointDetection.IsLadder(true,false,false,0,true),"recorded vertical ladder collision selects climb point");
   check(!LadderPointDetection.IsLadder(true,false,false,0,false),"ordinary vertical wall never becomes a ladder point");
   check(!LadderPointDetection.IsLadder(true,false,false,1,true),"horizontal ladder landing remains normal floor placement");

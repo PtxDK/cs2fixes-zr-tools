@@ -13,7 +13,7 @@ public sealed class RouteGraph {
  public bool[] DescendingLadders {get;}
  public RouteGraph(GraphPoint[] points,IEnumerable<int[]> routes,IEnumerable<(int From,int To,double Percent)>? weights=null){
   if(points.Length>4096||points.Any(p=>!float.IsFinite(p.X)||!float.IsFinite(p.Y)||!float.IsFinite(p.Z)))throw new InvalidOperationException("Invalid route points.");
-  if(points.Any(p=>p.Movement is not ("walk" or "lock" or "slow" or "wait" or "stack" or "ride" or "ladder" or "jump" or "attack" or "crouch")||(p.Movement=="ladder"&&(!p.LadderYaw.HasValue||!float.IsFinite(p.LadderYaw.Value)))))throw new InvalidOperationException("Invalid route movement instruction.");
+  if(points.Any(p=>p.Movement is not ("walk" or "try" or "lock" or "slow" or "wait" or "stack" or "ride" or "ladder" or "jump" or "attack" or "crouch")||(p.Movement=="ladder"&&(!p.LadderYaw.HasValue||!float.IsFinite(p.LadderYaw.Value)))))throw new InvalidOperationException("Invalid route movement instruction.");
   if(points.Any(p=>p.Movement=="attack"&&(p.Attack is not {} a||!float.IsFinite(a.X)||!float.IsFinite(a.Y)||!float.IsFinite(a.Z)||Math.Abs(a.X)>1000000||Math.Abs(a.Y)>1000000||Math.Abs(a.Z)>1000000||a.EntityClass.Length>256||a.EntityName.Length>256)))throw new InvalidOperationException("Invalid attack target.");
   Points=points;var edges=points.Select(_=>new HashSet<int>()).ToArray();
   foreach(var route in routes){if(route.Length>4096||route.Any(i=>i<0||i>=points.Length))throw new InvalidOperationException("Invalid route node reference.");for(int i=1;i<route.Length;i++){if(route[i]==route[i-1])throw new InvalidOperationException("A route cannot link a point to itself.");edges[route[i-1]].Add(route[i]);}}
@@ -59,7 +59,47 @@ public sealed class GraphCursor {
  public const int BackwardPointLimit=8;
  private readonly HashSet<int> forwardWindow=new(),backwardWindow=new();private int progressTarget,lastReached=-1;
  public int LastReached=>lastReached;
- public bool RouteLocked=>!Finished&&(graph.Points[TargetIndex].Movement=="lock"||
+ // A TRY is scoped to one bot and the stretch between a split and the next
+ // merge, split or deliberate interaction. Only retrace actually visited nodes.
+ private const int TrialWaypointLimit=20;
+ private sealed class Trial(int fork){
+  public readonly int Fork=fork;
+  public readonly List<int> Trail=new(){fork};
+  public readonly HashSet<int> Failed=new();
+  public int Exit,Reverse=-1,Sampled=-1;
+  public float Since,Best;
+ }
+ private Trial? trial;
+ public bool Returning=>trial is {Reverse:>=0};
+ public int TrialFork=>trial?.Fork??-1;
+ public bool CheckTrial(float now,float x,float y,float z,bool paused){
+  var t=trial;
+  if(t==null||Finished)return false;
+  if(paused){t.Sampled=-1;return false;}
+  var goal=graph.Points[TargetIndex];
+  float distance=MathF.Sqrt((goal.X-x)*(goal.X-x)+(goal.Y-y)*(goal.Y-y)+(goal.Z-z)*(goal.Z-z));
+  if(t.Sampled!=TargetIndex||distance<=t.Best-20){
+   t.Sampled=TargetIndex;t.Best=distance;t.Since=now;return false;
+  }
+  if(now-t.Since<6)return false;
+  if(Returning){trial=null;return false;} // A blocked way back falls through to ordinary recovery.
+  t.Failed.Add(t.Exit);t.Reverse=t.Trail.Count-1;t.Sampled=-1;
+  RecoveryAnchor=-1;Stage=progressTarget=t.Trail[t.Reverse];RefreshRecoveryWindow();
+  return true;
+ }
+ private int TrialExit(Trial t){
+  var exits=graph.Next[t.Fork];var weights=graph.Percent[t.Fork];
+  if(t.Failed.Count==exits.Length)t.Failed.Clear();
+  double total=0;
+  for(int i=0;i<exits.Length;i++)if(!t.Failed.Contains(exits[i]))total+=weights[i];
+  double roll=Math.Clamp(random(),0,1)*total;int chosen=-1;
+  for(int i=0;i<exits.Length;i++){
+   if(t.Failed.Contains(exits[i]))continue;
+   chosen=exits[i];roll-=weights[i];if(roll<0)break;
+  }
+  t.Exit=chosen;t.Sampled=-1;return chosen;
+ }
+ public bool RouteLocked=>!Finished&&(Returning||graph.Points[TargetIndex].Movement=="lock"||
   lastReached>=0&&graph.Points[lastReached].Movement=="lock");
  public int ProgressTarget=>progressTarget;
  public IReadOnlyCollection<int> BackwardWindow=>backwardWindow;
@@ -71,6 +111,7 @@ public sealed class GraphCursor {
  public bool CanRejoin(int point){
   if(point<0||point>=graph.Points.Length)return false;
   if(point==TargetIndex||point==Stage)return true;
+  if(trial!=null)return false;
   int visited=history.LastIndexOf(point);
   if(visited>=0)return visited>=Math.Max(0,history.Count-BackwardPointLimit)&&backwardWindow.Contains(point);
   return forwardWindow.Contains(point)||backwardWindow.Contains(point);
@@ -83,7 +124,7 @@ public sealed class GraphCursor {
  public bool Finished {get;private set;}
  public GraphCursor(RouteGraph graph,int start,Func<double>? random=null){if(start<0||start>=graph.Points.Length)throw new ArgumentException("Invalid route start.");this.graph=graph;Stage=start;progressTarget=start;this.random=random??(()=>Random.Shared.NextDouble());RefreshRecoveryWindow();}
  public bool IsVerticalBoarding(int point)=>graph.Points[point].Movement=="walk"&&graph.Next[point].Any(next=>graph.Points[next].Movement=="walk"&&Math.Abs(graph.Points[next].Z-graph.Points[point].Z)>96&&Math.Pow(graph.Points[next].X-graph.Points[point].X,2)+Math.Pow(graph.Points[next].Y-graph.Points[point].Y,2)<=64*64);
- private bool Near(int i,float x,float y,float z,float radius,float height){var p=graph.Points[i];if(IsVerticalBoarding(i)){radius=Math.Min(radius,24);height=Math.Min(height,24);}if(graph.TightCorners[i]){radius=Math.Min(radius,24);height=Math.Min(height,24);}if(i==TargetIndex&&lastReached>=0&&graph.Points[lastReached].Movement=="crouch"){radius=Math.Min(radius,24);height=Math.Min(height,24);}if(p.Movement is "crouch" or "wait" or "stack" or "ride"){radius=Math.Min(radius,24);height=Math.Min(height,24);}else if(p.Movement=="jump"){radius=Math.Min(radius,28);height=Math.Min(height,24);}else if(p.Movement=="ladder"){radius=Math.Min(radius,32);height=Math.Min(height,16);}else if(graph.Next[i].Any(next=>graph.Points[next].Movement=="ladder")){radius=Math.Min(radius,24);height=Math.Min(height,32);}return Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)<=radius*radius&&Math.Abs(p.Z-z)<=height;}
+ private bool Near(int i,float x,float y,float z,float radius,float height){var p=graph.Points[i];if(IsVerticalBoarding(i)){radius=Math.Min(radius,24);height=Math.Min(height,24);}if(graph.TightCorners[i]){radius=Math.Min(radius,24);height=Math.Min(height,24);}if(i==TargetIndex&&lastReached>=0&&graph.Points[lastReached].Movement=="crouch"){radius=Math.Min(radius,24);height=Math.Min(height,24);}if(Returning||p.Movement is "try" or "crouch" or "wait" or "stack" or "ride"){radius=Math.Min(radius,24);height=Math.Min(height,24);}else if(p.Movement=="jump"){radius=Math.Min(radius,28);height=Math.Min(height,24);}else if(p.Movement=="ladder"){radius=Math.Min(radius,32);height=Math.Min(height,16);}else if(graph.Next[i].Any(next=>graph.Points[next].Movement=="ladder")){radius=Math.Min(radius,24);height=Math.Min(height,32);}return Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)<=radius*radius&&Math.Abs(p.Z-z)<=height;}
  public GraphArrival? Observe(float x,float y,float z,float radius,float height,float rejoin,bool climbing=false,Func<int,bool>? accessible=null){
   if(!Finished&&graph.Points[TargetIndex].Movement is "attack" or "wait" or "stack" or "ride")return null;
   var entered=new List<int>();for(int i=0;i<graph.Points.Length;i++){if(contacts.Contains(i)){if(!Near(i,x,y,z,rejoin*1.5f,height*1.5f))contacts.Remove(i);}else if(Near(i,x,y,z,rejoin,height)){contacts.Add(i);entered.Add(i);}}
@@ -94,7 +135,7 @@ public sealed class GraphCursor {
    var target=graph.Points[TargetIndex];if(Math.Pow(target.X-x,2)+Math.Pow(target.Y-y,2)<=64*64&&(graph.DescendingLadders[TargetIndex]?z<=target.Z+16:z>=target.Z-16))reached=TargetIndex;
   }
   var corner=graph.Points[TargetIndex];bool approachingCorner=graph.TightCorners[TargetIndex]&&Math.Pow(corner.X-x,2)+Math.Pow(corner.Y-y,2)<=256*256&&Math.Abs(corner.Z-z)<=64;
-  if(reached<0&&!blockedTarget&&!approachingCorner&&!IsVerticalBoarding(TargetIndex)&&graph.Points[TargetIndex].Movement is not ("ladder" or "jump" or "crouch")){double best=double.MaxValue;foreach(int i in entered){if(!CanRejoin(i)||graph.Points[i].Movement is "attack" or "wait" or "stack" or "ride"||RecoveryAnchor<0&&passedAttackApproach.Contains(i))continue;if(!(accessible?.Invoke(i)??true))continue;var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2);if(d<best){reached=i;best=d;}}}
+  if(reached<0&&trial==null&&graph.Points[TargetIndex].Movement!="try"&&!blockedTarget&&!approachingCorner&&!IsVerticalBoarding(TargetIndex)&&graph.Points[TargetIndex].Movement is not ("ladder" or "jump" or "crouch")){double best=double.MaxValue;foreach(int i in entered){if(!CanRejoin(i)||graph.Points[i].Movement is "attack" or "wait" or "stack" or "ride"||RecoveryAnchor<0&&passedAttackApproach.Contains(i))continue;if(!(accessible?.Invoke(i)??true))continue;var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2);if(d<best){reached=i;best=d;}}}
   if(reached<0)return null;
   return Arrive(reached);
  }
@@ -121,12 +162,29 @@ public sealed class GraphCursor {
  public GraphArrival CompleteWaitPoint(){if(Finished||graph.Points[TargetIndex].Movement is not ("wait" or "stack" or "ride"))throw new InvalidOperationException("No wait point is targeted.");return Arrive(TargetIndex);}
  public GraphArrival CompleteAttackPoint(){if(Finished||graph.Points[TargetIndex].Movement!="attack")throw new InvalidOperationException("No attack point is targeted.");return Arrive(TargetIndex);}
  private GraphArrival Arrive(int reached){
+  if(trial is {Reverse:>=0} back){
+   lastReached=reached;RecoveryAnchor=-1;attempted.Clear();
+   Stage=--back.Reverse>=0?back.Trail[back.Reverse]:TrialExit(back);
+   if(back.Reverse<0)back.Trail.RemoveRange(1,back.Trail.Count-1);
+   progressTarget=Stage;RefreshRecoveryWindow();
+   return new(reached,true,false);
+  }
   bool rejoined=reached!=Stage||Finished;int visited=history.LastIndexOf(reached);
   bool advances=visited<0&&forwardWindow.Contains(reached)||visited>=0&&visited<Math.Max(0,history.Count-BackwardPointLimit)&&reached==Stage&&RecoveryAnchor<0;
   RecoveryAnchor=-1;attempted.Clear();lastReached=reached;
   if(advances){history.Add(reached);if(history.Count>128)history.RemoveAt(0);}
-  var exits=graph.Next[reached];Finished=exits.Length==0;Stage=Finished?reached:ChooseExit(reached);
-  if(advances){progressTarget=Stage;RefreshRecoveryWindow();}
+  var exits=graph.Next[reached];Finished=exits.Length==0;
+  bool wasTrying=trial!=null;
+  if(trial!=null){
+   // Trail includes the fork, but not the waypoint just reached.
+   if(trial.Trail.Count>TrialWaypointLimit||graph.Previous[reached].Length>1||exits.Length!=1||trial.Trail.Contains(reached)||
+      graph.Points[reached].Movement is not ("walk" or "lock" or "slow" or "try"))trial=null;
+   else trial.Trail.Add(reached);
+  }
+  if(graph.Points[reached].Movement=="try"&&exits.Length>1){
+   trial=new Trial(reached);Stage=TrialExit(trial);
+  }else Stage=Finished?reached:ChooseExit(reached);
+  if(advances||wasTrying||trial!=null){progressTarget=Stage;RefreshRecoveryWindow();}
   return new(reached,rejoined,Finished);
  }
  private int ChooseExit(int point){double roll=Math.Clamp(random(),0,1)*100,sum=0;for(int i=0;i<graph.Next[point].Length;i++){sum+=graph.Percent[point][i];if(roll<sum)return graph.Next[point][i];}return graph.Next[point][^1];}
@@ -136,7 +194,7 @@ public sealed class GraphCursor {
   double remainder=100-percent-(current.Length-1),total=current.Where((_,i)=>i!=selected).Sum(v=>Math.Max(0,v-1));
   for(int i=0;i<result.Length;i++)if(i!=selected)result[i]=1+remainder*(total>0?Math.Max(0,current[i]-1)/total:1.0/(current.Length-1));return result;
  } public bool TryBacktrack(float x,float y,float z,int lookback,float rejoin,float height,out int anchor){
-  anchor=-1;double best=double.MaxValue;foreach(int i in history.TakeLast(Math.Clamp(lookback,0,BackwardPointLimit)).Distinct()){if(!CanRejoin(i)||attempted.Contains(i)||Near(i,x,y,z,rejoin,height))continue;var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);if(d<best){anchor=i;best=d;}}
+  anchor=-1;if(trial!=null)return false;double best=double.MaxValue;foreach(int i in history.TakeLast(Math.Clamp(lookback,0,BackwardPointLimit)).Distinct()){if(!CanRejoin(i)||attempted.Contains(i)||Near(i,x,y,z,rejoin,height))continue;var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);if(d<best){anchor=i;best=d;}}
   if(anchor<0){RecoveryAnchor=-1;return false;}attempted.Add(anchor);RecoveryAnchor=anchor;Finished=false;return true;
  }
  public void ResetAttempts()=>attempted.Clear();

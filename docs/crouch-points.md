@@ -1,6 +1,6 @@
 # Crouch route points
 
-Use `css_zr_route_crouch` (chat `!zrroutecrouch`) or **Bot route editor → Add crouch point at crosshair**. It adds a point, or converts the aimed existing point. In insertion mode it retains the original continuation.
+Use `css_zr_route_crouch` (chat `!zrroutecrouch`) or **Zombie Route Editor → Place / cycle zombie waypoint**. It adds a point, or converts the aimed existing point. In insertion mode it retains the original continuation.
 
 The usual `css_zr_zombie_waypoint` automatically falls back to crouched clearance when standing placement fails. Crouch points use a 32×32×54 hull instead of the standing 72-unit height. Their marker shows a crouched figure under a low roof.
 

@@ -82,6 +82,16 @@ public sealed partial class ZRTools {
   float[] values=new float[6];for(int i=0;i<6;i++)if(!float.TryParse(info.GetArg(i+1),NumberStyles.Float,CultureInfo.InvariantCulture,out values[i])||!float.IsFinite(values[i])||Math.Abs(values[i])>1000000){info.ReplyToCommand("Invalid coordinates.");return;}
   var pawn=caller?.PlayerPawn.Value??Utilities.GetPlayers().FirstOrDefault(p=>!p.IsBot&&!p.IsHLTV&&p.PawnIsAlive)?.PlayerPawn.Value;
   var anchor=new PlacementPoint(values[0],values[1],values[2]);var eye=new PlacementPoint(values[3],values[4],values[5]);var at=new Vector(anchor.X,anchor.Y,anchor.Z+2);
+  if(pawn!=null){
+   float dx=anchor.X-eye.X,dy=anchor.Y-eye.Y,dz=anchor.Z-eye.Z;
+   var angles=new QAngle(-MathF.Atan2(dz,MathF.Sqrt(dx*dx+dy*dy))*180/MathF.PI,MathF.Atan2(dy,dx)*180/MathF.PI,0);
+   try{
+    var view=new RouteAimView(pawn,NativePoint(eye),angles);
+    var (climb,candidate)=PickRouteInteraction(view);
+    Console.WriteLine($"[ZRPlacement] REPLAY-LADDER at={climb?.Position} yaw={climb?.Yaw} attack={candidate!=null}");
+    Console.WriteLine($"[ZRPlacement] REPLAY-ATTACK stand={candidate?.Stand} target={candidate?.Target}");
+   }catch(InvalidOperationException e){Console.WriteLine("[ZRPlacement] REPLAY-ATTACK "+e.Message);}
+  }
   bool oldSolid=Trace.TraceHullShape(at,at,new Vector(-16,-16,0),new Vector(16,16,72),pawn).IsAllSolid;
   var crouched=SolvePlacement(anchor,eye,pawn,true);Console.WriteLine("[ZRPlacement] REPLAY-CROUCH "+JsonSerializer.Serialize(new{map=Server.MapName,anchor,result=crouched}));
   var result=SolvePlacement(anchor,eye,pawn);Console.WriteLine("[ZRPlacement] REPLAY "+JsonSerializer.Serialize(new{map=Server.MapName,anchor,oldSolid,result}));

@@ -27,11 +27,11 @@ public sealed partial class ZRTools {
   RouteDraftStorage.Save(path,JsonSerializer.Serialize(draft,RouteJson),draft.Map);
  }
  private SavedRouteDraft ReadEditor()=>LoadRouteDraft(Server.MapName,RouteDraftPath(Server.MapName));
- private void CommitEditor(SavedRouteDraft d){SaveRouteDraft(RouteDraftPath(d.Map),d);var kept=d.Routes!.Where(r=>r.Points.Count>0).Select(r=>r.Id).ToHashSet();foreach(var id in editingRoutes.Where(e=>!kept.Contains(e.Value)).Select(e=>e.Key).ToArray())editingRoutes.Remove(id);RouteToolsChanged();}
+ private void CommitEditor(SavedRouteDraft d){SaveRouteDraft(RouteDraftPath(d.Map),d);pointCycles.Clear();var kept=d.Routes!.Where(r=>r.Points.Count>0).Select(r=>r.Id).ToHashSet();foreach(var id in editingRoutes.Where(e=>!kept.Contains(e.Value)).Select(e=>e.Key).ToArray())editingRoutes.Remove(id);RouteToolsChanged();}
  private SavedRoute? ActiveRoute(CCSPlayerController p,SavedRouteDraft d){
   if(pendingRoutes.Contains(p.SteamID))return null;
   if(editingRoutes.TryGetValue(p.SteamID,out string? id))return d.Routes!.FirstOrDefault(r=>r.Id==id);
-  if(d.Routes!.Count==1){editingRoutes[p.SteamID]=d.Routes[0].Id;return d.Routes[0];}return null;
+  return null;
  }
  private Vector AimFloor(CCSPlayerController p)=>AimFloor(GetRouteAimView(p));
  private Vector AimFloor(RouteAimView view){
@@ -46,7 +46,7 @@ public sealed partial class ZRTools {
  }
  private void EditSafe(CCSPlayerController p,Action action){if(!CanManage(p))return;try{action();}catch(Exception e){Console.WriteLine("[ZRTools] Route editor: "+e.Message);p.PrintToChat(ChatText.Error(e.Message));}}
  private void StartRoute(CCSPlayerController p,bool branch)=>EditSafe(p,()=>{
-  var d=ReadEditor();int start=branch?NearPoint(d,AimFloor(p),64):-1;
+  ResetCycle(p.SteamID);var d=ReadEditor();int start=branch?NearPoint(d,AimFloor(p),64):-1;
   if(branch&&start<0)throw new InvalidOperationException("Aim within 64 units of an existing point.");
   if(d.Routes!.Count>=1024)throw new InvalidOperationException("Maximum route count reached.");
   if(!branch){routeInsertions.Remove(p.SteamID);pendingRoutes.Add(p.SteamID);editingRoutes.Remove(p.SteamID);p.PrintToChat(ChatText.Prefix+"New route selected. It will be saved when you place its first point.");return;}
@@ -76,7 +76,14 @@ public sealed partial class ZRTools {
    }
   }
   // Rapid repeat on the new endpoint cancels the link and edits its destination.
-  if(quick&&!pendingRoutes.Contains(p.SteamID)){
+  PointCycle? action=null;
+  if(quick&&pointCycles.TryGetValue(p.SteamID,out var cycle)&&RouteJump.StartsBranch(cycle.State)){
+   var currentDraft=ReadEditor();
+   if(EditorSnapshot(currentDraft)!=cycle.Expected){ResetCycle(p.SteamID);throw new InvalidOperationException("Routes changed. Select the starting point again.");}
+   if(AimedSavedRoutePoint(p,currentDraft)==cycle.Point){ChangeJumpPoint(p,currentDraft,cycle.Point);return;}
+   action=cycle;
+  }
+  if(action==null&&quick&&!pendingRoutes.Contains(p.SteamID)){
    var draft=ReadEditor();int aimed=AimedSavedRoutePoint(p,draft);
    if(aimed>=0){
     var paths=draft.Routes!;
@@ -93,7 +100,7 @@ public sealed partial class ZRTools {
     }
     var pick=RouteInsertion.PickAnchor(paths.Select(r=>r.Points.ToArray()).ToArray(),current,aimed);
     if(pick.Route<0)throw new InvalidOperationException("Point has no route.");
-    if(!cancelled&&current>=0&&RouteInsertion.ShouldMerge(current,pick.Route,HasMergedContinuation(draft,paths[current]),routeInsertions.ContainsKey(p.SteamID),paths[current].Points.Count)&&
+    if(!cancelled&&!detachedStarts.ContainsKey(KeyOf(draft.Points[aimed]))&&current>=0&&RouteInsertion.ShouldMerge(current,pick.Route,HasMergedContinuation(draft,paths[current]),routeInsertions.ContainsKey(p.SteamID),paths[current].Points.Count)&&
        !RouteInsertion.WouldLoop(RouteGraph.Parse(EditorSnapshot(draft),draft.Map).Next,paths[current].Points[^1],aimed)){
      var source=paths[current];string before=EditorSnapshot(draft);
      draft.Weights!.RemoveAll(w=>w.From==source.Points[^1]);
@@ -110,21 +117,21 @@ public sealed partial class ZRTools {
     if(!cancelled&&current==pick.Route&&active>=0&&active<=last&&path.Points[active]==aimed){
      ChangeJumpPoint(p,draft,aimed);return;
     }
-    editingRoutes[p.SteamID]=path.Id;
+    ResetCycle(p.SteamID);editingRoutes[p.SteamID]=path.Id;
     routeInsertions.Remove(p.SteamID);
     if(pick.After<last)routeInsertions[p.SteamID]=new(){Quick=true,RouteId=path.Id,After=pick.After,Next=path.Points[pick.After+1],Expected=EditorSnapshot(draft)};
-    string mode=pick.After<last?$"Insert before #{path.Points[pick.After+1]+1}.":HasMergedContinuation(draft,path)?"Finished route.":"Append here.";
+    string mode=pick.After<last?$"Insert before #{path.Points[pick.After+1]+1}.":HasMergedContinuation(draft,path)?"Next placement inserts along the continuation.":"Append here.";
     p.PrintToChat(ChatText.Prefix+(cancelled?"Merge cancelled. ":"")+$"Selected #{aimed+1} on {path.Id}. {mode} Click again to cycle type.");
     return;
    }
   }
-  if(!ladder&&!attack&&!crouch&&editingRoutes.TryGetValue(p.SteamID,out var selectedId)){
+  if(action==null&&!ladder&&!attack&&!crouch&&editingRoutes.TryGetValue(p.SteamID,out var selectedId)){
    var selectedDraft=ReadEditor();var selectedRoute=selectedDraft.Routes!.FirstOrDefault(r=>r.Id==selectedId);int aimed=AimedSavedRoutePoint(p,selectedDraft);
    if(aimed>=0&&selectedRoute!=null&&selectedRoute.Points.Contains(aimed)){ChangeJumpPoint(p,selectedDraft,aimed);return;}
   }
-  if(routeInsertions.TryGetValue(p.SteamID,out var insertion)){AddInsertionPoint(p,insertion,ladder,attack,crouch);return;}
+  if(action==null&&routeInsertions.TryGetValue(p.SteamID,out var insertion)){AddInsertionPoint(p,insertion,ladder,attack,crouch);return;}
   var d=ReadEditor();
-  if(!ladder&&!attack&&!crouch&&!pendingRoutes.Contains(p.SteamID)&&!editingRoutes.ContainsKey(p.SteamID)&&d.Routes!.Count>0){
+  if(action==null&&!ladder&&!attack&&!crouch&&!pendingRoutes.Contains(p.SteamID)&&!editingRoutes.ContainsKey(p.SteamID)&&d.Routes!.Count>0){
    int aimed=NearPoint(d,AimFloor(p),32);
    if(aimed>=0){
     var matches=d.Routes.Where(r=>r.Points.Contains(aimed)).ToArray();
@@ -138,15 +145,44 @@ public sealed partial class ZRTools {
    }
   }
   var route=ActiveRoute(p,d);
-  if(route==null&&(pendingRoutes.Contains(p.SteamID)||d.Routes!.Count==0)){if(d.Routes!.Count>=1024)throw new InvalidOperationException("Maximum route count reached.");string id=d.Routes.Count==0?"main":"route-"+Guid.NewGuid().ToString("N")[..8];route=new(id,new());d.Routes.Add(route);}
+  if(action!=null){
+   if(d.Routes!.Count>=1024)throw new InvalidOperationException("Maximum route count reached.");
+   route=new("route-"+Guid.NewGuid().ToString("N")[..8],new(){action.Point});
+   d.Routes.Add(route);
+  }
+  // Empty-ground quick placement shares Start separate route's first-point transaction.
+  if(route==null&&(quick||pendingRoutes.Contains(p.SteamID)||d.Routes!.Count==0)){if(d.Routes!.Count>=1024)throw new InvalidOperationException("Maximum route count reached.");string id=d.Routes.Count==0?"main":"route-"+Guid.NewGuid().ToString("N")[..8];route=new(id,new());d.Routes.Add(route);}
   if(route==null)throw new InvalidOperationException("Select or start a route in the route editor.");
-  var view=GetRouteAimView(p);var attackPick=attack?PickAttackPoint(view):ladder||crouch?null:TryPickAttackPoint(view);attack=attackPick!=null;var picked=attack||crouch?null:ladder?PickLadderPoint(view):TryPickLadderPoint(view);ladder=picked!=null;var at=attackPick?.Stand??picked?.Position??AimFloor(view);int existing=NearPoint(d,at,32,route.Points.ToHashSet());
+  if(HasMergedContinuation(d,route)){
+   var paths=d.Routes!;
+   var exits=RouteInsertion.Continuations(paths.Select(r=>r.Points.ToArray()).ToArray(),route.Points[^1]);
+   string snapshot=EditorSnapshot(d);
+   if(exits.Length!=1){
+    if(api==null||exits.Length==0)throw new InvalidOperationException("Choose the outgoing segment in the route editor.");
+    var menu=api.CreateMenuWithBack($"Point #{route.Points[^1]+1}: insert before","zr_tools",p);
+    foreach(var exit in exits){
+     string id=paths[exit.Route].Id;
+     api.AddMenuOption(menu,$"Point #{exit.Next+1} ({id})",a=>EditSafe(a,()=>BeginInsertion(a,id,exit.After,snapshot)));
+    }
+    api.OpenMenu(menu,p);return;
+   }
+   var match=exits[0];
+   var cursor=new InsertionCursor{RouteId=paths[match.Route].Id,After=match.After,Next=match.Next,Expected=snapshot};
+   AddInsertionPoint(p,cursor,ladder,attack,crouch);
+   if(cursor.History.Count>0){
+    editingRoutes[p.SteamID]=cursor.RouteId;routeInsertions[p.SteamID]=cursor;quickMerges.Remove(p.SteamID);
+    routeMarkersDirty=true;
+   }
+   return;
+  }
+  var view=GetRouteAimView(p);var (picked,attackPick)=PickRouteInteraction(view,ladder,attack,crouch);attack=attackPick!=null;WarnRaisedAttack(p,attackPick);ladder=picked!=null;var at=attackPick?.Stand??picked?.Position??AimFloor(view);int existing=NearPoint(d,at,32,route.Points.ToHashSet());
   if(existing<0&&!ladder&&!attack){at=FitRouteMovement(view,at,ref crouch);existing=NearPoint(d,at,32,route.Points.ToHashSet());}
+  if(route.Points.Count==0&&existing>=0)throw new InvalidOperationException("Aim at empty ground to start a separate route.");
+  if(action!=null&&existing>=0)throw new InvalidOperationException("Place the first new waypoint away from existing markers.");
   if(crouch&&existing>=0){SetCrouchPoint(p,d,existing);return;}
   if(ladder&&existing>=0){SetLadderPoint(p,d,existing,picked!.Yaw);return;}
   if(attack&&existing>=0){SetAttackPoint(p,d,existing,attackPick!.Target);return;}
   if(!ladder&&route.Points.Count>0&&existing==route.Points[^1]){ChangeJumpPoint(p,d,existing);return;}
-  if(HasMergedContinuation(d,route))throw new InvalidOperationException("This endpoint already continues on another route. Select its next point or start a branch.");
   if(route.Closed){
    int index=d.Routes!.IndexOf(route);
    route=route with{Closed=false};d.Routes[index]=route;
@@ -161,7 +197,9 @@ public sealed partial class ZRTools {
    existing=d.Points.Count;d.Points.Add(new(at.X,at.Y,at.Z,view.Angles.Y,p.SteamID,DateTime.UtcNow,attack?"attack":ladder?"ladder":crouch?"crouch":"walk",picked?.Yaw,attackPick?.Target));route.Points.Add(existing);
   }
   if(previous>=0)d.Weights!.RemoveAll(w=>w.From==previous);
-  CommitEditor(d);pendingRoutes.Remove(p.SteamID);editingRoutes[p.SteamID]=route.Id;p.PrintToChat(ChatText.Prefix+$"Saved {(ladder?"ladder ":"")}point #{existing+1} on {route.Id}."+(d.Routes!.First(r=>r.Id==route.Id).Closed?" Merged into existing point; route finished.":""));
+  CommitEditor(d);
+  if(action!=null){routeInsertions.Remove(p.SteamID);quickMerges.Remove(p.SteamID);}
+  pendingRoutes.Remove(p.SteamID);editingRoutes[p.SteamID]=route.Id;p.PrintToChat(ChatText.Prefix+$"Saved {(attack?"attack ":ladder?"ladder ":"")}point #{existing+1} on {route.Id}."+(d.Routes!.First(r=>r.Id==route.Id).Closed?" Merged into existing point; route finished.":""));
  });
  private void UndoRoutePoint(CCSPlayerController p)=>EditSafe(p,()=>{
   if(routeInsertions.TryGetValue(p.SteamID,out var insertion)){UndoInsertion(p,insertion);return;}
@@ -210,15 +248,15 @@ public sealed partial class ZRTools {
   RegisterAttackPointCommands();
   foreach(string command in new[]{"css_zr_route_delete_all","css_zrroutedeleteall"})AddCommand(command,"Delete the aimed point and all connections without reconnecting paths",(p,c)=>{if(p!=null)DeleteRoutePointAndConnections(p);});
   foreach(string command in new[]{"css_zr_route_crouch","css_zrroutecrouch"})AddCommand(command,"Place a crouch point or convert the aimed point",(p,c)=>{if(p!=null)AddRoutePoint(p,crouch:true);});
-  foreach(string command in new[]{"css_zr_route_jump","css_zrroutejump"})AddCommand(command,"Cycle the aimed point: normal / jump / slow / wait / stack / crouch",(p,c)=>{if(p!=null)ToggleAimedJumpPoint(p);});
+  foreach(string command in new[]{"css_zr_route_jump","css_zrroutejump"})AddCommand(command,"Cycle the aimed point: normal / jump / slow / wait / stack / ride / crouch / lock / try / branch / new route",(p,c)=>{if(p!=null)ToggleAimedJumpPoint(p);});
   AddCommand("css_zr_route_ladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
   AddCommand("css_zrrouteladder","Add a ladder climb point at the crosshair",(p,c)=>{if(p!=null)AddRoutePoint(p,true);});
   RegisterLadderSurfaceProbe();
   AddCommand("css_zr_route_probe_at","Read-only placement replay at coordinates",PlacementProbeAt);
   AddCommand("css_zr_route_probe","Read-only placement trace diagnostics",PlacementProbe);
   AddCommand("css_zrrouteprobe","Read-only placement trace diagnostics",PlacementProbe);
-  RegisterListener<Listeners.OnMapStart>(_=>{editingRoutes.Clear();pendingRoutes.Clear();routeInsertions.Clear();quickMerges.Clear();});
-  RegisterListener<Listeners.OnClientDisconnectPost>(slot=>{var p=Utilities.GetPlayerFromSlot(slot);if(p!=null){quickMerges.Remove(p.SteamID);editingRoutes.Remove(p.SteamID);pendingRoutes.Remove(p.SteamID);routeInsertions.Remove(p.SteamID);}});
+  RegisterListener<Listeners.OnMapStart>(_=>{detachedStarts.Clear();pointCycles.Clear();editingRoutes.Clear();pendingRoutes.Clear();routeInsertions.Clear();quickMerges.Clear();});
+  RegisterListener<Listeners.OnClientDisconnectPost>(slot=>{var p=Utilities.GetPlayerFromSlot(slot);if(p!=null){ResetCycle(p.SteamID);quickMerges.Remove(p.SteamID);editingRoutes.Remove(p.SteamID);pendingRoutes.Remove(p.SteamID);routeInsertions.Remove(p.SteamID);}});
   AddCommand("css_zr_route_insert","Insert points after the aimed point on the selected route",(p,c)=>{if(p!=null)StartInsertion(p);});
   AddCommand("css_zrrouteinsert","Insert points after the aimed point on the selected route",(p,c)=>{if(p!=null)StartInsertion(p);});
   AddCommand("css_zr_route_insert_stop","Finish inserting points",(p,c)=>{if(p!=null)FinishInsertion(p);});
@@ -235,27 +273,37 @@ public sealed partial class ZRTools {
   AddCommand("css_zrroutebranch","Start a branch at the aimed point",(p,c)=>{if(p!=null)StartRoute(p,true);});
  }
  private object RouteEditorMenu(CCSPlayerController p){
-  var menu=api!.CreateMenuWithBack("Bot route editor","zr_tools",p);
-  api.AddMenuOption(menu,"CT test markers",a=>{if(CanManage(a))api.OpenMenu(CtMenu(a),a);});
+  var menu=api!.CreateMenuWithBack("Zombie Route Editor","zr_tools",p);
+  api.AddMenuOption(menu,"Activate route...",a=>EditSafe(a,()=>api.OpenMenu(ActivateRouteMenu(a),a)));
+  api.AddMenuOption(menu,"Place / cycle zombie waypoint",a=>{AddRoutePoint(a,quick:true);api.OpenMenu(RouteEditorMenu(a),a);});
   try{var d=ReadEditor();var active=ActiveRoute(p,d);api.AddMenuOption(menu,$"Editing: {active?.Id??(pendingRoutes.Contains(p.SteamID)?"new (first point pending)":"none")}{(routeInsertions.ContainsKey(p.SteamID)?" [INSERT]":"")}; {d.Routes!.Count} routes / {d.Points.Count} points",_=>{},true);
    api.AddMenuOption(menu,routeViewers.Contains(p.SteamID)?"Hide bot route arrows":"Show bot route arrows",a=>{if(!CanManage(a))return;ToggleRouteMarkers(a);api.OpenMenu(RouteEditorMenu(a),a);});
    if(routeViewers.Contains(p.SteamID))api.AddMenuOption(menu,"Zombies: light red (brighter when selected) | CT: blue",_=>{},true);
    api.AddMenuOption(menu,"Insert points after aimed point",StartInsertion);
    if(routeInsertions.ContainsKey(p.SteamID))api.AddMenuOption(menu,"Finish inserting (return to append)",a=>{FinishInsertion(a);api.OpenMenu(RouteEditorMenu(a),a);});
-   api.AddMenuOption(menu,"Add point / merge at crosshair",a=>{AddRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
-   api.AddMenuOption(menu,"Add crouch point at crosshair",a=>{AddRoutePoint(a,crouch:true);api.OpenMenu(RouteEditorMenu(a),a);});
-   api.AddMenuOption(menu,"Add attack point on aimed breakable",a=>{AddRoutePoint(a,attack:true);api.OpenMenu(RouteEditorMenu(a),a);});
-   api.AddMenuOption(menu,"Clear aimed attack point (walk)",a=>{ClearAimedAttackPoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
-   api.AddMenuOption(menu,"Add ladder climb point at crosshair",a=>{AddRoutePoint(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
-   api.AddMenuOption(menu,"Cycle aimed point: normal / jump / slow / WAIT / STACK / RIDE / CROUTCH / LOCK",a=>{ToggleAimedJumpPoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Delete aimed point (reconnect path)",a=>{DeleteRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Delete aimed point + all connections",a=>{DeleteRoutePointAndConnections(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start branch from aimed point",a=>{StartRoute(a,true);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Start separate route",a=>{StartRoute(a,false);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Undo selected route's last point",a=>{UndoRoutePoint(a);api.OpenMenu(RouteEditorMenu(a),a);});
    api.AddMenuOption(menu,"Edit aimed junction percentages",a=>EditSafe(a,()=>{var current=ReadEditor();int node=AimedSavedRoutePoint(a,current);if(node<0)throw new InvalidOperationException("Aim at a junction point.");api.OpenMenu(JunctionMenu(a,node),a);}));
-   foreach(var route in d.Routes){string id=route.Id;api.AddMenuOption(menu,$"Select {id}: {route.Points.Count} points"+(HasMergedContinuation(d,route)?" (merged)":""),a=>{if(!CanManage(a))return;routeInsertions.Remove(a.SteamID);pendingRoutes.Remove(a.SteamID);editingRoutes[a.SteamID]=id;api.OpenMenu(RouteEditorMenu(a),a);});}
   }catch(Exception e){api.AddMenuOption(menu,e.Message,_=>{},true);}return menu;
+ }
+ private object ActivateRouteMenu(CCSPlayerController p){
+  var menu=api!.CreateMenuWithBack("Activate route","zr_tools",p);
+  var d=ReadEditor();
+  string snapshot=JsonSerializer.Serialize(d,RouteJson);
+  foreach(var route in d.Routes!){
+   string id=route.Id;
+   api.AddMenuOption(menu,$"{id} ({route.Points.Count} points)"+(HasMergedContinuation(d,route)?" [merged]":""),a=>EditSafe(a,()=>{
+    CheckedEditor(snapshot);
+    ResetCycle(a.SteamID);routeInsertions.Remove(a.SteamID);pendingRoutes.Remove(a.SteamID);quickMerges.Remove(a.SteamID);
+    editingRoutes[a.SteamID]=id;
+    api.OpenMenu(RouteEditorMenu(a),a);
+   }));
+  }
+  api.AddMenuOption(menu,"Back to Zombie Route Editor",a=>{if(CanManage(a))api.OpenMenu(RouteEditorMenu(a),a);});
+  return menu;
  }
  private SavedRouteDraft CheckedEditor(string snapshot){var current=ReadEditor();if(JsonSerializer.Serialize(current,RouteJson)!=snapshot)throw new InvalidOperationException("Routes changed; reopen the route editor.");return current;}
  private object JunctionMenu(CCSPlayerController admin,int node){

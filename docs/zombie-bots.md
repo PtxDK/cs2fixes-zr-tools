@@ -66,7 +66,7 @@ Connected authenticated humans count, including spectators/dead players; bots an
 
 ## Visualizing route points
 
-Admin > Zombie Escape tools > Bot route editor > Show bot route arrows toggles private V-shaped arrows for every outgoing connection. The selected editing route is green, other routes blue, and terminal points use X markers. Colors follow each admin's own selection. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility persists across maps and reconnects until plugin/server restart. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
+Admin > Zombie Escape tools > Zombie Route Editor > Show bot route arrows toggles private V-shaped arrows for every outgoing connection. Zombie routes are light red with a brighter selected route, CT markers are blue, and terminal points use X markers. Colors follow each admin's own selection. Only admins who enable the visualization see it. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts; visibility persists across maps and reconnects until plugin/server restart. Visualization supports up to 512 points. Route defaults accept any nonempty valid route; actual route movement still requires at least two points.
 
 ## Obstacle knife swings
 
@@ -78,7 +78,7 @@ A zombie bot with an active unfinished route, no pursuit, no recent damage, no m
 
 ## Guided ladder points (v0.9.0)
 
-In Bot route editor, choose **Add ladder climb point at crosshair** while aiming at the vertical climbing face around the middle of the ladder. Bind `css_zr_route_ladder`, or use `!zrrouteladder`. It works in append and insertion mode, including free-fly spectator. The point saves `movement: "ladder"` and the facing derived from the climbing face; it intentionally requires no floor under the point. Add a normal point on the clear landing at the top after it. Use insertion to put the ladder point between an existing bottom and top point.
+In Zombie Route Editor, choose **Place / cycle zombie waypoint** while aiming at the vertical climbing face around the middle of the ladder. Bind `css_zr_route_ladder`, or use `!zrrouteladder`. It works in append and insertion mode, including free-fly spectator. The point saves `movement: "ladder"` and the facing derived from the climbing face; it intentionally requires no floor under the point. Add a normal point on the clear landing at the top after it. Use insertion to put the ladder point between an existing bottom and top point.
 
 The bot aligns to that face and holds forward/upward aim through the climb. Near the saved landing it checks standing-hull clearance and support before steering toward that exit, avoiding the blocked side. Ladder points require 32-unit horizontal / 16-unit height proximity before advancing. Normal jump/side-step recovery, enemy pursuit and idle respawn recovery yield during the guided climb. Guidance stops after 20 seconds if it cannot complete and waits ten seconds before retrying. It does not teleport the bot or invent ladder collision. Current bots use their route snapshot from spawn; respawn to load newly edited ladder instructions. Test climbing and the exit before publishing.
 
@@ -120,7 +120,7 @@ The Fun menu's Infinite ammo (server-wide, no reload) item uses native `sv_infin
 
 ### Jump points
 
-Place a normal point on clear floor before a fence, then use the add-point bind on that same endpoint again to toggle **WALK / JUMP**. Repeating at the current insertion anchor does the same while preserving its continuation. To change other existing points, use **Bot route editor > Toggle aimed point: walk / jump**, chat `!zrroutejump`, or bind `css_zr_route_jump`. Ladder points remain ladder points. The existing draft stores `movement: "jump"`; no duplicate point or edge is added.
+Place a normal point on clear floor before a fence, then use the add-point bind on that same endpoint again to toggle **WALK / JUMP**. Repeating at the current insertion anchor does the same while preserving its continuation. To change other existing points, use **Zombie Route Editor > Toggle aimed point: walk / jump**, chat `!zrroutejump`, or bind `css_zr_route_jump`. Ladder points remain ladder points. The existing draft stores `movement: "jump"`; no duplicate point or edge is added.
 
 Place the next point beyond the obstacle to supply the jump direction. Bots approach within 28 units horizontally and 24 vertically, drive forward for **300 ms**, then crouch-jump while holding forward through flight. Allow room before the obstacle for that run-up. There is no planned side shuffle. Duck begins after takeoff; native goal refreshes yield during jump control. Recovery alternates normal/crouch jumps by cycle even if sideways movement resets its progress counter. Jump icons are raised upward arrows in the selected/inactive route color. Bots read updated drafts on their next round/spawn route reset.
 

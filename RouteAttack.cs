@@ -36,13 +36,18 @@ public static class RouteAttack {
  public static bool ReturnAnchorLost(float x,float y,float z,float anchorX,float anchorY,float anchorZ)=>Math.Pow(x-anchorX,2)+Math.Pow(y-anchorY,2)>768*768||Math.Abs(z-anchorZ)>256;
  public static bool AllowObstacleRecovery(AttackPhase phase)=>phase==AttackPhase.Probe;
  public static bool AutoDetectSurface(string name,bool damageable,float normalZ)=>float.IsFinite(normalZ)&&Math.Abs(normalZ)<.5f&&AutoDetect(name,damageable);
- public static bool AutoDetect(string name,bool damageable)=>name.StartsWith("func_breakable",StringComparison.Ordinal)||name.StartsWith("func_physbox",StringComparison.Ordinal)||name.StartsWith("func_door",StringComparison.Ordinal)||name is "prop_door_rotating" or "func_button"||damageable&&(name.StartsWith("prop_physics",StringComparison.Ordinal)||name.StartsWith("prop_dynamic",StringComparison.Ordinal));
+ public static bool Button(string name)=>name is "func_button" or "func_physical_button" or "func_rot_button" or "momentary_rot_button";
+ public static bool RaisedBreakable(string name,float standZ,float hitZ)=>
+  name.StartsWith("func_breakable",StringComparison.Ordinal)&&hitZ>standZ+104&&hitZ-standZ<=FloorSearchDepth;
+ public const float FloorSearchDepth=512;
+ public static bool KnifeHeight(float standZ,float hitZ)=>MathF.Abs(standZ+64-hitZ)<=40;
+ public static bool AutoDetect(string name,bool damageable)=>name.StartsWith("func_breakable",StringComparison.Ordinal)||name.StartsWith("func_physbox",StringComparison.Ordinal)||name.StartsWith("func_door",StringComparison.Ordinal)||Button(name)||name is "prop_door_rotating" or "func_shatterglass" or "dz_door"||damageable&&(name.StartsWith("prop_physics",StringComparison.Ordinal)||name.StartsWith("prop_dynamic",StringComparison.Ordinal));
  public static (float X,float Y) Slot(float x,float y,float anchorX,float anchorY,int slot){
   float yaw=MathF.Atan2(anchorY-y,anchorX-x);float[] angles={0,-55,55};yaw+=angles[Math.Clamp(slot,0,2)]*MathF.PI/180;
   return (x+44*MathF.Cos(yaw),y+44*MathF.Sin(yaw));
  }
  public static bool CrossedFace(float x,float y,float standX,float standY,AttackTarget target){
-  if(target.EntityClass=="func_button")return true;
+  if(Button(target.EntityClass))return true;
   float dx=target.X-standX,dy=target.Y-standY,len=MathF.Sqrt(dx*dx+dy*dy);
   return len>1&&((x-target.X)*dx+(y-target.Y)*dy)/len>=8;
  }

@@ -1,11 +1,11 @@
 # Branching bot routes
 
-Open **Admin > Zombie Escape tools > Bot route editor**.
+Open **Admin > Zombie Escape tools > Zombie Route Editor**.
 
 1. Aim at the floor within 64 units of an existing point and choose **Start branch from aimed point**. This creates a separate route sharing that point.
-2. Use **Add point / merge at crosshair**, or your existing `css_zr_zombie_waypoint` bind, to append points to the selected route. Points are placed at the crosshair, not at your feet.
+2. Use **Place / cycle zombie waypoint**, or your existing `css_zr_zombie_waypoint` bind, to append points to the selected route. Points are placed at the crosshair, not at your feet.
 3. To merge, place the next point within 32 units of an existing point. The existing point is reused and your route is finished. Bots continue through that point's outgoing connections.
-4. **Start separate route** selects an unsaved new route. It is created in the file only after you place its first valid point; switching routes or leaving the map without doing so saves nothing. Select any route in the menu to continue it or undo its last point. Undoing a merge reopens that route. Shared points and other routes are preserved.
+4. **Start separate route** selects an unsaved new route. It is created in the file only after you place its first valid point; switching routes or leaving the map without doing so saves nothing. Choose a route under **Activate route...** to continue it or undo its last point. Undoing a merge reopens that route. Shared points and other routes are preserved.
 5. Aim at a junction and choose **Edit aimed junction percentages**, then select its destination point. Presets and +/-1% controls allow exact integer percentages down to 1%. The other exits share the remaining percentage, retaining their relative shares above a 1% minimum. **Reset to equal percentages** restores 50/50 for two exits, thirds for three, etc. Adding/removing an outgoing connection resets that junction to equal shares.
 
 Routes are directed in placement order. At each junction arrival, each bot independently draws an outgoing direction using that junction's percentages. Probabilities are per decision, not a guaranteed ratio across a small group of bots. A 1% branch can therefore go unused for many arrivals. Repeated visits can choose a different exit. Duplicate connections do not multiply their probability. Loops are supported.
@@ -42,7 +42,7 @@ Route point placement, branch selection and point deletion work from a free-fly 
 
 ## Insert points into the middle of a route
 
-Aim near an existing point, then choose **Bot route editor > Insert points after aimed point** (`css_zr_route_insert`, chat `!zrrouteinsert`). The route is inferred automatically from the point, which must have a successor. A matching active route is preferred; otherwise shared points and repeated occurrences offer a choice of matching route segment. No separate route-selection step is required.
+Aim near an existing point, then choose **Zombie Route Editor > Insert points after aimed point** (`css_zr_route_insert`, chat `!zrrouteinsert`). The route is inferred automatically from the point, which must have a successor. A matching active route is preferred; otherwise shared points and repeated occurrences offer a choice of matching route segment. No separate route-selection step is required.
 
 Your normal add-point bind now inserts between the starting point and its original successor: `A -> B` becomes `A -> N1 -> N2 -> B`. Each point saves immediately and the entire original suffix remains connected. Insertion also works inside finished/merged routes without reopening their endpoint. Highlighted arrows update to show the edited path.
 
@@ -52,7 +52,7 @@ Only the selected route sequence changes. If another route shares the original e
 
 ## Arrow visibility for the current server session
 
-**Show/Hide bot route arrows** is inside **Bot route editor**. Each admin's choice is held in memory by SteamID, survives map changes and reconnects, and resets when the plugin/server restarts. No preference file is written. Editing-route selection still resets per map; multiple routes initially appear light red until you select one.
+**Show/Hide bot route arrows** is inside **Zombie Route Editor**. Each admin's choice is held in memory by SteamID, survives map changes and reconnects, and resets when the plugin/server restarts. No preference file is written. Editing-route selection still resets per map; multiple routes initially appear light red until you select one.
 
 ## Deleting points while inserting
 

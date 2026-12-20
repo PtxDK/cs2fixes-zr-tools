@@ -2,10 +2,41 @@ using Nvm.Routes;
 using System.Text.Json;
 public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
-  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="stack"&&RouteJump.Toggle("stack")=="ride"&&RouteJump.Toggle("ride")=="crouch"&&RouteJump.Toggle("crouch")=="lock"&&RouteJump.Toggle("lock")=="walk","jump point toggles without topology changes");
+  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="stack"&&RouteJump.Toggle("stack")=="ride"&&RouteJump.Toggle("ride")=="crouch"&&RouteJump.Toggle("crouch")=="lock"&&RouteJump.Toggle("lock")=="try"&&RouteJump.Toggle("try")=="walk","jump point toggles without topology changes");
+  check(Nvm.ZRTools.RouteBeamText.Lines(RouteWait.Label("try"),0,0,0,0).Length==10,"TRY label");
+  var forkGraph=new RouteGraph(new[]{new GraphPoint(0,0,0,"try"),new GraphPoint(128,0,0),new GraphPoint(256,0,0),new GraphPoint(0,128,0),new GraphPoint(256,128,0),new GraphPoint(512,128,0)},new[]{new[]{0,1,2,4,5},new[]{0,3,4,5}},new[]{(0,1,99d),(0,3,1d)});
+  var testFork=new GraphCursor(forkGraph,0,()=>0);
+  void Touch(int x,int y)=>testFork.Observe(x,y,0,32,32,32);
+  Touch(0,0);Touch(128,0);
+  check(testFork.TargetIndex==2&&testFork.TrialFork==0,"TRY picks weighted first branch and records breadcrumb");
+  testFork.CheckTrial(0,128,0,0,false);
+  check(!testFork.CheckTrial(7,128,0,0,true)&&!testFork.CheckTrial(8,128,0,0,false),"combat pauses trial");
+  check(!testFork.CheckTrial(13,165,0,0,false)&&!testFork.CheckTrial(18,165,0,0,false),"progress resets trial clock");
+  check(testFork.CheckTrial(19,165,0,0,false)&&testFork.Returning&&testFork.TargetIndex==1&&testFork.RouteLocked,"six seconds stalled turns back");
+  Touch(0,128);check(testFork.TargetIndex==1,"cannot jump to alternative while returning");
+  Touch(128,0);check(testFork.TargetIndex==0,"return follows trail to junction");
+  Touch(0,0);check(testFork.TargetIndex==3&&!testFork.Returning&&testFork.ProgressTarget==3,"TRY skips failed 99 percent branch");
+  Touch(0,128);Touch(256,128);check(testFork.TrialFork<0&&testFork.TargetIndex==5,"merge ends trial");
+  var longFork=new RouteGraph(Enumerable.Range(0,24).Select(i=>new GraphPoint(i*100,0,0,i==0?"try":"walk")).ToArray(),new[]{Enumerable.Range(0,23).ToArray(),new[]{0,23}});
+  foreach(int count in new[]{20,21}){
+   var c=new GraphCursor(longFork,0,()=>0);
+   for(int step=0;step<=count;step++)c.Observe(step*100,0,0,32,32,32);
+   c.CheckTrial(0,count*100,0,0,false);
+   bool returning=c.CheckTrial(6,count*100,0,0,false);
+   check(count==20?returning&&c.TrialFork==0&&c.TargetIndex==20:!returning&&c.TrialFork<0&&c.TargetIndex==22,$"TRY memory boundary after {count} completed waypoints");
+  }
+  var otherBot=new GraphCursor(forkGraph,0,()=>0);
+  otherBot.Observe(0,0,0,32,32,32);
+  check(otherBot.TargetIndex==1,"untried exits are per bot");
+  for(int failure=0;failure<2;failure++){
+   otherBot.CheckTrial(failure*10,40,0,0,false);
+   otherBot.CheckTrial(failure*10+6,40,0,0,false);
+   otherBot.Observe(0,0,0,32,32,32);
+  }
+  check(otherBot.TargetIndex==1,"all exits blocked retries weighted exits after exhausting alternatives");
   check(RouteJump.Toggle("ladder")=="jump","re-click can replace a ladder movement type with jump");
   check(RouteJump.CanReach(20,0,2,true)&&!RouteJump.CanReach(40,0,0,true)&&!RouteJump.CanReach(0,0,30,true)&&!RouteJump.CanReach(0,0,0,false),"jump takeoff requires close grounded contact");
-  check(RouteJump.Toggle("crouch")=="lock"&&RouteJump.Toggle("lock")=="walk","crouch point cycles back to normal movement");
+  check(RouteJump.Toggle("crouch")=="lock"&&RouteJump.Toggle("lock")=="try"&&RouteJump.Toggle("try")=="walk","crouch point cycles back to normal movement");
   check(RouteJump.Toggle("attack")=="jump","re-click can replace an attack movement type with jump");
   var slowGraph=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,0,"slow"),new GraphPoint(200,0,0)},new[]{new[]{0,1,2}});
   check(!RouteSlow.Required(slowGraph,0,1,false,49,0,0)&&RouteSlow.Required(slowGraph,0,1,false,50,0,0),"slow zone begins at incoming midpoint");
@@ -18,23 +49,13 @@ public static class RouteSnapshotTests {
   var split=new RouteGraph(new[]{new GraphPoint(0,0,0,"slow"),new GraphPoint(100,0,0),new GraphPoint(0,200,0)},new[]{new[]{0,1},new[]{0,2}});
   check(RouteSlow.Required(split,0,2,false,0,90,0)&&!RouteSlow.Required(split,0,2,false,0,110,0),"junction slow zone follows chosen outgoing branch");
   check(RouteSlow.Marker(0,0,0,0).Length==2,"slow marker uses two short bars");
-  check(BotNav.MoriaBridge.Bend(1980,-864,-65,1957,-1098,-58) is {X:1918,Y:-934},"Moria bend follows supported side of the lower bridge");
-  check(BotNav.MoriaBridge.Bend(1980,-864,320,1957,-1098,-58)==null&&BotNav.MoriaBridge.Bend(1980,-1012,-65,1957,-1098,-58)==null&&BotNav.MoriaBridge.Bend(1980,-864,-65,1981,-836,-64)==null,"bridge hint ignores other elevations, exits and reverse travel");
   check(AttackSpacing.Blocks(60,0,35,10,0)&&!AttackSpacing.Blocks(60,0,-10,0,0)&&!AttackSpacing.Blocks(60,0,35,40,0)&&!AttackSpacing.Blocks(60,0,70,0,0)&&!AttackSpacing.Blocks(60,0,30,0,80),"knife lane distinguishes blockers from adjacent teammates");
-  check(BotNav.MoriaBridge.Deck(13756,-12502,-120,13776,-13045,-106)==(13776f,-12662f),"Moria steers down intact deck across long leg");
-  check(BotNav.MoriaBridge.Deck(13776,-12502,-430,13776,-13045,-106)==null&&BotNav.MoriaBridge.Deck(13776,-13419,-106,13778,-13724,-126)==null,"Moria releases after fall or crossing");
   check(RouteInsertion.ShouldMerge(0,1,false,false,2)&&!RouteInsertion.ShouldMerge(0,0,false,false,2)&&!RouteInsertion.ShouldMerge(0,1,true,false,2)&&!RouteInsertion.ShouldMerge(0,1,false,true,2),"quick merge only while appending to another route");
   check(RouteInsertion.CanCancel(3000,3,3,"a","a")&&!RouteInsertion.CanCancel(3001,3,3,"a","a")&&!RouteInsertion.CanCancel(1,2,3,"a","a")&&!RouteInsertion.CanCancel(1,3,3,"changed","a"),"quick merge cancellation respects time, point and concurrent edits");
   int[][] pathsForPick={new[]{0,1,2},new[]{3,1,4}};
   check(RouteInsertion.PickAnchor(pathsForPick,1,1)==(1,1),"quick point keeps active junction route");
   check(RouteInsertion.PickAnchor(pathsForPick,0,3)==(1,0),"quick point switches routes");
   check(RouteInsertion.PickAnchor(pathsForPick,0,2)==(0,2)&&RouteInsertion.PickAnchor(pathsForPick,1,7)==(-1,-1),"quick point endpoint and missing point");
-  check(BotNav.MoriaBridge.Approach(13708,-12172,-128,13775,-12595,-111)&&BotNav.MoriaBridge.Approach(13650,-11859,-81,13619,-11632,-126),"Moria approach clears chase on both recorded stalls");
-  check(!BotNav.MoriaBridge.Approach(13708,-12172,-500,13775,-12595,-111)&&!BotNav.MoriaBridge.Approach(13708,-13400,-128,13775,-13724,-126),"Moria approach excludes falls and exit");
-  check(BotNav.MoriaBridge.Deck(13708,-12172,-128,13775,-12595,-111)!=null,"Moria approach steers before recorded reversal");
-  check(BotNav.MoriaBridge.Pillars(3808,-10896,1696,4441,-10569,1698)&&BotNav.MoriaBridge.PillarGoal(3808,-10896,-1).Y==-10560,"Moria pillar returns to aisle instead of jumping");
-  check(BotNav.MoriaBridge.PillarGoal(3893,-10560,-1).Y< -10784&&BotNav.MoriaBridge.PillarGoal(3893,-10560,1).Y> -10336,"Moria pillar offers both sides of pit");
-  check(BotNav.MoriaBridge.PillarGoal(4298,-10896,-1).X>4298&&!BotNav.MoriaBridge.Pillars(4450,-10560,1696,4964,-10564,1698),"Moria pillar continues and releases at exit");
   check(RouteInsertion.BeyondEnd(new GraphPoint(2106,-3128,2132),new GraphPoint(2061,-3458,2162),1996,-3539,2167),"quick extension after Moria 308 keeps 317 last");
   var lower=new GraphPoint(1828,-3364,1995);var top=new GraphPoint(1844,-3360,2085);
   check(RouteInsertion.BeyondEnd(lower,top,1877,-3379,2158),"quick ladder extension keeps old endpoint first");
@@ -45,12 +66,23 @@ public static class RouteSnapshotTests {
   check(!RouteInsertion.ClosedWithExit(true,308,sharedEnd),"shared terminal 309 allows append despite old merge flag");
   sharedEnd[1].Add(309);
   check(RouteInsertion.ClosedWithExit(true,308,sharedEnd)&&!RouteInsertion.ClosedWithExit(true,309,sharedEnd),"shared terminal with a real continuation remains protected");
-  check(BotNav.MoriaBridge.StairBoard(11640,-10836,290,11968,-10833),"stair boarding without ride marker");
-  check(BotNav.MoriaBridge.StairBoard(10960,-10841,528,11591,-10828)&&BotNav.MoriaBridge.StairBoard(11194,-10832,520,10330,-10816)&&!BotNav.MoriaBridge.StairBoard(11591,-10828,-300,11591,-10828),"stair boarding covers approach and rejects falling bots");
+  foreach(var t in new[]{(0f,0f,0f),(5000f,-7120f,90f),(-800f,403f,180f),(2301f,2301f,-90f)}){
+   float angle=t.Item3*MathF.PI/180,fx=MathF.Cos(angle),fy=MathF.Sin(angle);
+   var rungBase=new GraphPoint(t.Item1,t.Item2,100,"ladder",t.Item3);
+   var rungEnd=new GraphPoint(rungBase.X+fx*26,rungBase.Y+fy*26,245,"ladder",t.Item3);
+   check(BotNav.RouteTerrain.Inclined(rungBase,rungEnd)&&!BotNav.RouteTerrain.Inclined(rungEnd,rungBase),"inclined climb uses local heading");
+   check(!BotNav.RouteTerrain.Inclined(rungBase,rungEnd with{X=rungBase.X,Y=rungBase.Y}),"vertical ladder keeps normal guidance");
+   check(BotNav.RouteTerrain.Inclined(rungBase,rungEnd with{X=rungBase.X+5*fx,Y=rungBase.Y+5*fy}),"shallow ladder face uses straight approach");
+   var stride=BotNav.RouteTerrain.Ahead(rungBase.X,rungBase.Y,rungBase.X+fx*500,rungBase.Y+fy*500,144);
+   check(Math.Abs(stride.X-rungBase.X-fx*144)<.01&&Math.Abs(stride.Y-rungBase.Y-fy*144)<.01,"stride follows rotated approach");
+   var offset=BotNav.RouteTerrain.Ahead(rungBase.X,rungBase.Y,rungBase.X+fx*100,rungBase.Y+fy*100,40,56);
+   check(Math.Abs((offset.Y-rungBase.Y)*fx-(offset.X-rungBase.X)*fy-56)<.01,"bypass side rotates with direction");
+  }
+  check(BotNav.RouteTerrain.Narrow(true,false,true)&&!BotNav.RouteTerrain.Narrow(false,false,false)&&!BotNav.RouteTerrain.Narrow(true,true,true),"ledge requires center support and missing side");
+  check(BotNav.RouteTerrain.SafeFraction(2,6)==0&&BotNav.RouteTerrain.SafeFraction(6,6)==.5f,"stop short of missing span");
+  check(BotNav.RouteTerrain.LowObstacle(true,false,true)&&!BotNav.RouteTerrain.LowObstacle(true,true,true)&&!BotNav.RouteTerrain.LowObstacle(true,false,false),"jump requires headroom and supported landing");
   var stairsGraph=new RouteGraph(new[]{new GraphPoint(9999,-10517,1602,"lock"),new GraphPoint(10628,-10818,594)},new[]{new[]{0,1}});
   check(BotNav.TraversalRecovery.NearbyAfterJump(stairsGraph,9759,-10526,1600)==0,"stair reset reacquires LOCK after fall teleport");
-  check(BotNav.MoriaBridge.StairLane(10486,-10833,528,10628,-10818)&&BotNav.MoriaBridge.StairLane(10809,-10765,592,10975,-10831)&&!BotNav.MoriaBridge.StairLane(10486,-10833,1600,10628,-10818),"stair guidance bounded to walkway");
-  check(BotNav.MoriaBridge.StairAim(-10765)<0&&BotNav.MoriaBridge.StairAim(-10865)>0,"stair jump aims inward");
   var locked=new GraphCursor(new RouteGraph(new[]{new GraphPoint(0,0,0,"lock"),new GraphPoint(200,0,0),new GraphPoint(400,0,0)},new[]{new[]{0,1,2}}),0);
   check(locked.RouteLocked&&Nvm.ZRTools.RouteBeamText.Lines(RouteWait.Label("lock"),0,0,0,0).Length==16,"LOCK on approach and visible label");
   locked.Observe(0,0,0,32,32,32,false);check(locked.RouteLocked&&locked.TargetIndex==1,"LOCK through exit");
@@ -104,7 +136,19 @@ public static class RouteSnapshotTests {
   var jumpGraph=new RouteGraph(new[]{new GraphPoint(0,0,0,"jump"),new GraphPoint(150,0,0)},new[]{new[]{0,1}});
   var cursor=new GraphCursor(jumpGraph,0);check(cursor.Observe(70,0,0,128,64,128)==null&&cursor.Stage==0,"jump takeoff cannot be skipped by overlapping next point radius");
   check(cursor.Observe(20,0,0,128,64,128)?.Point==0&&cursor.Stage==1,"jump takeoff advances along selected edge at close range");
-  check(RouteJump.Marker(0,0,0,0).Length==3,"jump marker has raised upward arrow");
+  check(RouteWait.Label("jump")=="JUMP"&&Nvm.ZRTools.RouteBeamText.Lines("JUMP",0,0,0,0).Length==19,"JUMP beam lettering");
+  check(RouteJump.StartsBranch(RouteJump.EditorNext("lock"))&&RouteJump.StartsBranch("branch")&&!RouteJump.StartsBranch("new")&&!RouteJump.StartsBranch("walk"),"TRY and BRANCH arm a new leg without detaching the anchor");
+  var splitTest=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,0,"try"),new GraphPoint(200,0,0),new GraphPoint(100,100,0)},new[]{new[]{0,1,2},new[]{1,3}});
+  check(splitTest.Next[1].SequenceEqual(new[]{2,3})&&splitTest.Previous[3].SequenceEqual(new[]{1})&&splitTest.Percent[1].All(w=>w==50),"TRY placement preserves original continuation and adds an equal exit");
+  check(RouteJump.EditorNext("lock")=="try"&&RouteJump.EditorNext("try")=="branch"&&RouteJump.EditorNext("branch")=="new"&&RouteJump.EditorNext("new")=="walk","editor actions cycle back to walk");
+  check(Nvm.ZRTools.RouteBeamText.Lines(RouteJump.ActionLabel("branch"),0,0,0,0).Length>20,"branch lettering");
+  check(RouteJump.ActionLabel("new")==""&&Nvm.ZRTools.RouteArrow.Lines(0,0,0,null,null,0).Length==2,"detached point uses standard endpoint X without lettering");
+  var bypass=RouteDetach.Without(new[]{265,279,266},279);
+  check(bypass.SequenceEqual(new[]{265,266})&&RouteDetach.RestoreIndex(bypass,265,266)==1,"Pirates #280 detaches from #266 -> #267 and restores at the same gap");
+  check(RouteDetach.RestoreIndex(new[]{265,301,266},265,266)==-1,"never overwrite a later edit to the detached gap");
+  check(RouteDetach.RestoreIndex(new[]{4,5},null,4)==0&&RouteDetach.RestoreIndex(new[]{4,5},5,null)==2,"restore first and last points");
+  check(RouteDetach.Without(new[]{279},279).Length==0&&RouteDetach.RestoreIndex(Array.Empty<int>(),null,null)==0,"singleton detach and restore");
+  check(RouteDetach.RestoreIndex(new[]{1,2,1,2},1,2)==-1,"ambiguous restoration is rejected");
   check(!RouteJump.UseCrouch(false,0)&&RouteJump.UseCrouch(false,1)&&!RouteJump.UseCrouch(false,2)&&RouteJump.UseCrouch(true,2),"recovery alternates crouch by cycle even after side movement resets attempt count");
   check(!BotNav.SwimmingSteering.Active(.1f,1,false,true)&&BotNav.SwimmingSteering.Active(.8f,2,false,true),"swimming steering ignores shallow water and activates at swim depth");
   check(!BotNav.SwimmingSteering.Active(1,3,true,true)&&!BotNav.SwimmingSteering.Active(1,3,false,false),"swim inputs cannot override freeze or ladder movement");

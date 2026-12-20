@@ -2,6 +2,11 @@ using Nvm.Routes;
 public static class AttackPointTests {
  public static void Run(Action<bool,string> check){
   check(!RouteAttack.AllowObstacleRecovery(AttackPhase.Approach)&&!RouteAttack.AllowObstacleRecovery(AttackPhase.Attack)&&!RouteAttack.AllowObstacleRecovery(AttackPhase.Return)&&RouteAttack.AllowObstacleRecovery(AttackPhase.Probe),"planned attack owns movement except during forward probe");
+  check(RouteAttack.FloorSearchDepth>267.68f&&!RouteAttack.KnifeHeight(-1821.97f,-1556.32f)&&RouteAttack.KnifeHeight(-1821.97f,-1757.97f),"Jurassic Park high breakable needs lower knife contact");
+  foreach(var name in new[]{"func_physical_button","func_rot_button","momentary_rot_button"})
+   check(RouteAttack.AutoDetectSurface(name,false,0)&&RouteAttack.CrossedFace(0,0,0,0,new(1,1,1,name)),"button can be used without crossing its wall "+name);
+  check(RouteAttack.AutoDetectSurface("func_shatterglass",true,.05f)&&BotNav.BreakableObstacle.Eligible("func_shatterglass",100,true)&&!RouteAttack.AutoDetectSurface("func_shatterglass",true,1),"shatterglass walls only");
+  check(RouteAttack.RaisedBreakable("func_breakable",-1821.97f,-1556.32f)&&!RouteAttack.RaisedBreakable("worldent",-1821.97f,-1556.32f)&&!RouteAttack.RaisedBreakable("func_breakable",0,64),"raised Jurassic ladder target preserves breakable but excludes normal contacts and world");
   var passageGraph=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,0,"attack",Attack:new AttackTarget(144,0,48,"func_breakable")),new GraphPoint(200,0,0),new GraphPoint(400,0,0)},new[]{new[]{0,1,2,3}});
   var passage=new GraphCursor(passageGraph,0);passage.Observe(0,0,0,24,24,24);passage.CompleteAttackPoint();passage.SealAttackPassage();passage.Observe(300,0,0,24,24,24);
   check(passage.Observe(0,0,0,24,24,24)==null&&passage.TargetIndex==2,"completed attack passage cannot rejoin its consumed approach by proximity");

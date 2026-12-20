@@ -1,4 +1,5 @@
 using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Timers;
@@ -18,16 +19,17 @@ public sealed partial class ZRTools {
   }
   return ctSteps;
  }
- private void SaveCt(CCSPlayerController p,List<CtStep> data,string text){
+ private void SaveCt(CCSPlayerController? p,List<CtStep> data,string text){
   if(ctArmed||ctActor!=null)throw new InvalidOperationException("Stop the CT test before editing.");
   if(data.Count>256||data.Any(s=>!s.Valid))throw new InvalidOperationException("Invalid CT step or marker limit reached.");
   string path=CtFile();Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-  File.WriteAllText(path+".tmp",JsonSerializer.Serialize(data,RouteJson));File.Move(path+".tmp",path,true);ctSteps=data;
-  routeViewers.Add(p.SteamID);routeMarkersDirty=true;UpdateRouteMarkers();p.PrintToChat(ChatText.Prefix+text);
+  File.WriteAllText(path+".tmp",JsonSerializer.Serialize(data,RouteJson));File.Move(path+".tmp",path,true);ctSteps=data;ctMap=Server.MapName;
+  if(p!=null)routeViewers.Add(p.SteamID);
+  routeMarkersDirty=true;UpdateRouteMarkers();p?.PrintToChat(ChatText.Prefix+text);
  }
  private TraceResult? CtButton(RouteAimView v){
   var hit=Trace.TraceShape(v.Eye,v.Angles,v.Pawn,placementCollision);
-  return hit.DidHit()&&!hit.IsAllSolid&&TraceEntity(hit) is ("func_button" or "func_rot_button" or "momentary_rot_button")?hit:null;
+  return hit.DidHit()&&!hit.IsAllSolid&&Nvm.Routes.RouteAttack.Button(TraceEntity(hit))?hit:null;
  }
  private CtStep PlaceCtButton(RouteAimView v,TraceResult hit){
   var target=hit.EndPos;
@@ -83,24 +85,22 @@ public sealed partial class ZRTools {
   SaveCt(p,data,$"CT #{i+1} {data[i].Action} +{data[i].Delay:0.##}s");
  });
  private object CtMenu(CCSPlayerController p){
-  var menu=api!.CreateMenuWithBack("CT test markers","zr_tools",p);
+  var menu=api!.CreateMenuWithBack("CT Marker Editor","zr_tools",p);
   api.AddMenuOption(menu,"Record CT triggers / review",a=>{if(CanManage(a))api.OpenMenu(CaptureMenu(a),a);});
+  api.AddMenuOption(menu,"Saved recordings...",a=>EditSafe(a,()=>api.OpenMenu(SavedCtMenu(a),a)));
+  api.AddMenuOption(menu,"Edit active markers...",a=>EditSafe(a,()=>api.OpenMenu(CtListMenu(a,null,0),a)));
+  api.AddMenuOption(menu,"Place / cycle human waypoint",a=>{DeleteOrEditCt(a);api.OpenMenu(CtMenu(a),a);});
   void Item(string title,string op,float delta=0)=>api.AddMenuOption(menu,title,a=>{EditCt(a,op,delta);api.OpenMenu(CtMenu(a),a);});
-  Item("Place / cycle TOUCH, PICKUP, USE, HOLD","cycle");
-  Item("Record USE here facing my aim","here");
   Item("Add 1 second before aimed step","add",1);Item("Remove 1 second","add",-1);Item("Add 0.1 seconds","add",.1f);
   Item("Delete aimed CT marker","delete");
-  api.AddMenuOption(menu,"Show / hide markers",a=>{if(CanManage(a))ToggleRouteMarkers(a);});
+  api.AddMenuOption(menu,"Show / hide active markers",a=>{if(CanManage(a))ToggleRouteMarkers(a);});
   return menu;
  }
  private void DrawCtMarkers(){
   try{
    var steps=CtSteps();
    for(int i=0;i<steps.Count;i++){
-    var s=steps[i];var label=Utilities.CreateEntityByName<CPointWorldText>("point_worldtext");if(label==null)continue;
-    label.MessageText=s.Arrival is float arrival?$"CT {i+1} {s.Action} @{arrival+s.Delay:F2}s":$"CT {i+1} {s.Action} +{s.Delay:0.##}s";label.Enabled=true;label.Fullbright=true;label.DrawBackground=false;label.FontName="Arial";label.FontSize=32;label.WorldUnitsPerPx=.25f;label.Color=CtMarker;
-    label.JustifyHorizontal=PointWorldTextJustifyHorizontal_t.POINT_WORLD_TEXT_JUSTIFY_HORIZONTAL_CENTER;label.ReorientMode=PointWorldTextReorientMode_t.POINT_WORLD_TEXT_REORIENT_AROUND_UP;
-    label.Teleport(new Vector(s.X,s.Y,s.Z+32),new QAngle(0,0,0),null);label.DispatchSpawn();routePointLabels.Add(label);
+    if(CreateCtLabel(steps[i],i) is {} label)routePointLabels.Add(label);
    }
   }catch(Exception e){Console.WriteLine("[ZRCT] "+e.Message);}
  }
@@ -122,7 +122,46 @@ public sealed partial class ZRTools {
  }
  private float ctStart,ctDue,ctRelease;
  private bool IsCtActor(CCSPlayerController p)=>ctActor is {IsValid:true}&&p.IsBot&&ctActor.Handle==p.Handle;
+ private Vector? ctHome;
+ private bool ctRestoreSight,ctAway;
+ private float ctLeaveAt;
+ private Vector? ctParking;
+ private MoveType_t ctMove,ctActualMove;
+ private nint ctParkedPawn;
+ private bool ctGravityDisabled,ctActualDisabled;
+ private static Vector ParkingLocation(List<CtStep> steps){
+  // Stay within engine coordinates and choose the high corner farthest from the recorded play area.
+  return new[]{new Vector(14000,14000,14000),new Vector(-14000,14000,14000),new Vector(-14000,-14000,14000),new Vector(14000,-14000,14000)}
+   .MaxBy(pos=>steps.Min(s=>(pos-new Vector(s.X,s.Y,s.Z)).Length()))!;
+ }
+ private void RestoreCtMovement(CCSPlayerPawn pawn){
+  if(ctParkedPawn!=pawn.Handle)return;
+  pawn.GravityDisabled=ctGravityDisabled;pawn.GravityActuallyDisabled=ctActualDisabled;
+  pawn.MoveType=ctMove;pawn.ActualMoveType=ctActualMove;
+  Utilities.SetStateChanged(pawn,"CBaseEntity","m_MoveType");
+  ctParkedPawn=0;
+ }
+ private void ParkCt(CCSPlayerPawn pawn,float now){
+  if(ctParking==null||ctParkedPawn==pawn.Handle)return;
+  ctUse=false;
+  CtInput(pawn,true,false);
+  ctMove=pawn.MoveType;ctActualMove=pawn.ActualMoveType;ctParkedPawn=pawn.Handle;
+  ctGravityDisabled=pawn.GravityDisabled;ctActualDisabled=pawn.GravityActuallyDisabled;
+  pawn.GravityDisabled=true;pawn.GravityActuallyDisabled=true;
+  pawn.MoveType=MoveType_t.MOVETYPE_NONE;pawn.ActualMoveType=MoveType_t.MOVETYPE_NONE;
+  Utilities.SetStateChanged(pawn,"CBaseEntity","m_MoveType");
+  pawn.Teleport(ctParking,new QAngle(0,0,0),new Vector(0,0,0));
+  Console.WriteLine($"[ZRCT] parked after #{ctIndex} elapsed={now-ctStart:F2}s");
+  ctAway=false;
+ }
  private void StopCt(){
+  if(ctRestoreSight&&ConVar<bool>.Find("bot_ignore_players") is {} sight)sight.Value=false;
+  ctRestoreSight=false;ctAway=false;
+  if(ctActor is {IsValid:true}&&ctActor.PlayerPawn.Value is {IsValid:true} parked&&ctParkedPawn==parked.Handle){
+   RestoreCtMovement(parked);
+   if(parked.LifeState==0&&ctHome!=null)parked.Teleport(ctHome,new QAngle(0,0,0),new Vector(0,0,0));
+  }
+  ctParkedPawn=0;ctHome=null;ctParking=null;
   ctArmed=false;AppDomain.CurrentDomain.SetData(CtKey,null);
   if(ctActor is {IsValid:true}&&ctActor.PlayerPawn.Value is {IsValid:true} pawn)CtInput(pawn,false,false);
   ctActor=null;ctUse=false;ctWeapons=null;ctSample=0;
@@ -142,6 +181,12 @@ public sealed partial class ZRTools {
    if(ctActor==null)return;
    AppDomain.CurrentDomain.SetData(CtKey,ctActor.Handle);
    var pos=ctActor.PlayerPawn.Value!.AbsOrigin!;
+   ctHome=new Vector(pos.X,pos.Y,pos.Z);
+   // No human participants are allowed during CT playback. Restore on every exit.
+   if(ConVar<bool>.Find("bot_ignore_players") is {} sight&&!sight.Value){
+    sight.Value=true;ctRestoreSight=true;
+   }
+   ctParking=ParkingLocation(ctSteps);
    ctDue=ctSteps[0].Due(ctStart,now,pos.X,pos.Y,pos.Z);
    Console.WriteLine($"[ZRCT] actor={ctActor.UserId} map={ctMap} steps={ctSteps.Count}");
   }
@@ -153,17 +198,42 @@ public sealed partial class ZRTools {
    }else if(now-ctPickupAt<3)return;
    else{Console.WriteLine($"[ZRCT] HOLD no weapon acquired at #{ctIndex}");ctDue=float.PositiveInfinity;ctWeapons=null;}
   }
+  if(ctAway){
+   if(now<ctLeaveAt)return;
+   ParkCt(pawn,now);
+  }else if(ctIndex>0&&ctParkedPawn!=pawn.Handle){
+   ParkCt(pawn,now);
+  }else if(ctParkedPawn==pawn.Handle&&ctParking!=null&&pawn.AbsOrigin is {} posNow&&(posNow-ctParking).Length()>1024){
+   Console.WriteLine($"[ZRCT] ABORT parking interrupted by map at {posNow} expected {ctParking} move={pawn.MoveType} elapsed={now-ctStart}");StopCt();return;
+  }
+  // Keep small physics drift inside the isolated parking volume. Never chase
+  // a map teleport back and forth between the play area and parking.
+  if(ctParkedPawn==pawn.Handle&&ctParking!=null&&pawn.AbsOrigin is {} idle&&(idle-ctParking).Length()>48)
+   pawn.Teleport(ctParking,null,new Vector(0,0,0));
   if(ctIndex>=ctSteps.Count||now<ctDue)return;
   var s=ctSteps[ctIndex];
   if(s.Action=="HOLD"){Console.WriteLine($"[ZRCT] HOLD before #{ctIndex+1}; no teleport or finish credit");ctDue=float.PositiveInfinity;return;}
   var at=new Vector(s.X,s.Y,s.Z);
   var fit=Trace.TraceHullShape(new Vector(s.X,s.Y,s.Z+2),new Vector(s.X,s.Y,s.Z+3),new Vector(-16,-16,0),new Vector(16,16,70),pawn,placementCollision);
   var floor=Trace.TraceHullShape(at+new Vector(0,0,6),at-new Vector(0,0,18),new Vector(-6,-6,0),new Vector(6,6,2),pawn,placementCollision);
-  if(fit.IsAllSolid||fit.DidHit()||!floor.DidHit()||floor.IsAllSolid||floor.Normal.Z<.55f){
-   if(now-ctDue>20){Console.WriteLine($"[ZRCT] HOLD blocked marker #{ctIndex+1}");ctDue=float.PositiveInfinity;}return;
+  bool supported=floor.DidHit()&&!floor.IsAllSolid&&floor.Normal.Z>=.55f;
+  // A recorded touch can occur partway through a jump. Require a clear, short
+  // forward landing and keep the original touch coordinates, never skip a step.
+  if(!supported&&s.Action=="TOUCH"&&s.Arrival.HasValue&&(s.SourceClass is "trigger_once" or "trigger_multiple")){
+   float yaw=s.Yaw*MathF.PI/180;
+   var ahead=at+new Vector(MathF.Cos(yaw)*48,MathF.Sin(yaw)*48,0);
+   var reach=Trace.TraceHullShape(at+new Vector(0,0,2),ahead+new Vector(0,0,2),new Vector(-8,-8,0),new Vector(8,8,36),pawn,placementCollision);
+   var land=Trace.TraceHullShape(ahead+new Vector(0,0,2),ahead-new Vector(0,0,96),new Vector(-6,-6,0),new Vector(6,6,2),pawn,placementCollision);
+   supported=!reach.IsAllSolid&&!reach.DidHit()&&land.DidHit()&&!land.IsAllSolid&&land.Normal.Z>=.55f;
+  }
+  if(fit.IsAllSolid||fit.DidHit()||!supported){
+   if(now-ctDue>20){Console.WriteLine($"[ZRCT] HOLD blocked marker #{ctIndex+1} solid={fit.IsAllSolid} obstructed={fit.DidHit()} supported={supported}");ctDue=float.PositiveInfinity;}return;
   }
   if(s.Action=="PICKUP"){ctWeapons=CtInventory(pawn);ctPickupAt=now;}
+  if(ctParkedPawn==pawn.Handle)Console.WriteLine($"[ZRCT] leaving parking at {pawn.AbsOrigin}");
+  RestoreCtMovement(pawn);
   pawn.Teleport(at,new QAngle(s.Pitch,s.Yaw,0),new Vector(0,0,0));
+  ctAway=true;ctLeaveAt=now+(s.Action=="TOUCH"?.08f:.19f);
   ctUse=s.Action is "USE" or "PICKUP";ctRelease=now+.15f;
   ctIndex++;
   Console.WriteLine($"[ZRCT] requested #{ctIndex} {s.Action} elapsed={now-ctStart:F2}s lateness={now-ctDue:F2}s");
@@ -201,7 +271,10 @@ public sealed partial class ZRTools {
    if(ctActor is not {IsValid:true}||ctActor.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn)return;
    if(ctUse&&Server.CurrentTime>=ctRelease)ctUse=false;
    CtInput(pawn,true,ctUse);
-   if(ctIndex>0&&pawn.Bot is {} bot){
+   if(ctParkedPawn==pawn.Handle){
+    var velocity=pawn.AbsVelocity;velocity.X=velocity.Y=velocity.Z=0;
+   }
+   if(ctAway&&ctIndex>0&&pawn.Bot is {} bot){
     var s=ctSteps[ctIndex-1];bot.LookYaw=pawn.EyeAngles.Y=pawn.V_angle.Y=s.Yaw;bot.LookPitch=pawn.EyeAngles.X=pawn.V_angle.X=s.Pitch;
    }
   });

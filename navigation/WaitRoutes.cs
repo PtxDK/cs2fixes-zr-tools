@@ -47,6 +47,8 @@ public partial class BotNavPlugin {
   }
   route.Pursuing=false;route.HasEnemyPosition=false;route.LastVisible=-100;route.SlowWalking=false;route.LastProgress=route.GroundProgress=now;
   if(route.StackUntil>0&&now>=route.StackUntil){
+   // Give the pack a short grounded start. Explicit jumps and ladder guidance still win.
+   route.StackReleasedUntil=now+.65f;
    route.StackUntil=0;route.WaitingAtPoint=false;route.WaitNode=-1;route.LastIssue=-100;
    recoveryMemory.Remove(pawn.Handle);return false;
   }
@@ -76,6 +78,16 @@ public partial class BotNavPlugin {
  private void RegisterWaitGuidance(){
   RegisterListener<Listeners.OnMapStart>(_=>stackWindows.Clear());
   RegisterEventHandler<EventRoundStart>((e,i)=>{stackWindows.Clear();return HookResult.Continue;});
-  RegisterListener<Listeners.OnTick>(()=>{foreach(var route in automaticRoutes.Values)if(route.WaitingAtPoint&&route.Bot.IsValid&&route.Bot.PlayerPawn.Value is {IsValid:true,LifeState:0} pawn)HoldWaitInput(pawn);});
+  RegisterListener<Listeners.OnTick>(()=>{
+   float now=Server.CurrentTime;
+   foreach(var route in automaticRoutes.Values){
+    if(!route.WaitingAtPoint&&now>=route.StackReleasedUntil)continue;
+    if(!route.Bot.IsValid||route.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn)continue;
+    if(route.WaitingAtPoint){HoldWaitInput(pawn);continue;}
+    if(route.LadderActive||jumpSequences.ContainsKey(pawn.Handle)||(pawn.Flags&1)==0||
+       pawn.Bot is not {} bot||pawn.MovementServices is not {} move)continue;
+    bot.ButtonFlags&=~2UL;move.QueuedButtonDownMask&=~2UL;move.QueuedButtonChangeMask|=2UL;
+   }
+  });
  }
 }

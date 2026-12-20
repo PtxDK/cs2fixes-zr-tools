@@ -6,8 +6,13 @@ using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Timers;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
- private static readonly Color ZombieMarker=Color.FromArgb(255,105,105);
- private static readonly Color SelectedZombieMarker=Color.FromArgb(255,172,172);
+ private static readonly Color ZombieMarker=Color.FromArgb(255,127,127);
+ private static readonly Color SelectedZombieMarker=Color.FromArgb(255,192,192);
+ private static void StyleZombieBeam(CBeam beam,bool selected,float width){
+  beam.Render=selected?SelectedZombieMarker:ZombieMarker;
+  beam.HDRColorScale=selected?3.5f:2.5f;
+  beam.Width=beam.EndWidth=width;
+ }
  private static readonly Color CtMarker=Color.DeepSkyBlue;
  private RouteGraph routeGraph=new(Array.Empty<GraphPoint>(),Array.Empty<int[]>());
  private SavedRoute[] routeCacheRoutes=Array.Empty<SavedRoute>();
@@ -66,14 +71,20 @@ public sealed partial class ZRTools {
   var selections=new Dictionary<int,HashSet<RouteMarkerEdge>>();var signature=new List<string>();
   foreach(var viewer in viewers.OrderBy(p=>p.Slot)){
    string? selected=null;
-   if(!pendingRoutes.Contains(viewer.SteamID)){if(editingRoutes.TryGetValue(viewer.SteamID,out var id))selected=id;else if(routeCacheRoutes.Length==1)selected=routeCacheRoutes[0].Id;}
+   if(!pendingRoutes.Contains(viewer.SteamID)){if(editingRoutes.TryGetValue(viewer.SteamID,out var id))selected=id;}
    var route=routeCacheRoutes.FirstOrDefault(r=>r.Id==selected);selections[viewer.Slot]=RouteMarkerSelection.Edges(route?.Points??new List<int>(),routeGraph.Next,routeGraph.Points);signature.Add($"{viewer.Slot}:{selected}");
   }
   routeViewerEdges=selections;string current=string.Join("|",signature);if(current!=routeViewSignature){routeMarkersDirty=true;routeViewSignature=current;}
   if(viewers.Length==0){ClearRouteMarkers();return;}
   UpdateRouteLettering(viewers);
   if(!routeMarkersDirty&&routeBeams.All(b=>b.Beam.IsValid)&&routePointLabels.All(t=>t.IsValid))return;ClearRouteMarkers();routeMarkersDirty=false;DrawCtMarkers();
-  var edges=new List<RouteMarkerEdge>();for(int i=0;i<points.Length;i++){if(points[i].Movement is "wait" or "stack" or "ride" or "lock" or "crouch" or "slow")edges.Add(new(i,-4));else if(points[i].Movement=="attack")edges.Add(new(i,-3));else if(points[i].Movement=="ladder")edges.Add(new(i,-2));else if(routeGraph.Next[i].Length==0)edges.Add(new(i,-1));else foreach(int next in routeGraph.Next[i])edges.Add(new(i,next));}
+  foreach(var viewer in viewers){
+   if(pointCycles.TryGetValue(viewer.SteamID,out var mode)&&mode.Point<points.Length&&RouteJump.ActionLabel(mode.State) is {Length:>0} label){
+    var anchor=points[mode.Point];
+    DrawRouteLettering(new(mode.Point,-5),anchor with{Z=anchor.Z+56},viewer.SteamID,label);
+   }
+  }
+  var edges=new List<RouteMarkerEdge>();for(int i=0;i<points.Length;i++){if(routeGraph.Next[i].Length==0&&routeGraph.Previous[i].Length==0)edges.Add(new(i,-1));else if(RouteWait.Label(points[i].Movement).Length>0)edges.Add(new(i,-4));else if(points[i].Movement=="attack")edges.Add(new(i,-3));else if(points[i].Movement=="ladder")edges.Add(new(i,-2));else if(routeGraph.Next[i].Length==0)edges.Add(new(i,-1));else foreach(int next in routeGraph.Next[i])edges.Add(new(i,next));}
   if(edges.Count>512){Console.WriteLine("[ZRTools] Route visualization limited to 512 outgoing/terminal markers; playback is unchanged.");return;}
   foreach(int point in edges.Select(e=>e.From).Distinct())DrawRoutePointLabel(point,points[point]);
   var selectedEdges=selections.Values.SelectMany(e=>e).ToHashSet();
@@ -92,17 +103,17 @@ public sealed partial class ZRTools {
   text.Teleport(new Vector(point.X,point.Y,point.Z+44),new QAngle(0,0,0),null);text.DispatchSpawn();routePointLabels.Add(text);
  }
  private void DrawRouteMarker(RouteMarkerEdge edge,bool active,SavedRoutePoint[] points){
-  var p=points[edge.From];bool lettering=p.Movement is "wait" or "stack" or "ride" or "lock" or "crouch" or "slow";if(lettering){if(!active)DrawRouteLettering(edge,p);return;}var next=edge.To>=0?points[edge.To]:null;
-  var lines=lettering?RouteBeamText.Lines(RouteWait.Label(p.Movement),p.X,p.Y,p.Z,p.Yaw):p.Movement=="slow"?RouteSlow.Marker(p.X,p.Y,p.Z,next==null?p.Yaw:MathF.Atan2(next.Y-p.Y,next.X-p.X)*180/MathF.PI):p.Movement=="attack"&&p.Attack is {} attack?RouteAttack.Marker(p.X,p.Y,p.Z,p.Yaw,attack):p.Movement=="crouch"?RouteCrouch.Marker(p.X,p.Y,p.Z):p.Movement=="jump"?RouteJump.Marker(p.X,p.Y,p.Z,next==null?p.Yaw:MathF.Atan2(next.Y-p.Y,next.X-p.X)*180/MathF.PI):p.Movement=="ladder"?RouteLadderMarker.Lines(p.X,p.Y,p.Z,p.LadderYaw??p.Yaw):RouteArrow.Lines(p.X,p.Y,p.Z,next?.X,next?.Y,p.Yaw).Select(l=>new RouteLadderMarker.Line(l.X1,l.Y1,l.Z,l.X2,l.Y2,l.Z)).ToArray();
+  var p=points[edge.From];if(edge.To==-1)p=p with{Movement="walk"};bool lettering=RouteWait.Label(p.Movement).Length>0;if(lettering){if(!active)DrawRouteLettering(edge,p);return;}var next=edge.To>=0?points[edge.To]:null;
+  var lines=p.Movement=="attack"&&p.Attack is {} attack?RouteAttack.Marker(p.X,p.Y,p.Z,p.Yaw,attack):p.Movement=="ladder"?RouteLadderMarker.Lines(p.X,p.Y,p.Z,p.LadderYaw??p.Yaw):RouteArrow.Lines(p.X,p.Y,p.Z,next?.X,next?.Y,p.Yaw).Select(l=>new RouteLadderMarker.Line(l.X1,l.Y1,l.Z,l.X2,l.Y2,l.Z)).ToArray();
   foreach(var line in lines){
-   var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null){routeMarkersDirty=true;continue;}beam.Render=active?SelectedZombieMarker:ZombieMarker;beam.Width=beam.EndWidth=active?2.6f:2f;
+   var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null){routeMarkersDirty=true;continue;}StyleZombieBeam(beam,active,active?3.1f:2.4f);
    beam.Teleport(new Vector(line.X1,line.Y1,line.Z1),new QAngle(0,0,0),null);beam.EndPos.X=line.X2;beam.EndPos.Y=line.Y2;beam.EndPos.Z=line.Z2;beam.DispatchSpawn();routeBeams.Add(new(beam,edge,active,lettering));
   }
  }
  private void DrawRouteConnection(RouteMarkerEdge edge,bool active,SavedRoutePoint[] points){
   var p=points[edge.From];var q=points[edge.To];var line=RouteConnection.Between(p.X,p.Y,p.Z,q.X,q.Y,q.Z);if(line==null)return;var l=line.Value;
   var beam=Utilities.CreateEntityByName<CBeam>("beam");if(beam==null){routeMarkersDirty=true;return;}
-  beam.Render=active?SelectedZombieMarker:ZombieMarker;beam.Width=beam.EndWidth=active?1f:.65f;
+  StyleZombieBeam(beam,active,active?1.3f:.9f);
   beam.Teleport(new Vector(l.X1,l.Y1,l.Z1),new QAngle(0,0,0),null);beam.EndPos.X=l.X2;beam.EndPos.Y=l.Y2;beam.EndPos.Z=l.Z2;beam.DispatchSpawn();routeBeams.Add(new(beam,edge,active));
  }
  private void ClearRouteMarkers(){routeLettering.Clear();foreach(var label in routePointLabels)if(label.IsValid)label.Remove();routePointLabels.Clear();foreach(var marker in routeBeams)if(marker.Beam.IsValid)marker.Beam.Remove();routeBeams.Clear();routeMarkersDirty=true;}

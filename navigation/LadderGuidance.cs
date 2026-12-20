@@ -48,7 +48,7 @@ public partial class BotNavPlugin {
     int priorLadder=route.Graph.Previous[index].FirstOrDefault(i=>route.Traversal[i].Movement=="ladder",-1);
     // A bot can catch a low ladder on the short platform leading to the
     // last climb. Steer to the walk marker until it reaches the deck.
-    bool crossDeck=route.Moria&&instruction.Movement=="walk"&&priorLadder<0&&
+    bool crossDeck=instruction.Movement=="walk"&&priorLadder<0&&
      pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&horizontal<=144&&Math.Abs(target.Z-o.Z)<=40&&
      route.Graph.Next[index].Any(n=>route.Traversal[n].Movement=="ladder"&&!route.Graph.DescendingLadders[n]);
     bool adoptExit=!ladder&&(priorLadder>=0||crossDeck)&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER;
@@ -64,7 +64,7 @@ public partial class BotNavPlugin {
      else if(rightFloor&&(pawn.Flags&1)!=0&&approach.ForwardGap>=-12){
       // A sloping ladder marker is above and behind its walkable foot.
       // Test the approach up to the face rather than asking for floor inside it.
-      float fraction=route.Moria&&ladder&&direction>0&&horizontal<=128?Math.Max(0,1-24/Math.Max(1,horizontal)):1;
+      float fraction=route.Inclined[index]&&ladder&&direction>0&&horizontal<=128?Math.Max(0,1-24/Math.Max(1,horizontal)):1;
       var corridor=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z),new Vector(o.X+dx*fraction,o.Y+dy*fraction,o.Z),new Vector(-16,-16,4),new Vector(16,16,pawn.Bot.IsCrouching?54:72),pawn,ladderGeometry);
       mountReady=!corridor.DidHit()&&!corridor.IsAllSolid;
       if(mountReady)foreach(float part in new[]{.25f,.5f,.75f,1f}){
@@ -85,7 +85,7 @@ public partial class BotNavPlugin {
     route.LadderPeakZ=MathF.Max(route.LadderPeakZ,o.Z);
     bool detached=pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&1)!=0&&(ladder&&horizontal>128||route.LadderDirection>0&&o.Z<route.LadderPeakZ-64);
     if(detached){
-     route.LadderActive=false;route.LadderRetryAfter=now+(route.Moria?.75f:10);
+     route.LadderActive=false;route.LadderRetryAfter=now+(route.Inclined[index]?.75f:2f);
      Console.WriteLine($"[ZRNavigation] LADDER ABANDON bot={controller.PlayerName}; reason=left-ladder; position={o}");
      RejoinGroundRoute(route,pawn,now,"left-ladder");continue;
     }
@@ -123,9 +123,9 @@ public partial class BotNavPlugin {
     if(ladder&&!route.LadderAttached&&pawn.MoveType==MoveType_t.MOVETYPE_WALK){moveX=approach.X;moveY=approach.Y;if(approach.Aligning)speed=140;}
     // Combine forward and right only on the middle of a confirmed ascending chain.
     bool diagonal=ladder&&route.LadderDirection>0&&!route.LadderExiting&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&target.Z-o.Z>48&&route.Graph.Next[index].Any(i=>route.Traversal[i].Movement=="ladder");
-    // Moria's inclined faces are separated by very short landings. Match the
-    // recorded forward-only climbs and centre before crossing the next lip.
-    if(route.Moria&&route.LadderDirection>0&&o.Y is < -2600 and > -3600&&!route.LadderExiting){
+    // Approach sloping consecutive rungs straight on. Keep the existing
+    // side exit for a crouched landing and the diagonal climb on vertical faces.
+    if((route.Inclined[index]||crossDeck)&&route.LadderDirection>0&&!route.LadderExiting){
      diagonal=false;
      if(!ladder&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER){
       // Stay centred until the lip, before turning onto a clear landing.

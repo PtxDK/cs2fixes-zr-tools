@@ -8,7 +8,7 @@ Server console `css_zr_route_recovery_status` shows each bot's target, progress 
 
 ## Delete a point and all junction connections
 
-Bot route editor → **Delete aimed point + all connections**. Console bind `css_zr_route_delete_all`; chat `!zrroutedeleteall`.
+Zombie Route Editor → **Delete aimed point + all connections**. Console bind `css_zr_route_delete_all`; chat `!zrroutedeleteall`.
 
 This removes the aimed saved point from every route and cuts all incoming/outgoing connections through it. Remaining path sections are saved as separate routes, retaining their other points and edges. No replacement links are created. Only affected incoming weight groups are reset. Cut ends reopen for editing, and active insertion sessions end safely.
 

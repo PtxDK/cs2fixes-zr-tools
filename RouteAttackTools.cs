@@ -18,11 +18,36 @@ public sealed partial class ZRTools {
   if(length<.01f)throw new InvalidOperationException("Aim at the side of the breakable so bots have a standing side.");
   nx/=length;ny/=length;
   float x=end.X+nx*54,y=end.Y+ny*54;
-  var floor=Trace.TraceEndShape(new Vector(x,y,end.Z+24),new Vector(x,y,end.Z-160),view.Pawn,placementCollision);
+  var floor=Trace.TraceEndShape(new Vector(x,y,end.Z+24),new Vector(x,y,end.Z-RouteAttack.FloorSearchDepth),view.Pawn,placementCollision);
   if(!floor.DidHit()||floor.IsAllSolid||floor.Normal.Z<.5f||TraceEntity(floor)=="player")throw new InvalidOperationException("No walkable floor on this side of the object. Aim lower or at another face.");
   var stand=FitRoutePoint(view,new Vector(floor.EndPos.X,floor.EndPos.Y,floor.EndPos.Z+2));
-  if(MathF.Abs(stand.Z+64-end.Z)>40)throw new InvalidOperationException("Aim at a knife-height section of the object, close to the floor.");
+  if(!RouteAttack.KnifeHeight(stand.Z,end.Z)){
+   // A tall or tilted panel can be hundreds of units above the floor at the click.
+   // Only accept a reachable contact on the exact same entity, never a wall behind it.
+   var eye=new Vector(stand.X,stand.Y,stand.Z+64);
+   foreach(float height in new[]{64f,48f,80f,32f,96f}){
+    var contact=Trace.TraceEndShape(eye,new Vector(end.X-nx*64,end.Y-ny*64,stand.Z+height),view.Pawn,placementCollision);
+    if(!contact.DidHit()||contact.IsAllSolid)continue;
+    var other=contact.HitEntity();var at=contact.EndPos;
+    if(!other.IsValid||other.Handle!=entity.Handle||!RouteAttack.KnifeHeight(stand.Z,at.Z))continue;
+    float dx=at.X-stand.X,dy=at.Y-stand.Y;
+    if(dx*dx+dy*dy<24*24||dx*dx+dy*dy>80*80)continue;
+    return new(stand,new(at.X,at.Y,at.Z,entity.DesignerName,entity.Entity?.Name??""));
+   }
+   // A breakable mounted on a raised ladder may need another player to drop it.
+   // Preserve the actual panel rather than binding the attack to the wall below it.
+   if(RouteAttack.RaisedBreakable(entity.DesignerName,stand.Z,end.Z)){
+    var raised=Trace.TraceEndShape(eye,new Vector(end.X-nx*8,end.Y-ny*8,end.Z+8),view.Pawn,placementCollision);
+    if(raised.DidHit()&&!raised.IsAllSolid&&raised.HitEntity().IsValid&&raised.HitEntity().Handle==entity.Handle)
+     return new(stand,new(end.X,end.Y,end.Z,entity.DesignerName,entity.Entity?.Name??""));
+   }
+   throw new InvalidOperationException("No reachable knife contact on that object. Aim closer to its base.");
+  }
   return new(stand,new(end.X,end.Y,end.Z,entity.DesignerName,entity.Entity?.Name??""));
+ }
+ private static void WarnRaisedAttack(CCSPlayerController p,AttackPlacement? pick){
+  if(pick!=null&&RouteAttack.RaisedBreakable(pick.Target.EntityClass,pick.Stand.Z,pick.Target.Z))
+   p.PrintToChat(ChatText.Prefix+"Raised breakable above knife reach. Bots need the obstacle lowered or broken.");
  }
  private void SetAttackPoint(CCSPlayerController p,SavedRouteDraft draft,int node,AttackTarget? target){
   string before=EditorSnapshot(draft);draft.Points[node]=draft.Points[node] with{Movement=target==null?"walk":"attack",Attack=target};CommitEditor(draft);string after=EditorSnapshot(draft);

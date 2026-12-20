@@ -49,6 +49,8 @@ public static class RouteInsertion {
   }
   return (-1,-1);
  }
+ public static RouteInsertionCandidate[] Continuations(int[][] routes,int endpoint)=>
+  Candidates(routes,endpoint);
  public static RouteInsertionCandidate[] Candidates(int[][] routes,int aimed,int preferred=-1){
   var matches=routes.SelectMany((route,index)=>Enumerable.Range(0,Math.Max(0,route.Length-1)).Where(i=>route[i]==aimed).Select(i=>new RouteInsertionCandidate(index,i,route[i+1]))).ToArray();
   var selected=matches.Where(c=>c.Route==preferred).ToArray();return selected.Length>0?selected:matches;

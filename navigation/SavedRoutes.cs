@@ -42,7 +42,7 @@ public partial class BotNavPlugin {
      ticks++;var o=bp.AbsOrigin!;var target=points[stage];
      double xy=Math.Sqrt(Math.Pow(o.X-target.X,2)+Math.Pow(o.Y-target.Y,2));
      var enemy=bp.Bot.Enemy.Value;
-     bool visibleHuman=bp.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
+     bool visibleHuman=AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is not nint&&bp.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
      if(locks[stage]||stage>0&&locks[stage-1]){visibleHuman=false;lastVisibleTick=-1000;}
      if(visibleHuman)lastVisibleTick=ticks;
      bool pursuing=visibleHuman||ticks-lastVisibleTick<=(int)(pursuitGrace*10);

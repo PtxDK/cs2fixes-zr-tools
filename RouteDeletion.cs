@@ -32,3 +32,22 @@ public static class RouteDeletion {
   return new(paths,connections.ToArray(),kept,changed);
  }
 }
+// Keep the node index stable. A detached waypoint is still a live route start.
+public static class RouteDetach {
+ public static int[] Without(IReadOnlyList<int> path,int point){
+  var result=new List<int>();
+  foreach(int n in path)if(n!=point&&(result.Count==0||result[^1]!=n))result.Add(n);
+  return result.ToArray();
+ }
+ public static int RestoreIndex(IReadOnlyList<int> path,int? previous,int? next){
+  int match=-1;
+  for(int i=0;i<=path.Count;i++){
+   if((previous.HasValue?i>0&&path[i-1]==previous:i==0)&&
+      (next.HasValue?i<path.Count&&path[i]==next:i==path.Count)){
+    if(match>=0)return -1;
+    match=i;
+   }
+  }
+  return match;
+ }
+}
