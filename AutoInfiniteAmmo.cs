@@ -18,12 +18,12 @@ public sealed partial class ZRTools {
  }
  private void AutoInfiniteAmmoCommand(CCSPlayerController? admin,CommandInfo info){
   if(admin!=null&&!CanSetBulletDamage(admin)){info.ReplyToCommand(ChatText.Error("You need @css/cheats."));return;}
-  if(info.ArgCount>2){info.ReplyToCommand("Usage: zr_auto_infinite_ammo [0..64|status]");return;}
+  if(info.ArgCount>2){info.ReplyToCommand((admin==null?"":ChatText.AdminPrefix)+"Usage: zr_auto_infinite_ammo [0..64|status]");return;}
   if(info.ArgCount==2&&info.GetArg(1)!="status"){
-   if(!int.TryParse(info.GetArg(1),out int value)||value<0||value>64){info.ReplyToCommand("Usage: zr_auto_infinite_ammo [0..64|status]; 0 disables automatic control.");return;}
+   if(!int.TryParse(info.GetArg(1),out int value)||value<0||value>64){info.ReplyToCommand((admin==null?"":ChatText.AdminPrefix)+"Usage: zr_auto_infinite_ammo [0..64|status]; 0 disables automatic control.");return;}
    SetAutoInfiniteAmmoThreshold(value);
   }
-  var count=AliveAmmoPopulation();info.ReplyToCommand($"[ZRTools] zr_auto_infinite_ammo={autoInfiniteAmmoThreshold}; alive_humans={count.Humans}; alive_zombies={count.Zombies}; ratio_met={AutoInfiniteAmmoPolicy.Enabled(autoInfiniteAmmoThreshold,count.Humans,count.Zombies)}; sv_infinite_ammo={ConVar<int>.Find("sv_infinite_ammo")?.Value}; server_wide=True");
+  var count=AliveAmmoPopulation();info.ReplyToCommand((admin==null?"[ZRTools] ":ChatText.AdminPrefix)+$"zr_auto_infinite_ammo={autoInfiniteAmmoThreshold}; alive_humans={count.Humans}; alive_zombies={count.Zombies}; ratio_met={AutoInfiniteAmmoPolicy.Enabled(autoInfiniteAmmoThreshold,count.Humans,count.Zombies)}; sv_infinite_ammo={ConVar<int>.Find("sv_infinite_ammo")?.Value}; server_wide=True");
  }
  private void RegisterAutoInfiniteAmmo(){
   autoAmmoRegistered=true;autoInfiniteAmmoThreshold=Config.AutoInfiniteAmmoThreshold;

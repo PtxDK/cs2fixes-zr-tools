@@ -90,7 +90,17 @@ public partial class BotNavPlugin {
      RejoinGroundRoute(route,pawn,now,"left-ladder");continue;
     }
 
-    if(pawn.MoveType==MoveType_t.MOVETYPE_LADDER)route.LadderAttached=true;
+    if(pawn.MoveType==MoveType_t.MOVETYPE_LADDER&&!route.LadderAttached){
+     route.LadderAttached=true;
+     if(ladder&&route.LadderDirection>0&&!route.LadderExiting&&!route.Inclined[index]){
+      var normal=pawn.MovementServices.As<CCSPlayer_MovementServices>().LadderNormal;
+      float actual=LadderApproachSteering.ContactYaw(route.LadderYaw,normal.X,normal.Y);
+      if(actual!=route.LadderYaw){
+       Console.WriteLine($"[ZRNavigation] LADDER FACE bot={controller.PlayerName}; point={index+1}; recorded={route.LadderYaw:F0}; contact={actual:F0}");
+       route.LadderYaw=route.LadderAimYaw=actual;
+      }
+     }
+    }
     bool timeout=now-route.LadderStarted>20;
     float exitTravel=(o.X-route.LadderExitStartX)*route.LadderExitSideX+(o.Y-route.LadderExitStartY)*route.LadderExitSideY;
     bool sideLanded=route.LadderExiting&&instruction.Movement=="crouch"&&LadderExitSteering.OnExitSurface(pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0,o.Z,route.LadderExitFloorZ,exitTravel);

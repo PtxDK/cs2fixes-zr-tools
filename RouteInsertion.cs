@@ -2,6 +2,12 @@ namespace Nvm.Routes;
 public sealed record RouteInsertionPlan(int[][] Routes,int Previous,int Next,bool OldEdgeRemains,bool NewEdgeExisted);
 public readonly record struct RouteInsertionCandidate(int Route,int After,int Next);
 public static class RouteInsertion {
+ // Guard a stale selection after a teleport. Long segments still allow insertions along their length.
+ public static bool RemoteFromSegment(GraphPoint a,GraphPoint b,float x,float y,float z){
+  double dx=b.X-a.X,dy=b.Y-a.Y,dz=b.Z-a.Z,length2=dx*dx+dy*dy+dz*dz;
+  double t=Math.Clamp(((x-a.X)*dx+(y-a.Y)*dy+(z-a.Z)*dz)/Math.Max(1,length2),0,1);
+  return Math.Pow(x-a.X-t*dx,2)+Math.Pow(y-a.Y-t*dy,2)+Math.Pow(z-a.Z-t*dz,2)>Math.Max(1024*1024,length2*4);
+ }
  // A quick click just below a ladder top can select the penultimate marker.
  // Continue past a free endpoint when inserting before it would cause a sharp reversal.
  public static bool BeyondEnd(GraphPoint start,GraphPoint end,float x,float y,float z){

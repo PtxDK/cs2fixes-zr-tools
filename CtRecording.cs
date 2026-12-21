@@ -15,42 +15,44 @@ public sealed partial class ZRTools {
   public bool Complete,Truncated;
  }
  private readonly Dictionary<ulong,CtCapture> captures=new();
- private readonly HashSet<ulong> ctReminded=new();
+ private readonly HashSet<ulong> ctReminded=new(),winReminded=new();
  private static bool? CtWarmup(){
   var rules=Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules")
    .FirstOrDefault(proxy=>proxy.IsValid)?.GameRules;
   return rules==null?null:rules.WarmupPeriod;
  }
  private void ArmCtRecording(CCSPlayerController p){
-  if(ctArmed||p.IsBot||p.SteamID==0)throw new InvalidOperationException("Stop CT playback before recording.");
+  if(trial!=null||ctArmed||p.IsBot||p.SteamID==0)throw new InvalidOperationException("Stop CT playback before recording.");
   if(captures.TryGetValue(p.SteamID,out var run)&&!run.Complete)throw new InvalidOperationException("Already armed or recording. Use !zrctrecord status.");
   if(captures.Values.Any(r=>!r.Complete))throw new InvalidOperationException("Another admin is recording this map.");
   captures[p.SteamID]=new(p.SteamID,Server.MapName);
-  p.PrintToChat(ChatText.Prefix+(CtWarmup()==false?"Armed for next live round. Stay human to record CT triggers.":"Armed. Waiting for warmup to finish and the first live round to start."));
+  p.PrintToChat(ChatText.AdminPrefix+(CtWarmup()==false?"Armed for next live round. Stay human to record CT triggers.":"Armed. Waiting for warmup to finish and the first live round to start."));
  }
  private void CtRecorderCommand(CCSPlayerController p,string op){
   EditSafe(p,()=>{
    captures.TryGetValue(p.SteamID,out var run);
    switch(op){
     case "start":ArmCtRecording(p);break;
+
+    case "score":p.PrintToChat(ChatText.AdminPrefix+FinishReport());break;
     case "cancel":
      if(run==null||run.Complete)throw new InvalidOperationException("No pending or active recording. Use !zrctrecord review for saved recordings.");
-     if(run.StartTick==null){captures.Remove(p.SteamID);p.PrintToChat(ChatText.Prefix+"Next-round recording cancelled.");}
+     if(run.StartTick==null){captures.Remove(p.SteamID);p.PrintToChat(ChatText.AdminPrefix+"Next-round recording cancelled.");}
      else if(api!=null)api.OpenMenu(CancelCtMenu(p,run,null),p);
      break;
     case "stop":
      if(run==null||run.Complete)throw new InvalidOperationException("No pending or active recording.");
-     if(run.StartTick==null){captures.Remove(p.SteamID);p.PrintToChat(ChatText.Prefix+"CT recording cancelled.");}
+     if(run.StartTick==null){captures.Remove(p.SteamID);p.PrintToChat(ChatText.AdminPrefix+"CT recording cancelled.");}
      else FinishCapture(run,"manual stop");
      break;
     case "status":
      string state=run==null?"idle":run.Complete?"finished":run.StartTick==null?(CtWarmup()==false?"armed for next live round":"waiting for warmup to finish"):"recording";
-    p.PrintToChat(ChatText.Prefix+$"CT recorder {state}. Captured {run?.Steps.Count??0}, active map markers {CtSteps().Count}.");
+    p.PrintToChat(ChatText.AdminPrefix+$"CT recorder {state}. Captured {run?.Steps.Count??0}, active map markers {CtSteps().Count}.");
      break;
     case "review":case "menu":
      if(api==null)throw new InvalidOperationException("Menu unavailable. Use !zrctrecord start, stop or status.");
      api.OpenMenu(CaptureMenu(p),p);break;
-    default:throw new InvalidOperationException("Use !zrctrecord start, stop, cancel, status, review.");
+    default:throw new InvalidOperationException("Use !zrctrecord start, stop, cancel, status, review, score.");
    }
   });
  }
@@ -59,20 +61,25 @@ public sealed partial class ZRTools {
   CounterStrikeSharp.API.Modules.Admin.AdminManager.PlayerHasPermissions(p,"@css/generic");
  private void ShowWaypointBinds(CCSPlayerController p){
   if(!WaypointAdmin(p))return;
-  p.PrintToChat(ChatText.Prefix+"Waypoint binds for your console (choose free keys). Type !zrbinds to repeat.");
-  p.PrintToChat(ChatText.Prefix+"Red zombies: bind \"F7\" \"css_zr_zombie_waypoint\"");
-  p.PrintToChat(ChatText.Prefix+"Blue humans: bind \"F8\" \"css_zr_human_waypoint\"");
+  p.PrintToChat(ChatText.AdminPrefix+"Waypoint binds for your console (choose free keys). Type !zrbinds to repeat.");
+  p.PrintToChat(ChatText.AdminPrefix+"Red zombies: bind \"F7\" \"css_zr_zombie_waypoint\"");
+  p.PrintToChat(ChatText.AdminPrefix+"Blue humans: bind \"F8\" \"css_zr_human_waypoint\"");
   bindHintsShown.Add(p.SteamID);
  }
  private void RemindCtAdmins(){
   if(!ready||string.IsNullOrEmpty(Server.MapName))return;
   try{
    foreach(var p in Utilities.GetPlayers()){
-    if(!p.IsValid||p.IsBot||!WaypointAdmin(p))continue;
+    if(!p.IsValid||p.IsBot||p.Connected!=PlayerConnectedState.Connected||!WaypointAdmin(p))continue;
     if(!bindHintsShown.Contains(p.SteamID))ShowWaypointBinds(p);
+    if(!winReminded.Contains(p.SteamID)&&CurrentRoutePoints() is {Length:>0} points&&!points.Any(point=>point.Win)){
+     p.PrintToChat(ChatText.AdminPrefix+"Missing zombie WIN. Aim at the red waypoint zombies must reach and type !zrwin.");
+     winReminded.Add(p.SteamID);
+     Console.WriteLine($"[ZRCT] Sent missing WIN reminder on {Server.MapName} to admin slot {p.Slot}");
+    }
     if(ctReminded.Contains(p.SteamID)||CtSteps().Count!=0)continue;
     if(!captures.ContainsKey(p.SteamID))
-     p.PrintToChat(ChatText.Prefix+"No CT markers. Use !zrctrecord start to record next round so bot tests trigger map events on time.");
+     p.PrintToChat(ChatText.AdminPrefix+"No CT markers. Use !zrctrecord start to record next round so bot tests trigger map events on time.");
     ctReminded.Add(p.SteamID);
    }
   }catch(Exception e){Console.WriteLine("[ZRCT] Reminder skipped: "+e.Message);}
@@ -146,7 +153,7 @@ public sealed partial class ZRTools {
     if(run.StartTick!=null){FinishCapture(run,"round reset");continue;}
     run.StartTick=Server.TickCount;
     Console.WriteLine($"[ZRCT] recording live round map={run.Map} tick={run.StartTick} warmup={warmup}");
-    CapturePlayer(run)?.PrintToChat(ChatText.Prefix+"CT recording started. Timing from live round start.");
+    CapturePlayer(run)?.PrintToChat(ChatText.AdminPrefix+"CT recording started. Remember to aim at the zombie finish waypoint and type !zrwin if it is not already marked.");
    }
    return HookResult.Continue;
   });
@@ -164,11 +171,12 @@ public sealed partial class ZRTools {
    return HookResult.Continue;
   },HookMode.Pre);
   RegisterEventHandler<EventPlayerDisconnect>((e,i)=>{
+   if(e.Userid is {IsValid:true,IsBot:false} admin)winReminded.Remove(admin.SteamID);
    if(e.Userid is {IsValid:true,IsBot:false} p&&captures.Remove(p.SteamID,out var run))FinishCapture(run,"disconnect");
    return HookResult.Continue;
   },HookMode.Pre);
   RegisterListener<Listeners.OnMapEnd>(CloseCaptures);
-  RegisterListener<Listeners.OnMapStart>(_=>{captures.Clear();ctReminded.Clear();});
+  RegisterListener<Listeners.OnMapStart>(_=>{captures.Clear();ctReminded.Clear();winReminded.Clear();});
  }
  private void CloseCaptures(){
   foreach(var run in captures.Values.ToArray())FinishCapture(run,"map ended or plugin unloaded");
@@ -224,8 +232,8 @@ public sealed partial class ZRTools {
     Console.WriteLine($"[ZRCT] activated {run.Steps.Count} markers on {run.Map}");
     return;
    }
-   CapturePlayer(run)?.PrintToChat(ChatText.Prefix+$"CT recording ended ({reason}). {result}");
-  }catch(Exception e){Console.WriteLine("[ZRCT] Save failed: "+e.Message);CapturePlayer(run)?.PrintToChat(ChatText.Error("CT recording save failed. Check server log."));}
+   CapturePlayer(run)?.PrintToChat(ChatText.AdminPrefix+$"CT recording ended ({reason}). {result}");
+  }catch(Exception e){Console.WriteLine("[ZRCT] Save failed: "+e.Message);CapturePlayer(run)?.PrintToChat(ChatText.AdminError("CT recording save failed. Check server log."));}
  }
  private object CaptureMenu(CCSPlayerController p,bool confirm=false){
   captures.TryGetValue(p.SteamID,out var run);
@@ -242,7 +250,7 @@ public sealed partial class ZRTools {
   }else if(run.StartTick==null){
    Option("Cancel next-round recording",a=>{
     if(run.StartTick!=null)throw new InvalidOperationException("Recording already started. Reopen recorder.");
-    captures.Remove(a.SteamID);a.PrintToChat(ChatText.Prefix+"Next-round recording cancelled.");Show(a);
+    captures.Remove(a.SteamID);a.PrintToChat(ChatText.AdminPrefix+"Next-round recording cancelled.");Show(a);
    });
   }else{
    Option($"Recording ({run.Steps.Count}) - stop and save",a=>{FinishCapture(run,"manual stop");Show(a);});
@@ -261,7 +269,7 @@ public sealed partial class ZRTools {
      VerifyCtSnapshot(run,snapshot);
      if(!confirm){api.OpenMenu(CaptureMenu(a,true),a);return;}
      VerifyCtSnapshot(null,activeSnapshot!);
-     if(ctArmed||ctActor!=null)throw new InvalidOperationException("Stop CT playback first.");
+     if(trial!=null||ctArmed||ctActor!=null)throw new InvalidOperationException("Stop CT playback first.");
      if(File.Exists(CtFile()))File.Copy(CtFile(),run.File+"."+Guid.NewGuid().ToString("N")+".previous");
      SaveCt(a,run.Steps.ToList(),"Recorded CT markers activated.");
      captures.Remove(a.SteamID);

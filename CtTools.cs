@@ -8,6 +8,39 @@ using System.Globalization;
 namespace Nvm.ZRTools;
 public sealed partial class ZRTools {
  private string ctMap="";
+ private ZombieFinish? finish;
+ private readonly Dictionary<int,List<FinishSample>> finishTracks=new();
+ private readonly Dictionary<int,float> finishTimes=new();
+ private void ToggleZombieWin(CCSPlayerController p)=>EditSafe(p,()=>{
+  var draft=ReadEditor();
+  int index=AimedSavedRoutePoint(p,draft);
+  if(index<0)throw new InvalidOperationException("Aim at a zombie waypoint.");
+  bool enable=!draft.Points[index].Win;
+  for(int i=0;i<draft.Points.Count;i++)draft.Points[i]=draft.Points[i] with{Win=enable&&i==index};
+  routeViewers.Add(p.SteamID);
+  CommitEditor(draft);
+  p.PrintToChat(ChatText.AdminPrefix+(enable?$"Zombie WIN set at #{index+1}. "+FinishReport():"Zombie WIN cleared."));
+ });
+ private void RefreshZombieWin(SavedRouteDraft draft){
+  var point=draft.Points.FirstOrDefault(x=>x.Win);
+  ZombieFinish? next=point==null?null:new(point.X,point.Y,point.Z);
+  if(next==finish)return;
+  finish=next;
+  finishTimes.Clear();
+  if(finish!=null)foreach(var (id,track) in finishTracks)
+   for(int i=1;i<track.Count;i++)if(track[i].Entered(finish,track[i-1])){finishTimes[id]=track[i].Time;break;}
+ }
+ private string FinishReport()=>finish==null?"Unscored. Aim at a zombie waypoint and type !zrwin.":
+  finishTracks.Count==0?"No zombie samples yet.":$"{finishTimes.Count}/{(trial!=null?30:finishTracks.Count)} zombies reached WIN."+
+   (finishTimes.Count==0?"":$" First {finishTimes.Values.Min():F1}s, last {finishTimes.Values.Max():F1}s.");
+ private void TrackFinish(int id,FinishSample sample){
+  if(!finishTracks.TryGetValue(id,out var track))finishTracks[id]=track=new();
+  if(finish!=null&&track.Count>0&&!finishTimes.ContainsKey(id)&&sample.Entered(finish,track[^1])){
+   finishTimes[id]=sample.Time;
+   Console.WriteLine($"[ZRCT] WIN zombie={id} elapsed={sample.Time:F2} count={finishTimes.Count}");
+  }
+  track.Add(sample);
+ }
  private List<CtStep> ctSteps=new();
  private string CtFile()=>Path.Combine(Path.GetDirectoryName(RouteDraftPath(Server.MapName))!,"..","ct-tests",Server.MapName+".json");
  private List<CtStep> CtSteps(){
@@ -15,6 +48,7 @@ public sealed partial class ZRTools {
    string path=CtFile();
    var data=File.Exists(path)?JsonSerializer.Deserialize<List<CtStep>>(File.ReadAllText(path),RouteJson)??throw new InvalidOperationException("Empty CT file."):new();
    if(data.Count>256||data.Any(s=>!s.Valid))throw new InvalidOperationException("Invalid CT test markers.");
+   RefreshZombieWin(ReadEditor());
    ctSteps=data;ctMap=Server.MapName;
   }
   return ctSteps;
@@ -25,7 +59,7 @@ public sealed partial class ZRTools {
   string path=CtFile();Directory.CreateDirectory(Path.GetDirectoryName(path)!);
   File.WriteAllText(path+".tmp",JsonSerializer.Serialize(data,RouteJson));File.Move(path+".tmp",path,true);ctSteps=data;ctMap=Server.MapName;
   if(p!=null)routeViewers.Add(p.SteamID);
-  routeMarkersDirty=true;UpdateRouteMarkers();p?.PrintToChat(ChatText.Prefix+text);
+  routeMarkersDirty=true;UpdateRouteMarkers();p?.PrintToChat(ChatText.AdminPrefix+text);
  }
  private TraceResult? CtButton(RouteAimView v){
   var hit=Trace.TraceShape(v.Eye,v.Angles,v.Pawn,placementCollision);
@@ -93,7 +127,6 @@ public sealed partial class ZRTools {
   void Item(string title,string op,float delta=0)=>api.AddMenuOption(menu,title,a=>{EditCt(a,op,delta);api.OpenMenu(CtMenu(a),a);});
   Item("Add 1 second before aimed step","add",1);Item("Remove 1 second","add",-1);Item("Add 0.1 seconds","add",.1f);
   Item("Delete aimed CT marker","delete");
-  api.AddMenuOption(menu,"Show / hide active markers",a=>{if(CanManage(a))ToggleRouteMarkers(a);});
   return menu;
  }
  private void DrawCtMarkers(){
@@ -116,6 +149,7 @@ public sealed partial class ZRTools {
   ctSample=now+.5f;
   foreach(var z in Utilities.GetPlayers()){
    if(!z.IsBot||z.TeamNum!=2||z.PlayerPawn.Value is not {IsValid:true,LifeState:0,AbsOrigin:{} o} pawn)continue;
+   if(z.UserId is int id)TrackFinish(id,new(now-ctStart,o.X,o.Y,o.Z));
    var v=pawn.AbsVelocity;
    Console.WriteLine(FormattableString.Invariant($"[ZRCT] Z {now-ctStart:F2} {z.UserId} {o.X:F1} {o.Y:F1} {o.Z:F1} {MathF.Sqrt(v.X*v.X+v.Y*v.Y):F1}"));
   }
@@ -155,6 +189,10 @@ public sealed partial class ZRTools {
   ctAway=false;
  }
  private void StopCt(){
+  if(ctArmed&&finishTracks.Count>0){
+   var report=FinishReport();Console.WriteLine("[ZRCT] "+report);
+   foreach(var admin in Utilities.GetPlayers().Where(a=>!a.IsBot&&a.IsValid&&CanManage(a)))admin.PrintToChat(ChatText.AdminPrefix+report);
+  }
   if(ctRestoreSight&&ConVar<bool>.Find("bot_ignore_players") is {} sight)sight.Value=false;
   ctRestoreSight=false;ctAway=false;
   if(ctActor is {IsValid:true}&&ctActor.PlayerPawn.Value is {IsValid:true} parked&&ctParkedPawn==parked.Handle){
@@ -165,6 +203,7 @@ public sealed partial class ZRTools {
   ctArmed=false;AppDomain.CurrentDomain.SetData(CtKey,null);
   if(ctActor is {IsValid:true}&&ctActor.PlayerPawn.Value is {IsValid:true} pawn)CtInput(pawn,false,false);
   ctActor=null;ctUse=false;ctWeapons=null;ctSample=0;
+  RestoreTrial();
  }
  private static void CtInput(CCSPlayerPawn pawn,bool hold,bool use){
   if(pawn.Bot is not {} bot||pawn.MovementServices is not {} m)return;
@@ -178,6 +217,14 @@ public sealed partial class ZRTools {
   if(ctActor==null){
    if(now-ctStart>8||!awaitingInitialInfection){Console.WriteLine("[ZRCT] ABORT no live CT bot before infection");StopCt();return;}
    ctActor=Utilities.GetPlayers().FirstOrDefault(p=>p.IsValid&&p.IsBot&&p.TeamNum==3&&p.PlayerPawn.Value is {IsValid:true,LifeState:0});
+   if(ctActor==null&&trial!=null&&now-ctStart>=1){
+    var candidate=Utilities.GetPlayers().FirstOrDefault(p=>p.IsValid&&p.IsBot&&p.TeamNum==2&&p.PlayerPawn.Value is {IsValid:true,LifeState:0});
+    if(candidate==null)return;
+    candidate.SwitchTeam(CsTeam.CounterTerrorist);
+    if(candidate.TeamNum!=3||candidate.PlayerPawn.Value is not {IsValid:true,LifeState:0})return;
+    ctActor=candidate;
+    Console.WriteLine("[ZRCT] Reserved a CT after all bots spawned T.");
+   }
    if(ctActor==null)return;
    AppDomain.CurrentDomain.SetData(CtKey,ctActor.Handle);
    var pos=ctActor.PlayerPawn.Value!.AbsOrigin!;
@@ -201,7 +248,8 @@ public sealed partial class ZRTools {
   if(ctAway){
    if(now<ctLeaveAt)return;
    ParkCt(pawn,now);
-  }else if(ctIndex>0&&ctParkedPawn!=pawn.Handle){
+  }else if(ctParkedPawn!=pawn.Handle){
+   // Park as soon as the protected CT is assigned, including the wait before action one.
    ParkCt(pawn,now);
   }else if(ctParkedPawn==pawn.Handle&&ctParking!=null&&pawn.AbsOrigin is {} posNow&&(posNow-ctParking).Length()>1024){
    Console.WriteLine($"[ZRCT] ABORT parking interrupted by map at {posNow} expected {ctParking} move={pawn.MoveType} elapsed={now-ctStart}");StopCt();return;
@@ -211,6 +259,10 @@ public sealed partial class ZRTools {
   if(ctParkedPawn==pawn.Handle&&ctParking!=null&&pawn.AbsOrigin is {} idle&&(idle-ctParking).Length()>48)
    pawn.Teleport(ctParking,null,new Vector(0,0,0));
   if(ctIndex>=ctSteps.Count||now<ctDue)return;
+  if(trial?.HoldBefore==ctIndex+1){
+   Console.WriteLine($"[ZRCT] HOLD before #{ctIndex+1}; test limit, zombie scoring continues");
+   ctDue=float.PositiveInfinity;return;
+  }
   var s=ctSteps[ctIndex];
   if(s.Action=="HOLD"){Console.WriteLine($"[ZRCT] HOLD before #{ctIndex+1}; no teleport or finish credit");ctDue=float.PositiveInfinity;return;}
   var at=new Vector(s.X,s.Y,s.Z);
@@ -241,24 +293,38 @@ public sealed partial class ZRTools {
  }
  private void RegisterCt(){
   RegisterCtCapture();
+  AddTimer(1f,AdvanceTrial,TimerFlags.REPEAT);
   AddCommand("css_zr_ct_delay","Set delay before aimed CT marker (seconds)",(p,c)=>{
    if(p!=null&&c.ArgCount==2&&float.TryParse(c.GetArg(1),NumberStyles.Float,CultureInfo.InvariantCulture,out float d)&&d is >=0 and <=600)EditCt(p,"delay",d);
    else c.ReplyToCommand("Usage: css_zr_ct_delay 0..600");
   });
-  AddCommand("css_zr_ct_test","Console: arm next round, status or stop",(p,c)=>{
+  AddCommand("css_zr_ct_test","Console: start menu test, arm next round, status or stop",(p,c)=>{
    if(p!=null)return;
-   string op=c.ArgCount==2?c.GetArg(1):"status";
+   string op=c.ArgCount>=2?c.GetArg(1):"status";
+   if(op=="unattended"){
+    StartTrial(null);
+    c.ReplyToCommand($"[ZRCT] menu setup active={trial is {Admin:0}}");return;
+   }
+   if(op=="start"){
+    var admins=Utilities.GetPlayers().Where(a=>!a.IsBot&&a.TeamNum==1&&CanManage(a)).ToArray();
+    if(admins.Length!=1){c.ReplyToCommand("[ZRCT] Need exactly one spectating route admin.");return;}
+    StartTrial(admins[0]);
+    c.ReplyToCommand($"[ZRCT] menu setup active={trial!=null}");return;
+   }
+   if(op=="hold"&&trial!=null&&c.ArgCount==3&&int.TryParse(c.GetArg(2),out int step)&&step>ctIndex&&step<=CtSteps().Count){
+    trial.HoldBefore=step;c.ReplyToCommand($"[ZRCT] parking before #{step} for this trial");return;
+   }
    if(op=="stop"){StopCt();c.ReplyToCommand("[ZRCT] stopped");return;}
    if(op=="arm"){
-    if(!ready||ctArmed||CtSteps().Count==0||autoBotsEnabled||Utilities.GetPlayers().Any(x=>!x.IsBot&&x.TeamNum is 2 or 3)){c.ReplyToCommand("[ZRCT] need ready server, markers, auto bots off and no playing humans");return;}
+    if(trial!=null||!ready||ctArmed||CtSteps().Count==0||autoBotsEnabled||Utilities.GetPlayers().Any(x=>!x.IsBot&&x.TeamNum is 2 or 3)){c.ReplyToCommand("[ZRCT] need ready server, markers, auto bots off and no playing humans");return;}
     ctArmed=true;ctStart=float.PositiveInfinity;
    }
-   c.ReplyToCommand($"[ZRCT] armed={ctArmed} actor={ctActor?.UserId} requested={ctIndex} markers={CtSteps().Count}");
+   c.ReplyToCommand($"[ZRCT] armed={ctArmed} actor={ctActor?.UserId} requested={ctIndex} markers={CtSteps().Count} {FinishReport()}");
   });
-  RegisterListener<Listeners.OnMapStart>(_=>{StopCt();ctMap="";});
+  RegisterListener<Listeners.OnMapStart>(_=>{StopCt();finishTracks.Clear();finishTimes.Clear();finish=null;ctMap="";});
   RegisterListener<Listeners.OnMapEnd>(StopCt);
-  RegisterEventHandler<EventRoundStart>((e,i)=>{if(ctArmed){if(ctActor!=null)StopCt();else{ctStart=Server.CurrentTime;ctIndex=0;}}return HookResult.Continue;});
-  RegisterEventHandler<EventRoundEnd>((e,i)=>{if(ctArmed&&float.IsFinite(ctStart)){Console.WriteLine($"[ZRCT] END elapsed={Server.CurrentTime-ctStart:F2}s requested={ctIndex}; outcome unscored");StopCt();}return HookResult.Continue;});
+  RegisterEventHandler<EventRoundStart>((e,i)=>{if(ctArmed){if(ctActor!=null)StopCt();else{finishTracks.Clear();finishTimes.Clear();ctStart=Server.CurrentTime;ctIndex=0;}}return HookResult.Continue;});
+  RegisterEventHandler<EventRoundEnd>((e,i)=>{if(ctArmed&&float.IsFinite(ctStart)){Console.WriteLine($"[ZRCT] END elapsed={Server.CurrentTime-ctStart:F2}s requested={ctIndex}; {FinishReport()}");StopCt();}return HookResult.Continue;});
   RegisterListener<Listeners.OnEntityTakeDamagePre>((entity,info)=>{
    if(ctActor is {IsValid:true}&&ctActor.PlayerPawn.Value is {IsValid:true} actor&&entity.Handle==actor.Handle){info.Damage=0;return HookResult.Handled;}
    return HookResult.Continue;

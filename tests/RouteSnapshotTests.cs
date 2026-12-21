@@ -6,7 +6,45 @@ public static class RouteSnapshotTests {
   check(Nvm.ZRTools.RouteBeamText.Lines(RouteWait.Label("try"),0,0,0,0).Length==10,"TRY label");
   var launch=new GraphPoint(0,0,0,"jump");var low=new GraphPoint(300,0,-120);
   check(RouteJump.ShortChain(launch,new GraphPoint(146,0,0,"jump"))&&!RouteJump.ShortChain(launch,new GraphPoint(146,0,0))&&!RouteJump.ShortChain(launch,low),"short jump chains preserve ordinary jump run-up");
+  check(RouteJump.RetryFromStart(4,5,0,1,0)&&!RouteJump.RetryFromStart(32,0,0,1,0),"do not turn back after moving through takeoff");
+  check(!RouteJump.RetryFromStart(0,0,-160,1,0)&&!RouteJump.RetryFromStart(0,96,0,1,0),"falls and deflections cannot force a stale jump retry");
+  foreach(string original in new[]{"jump","crouch","wait","ladder","attack"}){
+   check(RouteJump.SavedMovement("new",original)=="walk","X does not carry hidden "+original);
+   check(RouteJump.SavedMovement("branch",original)==original,"branch keeps source "+original);
+  }
+  GraphCursor Missing(string middle="walk"){
+   var nodes=new[]{new GraphPoint(0,0,0,"jump"),new GraphPoint(90,0,64),new GraphPoint(140,0,81,middle),new GraphPoint(230,0,0),new GraphPoint(320,0,0),new GraphPoint(390,0,0),new GraphPoint(480,0,0)};
+   var cursor=new GraphCursor(new RouteGraph(nodes,new[]{Enumerable.Range(0,nodes.Length).ToArray()}),0);
+   cursor.Observe(0,0,0,8,24,8);return cursor;
+  }
+  var lost=Missing();
+  check(lost.RedirectMissingLanding(i=>i<=2,i=>i==3)&&lost.TargetIndex==3&&!lost.Finished&&lost.LastReached==0,"missing jump surfaces retarget without claiming arrival");
+  check(!Missing().RedirectMissingLanding(_=>false,_=>true)&&!Missing().RedirectMissingLanding(_=>true,_=>false),"solid landing and blocked corridor preserve route");
+  check(!Missing().RedirectMissingLanding(_=>true,i=>i==6),"missing landing search is bounded");
+  foreach(string m in new[]{"wait","stack","ride","try","lock","crouch"})check(!Missing(m).RedirectMissingLanding(_=>true,i=>i==3),"missing landing cannot skip "+m);
+  var retryJump=Missing();retryJump.RecoverAt(0);
+  check(retryJump.RedirectMissingLanding(i=>i==1,i=>i==2)&&retryJump.TargetIndex==2,"failed jump retry can redirect past vanished landing");
   var stairs=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(110,0,0),new GraphPoint(150,0,56),new GraphPoint(240,0,130,"jump")},new[]{new[]{0,1,2,3}});
+  check(RouteJump.EditorNext("jump",true)=="attack"&&RouteJump.EditorNext("attack")=="slow"&&RouteJump.EditorNext("jump")=="slow","contextual attack cycle");
+  foreach(string mid in new[]{"jump","stack","wait"}){
+
+   var fallChain=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,120,mid),new GraphPoint(230,0,120,"jump")},new[]{new[]{0,1,2}});
+   check(new GraphCursor(fallChain,2).LowerTakeoffApproach(15,0,0,_=>true)==(mid=="jump"?0:-1),"fall across "+mid);
+  }
+  var boxStart=new GraphPoint(0,0,0,"jump");var boxTop=new GraphPoint(120,0,60,"crouch");
+  check(RouteCrouch.MissedBox(boxStart,boxTop,75,5,0),"retry a missed box beyond the usual 24 unit cutoff");
+  check(!RouteCrouch.MissedBox(boxStart,boxTop,80,0,59),"stay crouched after reaching the top");
+  check(!RouteCrouch.MissedBox(boxStart,boxTop,155,0,0),"do not turn around after crossing a box");
+  check(!RouteCrouch.MissedBox(new GraphPoint(0,0,0,"ladder"),boxTop,20,0,0),"leave ladder-to-pipe crouch alone");
+  check(!RouteCrouch.MissedBox(boxStart,new GraphPoint(120,0,4,"crouch"),45,0,0),"preserve low passages");
+  check(BotNav.SwimmingSteering.WaterApproach(280,120,0,-90)&&BotNav.SwimmingSteering.WaterApproach(350,740,80,-90),"surface swimmer can find a submerged approach beyond a route start");
+  check(!BotNav.SwimmingSteering.WaterApproach(80,40,0,-20)&&!BotNav.SwimmingSteering.WaterApproach(220,0,0,100)&&!BotNav.SwimmingSteering.WaterApproach(250,980,0,0),"reject low rises, overhead goals and distant water approaches");
+  check(BotNav.GroundRouteRejoin.LevelCost(80,0,0)<BotNav.GroundRouteRejoin.LevelCost(20,0,30),"prefer level path over closer raised waypoint");
+  check(!BotNav.GroundRouteRejoin.HighWalk("walk",150,3)&&BotNav.GroundRouteRejoin.HighWalk("walk",150,4),"level fallback waits for stalled approach");
+  foreach(string m in new[]{"ladder","jump","crouch","wait","stack","attack","ride","lock","try"})check(!BotNav.GroundRouteRejoin.HighWalk(m,160,20),"level fallback preserves "+m);
+  var levelGraph=new RouteGraph(new[]{new GraphPoint(60,0,0),new GraphPoint(0,0,150),new GraphPoint(10,0,30),new GraphPoint(20,0,0,"jump"),new GraphPoint(15,0,0),new GraphPoint(40,0,0)},new[]{new[]{0,1,2,3,4,5}});
+  check(BotNav.GroundRouteRejoin.NearbyWalks(levelGraph,new GraphCursor(levelGraph,1),0,0,0).SequenceEqual(new[]{0,2}),"rank level approaches and never bypass jump");
+  check(!RouteCrouch.MissedBox(boxStart,boxTop,30,130,0),"avoid resetting an adjacent jump lane");
   var fallen=new GraphCursor(stairs,3);
   check(fallen.LowerTakeoffApproach(120,0,0,_=>true)==1,"fallen jumper can rejoin nearest connected lower approach");
   check(fallen.LowerTakeoffApproach(120,0,0,_=>false)<0&&fallen.LowerTakeoffApproach(120,0,65,_=>true)<0,"no rejoin through walls or on ordinary jump approach");
@@ -174,7 +212,7 @@ public static class RouteSnapshotTests {
   var retryCursor=new GraphCursor(retryGraph,0);retryCursor.Observe(0,0,0,24,24,24);
   check(retryCursor.RecoverAt(0)&&retryCursor.TargetIndex==0,"failed box landing can recover its connected takeoff");
   check(retryCursor.Observe(0,0,0,24,24,24)?.Point==0&&retryCursor.TargetIndex==1,"replaying takeoff reconnects the original raised landing");
-  check(RouteJump.RunUpSeconds==.3f,"planned jump holds forward for 300 ms before takeoff");
+  check(RouteJump.AtTakeoff(4,3,2)&&!RouteJump.AtTakeoff(20,0,0)&&!RouteJump.AtTakeoff(0,0,25),"launch at the marker without an extra run-up");
   check(BotNav.BreakableObstacle.Eligible("func_breakable",100,true)&&BotNav.BreakableObstacle.Eligible("func_physbox",999999,true)&&BotNav.BreakableObstacle.Eligible("prop_physics_multiplayer",50,true),"damageable brush and prop blockers receive attacks");
   check(!BotNav.BreakableObstacle.Eligible("player",100,true)&&!BotNav.BreakableObstacle.Eligible("worldspawn",100,true)&&!BotNav.BreakableObstacle.Eligible("prop_door_rotating",100,true),"players world and ordinary doors are not treated as breakables");
   check(!BotNav.BreakableObstacle.Eligible("func_breakable",0,true)&&!BotNav.BreakableObstacle.Eligible("prop_dynamic",100,false),"destroyed and invulnerable blockers stop forced attacks");

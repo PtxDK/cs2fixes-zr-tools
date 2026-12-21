@@ -14,14 +14,36 @@ public partial class BotNavPlugin {
  private sealed class JumpSequence {
   public required CCSPlayerController Controller;
   public float Started,JumpAt,JumpUntil,DuckUntil,MoveUntil,X,Y,StartZ,KnifeAt,PeakZ;
-  public bool Planned,StepOnly,Crouch,Auto,JumpReleased,DuckReleased,Air,Knife,KnifeStarted,KnifeReleased;
+  public bool Marker,Planned,StepOnly,Crouch,Auto,JumpReleased,DuckReleased,Air,Knife,KnifeStarted,KnifeReleased;
   public int Side,TakeoffPoint=-1,LandingPoint=-1;
  }
  private const ulong AttackMask=1,JumpMask=2,DuckMask=4,MoveMask=8|16|512|1024;
  private readonly Dictionary<nint,RecoveryMemory> recoveryMemory=new();
  private readonly Dictionary<nint,JumpSequence> jumpSequences=new();
  private readonly TraceOptions jumpCollision=new(){InteractsAs=Contents.Player,InteractsWith=Masks.All,InteractsExclude=Contents.Trigger};
+ private readonly Dictionary<nint,(AutomaticRoute Route,Nvm.Routes.GraphCursor Cursor,int Index,float Since)> pendingTakeoffs=new();
+ private void FireTakeoffs(){
+  if(pendingTakeoffs.Count==0)return;
+  foreach(var pair in pendingTakeoffs.ToArray()){
+   var (route,cursor,index,since)=pair.Value;var bot=route.Bot;
+   if(Server.CurrentTime-since>.45f||automaticMapEnding||!automaticRoutes.TryGetValue(pair.Key,out var live)||live!=route||
+      route.Cursor!=cursor||cursor.TargetIndex!=index||cursor.Finished||route.Pursuing||
+      !bot.IsValid||bot.PlayerPawn.Value is not {IsValid:true,LifeState:0,AbsOrigin:{} o} pawn||pawn.Handle!=pair.Key){
+    pendingTakeoffs.Remove(pair.Key);continue;
+   }
+   var p=route.Points[index];
+   if(!RouteJump.AtTakeoff(p.X-o.X,p.Y-o.Y,p.Z-o.Z)||(pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||jumpSequences.ContainsKey(pair.Key))continue;
+   pendingTakeoffs.Remove(pair.Key);
+   if(cursor.Observe(o.X,o.Y,o.Z,8,24,8)==null)continue;
+   cornerInputs.Remove(pair.Key);route.LastProgress=Server.CurrentTime;route.LastIssue=-100;
+   if(route.Finished)continue;
+   var landing=route.Points[cursor.TargetIndex];
+   if(RouteJump.Direction(landing.X-o.X,landing.Y-o.Y) is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true,marker:true))
+    Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={index+1}; next={cursor.TargetIndex+1}; position={o}");
+  }
+ }
  private void RegisterJumpTools(){
+  RegisterListener<Listeners.OnTick>(FireTakeoffs);
   RegisterListener<Listeners.OnTick>(ApplyJumpPulse);
   AddTimer(.1f,AutoRecoverZombies,TimerFlags.REPEAT);
   RegisterListener<Listeners.OnMapEnd>(CancelJumpPulses);
@@ -34,7 +56,7 @@ public partial class BotNavPlugin {
   });
  }
  private static string? ActiveKnifeWeaponName(CCSPlayerPawn pawn)=>pawn.WeaponServices?.ActiveWeapon.Value is {IsValid:true} weapon?weapon.DesignerName:null;
- private bool StartJumpPulse(CCSPlayerController controller,bool crouch,float dirX=0,float dirY=0,bool backoff=false,bool knife=false,bool planned=false) {
+ private bool StartJumpPulse(CCSPlayerController controller,bool crouch,float dirX=0,float dirY=0,bool backoff=false,bool knife=false,bool planned=false,bool marker=false) {
   if(!controller.IsValid||!controller.IsBot||controller.TeamNum is not (2 or 3)||controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||(pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||jumpSequences.ContainsKey(pawn.Handle))return false;
   float now=Server.CurrentTime;bool automatic=dirX!=0||dirY!=0;
   int side=recoveryMemory.TryGetValue(pawn.Handle,out var memory)&&memory.Cycle%2!=0?-1:1;
@@ -43,8 +65,8 @@ public partial class BotNavPlugin {
   // or another 1.2 seconds of forward movement after landing.
   bool chain=planned&&automaticRoutes.TryGetValue(pawn.Handle,out var path)&&path.Cursor.LastReached>=0&&
    RouteJump.ShortChain(path.Traversal[path.Cursor.LastReached],path.Traversal[path.Cursor.TargetIndex]);
-  if(chain)preparation=.07f;
-  jumpSequences[pawn.Handle]=new(){Controller=controller,Planned=planned,Started=now,JumpAt=now+preparation,JumpUntil=now+preparation+Config.JumpPressSeconds,DuckUntil=now+preparation+Config.DuckAfterJumpSeconds,MoveUntil=now+preparation+(chain?.42f:planned?1.2f:Config.ForwardAfterJumpSeconds),X=dirX,Y=dirY,StartZ=pawn.AbsOrigin!.Z,Crouch=crouch,Auto=automatic,Side=side,Knife=knife,KnifeAt=now+(automatic?Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds:0)};
+  if(marker)preparation=0;
+  jumpSequences[pawn.Handle]=new(){Controller=controller,Marker=marker,Planned=planned,Started=now,JumpAt=now+preparation,JumpUntil=now+preparation+Config.JumpPressSeconds,DuckUntil=now+preparation+Config.DuckAfterJumpSeconds,MoveUntil=now+preparation+(chain?.42f:planned?1.2f:Config.ForwardAfterJumpSeconds),X=dirX,Y=dirY,StartZ=pawn.AbsOrigin!.Z,Crouch=crouch,Auto=automatic,Side=side,Knife=knife,KnifeAt=now+(automatic?Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds:0)};
   if(planned&&automaticRoutes.TryGetValue(pawn.Handle,out var route)){
    jumpSequences[pawn.Handle].TakeoffPoint=route.Cursor.LastReached;
    jumpSequences[pawn.Handle].LandingPoint=route.Cursor.TargetIndex;
@@ -68,11 +90,20 @@ public partial class BotNavPlugin {
    if(!sequence.StepOnly&&(pawn.MoveType!=MoveType_t.MOVETYPE_WALK||(pawn.Flags&32)!=0)){ClearJumpSequence(pawn,sequence);jumpSequences.Remove(pair.Key);continue;}
    if(!sequence.Air&&(pawn.Flags&1)==0){sequence.Air=true;Console.WriteLine($"[ZRJumpRecovery] AIRBORNE bot={controller.PlayerName}; vz={pawn.AbsVelocity.Z:F1}; height={pawn.AbsOrigin!.Z-sequence.StartZ:F1}");}
    if(sequence.StepOnly&&(pawn.MoveType!=MoveType_t.MOVETYPE_WALK||(pawn.Flags&32)!=0)){ClearJumpSequence(pawn,sequence);jumpSequences.Remove(pair.Key);continue;}
+   if(sequence.Marker&&sequence.Air&&(pawn.Flags&1)!=0&&now>sequence.JumpUntil)
+    sequence.MoveUntil=now;
    if(sequence.Auto&&RouteJump.HoldForward(now,sequence.MoveUntil,sequence.MoveUntil+1,sequence.Air&&(pawn.Flags&1)==0)){
     float x=sequence.X,y=sequence.Y,speed=Config.ForwardSpeed;
     if(!sequence.StepOnly&&!sequence.Planned&&(elapsed<Config.SideFirstSeconds||elapsed>=Config.SideFirstSeconds+Config.SideOppositeSeconds&&elapsed<Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds)){x=-sequence.Y*sequence.Side;y=sequence.X*sequence.Side;speed=Config.SideSpeed;}
     else if(!sequence.StepOnly&&!sequence.Planned&&elapsed<Config.SideFirstSeconds+Config.SideOppositeSeconds){x=sequence.Y*sequence.Side;y=-sequence.X*sequence.Side;speed=Config.SideSpeed;}
     float yaw=pawn.EyeAngles.Y*MathF.PI/180f,forward=x*MathF.Cos(yaw)+y*MathF.Sin(yaw),left=-x*MathF.Sin(yaw)+y*MathF.Cos(yaw);
+    if(sequence.Marker){
+     // Face the landing throughout the jump. Native look changes must not turn
+     // a forward press into a sideways strafe while airborne.
+     float face=MathF.Atan2(y,x)*180/MathF.PI;
+     pawn.Bot.LookYaw=face;pawn.Bot.LookPitch=0;pawn.Bot.InhibitLookAroundTimestamp=now+.2f;
+     pawn.EyeAngles.Y=face;pawn.V_angle.Y=face;forward=1;left=0;
+    }
     pawn.Bot.IsRunning=true;pawn.Bot.ForwardSpeed=forward*speed;pawn.Bot.LeftSpeed=left*speed;
     move.CmdForwardMove=forward;move.CmdLeftMove=left;
     ulong pressed=0;if(forward>.1f)pressed|=8;else if(forward<-.1f)pressed|=16;if(left>.1f)pressed|=512;else if(left<-.1f)pressed|=1024;
@@ -94,7 +125,7 @@ public partial class BotNavPlugin {
    else if(sequence.Crouch&&now<sequence.JumpAt+duckDelay){pawn.Bot.IsCrouching=false;pawn.Bot.ButtonFlags&=~DuckMask;move.QueuedButtonDownMask&=~DuckMask;move.QueuedButtonChangeMask|=DuckMask;}
    else if(sequence.Crouch&&!sequence.DuckReleased&&now>=sequence.DuckUntil){pawn.Bot.IsCrouching=false;pawn.Bot.ButtonFlags&=~DuckMask;move.QueuedButtonDownMask&=~DuckMask;move.QueuedButtonChangeMask|=DuckMask;sequence.DuckReleased=true;}
    if(!RouteJump.HoldForward(now,sequence.MoveUntil,sequence.MoveUntil+1,sequence.Air&&(pawn.Flags&1)==0)){Console.WriteLine($"[ZRJumpRecovery] COMPLETE bot={controller.PlayerName}; planned={sequence.Planned}; airborne={sequence.Air}; peak={sequence.PeakZ:F1}; delta={pawn.AbsOrigin!.Z-sequence.StartZ:F1}; position={pawn.AbsOrigin}");ClearJumpSequence(pawn,sequence);jumpSequences.Remove(pair.Key);
-    if(sequence.Planned&&sequence.TakeoffPoint>=0&&automaticRoutes.TryGetValue(pawn.Handle,out var retry)&&retry.Cursor.TargetIndex==sequence.LandingPoint&&RouteJump.FailedRaisedLanding(retry.Points[sequence.LandingPoint].Z,pawn.AbsOrigin.Z,(pawn.Flags&1)!=0)&&retry.Cursor.RecoverAt(sequence.TakeoffPoint)){
+    if(sequence.Planned&&sequence.TakeoffPoint>=0&&automaticRoutes.TryGetValue(pawn.Handle,out var retry)&&retry.Cursor.TargetIndex==sequence.LandingPoint&&RouteJump.FailedRaisedLanding(retry.Points[sequence.LandingPoint].Z,pawn.AbsOrigin.Z,(pawn.Flags&1)!=0)&&(!sequence.Marker||RetryMarkedTakeoff(retry,sequence,pawn))&&retry.Cursor.RecoverAt(sequence.TakeoffPoint)){
      retry.LastIssue=-100;retry.LastProgress=now;retry.Pursuing=false;
      Console.WriteLine($"[ZRJumpRecovery] RETRY APPROACH bot={controller.PlayerName}; takeoff={sequence.TakeoffPoint+1}; landing={sequence.LandingPoint+1}; position={pawn.AbsOrigin}");
     }
@@ -110,6 +141,10 @@ public partial class BotNavPlugin {
  private void CancelJumpPulses(){
   foreach(var pair in jumpSequences){var c=pair.Value.Controller;if(c.IsValid&&c.IsBot&&c.PlayerPawn.Value is {IsValid:true} pawn&&pawn.Handle==pair.Key)ClearJumpSequence(pawn,pair.Value);}
   jumpSequences.Clear();recoveryMemory.Clear();
+ }
+ private static bool RetryMarkedTakeoff(AutomaticRoute route,JumpSequence jump,CCSPlayerPawn pawn){
+  var o=pawn.AbsOrigin!;var from=route.Points[jump.TakeoffPoint];
+  return RouteJump.RetryFromStart(o.X-from.X,o.Y-from.Y,o.Z-from.Z,jump.X,jump.Y);
  }
  private void ResetJumpRecovery()=>recoveryMemory.Clear();
  private void AutoRecoverZombies(){

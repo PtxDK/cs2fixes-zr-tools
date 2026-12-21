@@ -11,7 +11,7 @@ public sealed partial class ZRTools {
   try{var eye=GetRouteAimView(viewer).Eye;return MathF.Atan2(point.Y-eye.Y,point.X-eye.X)*180/MathF.PI;}catch{return point.Yaw;}
  }
  private void DrawRouteLettering(RouteMarkerEdge edge,SavedRoutePoint point,ulong? owner=null,string? text=null){
-  foreach(var viewer in Utilities.GetPlayers().Where(p=>p.IsValid&&routeViewers.Contains(p.SteamID)&&CanManage(p))){
+  foreach(var viewer in Utilities.GetPlayers().Where(MarkerViewer)){
    if(owner.HasValue&&owner!=viewer.SteamID)continue;
    var group=new RouteLetterGroup{Text=text??RouteWait.Label(point.Movement),Point=point,Viewer=viewer.SteamID,Yaw=RouteLetterYaw(viewer,point)};
    foreach(var line in RouteBeamText.Lines(group.Text,point.X,point.Y,point.Z,group.Yaw)){

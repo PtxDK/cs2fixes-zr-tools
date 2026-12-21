@@ -39,6 +39,28 @@ public partial class BotNavPlugin {
   cornerInputs[pawn.Handle]=new(bot,goal,now,terminal?56:12);
   return true;
  }
+ private bool MissingLanding(CCSPlayerPawn pawn,Vector o,Vector point){
+  if(point.Z-o.Z<24||Math.Pow(point.X-o.X,2)+Math.Pow(point.Y-o.Y,2)>420*420)return false;
+  var floor=Trace.TraceHullShape(new Vector(point.X,point.Y,point.Z+12),new Vector(point.X,point.Y,point.Z-18),
+   new Vector(-12,-12,0),new Vector(12,12,2),pawn,ladderGeometry);
+  return !floor.IsAllSolid&&!floor.DidHit();
+ }
+ private bool ClearLandingPath(CCSPlayerPawn pawn,Vector o,Vector goal){
+  float dx=goal.X-o.X,dy=goal.Y-o.Y,d=MathF.Sqrt(dx*dx+dy*dy);
+  if(d>640||Math.Abs(goal.Z-o.Z)>80)return false;
+  int steps=Math.Max(1,(int)MathF.Ceiling(d/28));
+  float x=o.X,y=o.Y,z=o.Z;
+  for(int j=1;j<=steps;j++){
+   float nx=o.X+dx*j/steps,ny=o.Y+dy*j/steps;
+   if(!SupportedFoot(pawn,nx,ny,z,18,out float nz)||Math.Abs(nz-z)>18)return false;
+   float high=Math.Max(z,nz);
+   var body=Trace.TraceHullShape(new Vector(x,y,high+2),new Vector(nx,ny,high+2),
+    new Vector(-16,-16,0),new Vector(16,16,70),pawn,ladderGeometry);
+   if(body.DidHit()||body.IsAllSolid)return false;
+   x=nx;y=ny;z=nz;
+  }
+  return Math.Abs(z-goal.Z)<=18;
+ }
  private bool SupportedFoot(CCSPlayerPawn pawn,float x,float y,float z,float drop,out float floor){
   var tr=Trace.TraceHullShape(new Vector(x,y,z+20),new Vector(x,y,z-drop),new Vector(-6,-6,0),new Vector(6,6,2),pawn,ladderGeometry);
   floor=tr.EndPos.Z;
@@ -115,6 +137,9 @@ public partial class BotNavPlugin {
   // Native navigation sometimes stops short of a marked takeoff on a ramp.
   // Follow a supported downhill run-up before the bot starts obstacle recovery.
   if(route.Traversal[route.Cursor.TargetIndex].Movement=="jump"){
+   if(pendingTakeoffs.ContainsKey(pawn.Handle)){
+    cornerInputs[pawn.Handle]=new(route.Bot,waypoint,now,0);return;
+   }
    if(stalled||continuing||route.TakeoffApproachUntil>now||o.Z-waypoint.Z is >6 and <=64){
     float gapX=waypoint.X-o.X,gapY=waypoint.Y-o.Y;
     float gap=MathF.Sqrt(gapX*gapX+gapY*gapY);
@@ -136,6 +161,12 @@ public partial class BotNavPlugin {
    float deckX=waypoint.X-o.X,deckY=waypoint.Y-o.Y,d=MathF.Sqrt(deckX*deckX+deckY*deckY);
    if(d is >36 and <=144&&MathF.Abs(waypoint.Z-o.Z)<=20&&
       TrySupportedApproach(pawn,o,new Vector(waypoint.X-20*deckX/d,waypoint.Y-20*deckY/d,o.Z),now,route.Bot,false,true))return;
+  }
+  // Own movement along supported open legs, leaving native pathfinding for
+  // corners and obstructions. Do not retain direct input during a chase.
+  if(!route.Finished&&!route.SlowWalking&&route.Traversal[index].Movement is ("walk" or "lock" or "try")&&
+     Math.Abs(waypoint.Z-o.Z)<=18&&TrySupportedApproach(pawn,o,waypoint,now,route.Bot,false,true)){
+   cornerNotes[pawn.Handle]="direct route control";return;
   }
   if(!route.Finished&&GuideTerrain(route,pawn,o,waypoint,now,stalled))return;
   bool terminal=route.Finished||route.Graph.Next[route.Cursor.TargetIndex].Length==0;

@@ -8,14 +8,16 @@ namespace BotNav;
 public partial class BotNavPlugin {
  private sealed class AutomaticRoute {
   public HillRun? Hill;
+  public readonly DirectApproachWatch SwimStall=new();
+  public Vector? BoxRunUp;public int BoxTakeoff=-1;public float BoxRetryUntil,NextBoxRetry;
   public readonly DirectApproachWatch DirectApproach=new(),CrawlAlignmentWatch=new();
   public readonly PositionJumpWatch PositionWatch=new();
   public readonly FailedApproachWatch FailedApproach=new();public Vector? FailedApproachGoal;public int FailedApproachPoint=-1;
   public RouteGraph? JumpReanchorGraph;public bool JumpReanchorPending;
-  public float LastCrawlAlignmentProbe=-100;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
+  public float LastCrawlAlignmentProbe=-100,CrawlAlignUntil;public int CrawlSideAttempt;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
   public Vector? DropColumn;public float DropFloorZ,DropStarted,LastDropProbe=-100;
 
-  public required bool[] Inclined;public bool NarrowLane;public float NextBypass,StackReleasedUntil,TakeoffApproachUntil,NextSwimRejoin;
+  public required bool[] Inclined;public bool NarrowLane;public float NextLevelProbe,NextLandingProbe,NextBypass,StackReleasedUntil,TakeoffApproachUntil,NextSwimRejoin;
   public required CCSPlayerController Bot;
   public required Vector[] Points;
   public required RouteGraph Graph;
@@ -112,6 +114,7 @@ public partial class BotNavPlugin {
     if(nearby<0){if(now-route.LastIssue>=1){InvokeMoveTo(pawn.Bot,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;}continue;}
     route.Cursor.RecoverAt(nearby);route.RecoveryWaiting=false;route.LastIssue=-100;route.LastProgress=now;
    }
+   if(UpdateBoxRetry(route,pawn,now))continue;
    route.SlowWalking=RouteSlow.Required(route.Graph,route.Cursor.LastReached,route.Cursor.TargetIndex,route.Finished,o.X,o.Y,o.Z);
    UpdateCrouchRoute(route,pawn,now);
    if(UpdateAttackPointRoute(route,pawn,now)){cornerInputs.Remove(pawn.Handle);continue;}
@@ -122,7 +125,7 @@ public partial class BotNavPlugin {
    route.NarrowLane=!route.Finished&&IsNarrowApproach(route,pawn,o,destination);
    bool ignoreSight=AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is nint||route.NarrowLane||route.Cursor.RouteLocked;
    if(ignoreSight){route.LastVisible=-100;route.HasEnemyPosition=false;}
-   bool pursuing=!ignoreSight&&(visible||now-route.LastVisible<=Config.PursuitGraceSeconds);
+   bool pursuing=!ignoreSight&&visible;
    if(pursuing)route.LastProgress=now;
    bool resume=route.Pursuing&&!pursuing;route.Pursuing=pursuing;
    if(GuideHill(route,pawn,now))continue;
@@ -132,10 +135,24 @@ public partial class BotNavPlugin {
     var entity=trace.HitEntity();return !trace.IsAllSolid&&(!trace.DidHit()||entity.IsValid&&entity.DesignerName=="player");
    }
    bool jumpInProgress=jumpSequences.ContainsKey(pawn.Handle);
+   if(!pursuing&&!route.Finished&&!jumpInProgress&&!route.LadderActive&&route.FailedApproachGoal==null&&
+      !breakableInputs.ContainsKey(pawn.Handle)&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&
+      (pawn.Flags&33)==1&&pawn.WaterLevel<.4f&&now>=route.NextLandingProbe&&
+      (now-route.LastProgress>=.75f||route.Cursor.RecoveryAnchor>=0)){
+    route.NextLandingProbe=now+.75f;
+    int old=route.Cursor.Stage;
+    if(route.Cursor.RedirectMissingLanding(i=>MissingLanding(pawn,o,route.Points[i]),i=>ClearLandingPath(pawn,o,route.Points[i]))){
+     destination=route.Points[route.Cursor.TargetIndex];
+     pendingTakeoffs.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);cornerInputs.Remove(pawn.Handle);
+     route.LastProgress=route.GroundProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
+     Release(bot.Slot);
+     Console.WriteLine($"[ZRNavigation] MISSING LANDING bot={bot.PlayerName}; old={old+1}; goal={route.Cursor.TargetIndex+1}");
+    }
+   }
    bool jumpTakeoff=route.Traversal[route.Cursor.TargetIndex].Movement=="jump";
    bool awaitLanding=route.FailedApproachGoal!=null||jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
    bool narrow=route.NarrowLane||route.Inclined[route.Cursor.TargetIndex];
-   if(jumpTakeoff&&!awaitLanding&&!pursuing&&now-route.LastProgress>1&&now>=route.GroundRejoinAfter){
+   if(jumpTakeoff&&(!awaitLanding||(!jumpInProgress&&!route.LadderActive&&route.FailedApproachGoal==null&&!breakableInputs.ContainsKey(pawn.Handle)&&SwimmingSteering.Active(pawn.WaterLevel,OldWaterLevel(pawn),(pawn.Flags&32)!=0,pawn.MoveType==MoveType_t.MOVETYPE_WALK)))&&!pursuing&&now-route.LastProgress>1&&now>=route.GroundRejoinAfter){
     int approach=route.Cursor.LowerTakeoffApproach(o.X,o.Y,o.Z,Accessible);
     if(approach>=0&&route.Cursor.RecoverAt(approach)){
      route.LastProgress=now;route.LastIssue=-100;route.GroundRejoinAfter=now+3;
@@ -143,10 +160,14 @@ public partial class BotNavPlugin {
      Console.WriteLine($"[ZRNavigation] TAKEOFF REJOIN bot={bot.PlayerName}; approach={approach+1}");
     }
    }
-   GraphArrival? arrival=awaitLanding?null:route.Cursor.Observe(o.X,o.Y,o.Z,narrow?36:Config.WaypointRadius,Config.WaypointHeightTolerance,narrow?36:Config.WaypointRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
+   if(jumpTakeoff&&!awaitLanding&&!route.Finished&&!pursuing&&
+      Math.Pow(destination.X-o.X,2)+Math.Pow(destination.Y-o.Y,2)<=128*128&&Math.Abs(destination.Z-o.Z)<=60&&Accessible(route.Cursor.TargetIndex)){
+    pendingTakeoffs[pawn.Handle]=(route,route.Cursor,route.Cursor.TargetIndex,now);
+   }else pendingTakeoffs.Remove(pawn.Handle);
+   GraphArrival? arrival=awaitLanding||jumpTakeoff&&!route.Finished?null:route.Cursor.Observe(o.X,o.Y,o.Z,narrow?36:Config.WaypointRadius,Config.WaypointHeightTolerance,narrow?36:Config.WaypointRadius,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,Accessible);
    if(arrival is {} reached){
     route.LastProgress=now;route.LastIssue=-100;
-    if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
+    if(route.Traversal[reached.Point].Movement=="jump"&&!route.Finished){var landing=route.Points[route.Cursor.TargetIndex];var direction=RouteJump.Direction(landing.X-o.X,landing.Y-o.Y);if(direction is {} aim&&StartJumpPulse(bot,true,aim.X,aim.Y,planned:true,marker:true))Console.WriteLine($"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point+1}; next={route.Cursor.TargetIndex+1}; position={o}");}
     Console.WriteLine($"[ZRNavigation] AUTO {(reached.Backward?"REJOIN":"ARRIVED")} bot={bot.PlayerName}; point={reached.Point+1}; next={route.Stage+1}; completed={reached.Completed}");
    }
    // Use the existing 250 ms sample. Do not treat combat, freeze or intentional

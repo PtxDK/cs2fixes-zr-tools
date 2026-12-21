@@ -54,7 +54,7 @@ public sealed partial class ZRTools {
     if(run==null||run.Complete||captures.GetValueOrDefault(a.SteamID)!=run)throw new InvalidOperationException("Recording changed.");
     captures.Remove(a.SteamID);
    }
-   a.PrintToChat(ChatText.Prefix+"Recording cancelled. Active markers unchanged.");
+   a.PrintToChat(ChatText.AdminPrefix+"Recording cancelled. Active markers unchanged.");
    api.OpenMenu(CaptureMenu(a),a);
   }));
   return menu;
@@ -99,14 +99,14 @@ public sealed partial class ZRTools {
       if(run.File==null)throw new InvalidOperationException("Recording not saved.");
       if(next.Count==0){
        ArchiveCtFile(run.File);captures.Remove(b.SteamID);
-       b.PrintToChat(ChatText.Prefix+"Last saved marker removed. Recording archived.");
+       b.PrintToChat(ChatText.AdminPrefix+"Last saved marker removed. Recording archived.");
        Back(b);return;
       }
       string temp=run.File+"."+Guid.NewGuid().ToString("N")+".tmp";
       File.WriteAllText(temp,JsonSerializer.Serialize(next,RouteJson));
       File.Replace(temp,run.File,run.File+"."+Guid.NewGuid().ToString("N")+".previous");
       run.Steps.Clear();run.Steps.AddRange(next);
-      b.PrintToChat(ChatText.Prefix+"Saved copy only. "+result);
+      b.PrintToChat(ChatText.AdminPrefix+"Saved copy only. "+result);
      }
      api.OpenMenu(CtListMenu(b,run,page),b);
     }));

@@ -14,7 +14,7 @@ public sealed partial class ZRTools {
  private void SetInfiniteAmmo(CCSPlayerController? admin,bool enabled){
   if(admin!=null&&!CanSetBulletDamage(admin))return;
   SetAutoInfiniteAmmoThreshold(0);
-  var setting=ConVar<int>.Find("sv_infinite_ammo");if(setting==null){admin?.PrintToChat(ChatText.Error("The server's infinite-ammo setting is unavailable."));return;}
+  var setting=ConVar<int>.Find("sv_infinite_ammo");if(setting==null){admin?.PrintToChat(ChatText.AdminError("The server's infinite-ammo setting is unavailable."));return;}
   originalInfiniteAmmo??=setting.Value;setting.Value=enabled?1:0;appliedInfiniteAmmo=setting.Value;
   Server.PrintToChatAll(ChatText.Prefix+$"Server-wide no-reload ammo {(setting.Value==1?"ON":"OFF")}.");
   Console.WriteLine($"[ZRTools] INFINITE AMMO admin={(admin==null?"server":admin.SteamID.ToString())}; sv_infinite_ammo={setting.Value}; server_wide=True");

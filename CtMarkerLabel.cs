@@ -12,7 +12,7 @@ public sealed partial class ZRTools {
   label.FontSize=32;label.WorldUnitsPerPx=.25f;label.Color=CtMarker;
   label.JustifyHorizontal=PointWorldTextJustifyHorizontal_t.POINT_WORLD_TEXT_JUSTIFY_HORIZONTAL_CENTER;
   label.ReorientMode=PointWorldTextReorientMode_t.POINT_WORLD_TEXT_REORIENT_AROUND_UP;
-  label.Teleport(new Vector(step.X,step.Y,step.Z+32),new QAngle(0,0,0),null);
+  label.Teleport(new Vector(step.X,step.Y,step.Z+32),UprightLabelAngles(),null);
   label.DispatchSpawn();
   return label;
  }

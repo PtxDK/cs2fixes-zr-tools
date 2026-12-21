@@ -21,6 +21,36 @@ public partial class BotNavPlugin {
   for(int i=1;i<=count;i++){float f=(float)i/count,x=from.X+dx*f,y=from.Y+dy*f;var support=Trace.TraceHullShape(new Vector(x,y,floor+18),new Vector(x,y,floor-18),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);if(!support.DidHit()||support.IsAllSolid||support.Normal.Z<.5f||Math.Abs(support.EndPos.Z-floor)>18)return false;floor=support.EndPos.Z;}
   return Math.Abs(floor-fitted.Z)<=18;
  }
+ // Run on the existing route sample. Never override a live jump, a ladder exit or a crawl under a roof.
+ private bool UpdateBoxRetry(AutomaticRoute route,CCSPlayerPawn pawn,float now){
+  if(pawn.AbsOrigin is not {} o||route.LadderActive||route.LadderExiting||route.DropColumn!=null||
+     route.Pursuing||route.Finished||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||(pawn.Flags&33)!=1||
+     pawn.WaterLevel>.4f||jumpSequences.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle)){
+   route.BoxRunUp=null;return false;
+  }
+  int target=route.Cursor.TargetIndex,from=route.Cursor.LastReached;
+  if(route.BoxRunUp!=null&&(target!=route.BoxTakeoff||now>=route.BoxRetryUntil))route.BoxRunUp=null;
+  bool missed=now>=route.NextBoxRetry&&from>=0&&route.Graph.Next[from].Length==1&&route.Graph.Next[from][0]==target&&
+   RouteCrouch.MissedBox(route.Traversal[from],route.Traversal[target],o.X,o.Y,o.Z);
+  if(!missed&&route.BoxRunUp==null)return false;
+  var stand=Trace.TraceHullShape(o,o,new Vector(-16,-16,3),new Vector(16,16,72),pawn,ladderGeometry);
+  if(stand.IsAllSolid||stand.DidHit()){route.BoxRunUp=null;return false;}
+  if(missed){
+   var start=route.Points[from];var end=route.Points[target];
+   if(RouteJump.Direction(end.X-start.X,end.Y-start.Y) is not {} dir||!route.Cursor.RecoverAt(from))return false;
+   route.BoxTakeoff=from;route.BoxRetryUntil=now+1.6f;route.NextBoxRetry=now+3;
+   route.BoxRunUp=new Vector(start.X-56*dir.X,start.Y-56*dir.Y,start.Z);
+   route.FailedApproachGoal=null;route.CrawlAlignmentGoal=null;route.LastIssue=-100;
+   pendingTakeoffs.Remove(pawn.Handle);cornerInputs.Remove(pawn.Handle);Release(route.Bot.Slot);
+   Console.WriteLine($"[ZRCrouch] STAND RETRY bot={route.Bot.PlayerName}; takeoff={from+1}; landing={target+1}; position={o}");
+  }
+  crouchInputs.Remove(pawn.Handle);
+  if(pawn.Bot is {} bot&&pawn.MovementServices is {} move){
+   bot.IsCrouching=false;bot.ButtonFlags&=~DuckMask;move.QueuedButtonDownMask&=~DuckMask;move.QueuedButtonChangeMask|=DuckMask;
+  }
+  if(route.BoxRunUp is {} goal&&TrySupportedApproach(pawn,o,goal,now,route.Bot,false,true))return true;
+  route.BoxRunUp=null;return false;
+ }
  private void UpdateCrouchRoute(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   if(pawn.AbsOrigin is not {} o)return;
   // Jump pulses exclusively own duck until landing/timeout.
@@ -30,7 +60,7 @@ public partial class BotNavPlugin {
    else if(TryCrawlLeg(pawn,o,retreat,out var checkedRetreat)){crouchInputs[pawn.Handle]=new(route.Bot,checkedRetreat,now);return;}
    else route.FailedApproachGoal=null;
   }
-  if(route.CrawlAlignmentTarget!=route.Cursor.TargetIndex){route.CrawlAlignmentTarget=route.Cursor.TargetIndex;route.CrawlAlignmentGoal=null;}
+  if(route.CrawlAlignmentTarget!=route.Cursor.TargetIndex){route.CrawlAlignmentTarget=route.Cursor.TargetIndex;route.CrawlAlignmentGoal=null;route.CrawlAlignmentWatch.Reset();route.CrawlSideAttempt=route.Bot.Slot;}
   var destination=route.Points[route.Cursor.TargetIndex];
   bool required=RouteCrouch.Required(route.Graph,route.Cursor);
   bool canRetry=required&&!route.Finished&&!route.LadderActive&&route.DropColumn==null&&!route.Pursuing&&!attackPointRuns.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&33)==1;
@@ -79,11 +109,14 @@ public partial class BotNavPlugin {
   if(!required){ClearCrouch(pawn);return;}
   Vector? goal=null;var target=route.Points[route.Cursor.TargetIndex];
   if(!route.Finished&&!route.LadderActive&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&Math.Pow(target.X-o.X,2)+Math.Pow(target.Y-o.Y,2)<=256*256&&Math.Abs(target.Z-o.Z)<=32){
-   if(TryCrawlLeg(pawn,o,target,out var fitted)){goal=fitted;route.CrawlAlignmentGoal=null;}
+   bool stalled=route.CrawlAlignmentWatch.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
+   bool local=canRetry&&route.Traversal[route.Cursor.TargetIndex].Movement=="crouch"&&
+    Math.Abs(target.Z-o.Z)<=18&&!route.LadderExiting&&!route.WaitingAtPoint&&route.Cursor.LastReached>=0&&
+    route.Traversal[route.Cursor.LastReached].Movement!="ladder";
+   if(now<route.CrawlAlignUntil&&route.CrawlAlignmentGoal is {} cached&&Math.Pow(cached.X-o.X,2)+Math.Pow(cached.Y-o.Y,2)>12*12&&TryCrawlLeg(pawn,o,cached,out var checkedGoal))goal=checkedGoal;
+   else if(TryCrawlLeg(pawn,o,target,out var fitted)&&!(local&&stalled)){goal=fitted;route.CrawlAlignmentGoal=null;}
    else {
-    bool stalled=route.CrawlAlignmentWatch.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
-    if(route.CrawlAlignmentGoal is {} cached&&Math.Pow(cached.X-o.X,2)+Math.Pow(cached.Y-o.Y,2)>12*12&&TryCrawlLeg(pawn,o,cached,out var checkedGoal))goal=checkedGoal;
-    else if(stalled&&now-route.LastCrawlAlignmentProbe>=.5f){
+    if(stalled&&now-route.LastCrawlAlignmentProbe>=.75f){
      route.CrawlAlignmentGoal=null;route.LastCrawlAlignmentProbe=now;float best=float.MaxValue;
      foreach(var offset in TraversalRecovery.CrawlOffsets(target.X-o.X,target.Y-o.Y)){
       var candidate=new Vector(o.X+offset.X,o.Y+offset.Y,o.Z);
@@ -91,6 +124,16 @@ public partial class BotNavPlugin {
       float score=offset.X*offset.X+offset.Y*offset.Y+MathF.Pow(target.X-aligned.X,2)+MathF.Pow(target.Y-aligned.Y,2);
       if(score<best){best=score;goal=aligned;}
      }
+     // If the opening is around a lip, validate just the first short leg.
+     // Re-evaluate the rest from there rather than demanding one straight corridor.
+     if(goal==null&&local){
+      foreach(var step in TraversalRecovery.LocalCrawlSteps(target.X-o.X,target.Y-o.Y,route.CrawlSideAttempt++)){
+       var candidate=new Vector(o.X+step.X,o.Y+step.Y,o.Z);
+       if(!TryCrawlLeg(pawn,o,candidate,out var aligned))continue;
+       goal=aligned;break;
+      }
+     }
+     route.CrawlAlignUntil=now+.75f;
      route.CrawlAlignmentGoal=goal;
      if(goal!=null)Console.WriteLine($"[ZRCrouch] ALIGN bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; goal={goal}; position={o}");
     }
@@ -99,7 +142,19 @@ public partial class BotNavPlugin {
   // Follow the horizontal exit across the platform first; a diagonal trace to the lower floor hits the box itself.
   if(goal==null&&!route.Finished&&!route.LadderActive&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&RouteCrouch.LocalDrop(target.Z-o.Z)){
    float dx=target.X-o.X,dy=target.Y-o.Y,length=MathF.Sqrt(dx*dx+dy*dy);
-   if(length>=1&&length<=192){
+   // Carry momentum beyond a drop lip when the lower marker is inside the braking radius.
+   var exits=route.Graph.Next[route.Cursor.TargetIndex];
+   if(length<=14&&exits.Length==1&&!jumpSequences.ContainsKey(pawn.Handle)){
+    var next=route.Points[exits[0]];
+    float ax=next.X-target.X,ay=next.Y-target.Y,span=MathF.Sqrt(ax*ax+ay*ay);
+    if(span>=24&&span<=192&&route.Traversal[exits[0]].Movement is "walk" or "crouch"){
+     var carry=new Vector(target.X+ax/span*22,target.Y+ay/span*22,o.Z);
+     var path=Trace.TraceHullShape(o,carry,new Vector(-16,-16,4),new Vector(16,16,54),pawn,ladderGeometry);
+     var floor=Trace.TraceHullShape(new Vector(target.X,target.Y,o.Z+2),new Vector(target.X,target.Y,target.Z-12),new Vector(-3,-3,0),new Vector(3,3,2),pawn,ladderGeometry);
+     if(!path.DidHit()&&!path.IsAllSolid&&floor.DidHit()&&!floor.IsAllSolid&&floor.Normal.Z>=.5f&&Math.Abs(floor.EndPos.Z-target.Z)<=12)goal=carry;
+    }
+   }
+   if(goal==null&&length>=1&&length<=192){
     float step=Math.Min(length,24);var ahead=new Vector(o.X+dx/length*step,o.Y+dy/length*step,o.Z);
     var corridor=Trace.TraceHullShape(o,ahead,new Vector(-16,-16,4),new Vector(16,16,54),pawn,jumpCollision);
     var support=Trace.TraceHullShape(new Vector(ahead.X,ahead.Y,o.Z+2),new Vector(ahead.X,ahead.Y,o.Z-96),new Vector(-4,-4,0),new Vector(4,4,2),pawn,jumpCollision);

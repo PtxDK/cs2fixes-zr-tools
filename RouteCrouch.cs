@@ -2,6 +2,15 @@ using Nvm.ZRTools;
 namespace Nvm.Routes;
 public static class RouteCrouch {
  public static bool Required(RouteGraph graph,GraphCursor cursor)=>graph.Points[cursor.TargetIndex].Movement=="crouch"||cursor.LastReached>=0&&graph.Points[cursor.LastReached].Movement=="crouch";
+ // Only reset a missed raised landing on the takeoff side of the box.
+ public static bool MissedBox(GraphPoint from,GraphPoint to,float x,float y,float z){
+  if(from.Movement!="jump"||to.Movement!="crouch"||!RouteJump.RaisedCrouch(to.Z-from.Z)||
+     to.Z-z<=18||Math.Abs(z-from.Z)>18)return false;
+  float dx=to.X-from.X,dy=to.Y-from.Y,dist2=dx*dx+dy*dy;
+  float cross=(x-from.X)*dy-(y-from.Y)*dx;
+  return cross*cross<=48*48*dist2&&dist2>=16*16&&dist2<=256*256&&(x-from.X)*dx+(y-from.Y)*dy<dist2&&
+   Math.Pow(x-from.X,2)+Math.Pow(y-from.Y,2)<=192*192;
+ }
  public static bool DroppedBelow(float previousZ,float currentZ)=>previousZ-currentZ>18;
  public static bool LocalDrop(float dz)=>dz< -18&&dz>=-96;
  // A low roof over a crouched stick figure.

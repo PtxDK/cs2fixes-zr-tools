@@ -1,6 +1,13 @@
 using Nvm.Routes;
 namespace BotNav;
 public static class LadderApproachSteering {
+ // CS2 reports an outward surface normal. Climb into the face, not away from it.
+ public static float ContactYaw(float saved,float nx,float ny){
+  float length=nx*nx+ny*ny;
+  if(!float.IsFinite(length)||length<.5f||length>1.1f)return saved;
+  float into=MathF.Atan2(-ny,-nx)*180/MathF.PI;
+  return Math.Abs(MathF.IEEERemainder(into-saved,360))>35?into:saved;
+ }
  public static float? BaseHeight(RouteGraph graph,int target){
   var queue=new Queue<int>();var seen=new HashSet<int>{target};queue.Enqueue(target);float? best=null;
   for(int depth=0;queue.Count>0&&depth<32;depth++){

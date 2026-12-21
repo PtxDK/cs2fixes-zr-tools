@@ -21,7 +21,7 @@ public sealed partial class ZRTools {
  private void SetLadderPoint(CCSPlayerController player,SavedRouteDraft draft,int node,float yaw){
   string before=EditorSnapshot(draft);draft.Points[node]=draft.Points[node] with{Movement="ladder",LadderYaw=yaw,Attack=null};CommitEditor(draft);string after=EditorSnapshot(draft);
   foreach(var cursor in routeInsertions.Values.Where(c=>c.Expected==before)){cursor.Expected=after;cursor.History.Clear();}
-  player.PrintToChat(ChatText.Prefix+$"Point #{node+1}: LADDER.");
+  player.PrintToChat(ChatText.AdminPrefix+$"Point #{node+1}: LADDER.");
  }
  private void RegisterLadderSurfaceProbe(){
   foreach(string command in new[]{"css_zr_route_ladder_probe","css_zr_route_ladder_repair"}){

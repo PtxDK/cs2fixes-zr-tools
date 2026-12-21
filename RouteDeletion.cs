@@ -16,14 +16,28 @@ public static class RouteDeletion {
   return new(segments.ToArray(),kept,graph.Previous[node].Where(i=>i!=node).ToArray());
  }
 
- public static RouteDeletionPlan Plan(RouteGraph graph,int[][] routes,int node){
+ public static RouteDeletionPlan Plan(RouteGraph graph,int[][] routes,int node,bool[]? closed=null){
   if(node<0||node>=graph.Points.Length)throw new ArgumentOutOfRangeException(nameof(node));
   var kept=Enumerable.Range(0,graph.Points.Length).Where(i=>i!=node).ToArray();
   var remap=kept.Select((old,index)=>(old,index)).ToDictionary(p=>p.old,p=>p.index);
   int[] Clean(int[] route){var result=new List<int>();foreach(int i in route.Where(i=>i!=node)){if(result.Count==0||result[^1]!=remap[i])result.Add(remap[i]);}return result.ToArray();}
   var paths=routes.Select(Clean).ToArray();
   var edges=kept.ToDictionary(i=>i,i=>graph.Next[i].Where(to=>to!=node).ToHashSet());
-  foreach(int from in kept.Where(i=>graph.Next[i].Contains(node)))foreach(int to in graph.Next[node])if(to!=from&&to!=node)edges[from].Add(to);
+  // Only detach a single closed branch ending inside one through path.
+  // Keep the existing contraction rules for splits, crossings and fragments.
+  int detach=-1;
+  if(closed?.Length==routes.Length&&graph.Previous[node].Length==2&&graph.Next[node].Length==1){
+   var hits=routes.Select((path,i)=>(path,i)).Where(r=>r.path.Contains(node)).ToArray();
+   if(hits.Length==2&&hits.All(r=>Array.IndexOf(r.path,node)==Array.LastIndexOf(r.path,node))){
+    foreach(var (path,i) in hits){
+     if(!closed[i]||path.Length<2||path[^1]!=node)continue;
+     var other=hits.First(r=>r.i!=i).path;
+     int at=Array.IndexOf(other,node);
+     if(at>0&&at<other.Length-1)detach=path[^2];
+    }
+   }
+  }
+  foreach(int from in kept.Where(i=>i!=detach&&graph.Next[i].Contains(node)))foreach(int to in graph.Next[node])if(to!=from&&to!=node)edges[from].Add(to);
   var existing=new HashSet<(int From,int To)>();foreach(var path in paths)for(int i=1;i<path.Length;i++)existing.Add((path[i-1],path[i]));
   var connections=new List<int[]>();foreach(int from in kept)foreach(int to in edges[from].OrderBy(i=>i))if(existing.Add((remap[from],remap[to])))connections.Add(new[]{remap[from],remap[to]});
   var changed=kept.Where(i=>!graph.Next[i].ToHashSet().SetEquals(edges[i])).ToArray();

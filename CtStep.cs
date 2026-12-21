@@ -26,3 +26,15 @@ public sealed record CtStep(float X,float Y,float Z,float Pitch,float Yaw,string
  public static string Next(string action)=>action switch{"TOUCH"=>"PICKUP","PICKUP"=>"USE","USE"=>"HOLD",_=>"TOUCH"};
  public float SecondsFrom(float x,float y,float z)=>Delay+MathF.Max(.5f,MathF.Sqrt((X-x)*(X-x)+(Y-y)*(Y-y)+(Z-z)*(Z-z))/250);
 }
+
+public sealed record ZombieFinish(float X,float Y,float Z,float Radius=128,float Height=48){
+ public bool Contains(float x,float y,float z)=>Math.Abs(z-Z)<=Height&&(x-X)*(x-X)+(y-Y)*(y-Y)<=Radius*Radius;
+}
+public readonly record struct FinishSample(float Time,float X,float Y,float Z){
+ public bool Entered(ZombieFinish goal,FinishSample previous){
+  float dt=Time-previous.Time;
+  if(dt<=0||dt>0.85f||!goal.Contains(X,Y,Z)||goal.Contains(previous.X,previous.Y,previous.Z))return false;
+  float limit=dt*700+24;
+  return Math.Pow(X-previous.X,2)+Math.Pow(Y-previous.Y,2)+Math.Pow(Z-previous.Z,2)<=limit*limit;
+ }
+}

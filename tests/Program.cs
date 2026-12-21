@@ -1,10 +1,19 @@
 using Nvm.ZRTools;
 var state=new ImmunityState();
+Check(Nvm.Routes.RouteMarkerSelection.CanView(123,false,123),"guest sees shared markers");
+Check(!Nvm.Routes.RouteMarkerSelection.CanView(456,false,123),"replacement player cannot inherit markers");
+Check(!Nvm.Routes.RouteMarkerSelection.CanView(0,false,0),"unauthenticated slots cannot see markers");
+Check(Nvm.Routes.RouteMarkerSelection.CanView(123,true,0),"admins can still opt in independently");
+Check(!Nvm.Routes.RouteMarkerSelection.CanView(123,false,0),"revoked guest cannot see markers");
 void Check(bool ok,string name){if(!ok)throw new Exception(name);Console.WriteLine("PASS "+name);}
 Check(KnifePolicy.Block(2,3,true)&&!KnifePolicy.Block(2,3,false)&&!KnifePolicy.Block(3,3,true)&&!KnifePolicy.Block(2,2,true),"knife immunity requires zombie attacker and immune human");
 Check(KnifePolicy.Friendly(3,3)&&!KnifePolicy.Friendly(2,3)&&!KnifePolicy.Friendly(3,2),"friendly knife audio only for humans");
 Check(CtStep.UseCtEditor(false,false,false)&&!CtStep.UseCtEditor(false,false,true),"CT bind places on empty ground and deletes isolated zombie points");
 Check(CtStep.UseCtEditor(false,true,false)&&CtStep.UseCtEditor(false,true,true)&&CtStep.UseCtEditor(true,false,true),"CT bind repeat and button protect nearby zombie points");
+var winGoal=new ZombieFinish(0,0,0);
+Check(new FinishSample(1,80,0,0).Entered(winGoal,new(.5f,180,0,0)),"count walking into win area");
+Check(!new FinishSample(1,0,0,0).Entered(winGoal,new(.5f,1400,0,0)),"ignore teleport directly into finish");
+Check(!winGoal.Contains(0,0,-80)&&!winGoal.Contains(130,0,0),"exclude lower deck and outside win radius");
 var lever=CtStep.Button(386.43f,-5519.47f,1698,346.03f,-5535.10f,1733.21f);
 Check(lever.Action=="USE"&&lever.Pitch is >32 and <35&&lever.Yaw is >-160 and <-158&&lever.MatchesButton(346,-5536,1718)&&!lever.MatchesButton(400,-5536,1718),"CT lever Moria facing and repeat selection");
 Check(!CtStep.CanStartRecording(true)&&!CtStep.CanStartRecording(null)&&CtStep.CanStartRecording(false),"CT recorder waits through warmup and unavailable rules for a live round");
@@ -65,6 +74,7 @@ Check(!guard.IsActive,"conversion exit restores normal win checks");
 try {guard.Run(()=>throw new InvalidOperationException("test"));}catch(InvalidOperationException){}
 Check(!guard.IsActive,"exception restores normal win checks");
 
+Check(InitialInfectionPlan.HumanSlots(2,3,7,1,1)==0,"two players and three bots reserve first infection for bots");
 Check(InitialInfectionPlan.HumanSlots(1,1,7,1,2)==0,"one zombie bot fills one infection slot");
 Check(InitialInfectionPlan.HumanSlots(3,1,7,2,2)==1,"two required: one bot and one human");
 Check(InitialInfectionPlan.HumanSlots(3,2,7,2,2)==0,"two bots fill both infection slots");
@@ -151,6 +161,11 @@ Check(forkDelete.ChangedSources.SequenceEqual(new[]{0}),"only changed predecesso
 var mergeDelete=Nvm.Routes.RouteDeletion.Plan(gr,forkRoutes,4);
 var mergeGraph=new Nvm.Routes.RouteGraph(mergeDelete.KeptPoints.Select(i=>gp[i]).ToArray(),mergeDelete.Routes.Concat(mergeDelete.Connections));
 Check(mergeGraph.Next[2].SequenceEqual(new[]{4})&&mergeGraph.Next[3].SequenceEqual(new[]{4}),"delete shared merge reconnects both incoming routes");
+var detachedMerge=Nvm.Routes.RouteDeletion.Plan(gr,forkRoutes,4,new[]{false,true});
+var detachedGraph=new Nvm.Routes.RouteGraph(detachedMerge.KeptPoints.Select(i=>gp[i]).ToArray(),detachedMerge.Routes.Concat(detachedMerge.Connections));
+Check(detachedGraph.Next[2].SequenceEqual(new[]{4})&&detachedGraph.Next[3].Length==0&&detachedMerge.Connections.Length==0,"closed branch ends when its merge into a through path is deleted");
+Check(Nvm.Routes.RouteDeletion.Plan(gr,forkRoutes,4,new[]{true,false}).Connections.Length==1,"open incoming fragment retains original continuation");
+Check(Nvm.Routes.RouteDeletion.Plan(gr,forkRoutes,1,new[]{true,true}).Connections.Length==forkDelete.Connections.Length,"closed split still uses original contraction");
 var junctionRoutes=new[]{new[]{0,1,2},new[]{3,1,4,5}};
 var junctionGraph=new Nvm.Routes.RouteGraph(gp,junctionRoutes);var junctionPlan=Nvm.Routes.RouteDeletion.Plan(junctionGraph,junctionRoutes,1);
 var bypassGraph=new Nvm.Routes.RouteGraph(junctionPlan.KeptPoints.Select(i=>gp[i]).ToArray(),junctionPlan.Routes.Concat(junctionPlan.Connections));

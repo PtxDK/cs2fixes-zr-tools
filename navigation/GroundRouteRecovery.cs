@@ -20,6 +20,19 @@ public partial class BotNavPlugin {
   if(route.GroundTarget!=route.Cursor.TargetIndex){route.GroundTarget=route.Cursor.TargetIndex;route.GroundBest=distance;route.GroundProgress=now;}
   if(route.Pursuing||route.LadderActive||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||(pawn.Flags&33)!=1){route.GroundBest=distance;route.GroundProgress=now;return;}
   if(distance<route.GroundBest-24){route.GroundBest=distance;route.GroundProgress=now;}
+  if(now>=route.NextLevelProbe&&now>=route.GroundRejoinAfter&&!route.LadderExiting&&!route.WaitingAtPoint&&
+     route.DropColumn==null&&!route.Cursor.RouteLocked&&route.Cursor.TrialFork<0&&pawn.WaterLevel<.4f&&
+     GroundRouteRejoin.HighWalk(route.Traversal[route.Cursor.TargetIndex].Movement,target.Z-o.Z,now-route.GroundProgress)){
+   route.NextLevelProbe=now+2;
+   foreach(int node in GroundRouteRejoin.NearbyWalks(route.Graph,route.Cursor,o.X,o.Y,o.Z)){
+    int previous=route.Cursor.TargetIndex;
+    if(!ClearLandingPath(pawn,o,route.Points[node])||!route.Cursor.RecoverAt(node))continue;
+    route.LastIssue=-100;route.GroundRejoinAfter=now+10;route.GroundTarget=-1;route.LastProgress=now;
+    Release(route.Bot.Slot);
+    Console.WriteLine($"[ZRNavigation] LEVEL REJOIN bot={route.Bot.PlayerName}; old={previous+1}; next={node+1}");
+    return;
+   }
+  }
   if(now-route.GroundProgress>=10)RejoinGroundRoute(route,pawn,now,"no-approach-progress");
  }
 }

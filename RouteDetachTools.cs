@@ -35,7 +35,7 @@ public sealed partial class ZRTools {
   CommitEditor(d);
   detachedStarts[Key(node)]=new(id,selected.Route,gaps,weights);
   ActivateAfterMove(p,id);
-  p.PrintToChat(ChatText.Prefix+$"#{node+1} X. Place the next point or cycle this one to restore its old links.");
+  p.PrintToChat(ChatText.AdminPrefix+$"#{node+1} X. Place the next point or cycle this one to restore its old links.");
  }
  private void RestoreStart(CCSPlayerController p,SavedRouteDraft d,int node,Detachment old){
   var routes=d.Routes!;var key=KeyOf(d.Points[node]);
@@ -71,6 +71,6 @@ public sealed partial class ZRTools {
   CommitEditor(d);detachedStarts.Remove(key);ActivateAfterMove(p,old.Selected);
   var restored=routes.First(r=>r.Id==old.Selected);int pos=restored.Points.IndexOf(node);
   if(pos+1<restored.Points.Count)routeInsertions[p.SteamID]=new(){Quick=true,RouteId=restored.Id,After=pos,Next=restored.Points[pos+1],Expected=EditorSnapshot(d)};
-  p.PrintToChat(ChatText.Prefix+$"Restored #{node+1} to its previous route connections.");
+  p.PrintToChat(ChatText.AdminPrefix+$"Restored #{node+1} to its previous route connections.");
  }
 }

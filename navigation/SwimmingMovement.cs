@@ -21,32 +21,37 @@ public partial class BotNavPlugin {
  }
  // Called only by the existing 250 ms automatic-route update: no extra route scan timer.
  private void UpdateSwimming(AutomaticRoute route,CCSPlayerPawn pawn,float now,bool pursuing){
-  if(pawn.AbsOrigin is not {} o||pawn.Bot==null||!SwimmingSteering.Active(pawn.WaterLevel,OldWaterLevel(pawn),(pawn.Flags&32)!=0,pawn.MoveType==MoveType_t.MOVETYPE_WALK)||route.Finished&&!pursuing){RemoveSwimming(pawn);return;}
+  if(pawn.AbsOrigin is not {} o||pawn.Bot==null||!SwimmingSteering.Active(pawn.WaterLevel,OldWaterLevel(pawn),(pawn.Flags&32)!=0,pawn.MoveType==MoveType_t.MOVETYPE_WALK)||route.Finished&&!pursuing){route.SwimStall.Reset();RemoveSwimming(pawn);return;}
   var target=pursuing&&route.HasEnemyPosition?new Vector(route.EnemyX,route.EnemyY,route.EnemyZ):route.Points[route.Cursor.TargetIndex];
   if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
+  bool climbing=route.LadderActive||route.LadderExiting;
   route.LadderActive=false;
-  // A fall can leave the surface route overhead. Only recover to a visible
-  // start of another path, never directly to a later action or endpoint.
-  if(!pursuing&&!route.Cursor.RouteLocked&&route.Cursor.TrialFork<0&&
-     route.Traversal[route.Cursor.TargetIndex].Movement=="walk"&&target.Z-o.Z>=384&&
-     pawn.WaterLevel>=.75f&&now-route.LastProgress>=2&&now>=route.NextSwimRejoin){
+  float rise=target.Z-o.Z;
+  bool eligible=!pursuing&&!climbing&&!route.WaitingAtPoint&&!route.Cursor.RouteLocked&&route.Cursor.TrialFork<0&&
+   route.Traversal[route.Cursor.TargetIndex].Movement=="walk"&&rise>=96;
+  if(!eligible)route.SwimStall.Reset();
+  bool stalled=eligible&&route.SwimStall.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
+  bool deepFall=eligible&&rise>=384&&pawn.WaterLevel>=.75f&&now-route.LastProgress>=2;
+  if((stalled||deepFall)&&now>=route.NextSwimRejoin){
    route.NextSwimRejoin=now+2;
-   int entry=-1;float best=float.PositiveInfinity;
+   // At most four hull probes per stalled swimmer every two seconds.
+   var candidates=new List<(float Cost,int Node)>();
    for(int i=0;i<route.Traversal.Length;i++){
-    if(route.Graph.Previous[i].Length!=0||route.Graph.Next[i].Length==0||route.Traversal[i].Movement!="walk")continue;
+    if(route.Graph.Next[i].Length==0||route.Traversal[i].Movement!="walk")continue;
     var q=route.Points[i];float dx=q.X-o.X,dy=q.Y-o.Y,dz=q.Z-o.Z;
-    if(!SwimmingSteering.LowerLane(target.Z-o.Z,dx,dy,dz))continue;
-    float cost=dx*dx+dy*dy+dz*dz;
-    if(cost<best){best=cost;entry=i;}
+    bool entry=deepFall&&route.Graph.Previous[i].Length==0&&SwimmingSteering.LowerLane(rise,dx,dy,dz);
+    // Infer a water lane from adjacent low markers, not an isolated dry ledge.
+    bool lane=stalled&&SwimmingSteering.WaterApproach(rise,dx,dy,dz)&&
+     (route.Graph.Next[i].Any(n=>route.Points[n].Z<=o.Z+16)||route.Graph.Previous[i].Any(n=>route.Points[n].Z<=o.Z+16));
+    if(entry||lane)candidates.Add((GroundRouteRejoin.LevelCost(dx,dy,dz),i));
    }
-   if(entry>=0){
-    var q=route.Points[entry];
-    var lane=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(q.X,q.Y,q.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,ladderGeometry);
-    if(!lane.DidHit()&&!lane.IsAllSolid){
-     Console.WriteLine($"[ZRNavigation] SWIM REJOIN old={route.Cursor.TargetIndex+1}; entry={entry+1}; traversal_success=False");
-     route.Cursor=new Nvm.Routes.GraphCursor(route.Graph,entry);route.LastProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
-     recoveryMemory.Remove(pawn.Handle);Release(route.Bot.Slot);target=q;
-    }
+   foreach(var candidate in candidates.OrderBy(c=>c.Cost).Take(4)){
+    int entry=candidate.Node;var q=route.Points[entry];
+    var lane=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+4),new Vector(q.X,q.Y,q.Z+4),new Vector(-16,-16,0),new Vector(16,16,54),pawn,ladderGeometry);
+    if(lane.DidHit()||lane.IsAllSolid)continue;
+    Console.WriteLine($"[ZRNavigation] SWIM REJOIN bot={route.Bot.PlayerName}; old={route.Cursor.TargetIndex+1}; entry={entry+1}; rise={rise:F0}; traversal_success=False");
+    route.Cursor=new Nvm.Routes.GraphCursor(route.Graph,entry);route.LastProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
+    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);Release(route.Bot.Slot);target=q;break;
    }
   }
   int index=route.Cursor.TargetIndex;

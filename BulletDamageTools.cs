@@ -12,7 +12,7 @@ public sealed partial class ZRTools {
  private static string MultiplierText(double value)=>value.ToString("G",System.Globalization.CultureInfo.InvariantCulture);
  private void SetBulletDamage(CCSPlayerController p,double multiplier){
   if(!CanSetBulletDamage(p))return;bulletDamage.SetSelf(p.Handle,multiplier);
-  p.PrintToChat(ChatText.Prefix+$"Your bullet damage multiplier: {MultiplierText(multiplier)}x (resets on map change).");
+  p.PrintToChat(ChatText.AdminPrefix+$"Your bullet damage multiplier: {MultiplierText(multiplier)}x (resets on map change).");
  }
  private void SetAllBulletDamage(CCSPlayerController admin,double multiplier){
   if(!CanSetBulletDamage(admin))return;
@@ -24,7 +24,7 @@ public sealed partial class ZRTools {
   if(player==null){info.ReplyToCommand($"[ZRTools] bullet_damage_targets_active={bulletDamage.Any}; scaled_bullet_hits={scaledBulletHits}. Use the multiplier commands in-game.");return;}
   if(!CanSetBulletDamage(player)){info.ReplyToCommand(ChatText.Error("You need the Fun Commands permission (@css/cheats)."));return;}
   string value=info.ArgCount>1?info.GetArg(1).ToLowerInvariant():"toggle";
-  if(value=="status"){info.ReplyToCommand(ChatText.Prefix+$"Your bullet damage: {MultiplierText(CurrentBulletMultiplier(player))}x; scaled hits: {scaledBulletHits}.");return;}
+  if(value=="status"){info.ReplyToCommand(ChatText.AdminPrefix+$"Your bullet damage: {MultiplierText(CurrentBulletMultiplier(player))}x; scaled hits: {scaledBulletHits}.");return;}
   if(info.ArgCount>2||everyone&&value=="toggle"){info.ReplyToCommand(everyone?"Usage: !damagemultiplier_all <number>":"Usage: !damagemultiplier <number>");return;}
   double multiplier;
   if(value=="off")multiplier=1;

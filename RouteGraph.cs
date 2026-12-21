@@ -156,12 +156,30 @@ public sealed class GraphCursor {
   for(int step=0;step<BackwardPointLimit;step++){
    if(graph.Previous[current].Length!=1)break;
    current=graph.Previous[current][0];var p=graph.Points[current];
-   if(p.Movement!="walk"||graph.Next[current].Length!=1||passedAttackApproach.Contains(current))break;
+   if(p.Movement is not ("walk" or "jump")||graph.Next[current].Length!=1||passedAttackApproach.Contains(current))break;
+   if(p.Movement=="jump")continue;
    if(!CanRejoin(current)||Math.Abs(p.Z-z)>32)continue;
    double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);
    if(d<distance&&accessible(current)){distance=d;best=current;}
   }
   return best;
+ }
+ // A lost landing is not an arrival. Select a connected goal without
+ // consuming it, rolling a junction or advancing through required actions.
+ public bool RedirectMissingLanding(Func<int,bool> missing,Func<int,bool> reachable){
+  if(Finished||trial!=null||RecoveryAnchor>=0&&RecoveryAnchor!=lastReached)return false;
+  int i=Stage;
+  if(graph.Points[i].Movement!="jump"&&(lastReached<0||graph.Points[lastReached].Movement!="jump"))return false;
+  for(int step=0;step<4;step++){
+   if(graph.Points[i].Movement is not ("walk" or "jump")||graph.Next[i].Length!=1||
+      graph.Previous[i].Length>1||!missing(i))return false;
+   i=graph.Next[i][0];
+   if(i==Stage||i==lastReached||graph.Points[i].Movement is not ("walk" or "jump"))return false;
+   if(!reachable(i))continue;
+   RecoveryAnchor=-1;Stage=progressTarget=i;attempted.Clear();RefreshRecoveryWindow();
+   return true;
+  }
+  return false;
  }
  public int LowerClimb(float x,float y,float z){
   if(Finished||graph.Points[TargetIndex].Z-z<96)return -1;

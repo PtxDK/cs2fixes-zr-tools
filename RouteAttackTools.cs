@@ -47,12 +47,12 @@ public sealed partial class ZRTools {
  }
  private static void WarnRaisedAttack(CCSPlayerController p,AttackPlacement? pick){
   if(pick!=null&&RouteAttack.RaisedBreakable(pick.Target.EntityClass,pick.Stand.Z,pick.Target.Z))
-   p.PrintToChat(ChatText.Prefix+"Raised breakable above knife reach. Bots need the obstacle lowered or broken.");
+   p.PrintToChat(ChatText.AdminPrefix+"Raised breakable above knife reach. Bots need the obstacle lowered or broken.");
  }
  private void SetAttackPoint(CCSPlayerController p,SavedRouteDraft draft,int node,AttackTarget? target){
   string before=EditorSnapshot(draft);draft.Points[node]=draft.Points[node] with{Movement=target==null?"walk":"attack",Attack=target};CommitEditor(draft);string after=EditorSnapshot(draft);
   foreach(var cursor in routeInsertions.Values.Where(c=>c.Expected==before)){cursor.Expected=after;cursor.History.Clear();}
-  p.PrintToChat(ChatText.Prefix+$"Point #{node+1}: {(target==null?"WALK":"ATTACK")}."+(target==null?"":" Add more attack points for this blockade, then a normal continuation beyond it."));
+  p.PrintToChat(ChatText.AdminPrefix+$"Point #{node+1}: {(target==null?"WALK":"ATTACK")}."+(target==null?"":" Add more attack points for this blockade, then a normal continuation beyond it."));
  }
  private void ClearAimedAttackPoint(CCSPlayerController p)=>EditSafe(p,()=>{var d=ReadEditor();int node=NearPoint(d,AimFloor(p),64);if(node<0||d.Points[node].Movement!="attack")throw new InvalidOperationException("Aim at an attack marker.");SetAttackPoint(p,d,node,null);});
  private void RegisterAttackPointCommands(){

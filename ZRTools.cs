@@ -29,7 +29,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.16.0";
+ public override string ModuleVersion=>"0.17.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config){if(!AutoBotPopulation.Valid(config.AutoBotsPerPlayer,config.AutoBotsOffset,config.AutoBotsMinimum,config.AutoBotsMaximum,config.AutoBotsTotalPopulationLimit))throw new InvalidOperationException("Invalid automatic bot population settings.");if(config.AutoInfiniteAmmoThreshold<0||config.AutoInfiniteAmmoThreshold>64)throw new InvalidOperationException("AutoInfiniteAmmoThreshold must be between 0 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoAmmoRegistered)SetAutoInfiniteAmmoThreshold(config.AutoInfiniteAmmoThreshold);if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
@@ -116,6 +116,14 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   api.RegisterMenuCategory("zr_tools","Zombie Escape tools","@css/generic");
   api.RegisterMenu("zr_tools","zr_immunity","My infection immunity",(Func<CCSPlayerController,object>)Menu,Config.Permission,"css_zrimmunity"); api.RegisterMenu("zr_tools","zr_human","Make player human",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,false)),Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_zombie","Make player zombie",(Func<CCSPlayerController,object>)(p=>PlayerMenu(p,true)),Config.PlayerManagementPermission);
+  api.RegisterMenu("zr_tools","zr_markers","Show / hide markers",(Func<CCSPlayerController,object>)(p=>{
+   if(CanManage(p))ToggleRouteMarkers(p);
+   var menu=api.CreateMenuWithBack("Route markers","zr_tools",p);
+   api.AddMenuOption(menu,routeViewers.Contains(p.SteamID)?"Markers visible":"Markers hidden",_=>{},true);
+   return menu;
+  }),Config.PlayerManagementPermission);
+  api.RegisterMenu("zr_tools","zr_player_markers","Show / hide markers for player",(Func<CCSPlayerController,object>)MarkerPlayerMenu,Config.PlayerManagementPermission);
+  api.RegisterMenu("zr_tools","zr_trial","Run / stop bot test",(Func<CCSPlayerController,object>)TrialMenu,Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_ct_editor","CT Marker Editor",(Func<CCSPlayerController,object>)CtMenu,Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_route_editor","Zombie Route Editor",(Func<CCSPlayerController,object>)RouteEditorMenu,Config.PlayerManagementPermission);
   api.RegisterMenu("zr_tools","zr_auto_bots","Automatic bot population",(Func<CCSPlayerController,object>)AutoBotsMenu,Config.PlayerManagementPermission);
@@ -124,7 +132,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  private object Menu(CCSPlayerController player) {
   var menu=api!.CreateMenuWithBack($"My infection immunity: {(Protected(player)?"ON":"OFF")}","zr_tools",player);
   api.AddMenuOption(menu,Protected(player)?"Disable for this map":"Enable for this map",p=>{Toggle(p);api.OpenMenu(Menu(p),p);});
-  api.AddMenuOption(menu,"Reset to configured default",p=>{state.Set(p.SteamID,Config.DefaultEnabled||ExplicitDefault(p));p.PrintToChat(ChatText.Prefix+"Immunity reset to configured default.");api.OpenMenu(Menu(p),p);});
+  api.AddMenuOption(menu,"Reset to configured default",p=>{state.Set(p.SteamID,Config.DefaultEnabled||ExplicitDefault(p));p.PrintToChat(ChatText.AdminPrefix+"Immunity reset to configured default.");api.OpenMenu(Menu(p),p);});
   return menu;
  }
  private bool CanManage(CCSPlayerController p)=>ready&&p.IsValid&&AdminManager.PlayerHasPermissions(p,Config.PlayerManagementPermission);
@@ -144,13 +152,13 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  }
  private void ChangeRole(CCSPlayerController admin,CCSPlayerController target,bool zombie) {
   if(!CanManage(admin)){admin.PrintToChat(ChatText.Error("You do not have permission to change players."));return;} if(!zombie&&target.IsBot){admin.PrintToChat(ChatText.Error("Bots must remain zombies."));return;}
-  if(!target.IsValid||target.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||target.TeamNum!=(zombie?3:2)) {admin.PrintToChat(ChatText.Error("That player is no longer an eligible living target."));return;}
-  if(admin.Handle!=target.Handle&&!target.IsBot&&!AdminManager.CanPlayerTarget(admin,target)){admin.PrintToChat(ChatText.Error("You cannot target that player."));return;}
-  if(zombie&&Protected(target)){admin.PrintToChat(ChatText.Error("That player has infection immunity ON. Disable it before making them a zombie."));return;}
+  if(!target.IsValid||target.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||target.TeamNum!=(zombie?3:2)) {admin.PrintToChat(ChatText.AdminError("That player is no longer an eligible living target."));return;}
+  if(admin.Handle!=target.Handle&&!target.IsBot&&!AdminManager.CanPlayerTarget(admin,target)){admin.PrintToChat(ChatText.AdminError("You cannot target that player."));return;}
+  if(zombie&&Protected(target)){admin.PrintToChat(ChatText.AdminError("That player has infection immunity ON. Disable it before making them a zombie."));return;}
   if(zombie) {
    debugWinGuard.Run(()=>infect!.Invoke(target.Handle,target.Handle,true));
   } else {debugWinGuard.Run(()=>cure!.Invoke(target.Handle));pawn.TakesDamage=true;}
-  admin.PrintToChat($"{ChatText.Prefix}{(zombie?"Made zombie:":"Made human:")} {ChatText.Player(target.PlayerName)}.");
+  admin.PrintToChat($"{ChatText.AdminPrefix}{(zombie?"Made zombie:":"Made human:")} {ChatText.Player(target.PlayerName)}.");
   Console.WriteLine($"[ZRTools] Admin {admin.SteamID} requested {(zombie?"zombie":"human")} conversion for userId={target.UserId}, steamId={target.SteamID}.");
  }
  private void ToggleCommand(CCSPlayerController? player,CommandInfo command) {
@@ -161,13 +169,13 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   if(!Eligible(p)){p.PrintToChat(ChatText.Error("You do not have permission to change infection immunity."));return;}
   bool value=!Protected(p);state.Set(p.SteamID,value);
   if(value && p.PlayerPawn.Value is {IsValid:true,LifeState:0} pawn && p.TeamNum==2){cure!.Invoke(p.Handle);pawn.TakesDamage=true;}
-  p.PrintToChat($"{ChatText.Prefix}Your infection immunity is {ChatText.State(value)} for this map. Map changes restore configured defaults.");
+  p.PrintToChat($"{ChatText.AdminPrefix}Your infection immunity is {ChatText.State(value)} for this map. Map changes restore configured defaults.");
   Console.WriteLine($"[ZRTools] {p.SteamID} set self infection immunity {(value?"ON":"OFF")} on {Server.MapName}.");
  }
  private void Status(CCSPlayerController? p,CommandInfo c) {
   if(p!=null&&!Eligible(p))return;
-  c.ReplyToCommand($"{(p==null?"[ZRTools] ":ChatText.Prefix)}ready={ready}; waiting_initial={awaitingInitialInfection}; map={Server.MapName}; blocked={blockedInfections}; mother_blocked={blockedMothers}; candidates_excluded={excludedCandidates}; pending_restore={excluded.Count}; debug_round_ends_skipped={suppressedDebugWins}; debug_conversion_active={debugWinGuard.IsActive}; menu_registered={api!=null}"); if(p==null)foreach(var player in Utilities.GetPlayers().Where(x=>!x.IsBot))c.ReplyToCommand($"[ZRTools] player={player.PlayerName}; eligible={Eligible(player)}; root={AdminManager.PlayerHasPermissions(player,"@css/root")}; immunity={Protected(player)}; explicit_default={ExplicitDefault(player)}");
-  if(p!=null)c.ReplyToCommand($"{ChatText.Prefix}self={ChatText.State(Protected(p))}; default={ChatText.State(Config.DefaultEnabled||ExplicitDefault(p))}; permission={Config.Permission}");
+  c.ReplyToCommand($"{(p==null?"[ZRTools] ":ChatText.AdminPrefix)}ready={ready}; waiting_initial={awaitingInitialInfection}; map={Server.MapName}; blocked={blockedInfections}; mother_blocked={blockedMothers}; candidates_excluded={excludedCandidates}; pending_restore={excluded.Count}; debug_round_ends_skipped={suppressedDebugWins}; debug_conversion_active={debugWinGuard.IsActive}; menu_registered={api!=null}; live_bot_teams={string.Join(',',Utilities.GetPlayers().Where(b=>b.IsBot&&b.PawnIsAlive).Select(b=>b.TeamNum))}"); if(p==null)foreach(var player in Utilities.GetPlayers().Where(x=>!x.IsBot))c.ReplyToCommand($"[ZRTools] player={player.PlayerName}; eligible={Eligible(player)}; root={AdminManager.PlayerHasPermissions(player,"@css/root")}; immunity={Protected(player)}; explicit_default={ExplicitDefault(player)}");
+  if(p!=null)c.ReplyToCommand($"{ChatText.AdminPrefix}self={ChatText.State(Protected(p))}; default={ChatText.State(Config.DefaultEnabled||ExplicitDefault(p))}; permission={Config.Permission}");
  }
  private HookResult CheckDebugRoundEnd(DynamicHook hook) {
   if(!debugWinGuard.IsActive)return HookResult.Continue;
@@ -185,13 +193,16 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   var p=Controller(hook.GetParam<nint>(0));if(p==null||!Protected(p))return HookResult.Continue;
   blockedMothers++;return HookResult.Handled;
  }
+ private int lastResetTick=-1;
  private void RestorePreinfectionHumanBots(){
-  if(!ready||!awaitingInitialInfection)return;
+  if(!ready||!awaitingInitialInfection||lastResetTick==Server.TickCount)return;
+  lastResetTick=Server.TickCount;
   foreach(var bot in Utilities.GetPlayers().Where(b=>b.IsValid&&b.IsBot&&b.TeamNum==2&&b.PlayerPawn.Value is {IsValid:true,LifeState:0})){
-   debugWinGuard.Run(()=>cure!.Invoke(bot.Handle));Console.WriteLine($"[ZRTools] ROUND HUMAN RESET bot={bot.PlayerName}; waiting_initial=True; manual={manualBots.Contains(bot.Handle)}");
+   debugWinGuard.Run(()=>cure!.Invoke(bot.Handle));Console.WriteLine($"[ZRTools] ROUND HUMAN RESET bot={bot.PlayerName}; team_after={bot.TeamNum}; waiting_initial=True; manual={manualBots.Contains(bot.Handle)}");
   }
  }
  private HookResult BeforeInitial(DynamicHook hook) {
+  if(!ready)return HookResult.Continue;
   RestoreCandidates();
   // The audited native function builds candidates from controller team, then performs
   // its entire synchronous draw. Hide only that eligibility byte, without SwitchTeam,
@@ -224,6 +235,7 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   return HookResult.Continue;
  }
  private HookResult AfterInitial(DynamicHook hook){
+  if(!ready)return HookResult.Continue;
   RestoreCandidates();awaitingInitialInfection=false;
   // Bots exceeding the mother-zombie quota become ordinary zombies, never human combatants.
   var extraBots=Utilities.GetPlayers().Where(p=>p.IsBot&&!IsCtActor(p)&&p.TeamNum==3&&p.PlayerPawn.Value is {IsValid:true,LifeState:0}).ToArray();
@@ -248,6 +260,6 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);
   initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
  }
- public override void Unload(bool hotReload){CloseCaptures();StopCt();ClearDiagnosticMarkers();StopAutoInfiniteAmmo();RestoreBotSpeed();RestoreInfiniteAmmo();api?.UnregisterMenu("fun","zr_infinite_ammo");bulletDamage.Reset();api?.UnregisterMenu("fun","zr_bullet_damage");api?.UnregisterMenu("fun","zr_bullet_damage_all");api?.UnregisterMenu("zr_tools","zr_ct_editor");api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
+ public override void Unload(bool hotReload){CloseCaptures();StopCt();api?.UnregisterMenu("zr_tools","zr_markers");api?.UnregisterMenu("zr_tools","zr_player_markers");api?.UnregisterMenu("zr_tools","zr_trial");ClearDiagnosticMarkers();StopAutoInfiniteAmmo();RestoreBotSpeed();RestoreInfiniteAmmo();api?.UnregisterMenu("fun","zr_infinite_ammo");bulletDamage.Reset();api?.UnregisterMenu("fun","zr_bullet_damage");api?.UnregisterMenu("fun","zr_bullet_damage_all");api?.UnregisterMenu("zr_tools","zr_ct_editor");api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
 }
 

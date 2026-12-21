@@ -114,25 +114,6 @@
     "evidence": null
   },
   {
-    "x": -4230.6147,
-    "y": 7988.8506,
-    "z": 358.33044,
-    "pitch": 11.223205,
-    "yaw": 18.398891,
-    "action": "USE",
-    "delay": 0,
-    "buttonX": null,
-    "buttonY": null,
-    "buttonZ": null,
-    "arrival": 156.78125,
-    "sourceClass": "func_rot_button",
-    "sourceName": "lever1",
-    "output": "OnPressed",
-    "sourceIndex": 4955,
-    "purpose": null,
-    "evidence": null
-  },
-  {
     "x": -4234.508,
     "y": 12626.216,
     "z": 176.03125,

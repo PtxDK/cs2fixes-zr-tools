@@ -8,5 +8,6 @@ public static class RouteMarkerSelection {
   foreach(int point in points){if(outgoing[point].Length==0)result.Add(new(point,-1));if(metadata!=null&&metadata[point].Movement=="attack")result.Add(new(point,-3));if(metadata!=null&&metadata[point].Movement=="ladder")result.Add(new(point,-2));}return result;
  }
  public static bool PointSelected(IEnumerable<RouteMarkerEdge> edges,int point)=>edges.Any(e=>e.From==point||e.To==point);
+ public static bool CanView(ulong steamId,bool adminEnabled,ulong sharedWith)=>steamId!=0&&(adminEnabled||sharedWith==steamId);
  public static bool Visible(bool optedIn,bool selected,bool activeOverlay)=>optedIn&&selected==activeOverlay;
 }

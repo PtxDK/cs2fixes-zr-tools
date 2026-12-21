@@ -53,6 +53,9 @@ public static class BotRespawnTests {
   var wallCursor=new Nvm.Routes.GraphCursor(wallGraph,1);
   check(wallCursor.Observe(0,0,0,128,64,128,false,i=>i!=1)==null&&wallCursor.Stage==1,"near waypoint behind wall cannot advance or pull route backward");
   check(wallCursor.Observe(0,0,0,128,64,128,false,_=>true)?.Point==1,"waypoint can advance when its obstruction clears");
+  check(Math.Abs(BotNav.LadderApproachSteering.ContactYaw(0,1,0))==180,"reverse facing after attaching to opposite ladder face");
+  check(BotNav.LadderApproachSteering.ContactYaw(0,0,-1)==90,"correct perpendicular ladder contact");
+  check(BotNav.LadderApproachSteering.ContactYaw(5,-1,0)==5&&BotNav.LadderApproachSteering.ContactYaw(90,0,0)==90,"retain close or unknown ladder facing");
   var leftApproach=BotNav.LadderApproachSteering.Calculate(74,54,90);
   check(leftApproach.Aligning&&leftApproach.X>.9f&&leftApproach.Y>0,"bot left of upper ladder centers right before climbing");
   var rightApproach=BotNav.LadderApproachSteering.Calculate(-74,54,90);

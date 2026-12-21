@@ -23,6 +23,9 @@ public static class BoundedRecoveryTests {
   var localGraph=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(1000,0,60,"crouch"),new GraphPoint(1020,0,0,"crouch"),new GraphPoint(1040,0,0,"attack",Attack:new AttackTarget(1040,0,40,"func_button"))},new[]{new[]{0,1,2,3}});
   check(TraversalRecovery.NearbyAfterJump(localGraph,1000,0,0)==2,"post-jump reanchor selects reachable local height instead of elevated box or attack station");
   check(TraversalRecovery.NearbyAfterJump(localGraph,5000,0,0)==-1,"position jump with no nearby route waits rather than targeting a distant waypoint");
+  var stepsA=TraversalRecovery.LocalCrawlSteps(0,120,0);var stepsB=TraversalRecovery.LocalCrawlSteps(0,120,1);
+  check(stepsA[0].X==-stepsB[0].X&&stepsA[0].Y>0&&stepsA.All(v=>v.X*v.X+v.Y*v.Y<=34*34),"short crawl probes alternate lateral preference");
+  check(TraversalRecovery.LocalCrawlSteps(0,10,1).Length==0,"avoid sideways oscillation at crawl destination");
   var offsets=TraversalRecovery.CrawlOffsets(0,100);check(offsets.Length==6&&offsets.Any(p=>p.X<0)&&offsets.Any(p=>p.X>0)&&offsets.All(p=>Math.Abs(p.X)<=72&&p.Y==0),"crawl alignment probes both sides within a bounded local radius");
   var pipeGraph=new RouteGraph(new[]{new GraphPoint(0,0,760,"ladder",-90),new GraphPoint(16,6,824,"crouch"),new GraphPoint(12,68,824,"crouch")},new[]{new[]{0,1,2}});
   check(TraversalRecovery.PipeExit(pipeGraph,1,0,0,-90)==2,"ladder exits toward pipe continuation instead of hugging the first overhead marker");

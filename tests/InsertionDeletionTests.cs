@@ -3,6 +3,10 @@ public static class InsertionDeletionTests {
  public static void Run(Action<bool,string> check){
   RouteGraph Graph(int[][] routes,int count)=>new(Enumerable.Range(0,count).Select(i=>new GraphPoint(i*100,0,0)).ToArray(),routes);
   (RouteDeletionPlan Plan,Dictionary<int,int> Map) Delete(int[][] routes,int count,int removed){var plan=RouteDeletion.Plan(Graph(routes,count),routes,removed);return(plan,plan.KeptPoints.Select((old,index)=>(old,index)).ToDictionary(x=>x.old,x=>x.index));}
+  check(RouteInsertion.RemoteFromSegment(new(0,0,0),new(100,0,0),4000,4000,0),"start separate route after unrelated teleport");
+  check(!RouteInsertion.RemoteFromSegment(new(0,0,0),new(100,0,0),100,1024,0),"keep insertion on threshold");
+  check(RouteInsertion.RemoteFromSegment(new(0,0,0),new(100,0,0),100,1025,0),"separate route beyond threshold");
+  check(!RouteInsertion.RemoteFromSegment(new(0,0,0),new(0,0,5000),0,0,2500),"allow insertion along vertical travel");
   var merged=new[]{new[]{151,152},new[]{152,21},new[]{21,22}};
   var exit=RouteInsertion.Continuations(merged,152).Single();
   var inserted=RouteInsertion.Plan(merged,exit.Route,exit.After,153);
