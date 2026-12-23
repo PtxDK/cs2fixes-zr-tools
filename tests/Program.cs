@@ -16,6 +16,11 @@ Check(KnifePolicy.Block(2,3,true)&&!KnifePolicy.Block(2,3,false)&&!KnifePolicy.B
 Check(KnifePolicy.Friendly(3,3)&&!KnifePolicy.Friendly(2,3)&&!KnifePolicy.Friendly(3,2),"friendly knife audio only for humans");
 Check(CtStep.UseCtEditor(false,false,false)&&!CtStep.UseCtEditor(false,false,true),"CT bind places on empty ground and deletes isolated zombie points");
 Check(CtStep.UseCtEditor(false,true,false)&&CtStep.UseCtEditor(false,true,true)&&CtStep.UseCtEditor(true,false,true),"CT bind repeat and button protect nearby zombie points");
+var midair=new CtStep(0,0,136,0,0,"PICKUP",0,Arrival:10,SourceClass:"item_pickup");
+var trialPickup=midair with{Output="pickup"};
+Check(trialPickup.OptionalPickup(true)&&!trialPickup.OptionalPickup(false)&&!(trialPickup with{Action="USE"}).OptionalPickup(true)&&!(trialPickup with{Arrival=null}).OptionalPickup(true)&&!(trialPickup with{SourceClass=""}).OptionalPickup(true),"only opted-in unattended tests may continue after a recorded pickup attempt");
+Check(midair.CanLandForPickup(64,1)&&!midair.CanLandForPickup(32,1)&&!midair.CanLandForPickup(64,.2f),"recorded pickup permits short level landing only");
+Check(!(midair with{Action="TOUCH"}).CanLandForPickup(64,1)&&!(midair with{Arrival=null}).CanLandForPickup(64,1)&&!(midair with{SourceClass="trigger_once"}).CanLandForPickup(64,1),"pickup landing never relaxes other marker types or manual edits");
 var winGoal=new ZombieFinish(0,0,0);
 Check(new FinishSample(1,80,0,0).Entered(winGoal,new(.5f,180,0,0)),"count walking into win area");
 Check(!new FinishSample(1,0,0,0).Entered(winGoal,new(.5f,1400,0,0)),"ignore teleport directly into finish");

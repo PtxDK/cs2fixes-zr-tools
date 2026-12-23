@@ -32,7 +32,7 @@ public sealed partial class ZRTools {
  }
  private string FinishReport()=>finish==null?"Unscored. Aim at a zombie waypoint and type !zrwin.":
   finishTracks.Count==0?"No zombie samples yet.":$"{finishTimes.Count}/{(trial!=null?30:finishTracks.Count)} zombies reached WIN."+
-   (finishTimes.Count==0?"":$" First {finishTimes.Values.Min():F1}s, last {finishTimes.Values.Max():F1}s.");
+   (finishTimes.Count==0?"":$" First {finishTimes.Values.Min():F1}s, average {finishTimes.Values.Average():F1}s, last {finishTimes.Values.Max():F1}s.");
  private void TrackFinish(int id,FinishSample sample){
   if(!finishTracks.TryGetValue(id,out var track))finishTracks[id]=track=new();
   if(finish!=null&&track.Count>0&&!finishTimes.ContainsKey(id)&&sample.Entered(finish,track[^1])){
@@ -154,7 +154,7 @@ public sealed partial class ZRTools {
    Console.WriteLine(FormattableString.Invariant($"[ZRCT] Z {now-ctStart:F2} {z.UserId} {o.X:F1} {o.Y:F1} {o.Z:F1} {MathF.Sqrt(v.X*v.X+v.Y*v.Y):F1}"));
   }
  }
- private float ctStart,ctDue,ctRelease;
+ private float ctStart,ctDue,ctRelease,ctRetry;
  private bool IsCtActor(CCSPlayerController p)=>ctActor is {IsValid:true}&&p.IsBot&&ctActor.Handle==p.Handle;
  private Vector? ctHome;
  private bool ctRestoreSight,ctAway;
@@ -243,6 +243,9 @@ public sealed partial class ZRTools {
    if(CtInventory(pawn).Except(ctWeapons).Any()){
     Console.WriteLine($"[ZRCT] weapon acquired at #{ctIndex}");ctWeapons=null;
    }else if(now-ctPickupAt<3)return;
+   else if(ctIndex>0&&ctSteps[ctIndex-1].OptionalPickup(trial?.ContinueRecordedPickups==true)){
+    Console.WriteLine($"[ZRCT] MISS recorded pickup #{ctIndex} after 3s; continuing without item");ctWeapons=null;
+   }
    else{Console.WriteLine($"[ZRCT] HOLD no weapon acquired at #{ctIndex}");ctDue=float.PositiveInfinity;ctWeapons=null;}
   }
   if(ctAway){
@@ -258,7 +261,7 @@ public sealed partial class ZRTools {
   // a map teleport back and forth between the play area and parking.
   if(ctParkedPawn==pawn.Handle&&ctParking!=null&&pawn.AbsOrigin is {} idle&&(idle-ctParking).Length()>48)
    pawn.Teleport(ctParking,null,new Vector(0,0,0));
-  if(ctIndex>=ctSteps.Count||now<ctDue)return;
+  if(ctIndex>=ctSteps.Count||now<ctDue||now<ctRetry)return;
   if(trial?.HoldBefore==ctIndex+1){
    Console.WriteLine($"[ZRCT] HOLD before #{ctIndex+1}; test limit, zombie scoring continues");
    ctDue=float.PositiveInfinity;return;
@@ -278,9 +281,26 @@ public sealed partial class ZRTools {
    var land=Trace.TraceHullShape(ahead+new Vector(0,0,2),ahead-new Vector(0,0,96),new Vector(-6,-6,0),new Vector(6,6,2),pawn,placementCollision);
    supported=!reach.IsAllSolid&&!reach.DidHit()&&land.DidHit()&&!land.IsAllSolid&&land.Normal.Z>=.55f;
   }
+  // Item pickup events may fire during a jump. Keep the recorded origin
+  // and timing, but require a clear standing hull all the way to a short landing.
+  if(!supported&&!fit.IsAllSolid&&!fit.DidHit()&&s.Action=="PICKUP"&&s.Arrival.HasValue&&s.SourceClass=="item_pickup"){
+   var landing=Trace.TraceHullShape(at+new Vector(0,0,2),at-new Vector(0,0,96),new Vector(-16,-16,0),new Vector(16,16,72),pawn,placementCollision);
+   if(landing.DidHit()&&!landing.IsAllSolid&&s.CanLandForPickup(landing.EndPos.Z,landing.Normal.Z)){
+    var hit=landing.HitEntity();
+    supported=!hit.IsValid||hit.DesignerName=="worldent"||hit.DesignerName=="worldspawn"||hit.DesignerName.StartsWith("func_",StringComparison.Ordinal);
+    if(supported)Console.WriteLine($"[ZRCT] recorded airborne pickup #{ctIndex+1} drop={s.Z-landing.EndPos.Z:F1}");
+   }
+  }
   if(fit.IsAllSolid||fit.DidHit()||!supported){
+   // Some doors stay solid until the pack has reached the area. Keep
+   // probing this exact recorded touch, never advance through an obstruction.
+   if(trial!=null&&s.Action=="TOUCH"&&s.Arrival.HasValue&&(ctRetry>0||fit.IsAllSolid||fit.DidHit())&&now-ctDue>20){
+    if(ctRetry==0)Console.WriteLine($"[ZRCT] RETRY obstructed touch #{ctIndex+1} once per second");
+    ctRetry=now+1;return;
+   }
    if(now-ctDue>20){Console.WriteLine($"[ZRCT] HOLD blocked marker #{ctIndex+1} solid={fit.IsAllSolid} obstructed={fit.DidHit()} supported={supported}");ctDue=float.PositiveInfinity;}return;
   }
+  ctRetry=0;
   if(s.Action=="PICKUP"){ctWeapons=CtInventory(pawn);ctPickupAt=now;}
   if(ctParkedPawn==pawn.Handle)Console.WriteLine($"[ZRCT] leaving parking at {pawn.AbsOrigin}");
   RestoreCtMovement(pawn);
@@ -302,8 +322,10 @@ public sealed partial class ZRTools {
    if(p!=null)return;
    string op=c.ArgCount>=2?c.GetArg(1):"status";
    if(op=="unattended"){
+    var before=trial;
     StartTrial(null);
-    c.ReplyToCommand($"[ZRCT] menu setup active={trial is {Admin:0}}");return;
+    if(before==null&&trial is {Admin:0})trial.ContinueRecordedPickups=c.ArgCount==3&&c.GetArg(2)=="optional_pickups";
+    c.ReplyToCommand($"[ZRCT] menu setup active={trial is {Admin:0}} optional_pickups={trial?.ContinueRecordedPickups}");return;
    }
    if(op=="start"){
     var admins=Utilities.GetPlayers().Where(a=>!a.IsBot&&a.TeamNum==1&&CanManage(a)).ToArray();
@@ -324,7 +346,7 @@ public sealed partial class ZRTools {
   });
   RegisterListener<Listeners.OnMapStart>(_=>{StopCt();finishTracks.Clear();finishTimes.Clear();finish=null;ctMap="";});
   RegisterListener<Listeners.OnMapEnd>(StopCt);
-  RegisterEventHandler<EventRoundStart>((e,i)=>{if(ctArmed){if(ctActor!=null)StopCt();else{finishTracks.Clear();finishTimes.Clear();ctStart=Server.CurrentTime;ctIndex=0;}}return HookResult.Continue;});
+  RegisterEventHandler<EventRoundStart>((e,i)=>{if(ctArmed){if(ctActor!=null)StopCt();else{finishTracks.Clear();finishTimes.Clear();ctStart=Server.CurrentTime;ctIndex=0;ctRetry=0;}}return HookResult.Continue;});
   RegisterEventHandler<EventRoundEnd>((e,i)=>{if(ctArmed&&float.IsFinite(ctStart)){Console.WriteLine($"[ZRCT] END elapsed={Server.CurrentTime-ctStart:F2}s requested={ctIndex}; {FinishReport()}");StopCt();}return HookResult.Continue;});
   RegisterListener<Listeners.OnEntityTakeDamagePre>((entity,info)=>{
    if(ctActor is {IsValid:true}&&ctActor.PlayerPawn.Value is {IsValid:true} actor&&entity.Handle==actor.Handle){info.Damage=0;return HookResult.Handled;}

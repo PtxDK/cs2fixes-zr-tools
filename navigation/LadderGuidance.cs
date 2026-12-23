@@ -13,6 +13,30 @@ public partial class BotNavPlugin {
   pawn.Bot.LookAtSpotDuration=0;pawn.Bot.InhibitLookAroundTimestamp=Server.CurrentTime;
  }
  private void ClearLadderGuidance(){foreach(var pair in guidedLadders)if(pair.Value.IsValid&&pair.Value.PlayerPawn.Value is {IsValid:true} p&&p.Handle==pair.Key)ClearLadderInput(p);guidedLadders.Clear();}
+ // Probe on the route sample, never inside the high-frequency input writer.
+ private void ProbeClimbClearance(AutomaticRoute route,CCSPlayerPawn pawn,float now){
+  route.LipIndex=-1;
+  if(!route.LadderActive||route.LadderDirection<=0||route.LadderExiting||route.Pursuing||
+     pawn.MoveType!=MoveType_t.MOVETYPE_LADDER||pawn.AbsOrigin is not {} o)return;
+  int i=route.Cursor.TargetIndex;
+  var p=route.Traversal[i];
+  if(now<route.LipProbeAfter||!LadderExitSteering.StalledBelowDeck(p.Movement,p.Z-o.Z,pawn.AbsVelocity.Z,now-route.LadderStarted))return;
+  route.LipProbeAfter=now+1;
+  var mins=new Vector(-15,-15,2);var maxs=new Vector(15,15,71);
+  bool Clear(Vector a,Vector b){
+   var tr=Trace.TraceHullShape(a,b,mins,maxs,pawn,ladderGeometry);
+   return !tr.DidHit()&&!tr.IsAllSolid;
+  }
+  if(Clear(o,new Vector(o.X,o.Y,p.Z+3)))return;
+  var side=LadderExitSteering.SideDirection(p.X-o.X,p.Y-o.Y,route.LadderYaw);
+  // Only strafe along the ladder if both the side and the vertical hull fit.
+  foreach(float offset in new[]{24f,-24f,44f,-44f,64f,-64f}){
+   var next=new Vector(o.X+side.X*offset,o.Y+side.Y*offset,o.Z);
+   if(!Clear(o,next)||!Clear(next,new Vector(next.X,next.Y,p.Z+3)))continue;
+   route.LipIndex=i;route.LipUntil=now+.25f;route.LipX=next.X;route.LipY=next.Y;
+   Console.WriteLine($"[ZRNavigation] LADDER CLEARANCE bot={route.Bot.PlayerName}; point={i+1}; side={offset:F0}");return;
+  }
+ }
  private void RegisterLadderGuidance(){
   AddCommand("css_zr_ladder_probe_at","Server console replay: x y z landing-point",(p,c)=>{
    if(p!=null||c.ArgCount!=5)return;var graph=ReadAutomaticPoints();if(graph==null)return;var values=new float[3];
@@ -83,7 +107,7 @@ public partial class BotNavPlugin {
      route.LadderAttached=false;route.LadderExiting=false;route.LadderYaw=face;route.LadderStarted=now;
     }
     route.LadderPeakZ=MathF.Max(route.LadderPeakZ,o.Z);
-    bool detached=pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&1)!=0&&(ladder&&horizontal>128||route.LadderDirection>0&&o.Z<route.LadderPeakZ-64);
+    bool detached=pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&1)!=0&&(ladder&&LadderApproachSteering.LeftApproach(route.LadderAttached,horizontal,now-route.LadderStarted)||route.LadderDirection>0&&o.Z<route.LadderPeakZ-64);
     if(detached){
      route.LadderActive=false;route.LadderRetryAfter=now+(route.Inclined[index]?.75f:2f);
      Console.WriteLine($"[ZRNavigation] LADDER ABANDON bot={controller.PlayerName}; reason=left-ladder; position={o}");
@@ -162,6 +186,11 @@ public partial class BotNavPlugin {
        }
       }
      }
+    }
+    if(route.LipIndex==index&&now<route.LipUntil&&!route.LadderExiting&&pawn.MoveType==MoveType_t.MOVETYPE_LADDER){
+     float sx=route.LipX-o.X,sy=route.LipY-o.Y,length=MathF.Sqrt(sx*sx+sy*sy);
+     if(length>5){diagonal=false;moveX=sx/length;moveY=sy/length;pitch=0;speed=145;}
+     else route.LipIndex=-1;
     }
     if(diagonal){yaw=route.LadderYaw+45;pitch=-45;}
     route.LadderAimYaw=LadderExitSteering.Turn(route.LadderAimYaw,yaw,now-route.LastLadderAim);route.LastLadderAim=now;yaw=route.LadderAimYaw;

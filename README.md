@@ -221,6 +221,13 @@ Stop before the victory zone or let the round end. At round end or manual stop, 
 
 Playback uses recorded arrival times relative to round start plus individual delay adjustments. Manual markers still use travel estimates. Blocked destinations and pickup checks can delay playback.
 
+## v0.18.0 - Route recovery and bot trial scoring
+
+- Improve shared movement after falls, on ladders, across short drops and when standing up to jump after crouching.
+- Retry obstructed CT touches and support optional three-second pickup attempts during unattended trials.
+- Show the mean completion time for finishers. The offline scorer separates arrivals from transfer avoidance and flags gaps in the evidence.
+- Review [42 trials across seven maps](docs/experiments/2026-12-23-six-pass/README.md), including the Moria ladder regression and the remaining BoatEscape boarding problem.
+
 ## v0.17.1 - Reliable bot test startup
 
 - Pause automatic population during trials and verify the roster before advancing each stage.
@@ -396,9 +403,13 @@ Under **CT Marker Editor**, place markers in the order one human would visit the
 
 Use `css_zr_ct_delay 1.5` while aiming at a marker to add 1.5 seconds before it, or adjust in the menu. The minimum interval is the larger of 0.5 seconds and straight-line distance / 250, rounded up to the test timer. Include intermediate positions around walls and add real traversal and gate delays. This is a timing estimate, not proof of reachability.
 
-On an isolated ZE server with automatic population disabled, manually prepare 32 bots, no active human players and an audited CT file. Run server console `css_zr_ct_test arm` before restarting the round. One live CT bot is reserved before infection. It parks motionless in a high corner away from the recorded route after each brief touch or use, waiting up to three seconds for a pickup. During this isolated test bots ignore players. The previous setting returns when playback stops. Recorded trigger_once jumps require a clear nearby landing. Use `css_zr_ct_test status` or `css_zr_ct_test stop`. The test lasts one round. Active human players cancel playback. Remove test bots after testing. No CT action awards completion.
+On an isolated ZE server with automatic population disabled, manually prepare 32 bots, no active human players and an audited CT file. Run server console `css_zr_ct_test arm` before restarting the round. One live CT bot is reserved before infection. It parks motionless in a high corner away from the recorded route after each brief touch or use, waiting up to three seconds for a pickup. During this isolated test bots ignore players. The previous setting returns when playback stops. Recorded trigger_once jumps require a clear nearby landing. Use `css_zr_ct_test status` or `css_zr_ct_test stop`. The test lasts one round. Active human players cancel playback. Remove test bots after testing. No CT action awards completion. The WIN report shows the first, arithmetic mean and last completion time in seconds from round start. Each finishing zombie contributes its first arrival only. Nonfinishers are excluded from the average. The server report includes arrivals after earlier map transfers, so use position logs to separate uninterrupted runs.
+
+For unattended diagnostics, `css_zr_ct_test unattended optional_pickups` tries each automatically recorded item pickup for three seconds. If no new weapon appears it logs a MISS and continues without the item. Ordinary playback and manual pickups still hold. An obstructed recorded TOUCH is retried once a second after 20 seconds during a bot trial. The CT stays parked until the original location passes the normal clearance and support checks. No weapon, teleport through a solid, or win is granted by a retry.
 
 `[ZRCT] Z` logs elapsed seconds, user ID, XYZ and horizontal speed twice per second. Compare continuous zombie checkpoint arrivals and times. Exclude teleports, deaths and map wins from completion evidence.
+
+[Six-pass results and scoring instructions](docs/experiments/2026-12-23-six-pass/README.md) show finish times, transfer credits and the limits of each measure. The offline scorer reads archived trial logs without connecting to a server.
 
 ### Zombie test finish
 

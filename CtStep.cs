@@ -10,6 +10,9 @@ public sealed record CtStep(float X,float Y,float Z,float Pitch,float Yaw,string
   return result;
  }
  public static bool CanStartRecording(bool? warmup)=>warmup is false;
+ public bool OptionalPickup(bool allow)=>allow&&Action=="PICKUP"&&Arrival.HasValue&&SourceClass=="item_pickup"&&Output=="pickup";
+ public bool CanLandForPickup(float floorZ,float normalZ)=>
+  Action=="PICKUP"&&Arrival.HasValue&&SourceClass=="item_pickup"&&Z-floorZ is >18 and <=96&&normalZ>=.55f;
  public bool DuplicateOf(CtStep other)=>Arrival is float t&&other.Arrival is float next&&next>=t&&next-t<.25f&&
   SourceIndex==other.SourceIndex&&SourceClass==other.SourceClass&&SourceName==other.SourceName&&Action==other.Action;
  public float Due(float start,float now,float x,float y,float z)=>Arrival is float t?start+t+Delay:now+SecondsFrom(x,y,z);

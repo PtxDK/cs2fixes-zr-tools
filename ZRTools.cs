@@ -29,7 +29,7 @@ public sealed class ToolsConfig : BasePluginConfig {
 }
 public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
  public override string ModuleName=>"CS2Fixes ZR Tools";
- public override string ModuleVersion=>"0.17.1";
+ public override string ModuleVersion=>"0.18.0";
  public override string ModuleAuthor=>"PtxDK";
  public ToolsConfig Config {get;set;}=new();
  public void OnConfigParsed(ToolsConfig config){if(!AutoBotPopulation.Valid(config.AutoBotsPerPlayer,config.AutoBotsOffset,config.AutoBotsMinimum,config.AutoBotsMaximum,config.AutoBotsTotalPopulationLimit))throw new InvalidOperationException("Invalid automatic bot population settings.");if(config.AutoInfiniteAmmoThreshold<0||config.AutoInfiniteAmmoThreshold>64)throw new InvalidOperationException("AutoInfiniteAmmoThreshold must be between 0 and 64.");if(config.AutoBotsDefaultMode is not ("route" or "configured"))throw new InvalidOperationException("AutoBotsDefaultMode must be route or configured.");Config=config;if(autoAmmoRegistered)SetAutoInfiniteAmmoThreshold(config.AutoInfiniteAmmoThreshold);if(autoBotsRegistered){autoBotsMapOverride=null;RefreshAutoBotsDefault();}}
@@ -70,9 +70,10 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   Server.NextFrame(TryInitialize);
  }
  private CounterStrikeSharp.API.Modules.Timers.Timer? startupTimer;
- private bool initializationFailed,waitingLogged;
+ private bool initializationFailed,waitingLogged,unloaded;
  private void TryInitialize() {
-  if(initializationFailed)return;
+  // A queued NextFrame callback can outlive a reload while the server hibernates.
+  if(unloaded||initializationFailed)return;
   if(ready){RegisterMenus();return;}
   var path=Path.GetFullPath(Path.Combine(ModuleDirectory,"../../../cs2fixes/bin/linuxsteamrt64/cs2fixes.so"));
   if(!File.ReadLines("/proc/self/maps").Any(line=>line.Split(' ',StringSplitOptions.RemoveEmptyEntries) is var parts && parts.Length>=6 && parts[5]==path)) {
@@ -260,6 +261,6 @@ public sealed partial class ZRTools : BasePlugin,IPluginConfig<ToolsConfig> {
   infect?.Unhook(OnInfect,HookMode.Pre);mother?.Unhook(OnMother,HookMode.Pre);endRound?.Unhook(CheckDebugRoundEnd,HookMode.Pre);
   initial?.Unhook(BeforeInitial,HookMode.Pre);initial?.Unhook(AfterInitial,HookMode.Post);
  }
- public override void Unload(bool hotReload){CloseCaptures();StopCt();api?.UnregisterMenu("zr_tools","zr_markers");api?.UnregisterMenu("zr_tools","zr_player_markers");api?.UnregisterMenu("zr_tools","zr_trial");ClearDiagnosticMarkers();StopAutoInfiniteAmmo();RestoreBotSpeed();RestoreInfiniteAmmo();api?.UnregisterMenu("fun","zr_infinite_ammo");bulletDamage.Reset();api?.UnregisterMenu("fun","zr_bullet_damage");api?.UnregisterMenu("fun","zr_bullet_damage_all");api?.UnregisterMenu("zr_tools","zr_ct_editor");api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
+ public override void Unload(bool hotReload){unloaded=true;CloseCaptures();StopCt();api?.UnregisterMenu("zr_tools","zr_markers");api?.UnregisterMenu("zr_tools","zr_player_markers");api?.UnregisterMenu("zr_tools","zr_trial");ClearDiagnosticMarkers();StopAutoInfiniteAmmo();RestoreBotSpeed();RestoreInfiniteAmmo();api?.UnregisterMenu("fun","zr_infinite_ammo");bulletDamage.Reset();api?.UnregisterMenu("fun","zr_bullet_damage");api?.UnregisterMenu("fun","zr_bullet_damage_all");api?.UnregisterMenu("zr_tools","zr_ct_editor");api?.UnregisterMenu("zr_tools","zr_route_editor");ClearRouteMarkers();routeMarkerTimer?.Kill();StopAutoBots(hotReload);startupTimer?.Kill();Detach();state.ResetMap();api?.UnregisterMenu("zr_tools","zr_immunity");api?.UnregisterMenu("zr_tools","zr_human");api?.UnregisterMenu("zr_tools","zr_zombie");api?.UnregisterMenu("zr_tools","zr_spawn_bot");api?.UnregisterMenu("zr_tools","zr_kick_bot");api?.UnregisterMenu("zr_tools","zr_auto_bots");}
 }
 

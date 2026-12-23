@@ -1,6 +1,9 @@
 using Nvm.Routes;
 namespace BotNav;
 public static class LadderApproachSteering {
+ // A clear mount corridor can start outside the 128-unit detachment radius.
+ public static bool LeftApproach(bool attached,float horizontal,float elapsed)=>
+  horizontal>128&&(attached||horizontal>320||elapsed>=2);
  // CS2 reports an outward surface normal. Climb into the face, not away from it.
  public static float ContactYaw(float saved,float nx,float ny){
   float length=nx*nx+ny*ny;

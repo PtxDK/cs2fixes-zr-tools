@@ -12,6 +12,7 @@ public partial class BotNavPlugin {
   public Vector? BoxRunUp;public int BoxTakeoff=-1;public float BoxRetryUntil,NextBoxRetry;
   public readonly DirectApproachWatch DirectApproach=new(),CrawlAlignmentWatch=new();
   public readonly PositionJumpWatch PositionWatch=new();
+  public readonly FallLandingWatch FallWatch=new();
   public readonly FailedApproachWatch FailedApproach=new();public Vector? FailedApproachGoal;public int FailedApproachPoint=-1;
   public RouteGraph? JumpReanchorGraph;public bool JumpReanchorPending;
   public float LastCrawlAlignmentProbe=-100,CrawlAlignUntil;public int CrawlSideAttempt;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
@@ -33,7 +34,12 @@ public partial class BotNavPlugin {
   public bool Finished=>Cursor.Finished;
   public float LastDeckLog=-100;public float LastApproach,BestDistance=float.PositiveInfinity,NoPathSince=-1,RecoveryRetryAfter;
   public float LastVisible=-100,LastIssue,LastProgress;
-  public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int WaitNode=-1;public float StackUntil;public float WaitProbeAt=-100;public uint RideGround;public float RideStarted;
+  public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int DockNode=-1;public float DockStarted,DockHeldUntil;public int WaitNode=-1;public float StackUntil;public float WaitProbeAt=-100;public uint RideGround;public float RideStarted;
+  public float NextSegmentProbe,NextBoxProbe;
+  public float LipProbeAfter,LipUntil,LipX,LipY;
+  public int LipIndex=-1;
+  public float LastStandNote=-100;
+  public float LiftHitAt=-100,LiftBaseZ,LastLiftNote=-100;public int LiftTarget=-1;
   public float EnemyX,EnemyY,EnemyZ,LastDiagnostic,LastDamage=-100;
   public bool HasEnemyPosition;
  }
@@ -67,6 +73,11 @@ public partial class BotNavPlugin {
    var bot=e.Userid;
    if(bot is {IsValid:true,IsBot:true,TeamNum:2 or 3} && bot.PlayerPawn.Value is {IsValid:true} pawn && automaticRoutes.TryGetValue(pawn.Handle,out var route)){
     route.LastDamage=Server.CurrentTime;
+    if(e.DmgHealth>=100&&pawn.AbsOrigin is {} pos&&e.Attacker is not {IsValid:true}){
+     if(route.LiftTarget!=route.Cursor.TargetIndex||route.LastDamage-route.LiftHitAt>=3){
+      route.LiftTarget=route.Cursor.TargetIndex;route.LiftBaseZ=pos.Z;route.LiftHitAt=route.LastDamage;
+     }
+    }
     if(Server.CurrentTime-route.LastDiagnostic>=1){route.LastDiagnostic=Server.CurrentTime;Console.WriteLine($"[ZRNavigation] AUTO HURT bot={bot.PlayerName}; damage={e.DmgHealth}; point={route.Stage+1}; pursuing={route.Pursuing}; position={pawn.AbsOrigin}; task={ReadTaskSummary(pawn.Bot!).TaskName}");}
    }
    return HookResult.Continue;
@@ -99,6 +110,8 @@ public partial class BotNavPlugin {
 
    route.Bot=bot;
    if(UpdatePositionJump(route,pawn,now))continue;
+   if(TryRecoverFall(route,pawn,now))continue;
+   ProbeClimbClearance(route,pawn,now);
    if(UpdateWaitPoint(route,pawn,now))continue;
    if(pawn.MoveType==MoveType_t.MOVETYPE_LADDER){
     bool advanced=route.Cursor.FollowConnectedClimb(o.X,o.Y,o.Z);
@@ -154,6 +167,10 @@ public partial class BotNavPlugin {
    bool narrow=route.NarrowLane||route.Inclined[route.Cursor.TargetIndex];
    if(jumpTakeoff&&(!awaitLanding||(!jumpInProgress&&!route.LadderActive&&route.FailedApproachGoal==null&&!breakableInputs.ContainsKey(pawn.Handle)&&SwimmingSteering.Active(pawn.WaterLevel,OldWaterLevel(pawn),(pawn.Flags&32)!=0,pawn.MoveType==MoveType_t.MOVETYPE_WALK)))&&!pursuing&&now-route.LastProgress>1&&now>=route.GroundRejoinAfter){
     int approach=route.Cursor.LowerTakeoffApproach(o.X,o.Y,o.Z,Accessible);
+    if(approach<0&&!route.LadderActive&&pawn.WaterLevel<.4f&&(pawn.Flags&33)==1&&now>=route.NextBoxProbe){
+     route.NextBoxProbe=now+1;
+     approach=route.Cursor.LowerBoxRunUp(o.X,o.Y,o.Z,i=>ClearLandingPath(pawn,o,route.Points[i]));
+    }
     if(approach>=0&&route.Cursor.RecoverAt(approach)){
      route.LastProgress=now;route.LastIssue=-100;route.GroundRejoinAfter=now+3;
      recoveryMemory.Remove(pawn.Handle);Release(bot.Slot);

@@ -12,6 +12,7 @@ files={f'addons/counterstrikesharp/plugins/ZRTools/{name}':args.build_dir/name f
 files.update({f'addons/counterstrikesharp/plugins/ZRToolsNavigation/{name}':args.nav_build_dir/name for name in ['ZRToolsNavigation.dll','ZRToolsNavigation.deps.json']})
 files.update({name:root/name for name in ['README.md','LICENSE','THIRD_PARTY_NOTICES.md']})
 files['LICENSE.BotNavigation']=root/'navigation/LICENSE'
+files['tools/score_trials.py']=root/'tools/score_trials.py'
 for folder in ['docs','config-examples','examples']:
  for path in (root/folder).rglob('*'):
   if path.is_file():files[path.relative_to(root).as_posix()]=path

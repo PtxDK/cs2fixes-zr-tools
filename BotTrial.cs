@@ -12,7 +12,7 @@ public sealed partial class ZRTools {
   public float NextReport;
   public int Target=>Stage==0?0:TrialCounts[Stage-1];
   public int QuotaGoal=>Target==0?0:Target+Offset;
-  public bool Armed;
+  public bool Armed,ContinueRecordedPickups;
   public int? HoldBefore;
  }
  private TrialSettings? trial;
@@ -34,6 +34,9 @@ public sealed partial class ZRTools {
   if(CtSteps().Count==0||CurrentRoutePoints().Length==0){Warn("This map needs both CT markers and zombie waypoints.");return;}
   if(ConVar<int>.Find("bot_quota") is not {} quota||ConVar<string>.Find("bot_quota_mode") is not {} mode||
      ConVar<string>.Find("bot_join_team") is not {} team||ConVar<bool>.Find("bot_join_after_player") is not {} join){Warn("Bot settings unavailable.");return;}
+  // The safety hold is configured during staging, before round_start.
+  // Never compare it against the previous map's last requested action.
+  ctIndex=0;
   trial=new(p?.SteamID??0,autoBotsMapOverride,quota.Value,mode.Value,team.Value,join.Value);
   Console.WriteLine($"[ZRCT] menu test preparing slots={Server.MaxPlayers} spawns_ct={Utilities.FindAllEntitiesByDesignerName<CBaseEntity>("info_player_counterterrorist").Count()} spawns_t={Utilities.FindAllEntitiesByDesignerName<CBaseEntity>("info_player_terrorist").Count()}");
 

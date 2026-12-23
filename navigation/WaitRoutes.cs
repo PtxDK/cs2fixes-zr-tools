@@ -9,12 +9,12 @@ public partial class BotNavPlugin {
   var o=pawn.AbsOrigin!;
   bool nearby=RouteWait.ExitNearby(next,o.X,o.Y,o.Z);if(!nearby)return false;
   // Check a standing corridor and supported floor; line-of-sight alone must not send bots into a shaft.
-  var trace=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(next.X,next.Y,next.Z+18),new Vector(-16,-16,0),new Vector(16,16,72),pawn,jumpCollision);
+  var trace=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(next.X,next.Y,next.Z+18),new Vector(-16,-16,0),new Vector(16,16,72),pawn,ladderGeometry);
   if(trace.DidHit()||trace.IsAllSolid)return false;
   float previous=o.Z;bool supported=true;
   for(int step=1;step<=4;step++){
    float t=step/4f,x=o.X+(next.X-o.X)*t,y=o.Y+(next.Y-o.Y)*t,z=o.Z+(next.Z-o.Z)*t;
-   var floor=Trace.TraceHullShape(new Vector(x,y,z+20),new Vector(x,y,z-24),new Vector(-8,-8,0),new Vector(8,8,2),pawn,jumpCollision);
+   var floor=Trace.TraceHullShape(new Vector(x,y,z+20),new Vector(x,y,z-24),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
    if(!floor.DidHit()||floor.IsAllSolid||floor.Normal.Z<.5f||Math.Abs(floor.EndPos.Z-previous)>20){supported=false;break;}
    previous=floor.EndPos.Z;
   }
@@ -24,8 +24,39 @@ public partial class BotNavPlugin {
   var ground=pawn.GroundEntity.Value;
   return (pawn.Flags&1)!=0&&ground is {IsValid:true}&&RouteWait.Platform(ground.DesignerName)?pawn.GroundEntity.Raw:0;
  }
+ // A long ride just below a walk marker can leave an empty gap.
+ // Only wait on the dock, without completing the RIDE or moving the cursor.
+ private bool HoldOnDock(AutomaticRoute route,CCSPlayerPawn pawn,float now){
+  route.DockHeldUntil=0;
+  int i=route.Cursor.TargetIndex,prior=route.Cursor.LastReached;
+  if(route.Finished||route.WaitingAtPoint||prior<0||route.Traversal[i].Movement!="ride"||
+     route.Graph.Next[i] is not [var exit]||route.Pursuing||pawn.Bot?.IsEnemyVisible==true||
+     (pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||
+     jumpSequences.ContainsKey(pawn.Handle)||RideSupport(pawn)!=0||
+     !RouteWait.AtDock(route.Traversal[prior],route.Traversal[i],route.Traversal[exit],o.X,o.Y,o.Z)){
+   route.DockNode=-1;return false;
+  }
+  var p=route.Points[i];
+  var deck=Trace.TraceHullShape(new Vector(p.X,p.Y,p.Z+20),new Vector(p.X,p.Y,p.Z-20),new Vector(-10,-10,0),new Vector(10,10,2),pawn,ladderGeometry);
+  if(deck.DidHit()&&!deck.IsAllSolid&&deck.Normal.Z>.6f){
+   var body=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+3),new Vector(p.X,p.Y,o.Z+3),new Vector(-16,-16,0),new Vector(16,16,70),pawn,ladderGeometry);
+   if(!body.DidHit()&&!body.IsAllSolid){
+    cornerInputs[pawn.Handle]=new(route.Bot,p,now);
+    return true;
+   }
+   return false;
+  }
+  if(route.DockNode!=i){
+   route.DockStarted=now;route.DockNode=i;Release(route.Bot.Slot);
+   Console.WriteLine($"[ZRNavigation] DOCK WAIT bot={route.Bot.PlayerName}; point={i+1}");
+  }
+  if(now-route.DockStarted>=32)return false;
+  route.DockHeldUntil=now+.4f;route.LastProgress=now;route.LastIssue=-100;
+  cornerInputs.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);HoldWaitInput(pawn);return true;
+ }
  private bool UpdateWaitPoint(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   var o=pawn.AbsOrigin!;
+  if(HoldOnDock(route,pawn,now))return true;
   if(!route.WaitingAtPoint){
    if(route.Finished||route.Traversal[route.Cursor.TargetIndex].Movement is not ("wait" or "stack" or "ride"))return false;
    int node=route.Cursor.TargetIndex;
@@ -81,9 +112,9 @@ public partial class BotNavPlugin {
   RegisterListener<Listeners.OnTick>(()=>{
    float now=Server.CurrentTime;
    foreach(var route in automaticRoutes.Values){
-    if(!route.WaitingAtPoint&&now>=route.StackReleasedUntil)continue;
+    if(!route.WaitingAtPoint&&now>=route.DockHeldUntil&&now>=route.StackReleasedUntil)continue;
     if(!route.Bot.IsValid||route.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn)continue;
-    if(route.WaitingAtPoint){HoldWaitInput(pawn);continue;}
+    if(route.WaitingAtPoint||now<route.DockHeldUntil){HoldWaitInput(pawn);continue;}
     if(route.LadderActive||jumpSequences.ContainsKey(pawn.Handle)||(pawn.Flags&1)==0||
        pawn.Bot is not {} bot||pawn.MovementServices is not {} move)continue;
     bot.ButtonFlags&=~2UL;move.QueuedButtonDownMask&=~2UL;move.QueuedButtonChangeMask|=2UL;

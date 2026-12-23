@@ -11,6 +11,9 @@ public static class RouteCrouch {
   return cross*cross<=48*48*dist2&&dist2>=16*16&&dist2<=256*256&&(x-from.X)*dx+(y-from.Y)*dy<dist2&&
    Math.Pow(x-from.X,2)+Math.Pow(y-from.Y,2)<=192*192;
  }
+ public static bool StandForTakeoff(GraphPoint prior,GraphPoint target,float x,float y,float z)=>
+  prior.Movement=="crouch"&&target.Movement=="jump"&&Math.Abs(prior.Z-z)<=18&&Math.Abs(target.Z-z)<=18&&
+  Math.Pow(target.X-x,2)+Math.Pow(target.Y-y,2)<=184*184;
  public static bool DroppedBelow(float previousZ,float currentZ)=>previousZ-currentZ>18;
  public static bool LocalDrop(float dz)=>dz< -18&&dz>=-96;
  // A low roof over a crouched stick figure.

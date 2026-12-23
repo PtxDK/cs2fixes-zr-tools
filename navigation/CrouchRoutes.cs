@@ -64,6 +64,17 @@ public partial class BotNavPlugin {
   var destination=route.Points[route.Cursor.TargetIndex];
   bool required=RouteCrouch.Required(route.Graph,route.Cursor);
   bool canRetry=required&&!route.Finished&&!route.LadderActive&&route.DropColumn==null&&!route.Pursuing&&!attackPointRuns.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&33)==1;
+  // A crouch landing can lead straight to a running jump on the same
+  // platform. Require full standing clearance up to the takeoff before
+  // releasing duck. Stay crouched under pipes and when leaving a ladder.
+  if(canRetry&&!route.LadderExiting&&route.Cursor.LastReached>=0&&
+     RouteCrouch.StandForTakeoff(route.Traversal[route.Cursor.LastReached],route.Traversal[route.Cursor.TargetIndex],o.X,o.Y,o.Z)){
+   var head=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+52),new Vector(destination.X,destination.Y,o.Z+52),new Vector(-16,-16,0),new Vector(16,16,20),pawn,ladderGeometry);
+   if(!head.DidHit()&&!head.IsAllSolid){
+    ClearCrouch(pawn);route.CrawlAlignmentGoal=null;route.FailedApproach.Observe(now,false,o.X,o.Y,o.Z);
+    return;
+   }
+  }
   if(route.FailedApproach.Observe(now,canRetry,o.X,o.Y,o.Z)){
    foreach(int point in TraversalRecovery.RetryApproaches(route.Graph,route.Cursor,o.X,o.Y,o.Z)){
     if(!TryCrawlLeg(pawn,o,route.Points[point],out var approach)||!route.Cursor.RecoverAt(point))continue;
@@ -73,7 +84,13 @@ public partial class BotNavPlugin {
    }
   }
   if(required&&!route.LadderActive&&destination.Z-o.Z>18&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&(pawn.Flags&33)==1){
-   var stand=Trace.TraceHullShape(o,o,new Vector(-16,-16,0),new Vector(16,16,72),pawn,jumpCollision);
+   // The ZR pack overlaps when collision is disabled. A teammate's hull
+   // cannot make a standing takeoff impossible. Ignore feet touching the floor.
+   var stand=Trace.TraceHullShape(o,o,new Vector(-16,-16,3),new Vector(16,16,72),pawn,ladderGeometry);
+   if((stand.DidHit()||stand.IsAllSolid)&&now-route.LastStandNote>=6){
+    route.LastStandNote=now;
+    Console.WriteLine($"[ZRCrouch] LOW TAKEOFF bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; position={o}; rise={destination.Z-o.Z:F1}");
+   }
    if(!stand.DidHit()&&!stand.IsAllSolid){
     ClearCrouch(pawn);
     if(!RouteJump.RaisedCrouch(destination.Z-o.Z)){

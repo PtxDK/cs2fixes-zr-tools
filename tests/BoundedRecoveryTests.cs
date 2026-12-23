@@ -2,6 +2,54 @@ using Nvm.Routes;
 using BotNav;
 public static class BoundedRecoveryTests {
  public static void Run(Action<bool,string> check){
+  var lane=Enumerable.Range(0,12).Select(i=>new GraphPoint(150*i,0,0)).ToArray();
+  int Passed(GraphPoint[] p,float x,int[][] paths){
+   var g=new RouteGraph(p,paths);return SwimmingSteering.PassedTarget(g,new GraphCursor(g,0),x,0,10);
+  }
+  var line=new[]{Enumerable.Range(0,12).ToArray()};
+  check(Passed(lane,604,line)==4&&Passed(lane,250,line)==-1&&Passed(lane,1640,line)==-1,"swimmer can recover locally after passing a distant target within eight edges");
+  check(Passed(lane,604,new[]{line[0],new[]{1,10}})==-1,"swim recovery respects junction choices");
+  foreach(string action in new[]{"attack","ladder","jump","wait","stack","crouch","ride","try","lock"}){
+   var guarded=lane.ToArray();guarded[2]=guarded[2] with{Movement=action,LadderYaw=action=="ladder"?90:null,Attack=action=="attack"?new AttackTarget(310,0,40):null};
+   check(Passed(guarded,604,line)==-1,"swim recovery never skips "+action);
+  }
+  check(TraversalRecovery.CarryOverLift(1,150,18,-200,-170,false)&&!TraversalRecovery.CarryOverLift(1,150,18,-200,-170,true),"damaging lift maintains forward input only in the air");
+  check(!TraversalRecovery.CarryOverLift(4,150,18,-200,-170,false)&&!TraversalRecovery.CarryOverLift(1,48,18,-200,-170,false)&&!TraversalRecovery.CarryOverLift(1,150,18,-500,-170,false),"lift carry expires and ignores ordinary jumps and distant targets");
+  var lip=new GraphPoint(0,0,384);var below=new GraphPoint(175,0,0);
+  check(TraversalRecovery.WalkOff(lip,below,10,4,382)&&!TraversalRecovery.WalkOff(lip,below,110,4,382),"walk drop only from the actual ledge");
+  check(!TraversalRecovery.WalkOff(lip with{Movement="wait"},below,0,0,384)&&!TraversalRecovery.WalkOff(lip,below with{X=8},0,0,384)&&!TraversalRecovery.WalkOff(lip,below with{Z=-200},0,0,384),"drop approach rejects waits, vertical rides and deep pits");
+  var split=RouteGraph.Parse("""{"version":2,"map":"sample","points":[{"x":0,"y":0,"z":64,"movement":"jump"},{"x":20,"y":0,"z":120},{"x":20,"y":0,"z":0},{"x":80,"y":0,"z":0,"win":true}],"routes":[{"id":"a","points":[0,1]},{"id":"b","points":[2,3]}]}""","sample");
+  check(TraversalRecovery.AdjacentStart(split,new GraphCursor(split,0),0,0,0)==2&&TraversalRecovery.AdjacentStart(split,new GraphCursor(split,1),20,0,0)==2,"grounded below stranded endpoint can enter immediate independent start");
+  check(TraversalRecovery.AdjacentStart(split,new GraphCursor(split,1),20,0,120)<0&&TraversalRecovery.AdjacentStart(split,new GraphCursor(split,3),20,0,0)<0,"adjacent start rejects wrong floor and WIN");
+  var begin=new GraphPoint(0,0,0);var distant=new GraphPoint(0,1140,0);
+  check(TraversalRecovery.LongLane(begin,distant,12,100,2)&&!TraversalRecovery.LongLane(begin,distant,100,100,2),"long walk keeps direct control within the recorded corridor");
+  check(!TraversalRecovery.LongLane(begin,distant,0,800,0)&&!TraversalRecovery.LongLane(begin,distant,0,-80,0)&&!TraversalRecovery.LongLane(begin,distant with{Z=50},0,80,0)&&!TraversalRecovery.LongLane(begin,distant with{Movement="jump"},0,80,0),"long walk preserves corner, near, raised and jump behavior");
+  var sideBox=new GraphPoint(0,-120,58,"crouch");var lipJump=new GraphPoint(0,0,0,"jump");
+  check(RouteJump.BoxSettle(lipJump,sideBox,-255,8)>0&&RouteJump.BoxSettle(lipJump,sideBox,-40,-240)==0,"sideways run-in to a raised box gets a short turn before takeoff");
+  check(RouteJump.BoxSettle(lipJump,sideBox with{Movement="walk"},240,0)==0&&RouteJump.BoxSettle(lipJump,sideBox with{Y=-60},240,0)==0,"ordinary jumps and short box jumps retain instant takeoff");
+  var ledges=new[]{new GraphPoint(0,0,0,"jump"),new GraphPoint(0,120,60,"crouch"),new GraphPoint(0,200,60,"jump"),new GraphPoint(0,320,96),new GraphPoint(0,460,96,"jump")};
+  var dropped=new GraphCursor(new RouteGraph(ledges,new[]{new[]{0,1,2,3,4}}),4);
+  check(dropped.LowerBoxRunUp(45,470,0,_=>true)==0&&dropped.LowerBoxRunUp(45,470,0,_=>false)==-1,"box chain returns to a clear takeoff after falling to the floor");
+  ledges[2]=ledges[2] with{Movement="wait"};
+  check(new GraphCursor(new RouteGraph(ledges,new[]{new[]{0,1,2,3,4}}),4).LowerBoxRunUp(0,450,0,_=>true)==-1,"box recovery never crosses a wait");
+  check(LadderExitSteering.StalledBelowDeck("walk",78,0,1)&&!LadderExitSteering.StalledBelowDeck("crouch",78,0,1),"side probe never intervenes in crouched ladder exits");
+  check(!LadderExitSteering.StalledBelowDeck("walk",78,160,1)&&!LadderExitSteering.StalledBelowDeck("walk",35,0,1),"active climbs and normal dismounts retain control");
+  var dock=new GraphPoint(0,0,45);var boat=new GraphPoint(128,0,0,"ride");
+  check(RouteWait.AtDock(dock,boat,new GraphPoint(128,800,0),10,0,45)&&!RouteWait.AtDock(dock,boat,new GraphPoint(128,0,800),10,0,45),"dock wait skips vertical elevators");
+  check(!RouteWait.AtDock(dock,boat,new GraphPoint(128,800,0),100,0,0)&&!RouteWait.AtDock(dock,boat with{Movement="walk"},new GraphPoint(128,800,0),10,0,45),"dock wait is limited to the designated shore before a ride");
+  var climbOut=new[]{new GraphPoint(0,0,-80),new GraphPoint(100,0,50,"ladder",0),new GraphPoint(120,0,120,"jump"),new GraphPoint(170,0,180,"jump")};
+  var swimGraph=new RouteGraph(climbOut,new[]{new[]{0,1,2,3}});
+  check(SwimmingSteering.PreviousMount(swimGraph,new GraphCursor(swimGraph,3),200,0,0)==1,"missed raised chain can return to last ladder within swimming range");
+  check(SwimmingSteering.PreviousMount(swimGraph,new GraphCursor(swimGraph,3),600,0,0)<0&&SwimmingSteering.PreviousMount(swimGraph,new GraphCursor(swimGraph,3),200,0,120)<0,"swim mount rejects distant and reachable goals");
+  var landed=new GraphPoint(0,0,60,"crouch");var run=new GraphPoint(0,52,60,"jump");
+  check(RouteCrouch.StandForTakeoff(landed,run,0,0,60)&&!RouteCrouch.StandForTakeoff(landed,run,0,0,0),"stand for same-level takeoff only after reaching the platform");
+  check(!RouteCrouch.StandForTakeoff(landed,landed,0,0,60)&&!RouteCrouch.StandForTakeoff(landed,run with{Y=400},0,0,60),"keep duck in a crawl and on distant approaches");
+  check(RouteJump.BoxSettle(lipJump,sideBox,-240,120)>RouteJump.BoxSettle(lipJump,sideBox,-240,0),"extra ground time only when entering a sharp box turn while moving away");
+  var takeoff=new GraphPoint(0,0,0,"jump");var platform=new GraphPoint(135,0,0);
+  check(RouteJump.PrecisionTurn(takeoff,platform,new GraphPoint(120,85,0))&&!RouteJump.PrecisionTurn(takeoff,platform,new GraphPoint(220,0,0)),"precision steering only on sharp turns");
+  check(!RouteJump.PrecisionTurn(takeoff,platform with {Movement="crouch"},new GraphPoint(120,85,0))&&!RouteJump.PrecisionTurn(takeoff,new GraphPoint(230,0,0),new GraphPoint(230,85,0)),"box and long jumps keep full forward speed");
+  check(RouteJump.Brake(.3f,56,275,50,45)&&!RouteJump.Brake(.3f,125,275,50,45)&&!RouteJump.Brake(.3f,0,50,50,45),"brake on projected overshoot without reversing");
+  check(!RouteJump.Brake(.05f,50,300,20,240)&&!RouteJump.Brake(.7f,-60,275,-12,-280),"no braking at launch or below target");
   check(!LadderExitSteering.CanDismount(790,824)&&!LadderExitSteering.CanDismount(814,824),"crouch ladder exit keeps climbing when still below the pipe floor");
   check(LadderExitSteering.CanDismount(824,824)&&LadderExitSteering.CanDismount(826,824),"pipe-height exit can start without descending first");
   var rightExit=LadderExitSteering.SideDirection(16,6,-90);var leftExit=LadderExitSteering.SideDirection(-30,6,-90);
@@ -16,6 +64,17 @@ public static class BoundedRecoveryTests {
   var backGraph=new RouteGraph(Enumerable.Range(0,12).Select(i=>new GraphPoint(i*40,0,0)).ToArray(),new[]{Enumerable.Range(0,12).ToArray()});var backCursor=new GraphCursor(backGraph,10);
   var retry=TraversalRecovery.RetryApproaches(backGraph,backCursor,400,0,0);check(retry.Length>0&&retry.All(i=>i>=2&&i<10),"failed approach only retries connected predecessors inside the eight-point cap");
   check(TraversalRecovery.RetryApproaches(backGraph,backCursor,400,0,100).Length==0,"failure backoff never chooses a point on a different floor");
+  check(!LadderApproachSteering.LeftApproach(false,145,0)&&!LadderApproachSteering.LeftApproach(false,300,1),"ladder mount accepts the initial approach corridor");
+  check(LadderApproachSteering.LeftApproach(true,145,.1f)&&LadderApproachSteering.LeftApproach(false,145,2),"detached and timed out ladders release control");
+  var fall=new FallLandingWatch();
+  check(!fall.Observe(0,600,true,0)&&!fall.Observe(.25f,460,false,140)&&!fall.Observe(.5f,300,false,300)&&!fall.Observe(.75f,60,true,540),"slow physics drop waits for a settled landing");
+  check(fall.Observe(1.25f,60,true,540)&&!fall.Observe(1.5f,60,true,540)&&!fall.Observe(14,60,true,540),"fall recovery probes are bounded and expire");
+  fall.Reset();fall.Observe(0,100,true,500);
+  check(!fall.Observe(1,60,true,540),"ordinary step near high target does not reseed");
+  var branches=new RouteGraph(new GraphPoint[]{new(0,0,0),new(0,0,300),new(30,0,300),new(32,0,0),new(100,0,0),new(10,0,0,"wait"),new(15,0,0),new(0,0,0),new(30,0,75),new(240,0,0)},
+    new[]{new[]{0,1,2},new[]{3,4,2},new[]{5,6,2},new[]{8,2},new[]{9,2}});
+  check(TraversalRecovery.FallEntrances(branches,new GraphCursor(branches,1),0,0,0).SequenceEqual(new[]{3,4}),"fall finds local independent entrances without skipping waits or returning to old ancestors");
+  check(!TraversalRecovery.FallEntrances(branches,new GraphCursor(branches,1),0,0,290).Any(),"same height traversal stays on its branch");
   var jumpWatch=new PositionJumpWatch();
   check(!jumpWatch.Observe(0,0,0,0)&&!jumpWatch.Observe(.25f,60,0,0),"ordinary running does not reseed routes");
   check(jumpWatch.Observe(.5f,1000,0,0),"large external position jump invalidates stale route state");

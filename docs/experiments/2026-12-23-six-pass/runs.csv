@@ -1,0 +1,43 @@
+run,map,bots,sampled_s,raw_wins,raw_mean,wins,mean,from_first_sample,clean,clean_mean,cutoff,events,positive,all_avoided,some_avoided,all_carried,unknown,no_event,credits,missed_pickups,hold,abnormal_start,infection_logs_including_setup,core,navigation
+1,ze_boatescape101_p,30,370.36,0,,0,,,0,,,147.64 208.7,21,12,9,9,0,0,33,0,"HOLD before #5; test limit, zombie scoring continues",False,1,47cb9d537894,bdd5d417e8c1
+1,ze_jurassicpark_p,30,225.27,5,205.25,5,205.25,188.19,0,,,88.62 178.22,12,0,12,13,5,0,12,0,"HOLD before #6; test limit, zombie scoring continues",False,2,47cb9d537894,bdd5d417e8c1
+1,ze_lotr_mines_of_moria_p,30,370.16,30,341.03,0,,,0,,109.88,102.41 109.88,18,10,8,12,0,0,28,0,"HOLD before #21; test limit, zombie scoring continues",False,1,47cb9d537894,bdd5d417e8c1
+1,ze_naruto_z,30,350.88,0,,0,,,0,,,,,0,0,0,0,30,0,0,HOLD no weapon acquired at #3,False,1,47cb9d537894,bdd5d417e8c1
+1,ze_potc_p,30,400.42,6,360.46,6,360.46,336.41,0,,,45.08 47.08 131.16 185.7 307.83,26,0,26,3,1,0,47,0,HOLD blocked marker #16 solid=False obstructed=False supported=False,False,2,47cb9d537894,bdd5d417e8c1
+1,ze_raccoon_facility_p,30,240.97,1,233.59,1,233.59,212.56,1,233.59,,158.69,12,12,0,18,0,0,12,0,HOLD blocked marker #3 solid=True obstructed=True supported=True,False,1,47cb9d537894,bdd5d417e8c1
+1,ze_rooftop_runaway1_p,30,227.28,0,,0,,,0,,,112.66,0,0,0,30,0,0,0,0,HOLD blocked marker #2 solid=False obstructed=False supported=False,False,1,47cb9d537894,bdd5d417e8c1
+2,ze_boatescape101_p,30,370.34,2,284.72,2,284.72,260.69,1,284.97,,146.0,18,18,0,12,0,0,18,0,"HOLD before #5; test limit, zombie scoring continues",False,1,34f3a722e856,b403c6c46a0a
+2,ze_jurassicpark_p,30,225.02,7,199.59,7,199.59,185.09,0,,,88.5 178.52,18,0,18,8,4,0,18,0,"HOLD before #6; test limit, zombie scoring continues",False,1,a01762e607d9,b403c6c46a0a
+2,ze_lotr_mines_of_moria_p,30,367.27,30,339.46,0,,,0,,110.33,96.23 110.33,22,11,11,1,7,0,33,0,"HOLD before #21; test limit, zombie scoring continues",False,1,34f3a722e856,b403c6c46a0a
+2,ze_naruto_z,30,350.86,0,,0,,,0,,,142.02 239.39,10,0,10,16,4,0,10,2,"HOLD before #17; test limit, zombie scoring continues",False,1,a01762e607d9,b403c6c46a0a
+2,ze_potc_p,30,400.89,0,,0,,,0,,,45.48 186.23 352.58,29,0,29,1,0,0,35,0,HOLD blocked marker #16 solid=False obstructed=False supported=False,True,4,a01762e607d9,b403c6c46a0a
+2,ze_raccoon_facility_p,30,240.91,2,233.41,2,233.41,213.25,1,229.41,,174.22,12,12,0,17,1,0,12,0,HOLD blocked marker #3 solid=True obstructed=True supported=False,False,1,34f3a722e856,b403c6c46a0a
+2,ze_rooftop_runaway1_p,30,227.3,0,,0,,,0,,,112.55 114.14,30,1,29,0,0,0,31,0,HOLD blocked marker #2 solid=False obstructed=False supported=False,True,2,a01762e607d9,b403c6c46a0a
+3,ze_boatescape101_p,30,370.44,0,,0,,,0,,,139.22,26,26,0,4,0,0,26,0,"HOLD before #5; test limit, zombie scoring continues",False,1,0fe44e708b9f,f90609acf1b4
+3,ze_jurassicpark_p,30,225.23,11,201.89,11,201.89,186.37,0,,,88.59 178.69,20,0,20,6,4,0,20,0,"HOLD before #6; test limit, zombie scoring continues",False,1,0fe44e708b9f,f90609acf1b4
+3,ze_lotr_mines_of_moria_p,30,364.39,30,340.82,0,,,0,,110.14,80.62 110.14,30,10,20,0,0,0,40,0,"HOLD before #21; test limit, zombie scoring continues",False,1,0fe44e708b9f,f90609acf1b4
+3,ze_naruto_z,30,350.42,0,,0,,,0,,,141.72 232.81,17,2,15,12,1,0,19,2,"HOLD before #17; test limit, zombie scoring continues",False,1,0fe44e708b9f,f90609acf1b4
+3,ze_potc_p,30,400.92,11,361.93,11,361.93,340.87,0,,,45.08 131.16 185.72 307.84,25,2,23,4,1,0,46,0,HOLD blocked marker #16 solid=False obstructed=False supported=False,False,1,0fe44e708b9f,f90609acf1b4
+3,ze_raccoon_facility_p,30,240.81,7,221.58,7,221.58,203.49,3,216.62,,129.2,13,13,0,16,1,0,13,0,HOLD blocked marker #5 solid=True obstructed=True supported=False,False,1,0fe44e708b9f,f90609acf1b4
+3,ze_rooftop_runaway1_p,30,227.27,0,,0,,,0,,,112.66,3,3,0,27,0,0,3,0,HOLD blocked marker #2 solid=False obstructed=False supported=False,False,1,0fe44e708b9f,f90609acf1b4
+4,ze_boatescape101_p,30,370.36,0,,0,,,0,,,140.14,20,20,0,9,1,0,20,0,"HOLD before #5; test limit, zombie scoring continues",False,1,d177df51405c,d41fa8944404
+4,ze_jurassicpark_p,30,225.23,7,202.21,7,202.21,192.18,0,,,88.59 178.69,16,0,16,5,9,0,16,0,"HOLD before #6; test limit, zombie scoring continues",False,1,d177df51405c,d41fa8944404
+4,ze_lotr_mines_of_moria_p,30,357.86,30,338.68,0,,,0,,110.12,84.59 110.12,29,9,20,0,1,0,38,0,"HOLD before #21; test limit, zombie scoring continues",False,1,d177df51405c,d41fa8944404
+4,ze_naruto_z,30,350.36,16,306.92,16,306.92,285.87,3,296.31,,141.66 234.75,15,3,12,12,3,0,18,2,"HOLD before #18; test limit, zombie scoring continues",False,1,d177df51405c,d41fa8944404
+4,ze_potc_p,30,400.97,9,363.55,9,363.55,340.44,0,,,45.12 165.25 224.3 307.89,16,0,16,6,8,0,24,0,HOLD blocked marker #16 solid=False obstructed=False supported=False,False,1,d177df51405c,d41fa8944404
+4,ze_raccoon_facility_p,30,235.73,4,228.97,4,228.97,210.95,2,227.97,,133.62,17,17,0,13,0,0,17,0,,False,1,d177df51405c,d41fa8944404
+4,ze_rooftop_runaway1_p,30,227.25,0,,0,,,0,,,112.64,1,1,0,29,0,0,1,0,HOLD blocked marker #2 solid=False obstructed=False supported=False,False,1,d177df51405c,d41fa8944404
+5,ze_boatescape101_p,30,370.16,0,,0,,,0,,,141.16,18,18,0,12,0,0,18,0,"HOLD before #5; test limit, zombie scoring continues",False,1,2f8b6c09808b,eb565f2f3c16
+5,ze_jurassicpark_p,30,225.16,11,193.71,11,193.71,182.62,0,,,88.59 178.44,20,0,20,2,8,0,20,0,"HOLD before #6; test limit, zombie scoring continues",False,1,2f8b6c09808b,eb565f2f3c16
+5,ze_lotr_mines_of_moria_p,30,365.94,30,340.67,0,,,0,,109.84,82.25 109.84,30,7,23,0,0,0,37,0,"HOLD before #21; test limit, zombie scoring continues",False,1,2f8b6c09808b,eb565f2f3c16
+5,ze_naruto_z,30,350.09,14,309.57,14,309.57,287.29,2,302.78,,141.81 233.16,12,2,10,17,1,0,14,2,"HOLD before #18; test limit, zombie scoring continues",False,1,2f8b6c09808b,eb565f2f3c16
+5,ze_potc_p,30,400.89,10,365.05,10,365.05,344.03,0,,,45.05 131.12 186.19 307.8,26,1,25,3,1,0,47,0,HOLD blocked marker #16 solid=False obstructed=False supported=False,False,1,2f8b6c09808b,eb565f2f3c16
+5,ze_raccoon_facility_p,30,235.33,2,225.22,2,225.22,208.83,0,,,133.33,14,14,0,16,0,0,14,0,,False,1,2f8b6c09808b,eb565f2f3c16
+5,ze_rooftop_runaway1_p,30,260.97,0,,0,,,0,,,112.75,1,1,0,29,0,0,1,0,HOLD blocked marker #2 solid=False obstructed=False supported=False,False,1,2f8b6c09808b,eb565f2f3c16
+6,ze_boatescape101_p,30,370.2,0,,0,,,0,,,145.48,18,18,0,11,1,0,18,0,"HOLD before #5; test limit, zombie scoring continues",False,1,2f8b6c09808b,eb565f2f3c16
+6,ze_jurassicpark_p,30,225.27,11,206.52,11,206.52,193.22,0,,,88.8 178.55,14,0,14,7,9,0,14,0,"HOLD before #6; test limit, zombie scoring continues",False,2,2f8b6c09808b,eb565f2f3c16
+6,ze_lotr_mines_of_moria_p,30,148.23,0,,0,,,0,,109.98,109.98,6,6,0,23,1,0,6,0,,False,1,2f8b6c09808b,eb565f2f3c16
+6,ze_naruto_z,30,350.05,17,309.54,17,309.54,286.21,1,297.45,,141.86 233.2,20,2,18,10,0,0,22,2,"HOLD before #18; test limit, zombie scoring continues",False,1,2f8b6c09808b,eb565f2f3c16
+6,ze_potc_p,30,400.97,15,361.87,15,361.87,337.53,0,,,45.06 131.12 186.91 308.03,20,1,19,8,2,0,30,0,HOLD blocked marker #16 solid=False obstructed=False supported=False,False,1,2f8b6c09808b,eb565f2f3c16
+6,ze_raccoon_facility_p,30,235.47,7,220.07,7,220.07,197.66,2,204.94,,132.38 205.19,27,8,19,2,1,0,35,0,,False,2,2f8b6c09808b,eb565f2f3c16
+6,ze_rooftop_runaway1_p,30,227.22,1,199.12,1,199.12,175.9,0,,,113.06,0,0,0,30,0,0,0,0,HOLD blocked marker #2 solid=False obstructed=False supported=False,False,1,2f8b6c09808b,eb565f2f3c16

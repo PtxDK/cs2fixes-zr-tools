@@ -14,6 +14,7 @@ public partial class BotNavPlugin {
  private sealed class JumpSequence {
   public required CCSPlayerController Controller;
   public float Started,JumpAt,JumpUntil,DuckUntil,MoveUntil,X,Y,StartZ,KnifeAt,PeakZ;
+  public GraphPoint? PrecisionLanding;
   public bool Marker,Planned,StepOnly,Crouch,Auto,JumpReleased,DuckReleased,Air,Knife,KnifeStarted,KnifeReleased;
   public int Side,TakeoffPoint=-1,LandingPoint=-1;
  }
@@ -65,11 +66,22 @@ public partial class BotNavPlugin {
   // or another 1.2 seconds of forward movement after landing.
   bool chain=planned&&automaticRoutes.TryGetValue(pawn.Handle,out var path)&&path.Cursor.LastReached>=0&&
    RouteJump.ShortChain(path.Traversal[path.Cursor.LastReached],path.Traversal[path.Cursor.TargetIndex]);
-  if(marker)preparation=0;
+  if(marker){
+   preparation=0;
+   if(automaticRoutes.TryGetValue(pawn.Handle,out var box)&&box.Cursor.LastReached>=0){
+    var v=pawn.AbsVelocity;
+    preparation=RouteJump.BoxSettle(box.Traversal[box.Cursor.LastReached],box.Traversal[box.Cursor.TargetIndex],v.X,v.Y);
+    if(preparation>0)Console.WriteLine($"[ZRJumpRecovery] ALIGN TAKEOFF bot={controller.PlayerName}; point={box.Cursor.LastReached+1}; speed={v.X:F0},{v.Y:F0}; seconds={preparation}");
+   }
+  }
   jumpSequences[pawn.Handle]=new(){Controller=controller,Marker=marker,Planned=planned,Started=now,JumpAt=now+preparation,JumpUntil=now+preparation+Config.JumpPressSeconds,DuckUntil=now+preparation+Config.DuckAfterJumpSeconds,MoveUntil=now+preparation+(chain?.42f:planned?1.2f:Config.ForwardAfterJumpSeconds),X=dirX,Y=dirY,StartZ=pawn.AbsOrigin!.Z,Crouch=crouch,Auto=automatic,Side=side,Knife=knife,KnifeAt=now+(automatic?Config.SideFirstSeconds+Config.SideOppositeSeconds+Config.SideReturnSeconds:0)};
   if(planned&&automaticRoutes.TryGetValue(pawn.Handle,out var route)){
    jumpSequences[pawn.Handle].TakeoffPoint=route.Cursor.LastReached;
    jumpSequences[pawn.Handle].LandingPoint=route.Cursor.TargetIndex;
+   int start=route.Cursor.LastReached,end=route.Cursor.TargetIndex;
+   if(marker&&start>=0&&route.Graph.Next[end] is [var next]&&
+      RouteJump.PrecisionTurn(route.Traversal[start],route.Traversal[end],route.Traversal[next]))
+    jumpSequences[pawn.Handle].PrecisionLanding=route.Traversal[end];
   }
   crouchInputs.Remove(pawn.Handle);
   ApplyJumpPulse();return true;
@@ -103,6 +115,10 @@ public partial class BotNavPlugin {
      float face=MathF.Atan2(y,x)*180/MathF.PI;
      pawn.Bot.LookYaw=face;pawn.Bot.LookPitch=0;pawn.Bot.InhibitLookAroundTimestamp=now+.2f;
      pawn.EyeAngles.Y=face;pawn.V_angle.Y=face;forward=1;left=0;
+     if(sequence.Air&&sequence.PrecisionLanding is {} goal&&pawn.AbsOrigin is {} pos){
+      var vel=pawn.AbsVelocity;
+      if(RouteJump.Brake(now-sequence.JumpAt,(goal.X-pos.X)*x+(goal.Y-pos.Y)*y,vel.X*x+vel.Y*y,pos.Z-goal.Z,vel.Z))forward=-1;
+     }
     }
     pawn.Bot.IsRunning=true;pawn.Bot.ForwardSpeed=forward*speed;pawn.Bot.LeftSpeed=left*speed;
     move.CmdForwardMove=forward;move.CmdLeftMove=left;
@@ -159,7 +175,7 @@ public partial class BotNavPlugin {
   foreach(var key in recoveryMemory.Keys.Where(k=>!live.Contains(k)).ToArray())recoveryMemory.Remove(key);
  }
  private void RecoverObstacle(CCSPlayerController controller,CCSPlayerPawn pawn,Vector routeTarget){
-  if(automaticRoutes.TryGetValue(pawn.Handle,out var pending)&&(pending.JumpReanchorPending||pending.WaitingAtPoint||Server.CurrentTime<pending.StackReleasedUntil))return;
+  if(automaticRoutes.TryGetValue(pawn.Handle,out var pending)&&(pending.JumpReanchorPending||pending.WaitingAtPoint||Server.CurrentTime<pending.DockHeldUntil||Server.CurrentTime<pending.StackReleasedUntil))return;
   if(attackPointRuns.TryGetValue(pawn.Handle,out var attackRun)&&!Nvm.Routes.RouteAttack.AllowObstacleRecovery(attackRun.Cycle.Phase))return;
   if(cornerInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle)||pawn.Bot==null||pawn.AbsOrigin==null||jumpSequences.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle))return;
   if(automaticRoutes.TryGetValue(pawn.Handle,out var climbing)&&climbing.LadderActive)return;

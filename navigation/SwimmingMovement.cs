@@ -26,6 +26,31 @@ public partial class BotNavPlugin {
   if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
   bool climbing=route.LadderActive||route.LadderExiting;
   route.LadderActive=false;
+  if(!pursuing&&!climbing&&!route.WaitingAtPoint&&now>=route.NextSwimRejoin&&now-route.LastProgress>=2&&
+     SwimmingSteering.PassedTarget(route.Graph,route.Cursor,o.X,o.Y,o.Z) is int onward&&onward>=0){
+   route.NextSwimRejoin=now+2;
+   var q=route.Points[onward];int old=route.Cursor.TargetIndex;
+   var lane=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+4),new Vector(q.X,q.Y,q.Z+4),new Vector(-16,-16,0),new Vector(16,16,54),pawn,ladderGeometry);
+   if(!lane.DidHit()&&!lane.IsAllSolid&&route.Cursor.RecoverAt(onward)){
+    route.LastProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
+    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);Release(route.Bot.Slot);target=q;
+    Console.WriteLine($"[ZRNavigation] SWIM ONWARD bot={route.Bot.PlayerName}; old={old+1}; entry={onward+1}; traversal_success=False");
+   }
+  }
+  if(!pursuing&&!climbing&&!route.WaitingAtPoint&&now>=route.NextSwimRejoin&&now-route.LastProgress>=2&&
+     SwimmingSteering.PreviousMount(route.Graph,route.Cursor,o.X,o.Y,o.Z) is int mount&&mount>=0){
+   route.NextSwimRejoin=now+2;
+   var q=route.Points[mount];int old=route.Cursor.TargetIndex;
+   // Check the approach in the water, ending just short of the ladder face.
+   float dx=q.X-o.X,dy=q.Y-o.Y,d=MathF.Sqrt(dx*dx+dy*dy);
+   float fraction=d>28?1-28/d:0;
+   var lane=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+4),new Vector(o.X+dx*fraction,o.Y+dy*fraction,o.Z+4),new Vector(-16,-16,0),new Vector(16,16,50),pawn,ladderGeometry);
+   if(!lane.DidHit()&&!lane.IsAllSolid&&route.Cursor.RecoverAt(mount)){
+    route.LastProgress=now;route.LastIssue=-100;route.GroundTarget=-1;route.LadderRetryAfter=0;
+    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);Release(route.Bot.Slot);target=q;
+    Console.WriteLine($"[ZRNavigation] SWIM RETRY LADDER bot={route.Bot.PlayerName}; old={old+1}; mount={mount+1}");
+   }
+  }
   float rise=target.Z-o.Z;
   bool eligible=!pursuing&&!climbing&&!route.WaitingAtPoint&&!route.Cursor.RouteLocked&&route.Cursor.TrialFork<0&&
    route.Traversal[route.Cursor.TargetIndex].Movement=="walk"&&rise>=96;

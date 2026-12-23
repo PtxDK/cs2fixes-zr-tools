@@ -122,10 +122,16 @@ public partial class BotNavPlugin {
  private void UpdateCornerSteering(AutomaticRoute route,CCSPlayerPawn pawn,float now){
   bool continuing=cornerInputs.TryGetValue(pawn.Handle,out var previous)&&now-previous.Sampled<=.6f&&ReferenceEquals(previous.Goal,route.Points[route.Cursor.TargetIndex]);
   cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for a short visible walk approach";
-  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "try" or "lock" or "ride" or "jump" or "stack" or "wait")||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
+  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "slow" or "try" or "lock" or "ride" or "jump" or "stack" or "wait")||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
   // Keep the approach on the recorded line instead of cutting across the bridge bends.
   var waypoint=route.Points[route.Cursor.TargetIndex];
   bool stalled=route.DirectApproach.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
+  // A slow corner still needs a heading. Retain the walk button and
+  // only own the approach if the full corridor and floor are supported.
+  if(route.Traversal[route.Cursor.TargetIndex].Movement=="slow"){
+   if(Math.Abs(waypoint.Z-o.Z)<=18)TrySupportedApproach(pawn,o,waypoint,now,route.Bot,false,true);
+   return;
+  }
   // Keep the pack aligned when approaching a gathering point on a ledge.
   // Never jump or sidestep to the marker. Only override native guidance on a
   // short, supported approach. UpdateWaitPoint handles the hold itself.
@@ -161,6 +167,42 @@ public partial class BotNavPlugin {
    float deckX=waypoint.X-o.X,deckY=waypoint.Y-o.Y,d=MathF.Sqrt(deckX*deckX+deckY*deckY);
    if(d is >36 and <=144&&MathF.Abs(waypoint.Z-o.Z)<=20&&
       TrySupportedApproach(pawn,o,new Vector(waypoint.X-20*deckX/d,waypoint.Y-20*deckY/d,o.Z),now,route.Bot,false,true))return;
+  }
+  if(!route.Finished&&route.LiftTarget==index&&route.Traversal[index].Movement=="walk"&&
+     TraversalRecovery.CarryOverLift(now-route.LiftHitAt,o.Z-route.LiftBaseZ,waypoint.X-o.X,waypoint.Y-o.Y,waypoint.Z-o.Z,(pawn.Flags&1)!=0)){
+   cornerInputs[pawn.Handle]=new(route.Bot,waypoint,now);
+   if(now-route.LastLiftNote>=3){
+    route.LastLiftNote=now;
+    Console.WriteLine($"[ZRNavigation] LIFT FORWARD bot={route.Bot.PlayerName}; point={index+1}; rise={o.Z-route.LiftBaseZ:F0}");
+   }
+   return;
+  }
+  // A verified, intentional drop can have no native path at all. Drive
+  // through the lip. The next update hands control back once airborne.
+  int from=route.Cursor.LastReached;
+  if(!route.Finished&&from>=0&&!route.SlowWalking&&(pawn.Flags&1)!=0&&now-route.LastDropProbe>=.45f&&
+     route.Graph.Next[from].Contains(index)&&TraversalRecovery.WalkOff(route.Traversal[from],route.Traversal[index],o.X,o.Y,o.Z)){
+   route.LastDropProbe=now;
+   var lip=RouteTerrain.Ahead(o.X,o.Y,waypoint.X,waypoint.Y,96);
+   var level=new Vector(lip.X,lip.Y,o.Z+4);
+   var dropFloor=Trace.TraceHullShape(level,new Vector(lip.X,lip.Y,waypoint.Z-22),new Vector(-16,-16,0),new Vector(16,16,72),pawn,ladderGeometry);
+   if(dropFloor.DidHit()&&!dropFloor.IsAllSolid&&dropFloor.Normal.Z>=.65f&&Math.Abs(dropFloor.EndPos.Z-waypoint.Z)<=22){
+    var across=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+4),level,new Vector(-16,-16,0),new Vector(16,16,72),pawn,ladderGeometry);
+    if(!across.DidHit()&&!across.IsAllSolid){
+     cornerInputs[pawn.Handle]=new(route.Bot,waypoint,now);
+     Console.WriteLine($"[ZRNavigation] WALK DROP bot={route.Bot.PlayerName}; point={index+1}; height={o.Z-dropFloor.EndPos.Z:F1}");
+     return;
+    }
+   }
+  }
+  // Long straight walk edges can exceed the direct steering horizon.
+  // Validate a short stretch of actual floor, preserving the original target.
+  if(!route.Finished&&from>=0&&!route.SlowWalking&&(pawn.Flags&1)!=0&&
+     route.Graph.Next[from].Contains(index)&&TraversalRecovery.LongLane(route.Traversal[from],route.Traversal[index],o.X,o.Y,o.Z)){
+   var path=RouteTerrain.Ahead(o.X,o.Y,waypoint.X,waypoint.Y,160);
+   if(TrySupportedApproach(pawn,o,new Vector(path.X,path.Y,o.Z),now,route.Bot,false,true)){
+    cornerNotes[pawn.Handle]="long walk segment";return;
+   }
   }
   // Own movement along supported open legs, leaving native pathfinding for
   // corners and obstructions. Do not retain direct input during a chase.
@@ -204,7 +246,8 @@ public partial class BotNavPlugin {
     if(dx*dx+dy*dy<=input.StopRadius*input.StopRadius){bot.ForwardSpeed=bot.LeftSpeed=0;move.CmdForwardMove=move.CmdLeftMove=0;bot.ButtonFlags&=~MoveMask;move.QueuedButtonDownMask&=~MoveMask;move.QueuedButtonChangeMask|=MoveMask;continue;}
     float yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
     bot.LookYaw=yaw;bot.LookPitch=0;bot.InhibitLookAroundTimestamp=Server.CurrentTime+1;bot.LookAtSpot.X=input.Goal.X;bot.LookAtSpot.Y=input.Goal.Y;bot.LookAtSpot.Z=o.Z+pawn.ViewOffset.Z;bot.LookAtSpotTimestamp=Server.CurrentTime;bot.LookAtSpotDuration=.4f;
-    pawn.EyeAngles.Y=yaw;pawn.V_angle.Y=yaw;bot.IsRunning=true;bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;
+    pawn.EyeAngles.Y=yaw;pawn.V_angle.Y=yaw;
+    bot.IsRunning=!slowOwned.ContainsKey(pawn.Handle);bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;
     bot.ButtonFlags=(bot.ButtonFlags&~MoveMask)|8;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~MoveMask)|8;move.QueuedButtonChangeMask|=MoveMask;
    }
   });

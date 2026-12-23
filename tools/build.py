@@ -71,6 +71,8 @@ def main():
         return
     subprocess.run([dotnet, "run", "--project", "tests/StateTests.csproj", "-c", "Release"],
                    cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_score_trials.py"],
+                   cwd=ROOT, check=True)
     subprocess.run([sys.executable, "tools/package-release.py", "--build-dir", "bin/Release/net10.0",
                     "--nav-build-dir", "navigation/bin/Release/net10.0"], cwd=ROOT, check=True)
 

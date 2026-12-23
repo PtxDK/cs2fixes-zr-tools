@@ -5,6 +5,7 @@ public sealed record AttackTarget(float X,float Y,float Z,string EntityClass="",
 public readonly record struct GraphPoint(float X,float Y,float Z,string Movement="walk",float? LadderYaw=null,AttackTarget? Attack=null);
 public sealed class RouteGraph {
  public GraphPoint[] Points {get;}
+ public int FinishIndex {get;private init;}=-1;
  public int[][] Next {get;}
  public int[][] Previous {get;}
  public double[][] Percent {get;}
@@ -48,7 +49,8 @@ public sealed class RouteGraph {
   if(routes.Length>1024)throw new InvalidOperationException("Too many routes.");
   if(version==2){var ids=root.GetProperty("routes").EnumerateArray().Select(p=>p.GetProperty("id").GetString()).ToArray();if(ids.Any(string.IsNullOrWhiteSpace)||ids.Distinct().Count()!=ids.Length)throw new InvalidOperationException("Route IDs must be unique.");if(routes.SelectMany(p=>p).Distinct().Count()!=points.Length)throw new InvalidOperationException("Unreferenced route point.");}
     var weights=root.TryGetProperty("weights",out var w)?w.EnumerateArray().Select(e=>(e.GetProperty("from").GetInt32(),e.GetProperty("to").GetInt32(),e.GetProperty("percent").GetDouble())).ToArray():null;
-  return new(points,routes,weights);
+  int finish=Array.FindIndex(root.GetProperty("points").EnumerateArray().ToArray(),p=>p.TryGetProperty("win",out var win)&&win.ValueKind==JsonValueKind.True);
+  return new(points,routes,weights){FinishIndex=finish};
  }
  public int Nearest(float x,float y,float z){int nearest=-1;double best=double.MaxValue;for(int i=0;i<Points.Length;i++){var p=Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);if(d<best){nearest=i;best=d;}}return nearest;}
 }
@@ -149,6 +151,26 @@ public sealed class GraphCursor {
  }
  // Rejoin a nearby approach after falling below a marked takeoff. Follow only
  // the connected walk prefix. Never cross a junction or a mandatory action.
+ // After falling off a stack of boxes, retry the lower launch. Only
+ // retrace the same chain, never skip an action on the way forward.
+ public int LowerBoxRunUp(float x,float y,float z,Func<int,bool> accessible){
+  int current=TargetIndex;
+  if(Finished||trial!=null||graph.Points[current].Movement!="jump"||graph.Points[current].Z-z<88)return -1;
+  bool box=false;
+  for(int step=0;step<BackwardPointLimit;step++){
+   if(graph.Previous[current] is not [var prior]||graph.Next[prior].Length!=1||passedAttackApproach.Contains(prior))break;
+   var p=graph.Points[prior];
+   if(p.Movement=="crouch"){
+    if(graph.Previous[prior] is not [var start]||graph.Points[start].Movement!="jump"||
+       !RouteJump.RaisedCrouch(p.Z-graph.Points[start].Z))break;
+    box=true;
+   }else if(p.Movement is not ("walk" or "jump"))break;
+   current=prior;
+   if(!box||p.Movement=="crouch"||!CanRejoin(current)||Math.Abs(p.Z-z)>18)continue;
+   if(Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)<=512*512&&accessible(current))return current;
+  }
+  return -1;
+ }
  public int LowerTakeoffApproach(float x,float y,float z,Func<int,bool> accessible){
   int current=TargetIndex;
   if(Finished||trial!=null||graph.Points[current].Movement!="jump"||graph.Points[current].Z-z<96)return -1;
