@@ -17,19 +17,21 @@ public sealed partial class ZRTools {
  private object KickBotMenu(CCSPlayerController admin) {
   var menu=api!.CreateMenuWithBack("Kick bots","zr_tools",admin);
   if(!CanManage(admin))return menu;
+  if(trial!=null){api.AddMenuOption(menu,"Stop the bot test first",_=>{},true);return menu;}
   var bots=Utilities.GetPlayers().Where(p=>p.IsBot).ToArray();
   if(bots.Length==0)api.AddMenuOption(menu,"No bots on server",_=>{},true);
   foreach(var bot in bots)api.AddMenuOption(menu,bot.PlayerName,p=>{
-   if(!CanManage(p)||!bot.IsValid||!bot.IsBot||bot.UserId is not int id)return;
+   if(!CanManage(p)||trial!=null||!bot.IsValid||!bot.IsBot||bot.UserId is not int id)return;
    manualBots.Remove(bot.Handle);
    Server.ExecuteCommand($"kickid {id}");Server.ExecuteCommand($"bot_quota {Math.Max(0,Utilities.GetPlayers().Count(b=>b.IsBot)-1)}");
    p.PrintToChat($"{ChatText.AdminPrefix}Kicked bot {ChatText.Player(bot.PlayerName)}.");
   });
-  if(bots.Length>0)api.AddMenuOption(menu,"Kick all bots",p=>{if(!CanManage(p))return;if(autoBotsEnabled)SetAutoBots(false);ResetManualBots();Server.ExecuteCommand("bot_kick");Server.ExecuteCommand("bot_quota 0");p.PrintToChat(ChatText.AdminPrefix+"All bots kicked.");});
+  if(bots.Length>0)api.AddMenuOption(menu,"Kick all bots",p=>{if(!CanManage(p)||trial!=null)return;if(autoBotsEnabled)SetAutoBots(false);ResetManualBots();Server.ExecuteCommand("bot_kick");Server.ExecuteCommand("bot_quota 0");p.PrintToChat(ChatText.AdminPrefix+"All bots kicked.");});
   return menu;
  }
  private void SpawnBot(CCSPlayerController admin) {
   if(!CanManage(admin)||spawningBot)return;
+  if(trial!=null){admin.PrintToChat(ChatText.AdminError("Stop the bot test first."));return;}
   if(!ready){admin.PrintToChat(ChatText.AdminError("ZR Tools is not ready yet."));return;}
   RouteAimView view;Vector destination;
   try{view=GetRouteAimView(admin);destination=FitRoutePoint(view,AimFloor(view));}

@@ -319,6 +319,7 @@ public sealed partial class ZRTools {
     if(trial!=null||!ready||ctArmed||CtSteps().Count==0||autoBotsEnabled||Utilities.GetPlayers().Any(x=>!x.IsBot&&x.TeamNum is 2 or 3)){c.ReplyToCommand("[ZRCT] need ready server, markers, auto bots off and no playing humans");return;}
     ctArmed=true;ctStart=float.PositiveInfinity;
    }
+   if(trial!=null)c.ReplyToCommand($"[ZRCT] trial stage={trial.Stage} target={trial.Target} quota_goal={trial.QuotaGoal} elapsed={Server.CurrentTime-trial.Started:F1}");
    c.ReplyToCommand($"[ZRCT] armed={ctArmed} actor={ctActor?.UserId} requested={ctIndex} markers={CtSteps().Count} {FinishReport()}");
   });
   RegisterListener<Listeners.OnMapStart>(_=>{StopCt();finishTracks.Clear();finishTimes.Clear();finish=null;ctMap="";});

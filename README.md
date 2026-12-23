@@ -138,18 +138,19 @@ Default 1x; resets on map change, disconnect or plugin/server restart. All-playe
 
 ## Live route snapshots
 
-The eight live ZE layouts preserve route topology, weights, movement instructions and editor metadata. CT test actions are stored separately from zombie routes.
+The nine live ZE layouts preserve route topology, weights, movement instructions and editor metadata. CT test actions are stored separately from zombie routes.
 
 | Map | Points | Routes | CT markers |
 | --- | ---: | ---: | ---: |
-| [BoatEscape](examples/routes/ze_boatescape101_p.draft.json) | 112 | 9 | 0 |
+| [BoatEscape](examples/routes/ze_boatescape101_p.draft.json) | 307 | 21 | [5](examples/ct-tests/ze_boatescape101_p.json) |
 | [Dark Souls](examples/routes/ze_dark_souls.draft.json) | 250 | 6 | 0 |
 | [Jurassic Park](examples/routes/ze_jurassicpark_p.draft.json) | 217 | 8 | [6](examples/ct-tests/ze_jurassicpark_p.json) |
-| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 319 | 14 | [40](examples/ct-tests/ze_lotr_mines_of_moria_p.json) |
+| [Mines of Moria](examples/routes/ze_lotr_mines_of_moria_p.draft.json) | 326 | 17 | [40](examples/ct-tests/ze_lotr_mines_of_moria_p.json) |
 | [Mount Doom](examples/routes/ze_lotr_mount_doom_p.draft.json) | 320 | 5 | 0 |
-| [Naruto](examples/routes/ze_naruto_z.draft.json) | 119 | 3 | [18](examples/ct-tests/ze_naruto_z.json) |
-| [Pirates of the Caribbean](examples/routes/ze_potc_p.draft.json) | 382 | 8 | [25](examples/ct-tests/ze_potc_p.json) |
-| [Raccoon Facility](examples/routes/ze_raccoon_facility_p.draft.json) | 357 | 25 | [11](examples/ct-tests/ze_raccoon_facility_p.json) |
+| [Naruto](examples/routes/ze_naruto_z.draft.json) | 147 | 5 | [18](examples/ct-tests/ze_naruto_z.json) |
+| [Pirates of the Caribbean](examples/routes/ze_potc_p.draft.json) | 389 | 15 | [24](examples/ct-tests/ze_potc_p.json) |
+| [Raccoon Facility](examples/routes/ze_raccoon_facility_p.draft.json) | 357 | 39 | [9](examples/ct-tests/ze_raccoon_facility_p.json) |
+| [Rooftop Runaway](examples/routes/ze_rooftop_runaway1_p.draft.json) | 290 | 13 | [4](examples/ct-tests/ze_rooftop_runaway1_p.json) |
 
 [Snapshot timestamps and checksums](examples/routes/live-snapshot.json) identify the exact export. Route editing continues live; retrieve a new snapshot before publishing later work. Existing live drafts are preserved by Ansible.
 
@@ -219,6 +220,12 @@ Arming during warmup waits through warmup resets. Timing starts at the first liv
 Stop before the victory zone or let the round end. At round end or manual stop, a complete nonempty recording automatically replaces active markers and turns on normal waypoint visibility for the recorder. The previous layout is backed up alongside the recording. Interrupted, truncated and empty sessions leave active markers unchanged. Check for incidental pickups, dangerous teleports and victory triggers. Recording never starts playback. Recordings remain in `configs/plugins/ZRTools/ct-tests/recordings/<map>/` after a map change. A truncated run over 256 steps cannot be activated. The server console command `css_zr_ct_record_status` shows session and marker counts.
 
 Playback uses recorded arrival times relative to round start plus individual delay adjustments. Manual markers still use travel estimates. Blocked destinations and pickup checks can delay playback.
+
+## v0.17.1 - Reliable bot test startup
+
+- Pause automatic population during trials and verify the roster before advancing each stage.
+- Use fill mode and automatic team assignment to avoid mass kicks during setup.
+- Add Rooftop Runaway zombie waypoints and CT actions. Refresh the snapshot index and checksums for all nine maps.
 
 ## v0.17.0 - Bot trials and waypoint editing
 
@@ -394,6 +401,10 @@ On an isolated ZE server with automatic population disabled, manually prepare 32
 `[ZRCT] Z` logs elapsed seconds, user ID, XYZ and horizontal speed twice per second. Compare continuous zombie checkpoint arrivals and times. Exclude teleports, deaths and map wins from completion evidence.
 
 ### Zombie test finish
+
+During setup and playback the test owns bot population. Automatic population pauses, and the normal spawn, kick and population controls in the admin menu cannot change the roster. A server-wide `bot_kick` stops the test. Use **Stop test and restore settings** to return to the previous population policy.
+
+The test uses `bot_quota_mode fill`, `bot_join_team any` and `bot_join_after_player 0`. It waits for the same connected bots on playing teams in two consecutive samples at 4, 12, 22 and 31 bots before advancing. If the engine counts observers toward the quota, the test compensates for the observed difference. ZR handles infection and one bot stays protected. Use `css_zr_ct_test status` in the server console to see the current stage, bot target, quota and elapsed game time. Look for `[ZRCT] roster`, `[ZRCT] departure` and `[ZRCT] ABORT` in the console log to diagnose startup failures.
 
 During a menu test, server console `css_zr_ct_test hold N` parks the CT before action N for the rest of that trial. Zombie scoring continues until round end or `css_zr_ct_test stop`.
 

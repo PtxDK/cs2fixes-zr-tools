@@ -1,5 +1,11 @@
 using Nvm.ZRTools;
 var state=new ImmunityState();
+Check(AutoBotPopulation.TrialFillQuota(4,4,2,2)==6,"fill compensates for two counted humans");
+Check(AutoBotPopulation.TrialFillQuota(4,4,4,2)==4,"fill ignores spectators if engine excludes them");
+Check(AutoBotPopulation.TrialFillQuota(31,32,31,2)==32,"fill preserves one counted human");
+Check(AutoBotPopulation.TrialFillQuota(31,33,32,1)==32,"fill lowers quota after observer leaves");
+Check(AutoBotPopulation.TrialFillQuota(4,4,0,6)==4,"fill does not inflate empty stage");
+Check(AutoBotPopulation.TrialFillQuota(31,31,22,2)==31,"fill cannot compensate for team cap");
 Check(Nvm.Routes.RouteMarkerSelection.CanView(123,false,123),"guest sees shared markers");
 Check(!Nvm.Routes.RouteMarkerSelection.CanView(456,false,123),"replacement player cannot inherit markers");
 Check(!Nvm.Routes.RouteMarkerSelection.CanView(0,false,0),"unauthenticated slots cannot see markers");

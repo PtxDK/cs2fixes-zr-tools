@@ -1,64 +1,77 @@
 {
-  "retrieved_at_utc": "2026-12-20T15:12:46.668395+00:00",
+  "retrieved_at_utc": "2026-12-23T01:02:51.570709+00:00",
   "maps": [
     {
       "file": "ze_boatescape101_p.draft.json",
       "map": "ze_boatescape101_p",
-      "points": 112,
-      "routes": 9,
-      "sha256": "6b820fe84a3f0048c0c38e388617287663b9ca08bb2c3de9a728873f89ed9463"
+      "points": 307,
+      "routes": 21,
+      "sha256": "8ba0810e9378c3e0bb91377852c8e5f708d138cbb2b7975dc48ca34442cc5acd"
     },
     {
       "file": "ze_dark_souls.draft.json",
       "map": "ze_dark_souls",
       "points": 250,
       "routes": 6,
-      "sha256": "71c04f6cd223df2467606341933bb14be3d8471ca3c996820bb9acf844ccf083"
+      "sha256": "37d2f9659f818957bfea48e10e8aac1662690076c3afaed439be508077e0612b"
     },
     {
       "file": "ze_jurassicpark_p.draft.json",
       "map": "ze_jurassicpark_p",
       "points": 217,
       "routes": 8,
-      "sha256": "7ea2255f5f6f5e07e05b1a5c9b5e4c42a0155a941c884dfdd557504c99b6b6cc"
+      "sha256": "451f65356021df2673a15f1d53baea93b14e6ae0c6d298e4f484ae3e73658e2a"
     },
     {
       "file": "ze_lotr_mines_of_moria_p.draft.json",
       "map": "ze_lotr_mines_of_moria_p",
-      "points": 319,
-      "routes": 14,
-      "sha256": "fc5a27fabad8c755e8a3da07f2e73364d3d2ccd43b65a7c5225daa761950c602"
+      "points": 326,
+      "routes": 17,
+      "sha256": "fade5a36aa18727a8dca5817ecf4476ba6b66fdb8e4e94c17ce377e5d918584c"
     },
     {
       "file": "ze_lotr_mount_doom_p.draft.json",
       "map": "ze_lotr_mount_doom_p",
       "points": 320,
       "routes": 5,
-      "sha256": "aa2f99a7b53c9dfa82a48a7db3b444758a927d09d74c6438543d46ab3cb174e9"
+      "sha256": "ee041485ec89ef90fb8df83e2652cde71aa37da12a396c0592b0114ff9e3f7af"
     },
     {
       "file": "ze_naruto_z.draft.json",
       "map": "ze_naruto_z",
-      "points": 119,
-      "routes": 3,
-      "sha256": "8ea036fb4bac61190b2cb055346fa54da6a69b1f0de20a89204bc3c86de8a756"
+      "points": 147,
+      "routes": 5,
+      "sha256": "bbbec67f61e3048fc77269b0da891666d0194a7a447f6e4c6b50917f2413f050"
     },
     {
       "file": "ze_potc_p.draft.json",
       "map": "ze_potc_p",
-      "points": 382,
-      "routes": 8,
-      "sha256": "d0aa9b3b47044668573ec6c86825a5e49c183e7f4e1bcc08df2d2d915851593f"
+      "points": 389,
+      "routes": 15,
+      "sha256": "25bf2eae9125e8466f0d23e4e712009b4b0615e2e79896cea803e5bc222dd055"
     },
     {
       "file": "ze_raccoon_facility_p.draft.json",
       "map": "ze_raccoon_facility_p",
       "points": 357,
-      "routes": 25,
-      "sha256": "ef728378000691be550b396403d6639cf8ba36633727f7015f579f65bc493bb0"
+      "routes": 39,
+      "sha256": "39fc9d2cd9379bde842be795d84ef38dea66e9c2b48e1c27b919d120d075a6d7"
+    },
+    {
+      "file": "ze_rooftop_runaway1_p.draft.json",
+      "map": "ze_rooftop_runaway1_p",
+      "points": 290,
+      "routes": 13,
+      "sha256": "afe79e393e298193628cd963353af14e41c9de08d6f238a85d2758149059a784"
     }
   ],
   "ct_tests": [
+    {
+      "file": "ze_boatescape101_p.json",
+      "map": "ze_boatescape101_p",
+      "markers": 5,
+      "sha256": "412afe17bd86c8df37ef815835f0b426d3ca823154b380c0792c3e0188320954"
+    },
     {
       "file": "ze_jurassicpark_p.json",
       "map": "ze_jurassicpark_p",
@@ -80,14 +93,20 @@
     {
       "file": "ze_potc_p.json",
       "map": "ze_potc_p",
-      "markers": 25,
-      "sha256": "e8ca1095f43ff758b6f55c8ffa65b223a98eebf7baf6de54e7871c637b6260ee"
+      "markers": 24,
+      "sha256": "bdb647e42950cecd9af52e2f572c5581627662b5e52f0345f08116be76f95c5c"
     },
     {
       "file": "ze_raccoon_facility_p.json",
       "map": "ze_raccoon_facility_p",
-      "markers": 11,
-      "sha256": "800680b312e73d18890d785365604fd57b185b25fd4fac3043ddc36b0d0c869c"
+      "markers": 9,
+      "sha256": "ea8c2715e4d453265b4412150154dbcbcb2a9ba50fb36bdf72c877ffe72afa72"
+    },
+    {
+      "file": "ze_rooftop_runaway1_p.json",
+      "map": "ze_rooftop_runaway1_p",
+      "markers": 4,
+      "sha256": "ec7abe362c10b99cc2e42da72955471853324c38ac456147bd67c7b59be46689"
     }
   ]
 }

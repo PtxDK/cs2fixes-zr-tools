@@ -18,6 +18,9 @@ public sealed partial class ZRTools {
   }
   RegisterAutoBotSettings();
   AddCommandListener("bot_kick",(player,info)=>{
+   if(info.ArgCount==1&&trial!=null&&(player==null||CanManage(player))){
+    Console.WriteLine("[ZRCT] stopping trial on bot_kick");StopCt();
+   }
    if(info.ArgCount!=1||(player!=null&&!CanManage(player))||!autoBotsEnabled)return HookResult.Continue;
    // Pause before disconnect callbacks run. Let the original command perform the kick.
    autoBotsMapOverride=false;
@@ -27,7 +30,13 @@ public sealed partial class ZRTools {
   AddCommand("zr_auto_bots","Automatic bot population: zr_auto_bots [0|1|auto]",AutoBotsCommand);
   AddCommand("css_zrautobots","Query/toggle automatic bot population",AutoBotsCommand);
   RegisterListener<Listeners.OnClientPutInServer>(_=>Server.NextWorldUpdate(ReconcileAutoBots));
-  RegisterListener<Listeners.OnClientDisconnectPost>(_=>Server.NextWorldUpdate(ReconcileAutoBots));
+  RegisterListener<Listeners.OnClientDisconnectPost>(_=>{
+   if(trial is {} run){
+    if(++run.Departures%8==1)Console.WriteLine($"[ZRCT] departure count={run.Departures} at {Server.CurrentTime-run.Started:F1}s stage={run.Stage}, quota={ConVar<int>.Find("bot_quota")?.Value}, mode={ConVar<string>.Find("bot_quota_mode")?.Value}, join={ConVar<bool>.Find("bot_join_after_player")?.Value}");
+    return;
+   }
+   Server.NextWorldUpdate(ReconcileAutoBots);
+  });
   RegisterListener<Listeners.OnMapStart>(_=>{ResetManualBots();InvalidateRouteTools();lastAutoHumans=lastAutoTarget=-1;Server.NextWorldUpdate(ReconcileAutoBots);});
   RegisterListener<Listeners.OnMapEnd>(()=>{autoBotsMapOverride=null;ResetManualBots();});
   autoBotTimer=AddTimer(1,ReconcileAutoBots,TimerFlags.REPEAT);
@@ -36,14 +45,15 @@ public sealed partial class ZRTools {
  private void AutoBotsCommand(CCSPlayerController? player,CommandInfo info){
   if(player!=null&&!CanManage(player)){info.ReplyToCommand(ChatText.Error("You do not have permission to change auto bots."));return;}
   if(info.ArgCount>1){
+   if(trial!=null){info.ReplyToCommand(ChatText.AdminError("Stop the bot test before changing automatic population."));return;}
    string value=info.GetArg(1).ToLowerInvariant();
    if(value is not ("0" or "1" or "true" or "false" or "auto")){info.ReplyToCommand((player==null?"":ChatText.AdminPrefix)+"Usage: zr_auto_bots [0|1|auto]");return;}
    if(value=="auto"){autoBotsMapOverride=null;RefreshAutoBotsDefault();ReconcileAutoBots();}else SetAutoBots(value is "1" or "true");
   }
-  int humans=AutoHumanCount();info.ReplyToCommand((player==null?"[ZRTools] ":ChatText.AdminPrefix)+$"zr_auto_bots={(autoBotsEnabled?1:0)}; humans={humans}; target_bots={DesiredBotTarget(humans)}; manual_bots={manualBots.Count}; automatic_max={(Config.AutoBotsMaximum==0?"unlimited":Config.AutoBotsMaximum.ToString())}; automatic_population_cap={(Config.AutoBotsTotalPopulationLimit==0?"unlimited":Config.AutoBotsTotalPopulationLimit.ToString())}; mode={(autoBotsMapOverride.HasValue?"override":"map-default")}; route_points={CurrentRoutePoints().Length}");
+  int humans=AutoHumanCount();info.ReplyToCommand((player==null?"[ZRTools] ":ChatText.AdminPrefix)+$"zr_auto_bots={(autoBotsEnabled?1:0)}; humans={humans}; target_bots={DesiredBotTarget(humans)}; manual_bots={manualBots.Count}; automatic_max={(Config.AutoBotsMaximum==0?"unlimited":Config.AutoBotsMaximum.ToString())}; automatic_population_cap={(Config.AutoBotsTotalPopulationLimit==0?"unlimited":Config.AutoBotsTotalPopulationLimit.ToString())}; mode={(trial!=null?"trial":autoBotsMapOverride.HasValue?"override":"map-default")}; route_points={CurrentRoutePoints().Length}");
  }
- private void SetAutoBots(bool enabled){autoBotsMapOverride=enabled;ApplyAutoBots(enabled);ReconcileAutoBots();}
- private void RefreshAutoBotsDefault()=>ApplyAutoBots(AutoBotPopulation.Enabled(Config.AutoBotsDefaultMode=="route",Config.AutoBotsEnabled,CurrentRoutePoints().Length,autoBotsMapOverride));
+ private void SetAutoBots(bool enabled){if(trial!=null)return;autoBotsMapOverride=enabled;ApplyAutoBots(enabled);ReconcileAutoBots();}
+ private void RefreshAutoBotsDefault(){if(trial!=null)return;ApplyAutoBots(AutoBotPopulation.Enabled(Config.AutoBotsDefaultMode=="route",Config.AutoBotsEnabled,CurrentRoutePoints().Length,autoBotsMapOverride));}
  private void ApplyAutoBots(bool enabled,bool issueKick=true){
   if(autoBotsEnabled==enabled)return;
   bool wasEnabled=autoBotsEnabled;autoBotsEnabled=enabled;lastAutoHumans=lastAutoTarget=-1;
@@ -52,13 +62,15 @@ public sealed partial class ZRTools {
  }
  private object AutoBotsMenu(CCSPlayerController admin){
   var menu=api!.CreateMenuWithBack($"Automatic bots: {(autoBotsEnabled?"ON":"OFF")}","zr_tools",admin);
+  if(trial!=null){api.AddMenuOption(menu,"Paused during bot test",_=>{},true);return menu;}
   int humans=AutoHumanCount(),target=DesiredBotTarget(humans);
   api.AddMenuOption(menu,$"Humans: {humans}; target bots: {target}; manual extras: {manualBots.Count}; automatic max: {(Config.AutoBotsMaximum==0?"unlimited":Config.AutoBotsMaximum.ToString())}",_=>{},true);
   api.AddMenuOption(menu,autoBotsEnabled?"Disable and remove bots":"Enable automatic bots",p=>{if(!CanManage(p))return;SetAutoBots(!autoBotsEnabled);api.OpenMenu(AutoBotsMenu(p),p);});
-  api.AddMenuOption(menu,"Use map default",p=>{if(!CanManage(p))return;autoBotsMapOverride=null;RefreshAutoBotsDefault();ReconcileAutoBots();api.OpenMenu(AutoBotsMenu(p),p);});
+  api.AddMenuOption(menu,"Use map default",p=>{if(!CanManage(p)||trial!=null)return;autoBotsMapOverride=null;RefreshAutoBotsDefault();ReconcileAutoBots();api.OpenMenu(AutoBotsMenu(p),p);});
   return menu;
  }
  private void ReconcileAutoBots(){
+  if(trial!=null)return;
   RefreshAutoBotsDefault();
   if(!ready||spawningBot)return;
   PruneManualBots();
