@@ -1,0 +1,211 @@
+run,map,bot,category,avoided,carried,unknown,first_sample,raw_win,win,from_first_sample,no_detected_jump,events
+7,ze_boatescape101_p,1,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,2,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,3,all_carried,0,1,0,20.05,,,,False,carried
+7,ze_boatescape101_p,4,all_carried,0,1,0,20.05,287.91,287.91,267.86,False,carried
+7,ze_boatescape101_p,5,all_carried,0,1,0,20.05,,,,False,carried
+7,ze_boatescape101_p,6,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,7,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,8,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,9,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,10,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,11,all_carried,0,1,0,20.05,,,,False,carried
+7,ze_boatescape101_p,12,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,13,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,14,all_carried,0,1,0,20.05,,,,False,carried
+7,ze_boatescape101_p,15,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,16,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,17,all_carried,0,1,0,20.05,,,,False,carried
+7,ze_boatescape101_p,18,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,19,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,20,all_carried,0,1,0,20.05,,,,False,carried
+7,ze_boatescape101_p,21,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,22,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,23,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,24,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,25,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,26,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,27,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,28,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,29,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_boatescape101_p,30,all_avoided,1,0,0,20.05,,,,False,avoided
+7,ze_jurassicpark_p,1,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,2,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,3,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,4,unknown,0,1,1,13.06,,,,False,carried unknown
+7,ze_jurassicpark_p,5,unknown,0,1,1,13.06,,,,False,carried unknown
+7,ze_jurassicpark_p,6,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,7,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,8,unknown,0,1,1,13.06,,,,False,carried unknown
+7,ze_jurassicpark_p,9,some_avoided,1,1,0,13.06,,,,False,carried avoided
+7,ze_jurassicpark_p,10,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,11,unknown,0,1,1,13.06,,,,False,carried unknown
+7,ze_jurassicpark_p,12,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,13,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,14,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,15,all_carried,0,2,0,13.06,213.81,213.81,200.75,False,carried carried
+7,ze_jurassicpark_p,16,unknown,0,1,1,13.06,,,,False,carried unknown
+7,ze_jurassicpark_p,17,unknown,0,1,1,13.06,,,,False,carried unknown
+7,ze_jurassicpark_p,18,some_avoided,1,1,0,13.06,181.12,181.12,168.06,False,carried avoided
+7,ze_jurassicpark_p,19,some_avoided,1,1,0,13.06,186.22,186.22,173.16,False,carried avoided
+7,ze_jurassicpark_p,20,some_avoided,1,1,0,13.06,,,,False,carried avoided
+7,ze_jurassicpark_p,21,some_avoided,1,1,0,13.06,188.22,188.22,175.16,False,carried avoided
+7,ze_jurassicpark_p,22,all_carried,0,2,0,13.06,,,,False,carried carried
+7,ze_jurassicpark_p,23,some_avoided,1,1,0,13.06,,,,False,carried avoided
+7,ze_jurassicpark_p,24,some_avoided,1,1,0,13.06,198.72,198.72,185.66,False,carried avoided
+7,ze_jurassicpark_p,25,some_avoided,1,1,0,13.06,206.72,206.72,193.66,False,carried avoided
+7,ze_jurassicpark_p,26,some_avoided,1,1,0,13.06,,,,False,carried avoided
+7,ze_jurassicpark_p,27,some_avoided,1,1,0,13.06,209.22,209.22,196.16,False,carried avoided
+7,ze_jurassicpark_p,28,some_avoided,1,1,0,13.06,,,,False,carried avoided
+7,ze_jurassicpark_p,29,some_avoided,1,1,0,13.06,201.72,201.72,188.66,False,carried avoided
+7,ze_jurassicpark_p,30,some_avoided,1,1,0,13.06,,,,False,carried avoided
+7,ze_lotr_mines_of_moria_p,1,all_carried,0,1,0,21.05,353.88,,,False,carried
+7,ze_lotr_mines_of_moria_p,2,all_carried,0,1,0,21.05,332.86,,,False,carried
+7,ze_lotr_mines_of_moria_p,3,all_carried,0,1,0,21.05,356.38,,,False,carried
+7,ze_lotr_mines_of_moria_p,4,all_carried,0,1,0,21.05,327.84,,,False,carried
+7,ze_lotr_mines_of_moria_p,5,all_avoided,1,0,0,21.05,358.38,,,False,avoided
+7,ze_lotr_mines_of_moria_p,6,all_carried,0,1,0,21.05,342.36,,,False,carried
+7,ze_lotr_mines_of_moria_p,7,all_avoided,1,0,0,21.05,337.36,,,False,avoided
+7,ze_lotr_mines_of_moria_p,8,all_carried,0,1,0,21.05,332.86,,,False,carried
+7,ze_lotr_mines_of_moria_p,9,all_avoided,1,0,0,21.05,347.88,,,False,avoided
+7,ze_lotr_mines_of_moria_p,10,all_avoided,1,0,0,21.05,349.88,,,False,avoided
+7,ze_lotr_mines_of_moria_p,11,all_carried,0,1,0,21.05,326.84,,,False,carried
+7,ze_lotr_mines_of_moria_p,12,all_carried,0,1,0,21.05,333.36,,,False,carried
+7,ze_lotr_mines_of_moria_p,13,all_carried,0,1,0,21.05,329.86,,,False,carried
+7,ze_lotr_mines_of_moria_p,14,all_carried,0,1,0,21.05,313.84,,,False,carried
+7,ze_lotr_mines_of_moria_p,15,all_avoided,1,0,0,21.05,327.34,,,False,avoided
+7,ze_lotr_mines_of_moria_p,16,all_carried,0,1,0,21.05,331.36,,,False,carried
+7,ze_lotr_mines_of_moria_p,17,all_carried,0,1,0,21.05,350.88,,,False,carried
+7,ze_lotr_mines_of_moria_p,18,all_carried,0,1,0,21.05,328.86,,,False,carried
+7,ze_lotr_mines_of_moria_p,19,all_avoided,1,0,0,21.05,349.88,,,False,avoided
+7,ze_lotr_mines_of_moria_p,20,all_avoided,1,0,0,21.05,370.39,,,False,avoided
+7,ze_lotr_mines_of_moria_p,21,all_carried,0,1,0,21.05,353.38,,,False,carried
+7,ze_lotr_mines_of_moria_p,22,all_carried,0,1,0,21.05,363.39,,,False,carried
+7,ze_lotr_mines_of_moria_p,23,all_carried,0,1,0,21.05,347.88,,,False,carried
+7,ze_lotr_mines_of_moria_p,24,all_avoided,1,0,0,21.05,326.84,,,False,avoided
+7,ze_lotr_mines_of_moria_p,25,all_avoided,1,0,0,21.05,336.86,,,False,avoided
+7,ze_lotr_mines_of_moria_p,26,all_carried,0,1,0,21.05,332.36,,,False,carried
+7,ze_lotr_mines_of_moria_p,27,all_carried,0,1,0,21.05,330.36,,,False,carried
+7,ze_lotr_mines_of_moria_p,28,all_avoided,1,0,0,21.05,352.38,,,False,avoided
+7,ze_lotr_mines_of_moria_p,29,unknown,0,0,1,21.05,335.36,,,False,unknown
+7,ze_lotr_mines_of_moria_p,30,all_avoided,1,0,0,21.05,346.38,,,False,avoided
+7,ze_naruto_z,1,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,2,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,3,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,4,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,5,some_avoided,1,1,0,22.02,,,,False,carried avoided
+7,ze_naruto_z,6,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,7,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,8,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,9,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,10,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,11,some_avoided,1,1,0,22.02,,,,False,carried avoided
+7,ze_naruto_z,12,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,13,some_avoided,1,1,0,22.02,,,,False,avoided carried
+7,ze_naruto_z,14,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,15,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,16,all_avoided,2,0,0,22.02,290.45,290.45,268.43,True,avoided avoided
+7,ze_naruto_z,17,some_avoided,1,1,0,22.02,300.95,300.95,278.93,False,carried avoided
+7,ze_naruto_z,18,some_avoided,1,1,0,22.02,305.05,305.05,283.03,False,carried avoided
+7,ze_naruto_z,19,all_avoided,2,0,0,22.02,303.55,303.55,281.53,True,avoided avoided
+7,ze_naruto_z,20,some_avoided,1,1,0,22.02,,,,False,avoided carried
+7,ze_naruto_z,21,some_avoided,1,1,0,22.02,,,,False,avoided carried
+7,ze_naruto_z,22,all_carried,0,2,0,22.02,312.05,312.05,290.03,False,carried carried
+7,ze_naruto_z,23,all_carried,0,2,0,22.02,307.05,307.05,285.03,False,carried carried
+7,ze_naruto_z,24,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,25,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,26,some_avoided,1,1,0,22.02,,,,False,avoided carried
+7,ze_naruto_z,27,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,28,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_naruto_z,29,unknown,0,1,1,22.02,,,,False,carried unknown
+7,ze_naruto_z,30,all_carried,0,2,0,22.02,,,,False,carried carried
+7,ze_potc_p,1,some_avoided,1,2,1,18.05,357.66,357.66,339.61,False,avoided unknown carried carried
+7,ze_potc_p,2,some_avoided,2,2,0,18.05,,,,False,avoided avoided carried carried
+7,ze_potc_p,3,some_avoided,1,3,0,18.05,,,,False,carried avoided carried carried
+7,ze_potc_p,4,some_avoided,2,2,0,18.05,356.66,356.66,338.61,False,avoided avoided carried carried
+7,ze_potc_p,5,some_avoided,2,2,0,18.05,352.06,352.06,334.01,False,avoided avoided carried carried
+7,ze_potc_p,6,some_avoided,2,2,0,18.05,,,,False,avoided carried avoided carried
+7,ze_potc_p,7,some_avoided,1,2,1,18.05,,,,False,unknown carried avoided carried
+7,ze_potc_p,8,all_carried,0,4,0,18.05,,,,False,carried carried carried carried
+7,ze_potc_p,9,some_avoided,2,2,0,18.05,361.16,361.16,343.11,False,avoided avoided carried carried
+7,ze_potc_p,10,some_avoided,1,2,1,18.05,,,,False,avoided unknown carried carried
+7,ze_potc_p,11,some_avoided,1,3,0,18.05,396.25,396.25,378.2,False,avoided carried carried carried
+7,ze_potc_p,12,some_avoided,2,2,0,18.05,355.66,355.66,337.61,False,avoided carried avoided carried
+7,ze_potc_p,13,some_avoided,2,2,0,18.05,,,,False,avoided avoided carried carried
+7,ze_potc_p,14,some_avoided,1,3,0,18.05,384.75,384.75,366.7,False,avoided carried carried carried
+7,ze_potc_p,15,some_avoided,1,3,0,18.05,,,,False,avoided carried carried carried
+7,ze_potc_p,16,some_avoided,1,3,0,18.05,,,,False,avoided carried carried carried
+7,ze_potc_p,17,some_avoided,2,2,0,18.05,,,,False,avoided avoided carried carried
+7,ze_potc_p,18,some_avoided,1,3,0,18.05,,,,False,avoided carried carried carried
+7,ze_potc_p,19,some_avoided,1,3,0,18.05,,,,False,avoided carried carried carried
+7,ze_potc_p,20,some_avoided,1,2,1,18.05,,,,False,avoided unknown carried carried
+7,ze_potc_p,21,some_avoided,1,3,0,18.05,372.16,372.16,354.11,False,avoided carried carried carried
+7,ze_potc_p,22,all_carried,0,4,0,18.05,,,,False,carried carried carried carried
+7,ze_potc_p,23,some_avoided,1,3,0,18.05,354.06,354.06,336.01,False,avoided carried carried carried
+7,ze_potc_p,24,some_avoided,2,2,0,18.05,397.75,397.75,379.7,False,avoided carried avoided carried
+7,ze_potc_p,25,some_avoided,1,2,1,18.05,,,,False,avoided carried carried unknown
+7,ze_potc_p,26,some_avoided,2,2,0,18.05,354.56,354.56,336.51,False,avoided carried avoided carried
+7,ze_potc_p,27,some_avoided,2,2,0,18.05,,,,False,avoided avoided carried carried
+7,ze_potc_p,28,some_avoided,2,2,0,18.05,376.66,376.66,358.61,False,avoided avoided carried carried
+7,ze_potc_p,29,some_avoided,2,2,0,18.05,,,,False,avoided carried avoided carried
+7,ze_potc_p,30,some_avoided,1,3,0,18.05,357.66,357.66,339.61,False,avoided carried carried carried
+7,ze_raccoon_facility_p,1,all_carried,0,2,0,18.08,,,,False,carried carried
+7,ze_raccoon_facility_p,2,some_avoided,1,1,0,18.08,,,,False,carried avoided
+7,ze_raccoon_facility_p,3,some_avoided,1,1,0,18.08,,,,False,avoided carried
+7,ze_raccoon_facility_p,4,some_avoided,1,1,0,18.08,,,,False,carried avoided
+7,ze_raccoon_facility_p,5,all_carried,0,2,0,18.08,235.28,235.28,217.2,False,carried carried
+7,ze_raccoon_facility_p,6,some_avoided,1,1,0,18.08,,,,False,avoided carried
+7,ze_raccoon_facility_p,7,all_avoided,2,0,0,18.08,,,,False,avoided avoided
+7,ze_raccoon_facility_p,8,all_avoided,2,0,0,18.08,,,,False,avoided avoided
+7,ze_raccoon_facility_p,9,some_avoided,1,1,0,18.08,,,,False,carried avoided
+7,ze_raccoon_facility_p,10,some_avoided,1,1,0,18.08,,,,False,carried avoided
+7,ze_raccoon_facility_p,11,some_avoided,1,1,0,18.08,,,,False,carried avoided
+7,ze_raccoon_facility_p,12,unknown,0,1,1,18.08,232.28,232.28,214.2,False,carried unknown
+7,ze_raccoon_facility_p,13,all_avoided,2,0,0,18.08,,,,False,avoided avoided
+7,ze_raccoon_facility_p,14,some_avoided,1,1,0,18.08,,,,False,carried avoided
+7,ze_raccoon_facility_p,15,all_avoided,2,0,0,18.08,,,,False,avoided avoided
+7,ze_raccoon_facility_p,16,all_avoided,2,0,0,18.08,,,,False,avoided avoided
+7,ze_raccoon_facility_p,17,some_avoided,1,0,1,18.08,,,,False,unknown avoided
+7,ze_raccoon_facility_p,18,all_avoided,2,0,0,18.08,218.77,218.77,200.69,True,avoided avoided
+7,ze_raccoon_facility_p,19,unknown,0,1,1,18.08,,,,False,carried unknown
+7,ze_raccoon_facility_p,20,some_avoided,1,0,1,18.08,,,,False,unknown avoided
+7,ze_raccoon_facility_p,21,all_avoided,2,0,0,18.08,,,,False,avoided avoided
+7,ze_raccoon_facility_p,22,some_avoided,1,1,0,18.08,,,,False,carried avoided
+7,ze_raccoon_facility_p,23,some_avoided,1,0,1,18.08,,,,False,unknown avoided
+7,ze_raccoon_facility_p,24,all_avoided,2,0,0,18.08,227.28,227.28,209.2,True,avoided avoided
+7,ze_raccoon_facility_p,25,some_avoided,1,0,1,18.08,,,,False,unknown avoided
+7,ze_raccoon_facility_p,26,all_avoided,2,0,0,18.08,205.75,205.75,187.67,True,avoided avoided
+7,ze_raccoon_facility_p,27,all_avoided,2,0,0,18.08,,,,False,avoided avoided
+7,ze_raccoon_facility_p,28,some_avoided,1,1,0,18.08,,,,False,avoided carried
+7,ze_raccoon_facility_p,29,some_avoided,1,1,0,18.08,,,,False,carried avoided
+7,ze_raccoon_facility_p,30,some_avoided,1,1,0,18.08,,,,False,avoided carried
+7,ze_rooftop_runaway1_p,1,all_avoided,1,0,0,26.06,,,,False,avoided
+7,ze_rooftop_runaway1_p,2,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,3,all_carried,0,1,0,22.56,,,,False,carried
+7,ze_rooftop_runaway1_p,4,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,5,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,6,all_carried,0,1,0,25.56,,,,False,carried
+7,ze_rooftop_runaway1_p,7,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,8,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,9,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,10,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,11,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,12,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,13,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,14,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,15,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,16,all_carried,0,1,0,25.06,,,,False,carried
+7,ze_rooftop_runaway1_p,17,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,18,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,19,all_carried,0,1,0,21.06,197.72,197.72,176.66,False,carried
+7,ze_rooftop_runaway1_p,20,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,21,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,22,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,23,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,24,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,25,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,26,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,27,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,28,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,29,all_carried,0,1,0,21.06,,,,False,carried
+7,ze_rooftop_runaway1_p,30,all_carried,0,1,0,21.06,,,,False,carried

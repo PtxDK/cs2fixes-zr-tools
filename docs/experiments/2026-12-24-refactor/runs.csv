@@ -1,0 +1,8 @@
+run,map,bots,sampled_s,raw_wins,raw_mean,wins,mean,from_first_sample,clean,clean_mean,cutoff,events,positive,all_avoided,some_avoided,all_carried,unknown,no_event,credits,missed_pickups,hold,abnormal_start,infection_logs_including_setup,core,navigation
+7,ze_boatescape101_p,30,370.48,1,287.91,1,287.91,267.86,0,,,137.92,23,23,0,7,0,0,23,0,"HOLD before #5; test limit, zombie scoring continues",False,2,8c60a27c1606,e3609d929524
+7,ze_jurassicpark_p,30,225.31,8,198.22,8,198.22,185.16,0,,,88.84 178.62,13,0,13,11,6,0,13,0,"HOLD before #6; test limit, zombie scoring continues",False,1,8c60a27c1606,e3609d929524
+7,ze_lotr_mines_of_moria_p,30,370.89,30,340.92,0,,,0,,110.14,110.14,11,11,0,18,1,0,11,0,"HOLD before #21; test limit, zombie scoring continues",False,1,8c60a27c1606,e3609d929524
+7,ze_naruto_z,30,350.14,6,303.18,6,303.18,281.16,2,297.0,,141.89 236.27,10,2,8,19,1,0,12,2,"HOLD before #18; test limit, zombie scoring continues",False,1,8c60a27c1606,e3609d929524
+7,ze_potc_p,30,400.75,13,367.47,13,367.47,349.42,0,,,45.05 163.56 222.56 308.06,28,0,28,2,0,0,41,0,HOLD blocked marker #16 solid=False obstructed=False supported=False,False,1,8c60a27c1606,e3609d929524
+7,ze_raccoon_facility_p,30,235.78,5,223.87,5,223.87,205.79,3,217.27,,135.69 205.25,26,10,16,2,2,0,36,0,,False,1,8c60a27c1606,e3609d929524
+7,ze_rooftop_runaway1_p,30,227.31,1,197.72,1,197.72,176.66,0,,,112.94,1,1,0,29,0,0,1,0,HOLD blocked marker #2 solid=False obstructed=False supported=False,False,1,8c60a27c1606,e3609d929524
