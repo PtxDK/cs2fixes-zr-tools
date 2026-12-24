@@ -17,10 +17,9 @@ internal static class NavMem
     public static int PathBase;
 
     // --- constant intra-struct layout -------------------------------------
-    public const int PathSegmentStride = 0x48;  // sizeof(Path::Segment)
-    public const int PathCount         = 256;   // MAX_PATH_LENGTH
-    public const int ElemPos           = 0x2C;  // Path::Segment.pos    (Vector: world goal point of this node)
-
+    public const int PathSegmentStride = 0x48; // sizeof(Path::Segment)
+    public const int PathCount = 256; // MAX_PATH_LENGTH
+    public const int ElemPos = 0x2C; // Path::Segment.pos    (Vector: world goal point of this node)
 
     public static void Resolve(ILogger log)
     {
@@ -28,13 +27,15 @@ internal static class NavMem
         {
             int taskEntity = Schema.GetSchemaOffset("CCSBot", "m_taskEntity");
             int pathIndex = Schema.GetSchemaOffset("CCSBot", "m_pathIndex");
-            Task       = taskEntity - sizeof(int);
+            Task = taskEntity - sizeof(int);
             PathLength = pathIndex - 0x78;
-            PathBase   = PathLength - PathCount * PathSegmentStride;
+            PathBase = PathLength - PathCount * PathSegmentStride;
 
             Ready = Task > 0 && PathBase > 0;
             if (Ready)
-                log.LogInformation($"[BotNav] NavMem resolved: task=0x{Task:X} pathIndex=0x{pathIndex:X} pathLen=0x{PathLength:X} pathBase=0x{PathBase:X}");
+                log.LogInformation(
+                    $"[BotNav] NavMem resolved: task=0x{Task:X} pathIndex=0x{pathIndex:X} pathLen=0x{PathLength:X} pathBase=0x{PathBase:X}"
+                );
             else
                 log.LogError("[BotNav] NavMem: schema returned invalid offsets; nav reads disabled.");
         }
@@ -46,8 +47,7 @@ internal static class NavMem
     }
 
     // --- raw primitives (handle is a live in-process CCSBot*) --------------
-    public static unsafe int   ReadInt  (nint h, int off) => *(int*)  (h + off);
-
+    public static unsafe int ReadInt(nint h, int off) => *(int*)(h + off);
 
     public static unsafe Vector ReadVec(nint h, int off)
     {
@@ -57,5 +57,4 @@ internal static class NavMem
 
     // Return the address of Path::Segment element i within m_path[]
     public static nint Elem(nint botHandle, int i) => botHandle + PathBase + i * PathSegmentStride;
-
 }

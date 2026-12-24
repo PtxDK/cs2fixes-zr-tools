@@ -10,6 +10,7 @@ public partial class BotNavPlugin
     private readonly record struct PathNodeSnapshot(Vector Position);
 
     private readonly record struct PathSnapshot(int Index, int Length, PathNodeSnapshot[] Nodes);
+
     private static bool TryReadPathSnapshot(CCSBot bot, out PathSnapshot snapshot, out string error)
     {
         nint botHandle = bot.Handle;

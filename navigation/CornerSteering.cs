@@ -1,254 +1,666 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+
 namespace BotNav;
-public partial class BotNavPlugin {
- private sealed record CornerInput(CCSPlayerController Bot,Vector Goal,float Sampled,float StopRadius=12);
- private readonly Dictionary<nint,CornerInput> cornerInputs=new();
- private readonly Dictionary<nint,string> cornerNotes=new();
- private bool TrySupportedApproach(CCSPlayerPawn pawn,Vector origin,Vector goal,float now,CCSPlayerController bot,bool terminal,bool corridor=false){
-  float dx=goal.X-origin.X,dy=goal.Y-origin.Y,distance=MathF.Sqrt(dx*dx+dy*dy);
-  if(distance>(terminal?640:420)||Math.Abs(goal.Z-origin.Z)>22||(pawn.Flags&1)==0)return false;
-  // A finished bot can still drift under native navigation. Hold locally until pursuit starts.
-  if(terminal&&distance<=56){
-   cornerNotes[pawn.Handle]="holding route endpoint";
-   cornerInputs[pawn.Handle]=new(bot,goal,now,56);
-   return true;
-  }
-  if(distance<12)return false;
-  // Called by the route update, never by the per-tick input writer.
-  bool Dynamic(Vector at){
-   var tr=Trace.TraceHullShape(new Vector(at.X,at.Y,at.Z+12),new Vector(at.X,at.Y,at.Z-16),new Vector(-6,-6,0),new Vector(6,6,2),pawn,ladderGeometry);
-   if(!tr.DidHit()||tr.IsAllSolid||tr.Normal.Z<.65f)return false;
-   var e=tr.HitEntity();
-   return e.IsValid&&e.DesignerName is "func_physbox" or "func_breakable" or "func_brush" or "func_movelinear" or "func_door";
-  }
-  if(!corridor&&!terminal&&!Dynamic(goal)&&!Dynamic(origin))return false;
-  var body=Trace.TraceHullShape(new Vector(origin.X,origin.Y,origin.Z+18),new Vector(goal.X,goal.Y,goal.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,ladderGeometry);
-  if(body.DidHit()||body.IsAllSolid)return false;
-  // Check the actual deck each update. A removed segment must invalidate steering immediately.
-  int steps=(int)MathF.Ceiling(distance/32);float floor=origin.Z;
-  for(int i=1;i<=steps;i++){
-   float f=(float)i/steps,x=origin.X+f*dx,y=origin.Y+f*dy;
-   var tr=Trace.TraceHullShape(new Vector(x,y,floor+18),new Vector(x,y,floor-18),new Vector(-8,-8,0),new Vector(8,8,2),pawn,ladderGeometry);
-   if(!tr.DidHit()||tr.IsAllSolid||tr.Normal.Z<.65f)return false;
-   floor=tr.EndPos.Z;
-  }
-  if(Math.Abs(floor-goal.Z)>18)return false;
-  cornerNotes[pawn.Handle]=corridor?"supported obstacle bypass":terminal?"returning to route endpoint":"supported dynamic floor";
-  cornerInputs[pawn.Handle]=new(bot,goal,now,terminal?56:12);
-  return true;
- }
- private bool MissingLanding(CCSPlayerPawn pawn,Vector o,Vector point){
-  if(point.Z-o.Z<24||Math.Pow(point.X-o.X,2)+Math.Pow(point.Y-o.Y,2)>420*420)return false;
-  var floor=Trace.TraceHullShape(new Vector(point.X,point.Y,point.Z+12),new Vector(point.X,point.Y,point.Z-18),
-   new Vector(-12,-12,0),new Vector(12,12,2),pawn,ladderGeometry);
-  return !floor.IsAllSolid&&!floor.DidHit();
- }
- private bool ClearLandingPath(CCSPlayerPawn pawn,Vector o,Vector goal){
-  float dx=goal.X-o.X,dy=goal.Y-o.Y,d=MathF.Sqrt(dx*dx+dy*dy);
-  if(d>640||Math.Abs(goal.Z-o.Z)>80)return false;
-  int steps=Math.Max(1,(int)MathF.Ceiling(d/28));
-  float x=o.X,y=o.Y,z=o.Z;
-  for(int j=1;j<=steps;j++){
-   float nx=o.X+dx*j/steps,ny=o.Y+dy*j/steps;
-   if(!SupportedFoot(pawn,nx,ny,z,18,out float nz)||Math.Abs(nz-z)>18)return false;
-   float high=Math.Max(z,nz);
-   var body=Trace.TraceHullShape(new Vector(x,y,high+2),new Vector(nx,ny,high+2),
-    new Vector(-16,-16,0),new Vector(16,16,70),pawn,ladderGeometry);
-   if(body.DidHit()||body.IsAllSolid)return false;
-   x=nx;y=ny;z=nz;
-  }
-  return Math.Abs(z-goal.Z)<=18;
- }
- private bool SupportedFoot(CCSPlayerPawn pawn,float x,float y,float z,float drop,out float floor){
-  var tr=Trace.TraceHullShape(new Vector(x,y,z+20),new Vector(x,y,z-drop),new Vector(-6,-6,0),new Vector(6,6,2),pawn,ladderGeometry);
-  floor=tr.EndPos.Z;
-  return tr.DidHit()&&!tr.IsAllSolid&&tr.Normal.Z>=.6f;
- }
- private bool IsNarrowApproach(AutomaticRoute route,CCSPlayerPawn pawn,Vector o,Vector dest){
-  if((pawn.Flags&1)==0||pawn.WaterLevel>.4f||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "lock" or "ride"))return false;
-  float dz=dest.Z-o.Z;
-  if(dz>32||dz< -168||Math.Pow(dest.X-o.X,2)+Math.Pow(dest.Y-o.Y,2)<48*48)return false;
-  var center=RouteTerrain.Ahead(o.X,o.Y,dest.X,dest.Y,42);
-  if(!SupportedFoot(pawn,center.X,center.Y,o.Z,42,out float floor))return false;
-  bool Side(float offset){
-   var pt=RouteTerrain.Ahead(o.X,o.Y,dest.X,dest.Y,42,offset);
-   return SupportedFoot(pawn,pt.X,pt.Y,floor,30,out _);
-  }
-  return RouteTerrain.Narrow(true,Side(80),Side(-80));
- }
- private bool GuideTerrain(AutomaticRoute route,CCSPlayerPawn pawn,Vector o,Vector goal,float now,bool stalled){
-  if((pawn.Flags&1)==0||pawn.WaterLevel>.4f)return false;
-  float dx=goal.X-o.X,dy=goal.Y-o.Y,d=MathF.Sqrt(dx*dx+dy*dy),dz=goal.Z-o.Z;
-  if(d<32||d>800||dz>72||dz< -168)return false;
-  bool down=dz< -22&&-dz<d*.9f;
-  bool up=dz>18&&d<=210;
-  if(!stalled&&!route.NarrowLane&&!down&&!up)return false;
-  var end=RouteTerrain.Ahead(o.X,o.Y,goal.X,goal.Y,down?110:144);
-  bool Blocked(float h,float height){
-   var hit=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+h),new Vector(end.X,end.Y,o.Z+h),new Vector(-13,-13,0),new Vector(13,13,height),pawn,ladderGeometry);
-   return hit.DidHit()||hit.IsAllSolid;
-  }
-  if(Blocked(18,34)){
-   if(up&&d<=155&&RouteTerrain.LowObstacle(true,Blocked(74,54),SupportedFoot(pawn,goal.X,goal.Y,goal.Z,16,out _))&&StartJumpPulse(route.Bot,true,dx/d,dy/d,planned:true)){
-    jumpSequences[pawn.Handle].TakeoffPoint=-1;
-    return true;
-   }
-   if(!stalled||now<route.NextBypass||Math.Abs(dz)>20)return false;
-   route.NextBypass=now+.75f;
-   // Probe both sides in route-relative coordinates. Never sidestep without support.
-   foreach(float side in new[]{56f,-56,100,-100,156,-156}){
-    var pt=RouteTerrain.Ahead(o.X,o.Y,goal.X,goal.Y,40,side);
-    if(TrySupportedApproach(pawn,o,new Vector(pt.X,pt.Y,o.Z),now,route.Bot,false,true))return true;
-   }
-   return false;
-  }
-  if(up||!route.NarrowLane&&!down)return false;
-  float floor=o.Z;
-  for(int i=1;i<=6;i++){
-   float f=i/6f;
-   if(SupportedFoot(pawn,o.X+(end.X-o.X)*f,o.Y+(end.Y-o.Y)*f,floor,down?42:19,out floor))continue;
-   if(!route.NarrowLane)return false;
-   float safe=RouteTerrain.SafeFraction(i,6);
-   cornerNotes[pawn.Handle]="unsupported span";
-   cornerInputs[pawn.Handle]=new(route.Bot,new Vector(o.X+(end.X-o.X)*safe,o.Y+(end.Y-o.Y)*safe,o.Z),now,safe==0?256:10);
-   return true;
-  }
-  cornerNotes[pawn.Handle]="supported lane";
-  cornerInputs[pawn.Handle]=new(route.Bot,new Vector(end.X,end.Y,floor),now,8);
-  return true;
- }
- private void UpdateCornerSteering(AutomaticRoute route,CCSPlayerPawn pawn,float now){
-  bool continuing=cornerInputs.TryGetValue(pawn.Handle,out var previous)&&now-previous.Sampled<=.6f&&ReferenceEquals(previous.Goal,route.Points[route.Cursor.TargetIndex]);
-  cornerInputs.Remove(pawn.Handle);cornerNotes[pawn.Handle]="not eligible for a short visible walk approach";
-  if(route.Pursuing||route.LadderActive||route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "slow" or "try" or "lock" or "ride" or "jump" or "stack" or "wait")||pawn.MoveType!=MoveType_t.MOVETYPE_WALK||pawn.AbsOrigin is not {} o||breakableInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle)||jumpSequences.ContainsKey(pawn.Handle))return;
-  // Keep the approach on the recorded line instead of cutting across the bridge bends.
-  var waypoint=route.Points[route.Cursor.TargetIndex];
-  bool stalled=route.DirectApproach.Observe(now,route.Cursor.TargetIndex,o.X,o.Y,o.Z);
-  // A slow corner still needs a heading. Retain the walk button and
-  // only own the approach if the full corridor and floor are supported.
-  if(route.Traversal[route.Cursor.TargetIndex].Movement=="slow"){
-   if(Math.Abs(waypoint.Z-o.Z)<=18)TrySupportedApproach(pawn,o,waypoint,now,route.Bot,false,true);
-   return;
-  }
-  // Keep the pack aligned when approaching a gathering point on a ledge.
-  // Never jump or sidestep to the marker. Only override native guidance on a
-  // short, supported approach. UpdateWaitPoint handles the hold itself.
-  if(route.Traversal[route.Cursor.TargetIndex].Movement is "stack" or "wait"){
-   if(Math.Abs(waypoint.Z-o.Z)<=18&&Math.Pow(waypoint.X-o.X,2)+Math.Pow(waypoint.Y-o.Y,2)<=288*288)
-    TrySupportedApproach(pawn,o,waypoint,now,route.Bot,false,true);
-   return;
-  }
-  // Native navigation sometimes stops short of a marked takeoff on a ramp.
-  // Follow a supported downhill run-up before the bot starts obstacle recovery.
-  if(route.Traversal[route.Cursor.TargetIndex].Movement=="jump"){
-   if(pendingTakeoffs.ContainsKey(pawn.Handle)){
-    cornerInputs[pawn.Handle]=new(route.Bot,waypoint,now,0);return;
-   }
-   if(stalled||continuing||route.TakeoffApproachUntil>now||o.Z-waypoint.Z is >6 and <=64){
-    float gapX=waypoint.X-o.X,gapY=waypoint.Y-o.Y;
-    float gap=MathF.Sqrt(gapX*gapX+gapY*gapY);
-    if(gap is >28 and <=300&&Math.Abs(waypoint.Z-o.Z)<=64){
-     float step=Math.Min(96,gap);
-     var aim=RouteTerrain.Ahead(o.X,o.Y,waypoint.X,waypoint.Y,step);
-     var partialGoal=new Vector(aim.X,aim.Y,o.Z+(waypoint.Z-o.Z)*step/gap);
-     if(TrySupportedApproach(pawn,o,partialGoal,now,route.Bot,false,true)||
-        (waypoint.Z<o.Z-22&&GuideTerrain(route,pawn,o,waypoint,now,false)))
-      route.TakeoffApproachUntil=now+.55f;
+
+public partial class BotNavPlugin
+{
+    private sealed record CornerInput(
+        CCSPlayerController Bot,
+        Vector Goal,
+        float Sampled,
+        float StopRadius = 12
+    );
+
+    private readonly Dictionary<nint, CornerInput> cornerInputs = new();
+    private readonly Dictionary<nint, string> cornerNotes = new();
+
+    private bool TrySupportedApproach(
+        CCSPlayerPawn pawn,
+        Vector origin,
+        Vector goal,
+        float now,
+        CCSPlayerController bot,
+        bool terminal,
+        bool corridor = false
+    )
+    {
+        float dx = goal.X - origin.X,
+            dy = goal.Y - origin.Y,
+            distance = MathF.Sqrt(dx * dx + dy * dy);
+        if (distance > (terminal ? 640 : 420) || Math.Abs(goal.Z - origin.Z) > 22 || (pawn.Flags & 1) == 0)
+            return false;
+        // A finished bot can still drift under native navigation. Hold locally until pursuit starts.
+        if (terminal && distance <= 56)
+        {
+            cornerNotes[pawn.Handle] = "holding route endpoint";
+            cornerInputs[pawn.Handle] = new(bot, goal, now, 56);
+            return true;
+        }
+        if (distance < 12)
+            return false;
+        // Called by the route update, never by the per-tick input writer.
+        bool Dynamic(Vector at)
+        {
+            var tr = Trace.TraceHullShape(
+                new Vector(at.X, at.Y, at.Z + 12),
+                new Vector(at.X, at.Y, at.Z - 16),
+                new Vector(-6, -6, 0),
+                new Vector(6, 6, 2),
+                pawn,
+                ladderGeometry
+            );
+            if (!tr.DidHit() || tr.IsAllSolid || tr.Normal.Z < .65f)
+                return false;
+            var e = tr.HitEntity();
+            return e.IsValid
+                && e.DesignerName
+                    is "func_physbox"
+                        or "func_breakable"
+                        or "func_brush"
+                        or "func_movelinear"
+                        or "func_door";
+        }
+        if (!corridor && !terminal && !Dynamic(goal) && !Dynamic(origin))
+            return false;
+        var body = Trace.TraceHullShape(
+            new Vector(origin.X, origin.Y, origin.Z + 18),
+            new Vector(goal.X, goal.Y, goal.Z + 18),
+            new Vector(-16, -16, 0),
+            new Vector(16, 16, 54),
+            pawn,
+            ladderGeometry
+        );
+        if (body.DidHit() || body.IsAllSolid)
+            return false;
+        // Check the actual deck each update. A removed segment must invalidate steering immediately.
+        int steps = (int)MathF.Ceiling(distance / 32);
+        float floor = origin.Z;
+        for (int i = 1; i <= steps; i++)
+        {
+            float f = (float)i / steps,
+                x = origin.X + f * dx,
+                y = origin.Y + f * dy;
+            var tr = Trace.TraceHullShape(
+                new Vector(x, y, floor + 18),
+                new Vector(x, y, floor - 18),
+                new Vector(-8, -8, 0),
+                new Vector(8, 8, 2),
+                pawn,
+                ladderGeometry
+            );
+            if (!tr.DidHit() || tr.IsAllSolid || tr.Normal.Z < .65f)
+                return false;
+            floor = tr.EndPos.Z;
+        }
+        if (Math.Abs(floor - goal.Z) > 18)
+            return false;
+        cornerNotes[pawn.Handle] =
+            corridor ? "supported obstacle bypass"
+            : terminal ? "returning to route endpoint"
+            : "supported dynamic floor";
+        cornerInputs[pawn.Handle] = new(bot, goal, now, terminal ? 56 : 12);
+        return true;
     }
-   }
-   return;
-  }
-  // On a short landing the next walk marker can sit inside the ladder face.
-  // Steer to a supported spot just in front of it before handing off to the climb.
-  int index=route.Cursor.TargetIndex;
-  if(!route.Finished&&route.Inclined[index]&&route.Graph.Next[index].Any(n=>route.Traversal[n].Movement=="ladder"&&!route.Graph.DescendingLadders[n])){
-   float deckX=waypoint.X-o.X,deckY=waypoint.Y-o.Y,d=MathF.Sqrt(deckX*deckX+deckY*deckY);
-   if(d is >36 and <=144&&MathF.Abs(waypoint.Z-o.Z)<=20&&
-      TrySupportedApproach(pawn,o,new Vector(waypoint.X-20*deckX/d,waypoint.Y-20*deckY/d,o.Z),now,route.Bot,false,true))return;
-  }
-  if(!route.Finished&&route.LiftTarget==index&&route.Traversal[index].Movement=="walk"&&
-     TraversalRecovery.CarryOverLift(now-route.LiftHitAt,o.Z-route.LiftBaseZ,waypoint.X-o.X,waypoint.Y-o.Y,waypoint.Z-o.Z,(pawn.Flags&1)!=0)){
-   cornerInputs[pawn.Handle]=new(route.Bot,waypoint,now);
-   if(now-route.LastLiftNote>=3){
-    route.LastLiftNote=now;
-    Console.WriteLine($"[ZRNavigation] LIFT FORWARD bot={route.Bot.PlayerName}; point={index+1}; rise={o.Z-route.LiftBaseZ:F0}");
-   }
-   return;
-  }
-  // A verified, intentional drop can have no native path at all. Drive
-  // through the lip. The next update hands control back once airborne.
-  int from=route.Cursor.LastReached;
-  if(!route.Finished&&from>=0&&!route.SlowWalking&&(pawn.Flags&1)!=0&&now-route.LastDropProbe>=.45f&&
-     route.Graph.Next[from].Contains(index)&&TraversalRecovery.WalkOff(route.Traversal[from],route.Traversal[index],o.X,o.Y,o.Z)){
-   route.LastDropProbe=now;
-   var lip=RouteTerrain.Ahead(o.X,o.Y,waypoint.X,waypoint.Y,96);
-   var level=new Vector(lip.X,lip.Y,o.Z+4);
-   var dropFloor=Trace.TraceHullShape(level,new Vector(lip.X,lip.Y,waypoint.Z-22),new Vector(-16,-16,0),new Vector(16,16,72),pawn,ladderGeometry);
-   if(dropFloor.DidHit()&&!dropFloor.IsAllSolid&&dropFloor.Normal.Z>=.65f&&Math.Abs(dropFloor.EndPos.Z-waypoint.Z)<=22){
-    var across=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+4),level,new Vector(-16,-16,0),new Vector(16,16,72),pawn,ladderGeometry);
-    if(!across.DidHit()&&!across.IsAllSolid){
-     cornerInputs[pawn.Handle]=new(route.Bot,waypoint,now);
-     Console.WriteLine($"[ZRNavigation] WALK DROP bot={route.Bot.PlayerName}; point={index+1}; height={o.Z-dropFloor.EndPos.Z:F1}");
-     return;
+
+    private bool MissingLanding(CCSPlayerPawn pawn, Vector o, Vector point)
+    {
+        if (point.Z - o.Z < 24 || Math.Pow(point.X - o.X, 2) + Math.Pow(point.Y - o.Y, 2) > 420 * 420)
+            return false;
+        var floor = Trace.TraceHullShape(
+            new Vector(point.X, point.Y, point.Z + 12),
+            new Vector(point.X, point.Y, point.Z - 18),
+            new Vector(-12, -12, 0),
+            new Vector(12, 12, 2),
+            pawn,
+            ladderGeometry
+        );
+        return !floor.IsAllSolid && !floor.DidHit();
     }
-   }
-  }
-  // Long straight walk edges can exceed the direct steering horizon.
-  // Validate a short stretch of actual floor, preserving the original target.
-  if(!route.Finished&&from>=0&&!route.SlowWalking&&(pawn.Flags&1)!=0&&
-     route.Graph.Next[from].Contains(index)&&TraversalRecovery.LongLane(route.Traversal[from],route.Traversal[index],o.X,o.Y,o.Z)){
-   var path=RouteTerrain.Ahead(o.X,o.Y,waypoint.X,waypoint.Y,160);
-   if(TrySupportedApproach(pawn,o,new Vector(path.X,path.Y,o.Z),now,route.Bot,false,true)){
-    cornerNotes[pawn.Handle]="long walk segment";return;
-   }
-  }
-  // Own movement along supported open legs, leaving native pathfinding for
-  // corners and obstructions. Do not retain direct input during a chase.
-  if(!route.Finished&&!route.SlowWalking&&route.Traversal[index].Movement is ("walk" or "lock" or "try")&&
-     Math.Abs(waypoint.Z-o.Z)<=18&&TrySupportedApproach(pawn,o,waypoint,now,route.Bot,false,true)){
-   cornerNotes[pawn.Handle]="direct route control";return;
-  }
-  if(!route.Finished&&GuideTerrain(route,pawn,o,waypoint,now,stalled))return;
-  bool terminal=route.Finished||route.Graph.Next[route.Cursor.TargetIndex].Length==0;
-  if(TrySupportedApproach(pawn,o,waypoint,now,route.Bot,terminal)||route.Finished)return;
-  if(!route.Graph.TightCorners[route.Cursor.TargetIndex]&&!stalled&&!continuing){cornerNotes[pawn.Handle]="native navigation first: waiting for two seconds within a 24-unit area";return;}
-  var goal=route.Points[route.Cursor.TargetIndex];float dx=goal.X-o.X,dy=goal.Y-o.Y,distance=MathF.Sqrt(dx*dx+dy*dy);
-  if(distance<8||distance>256||Math.Abs(goal.Z-o.Z)>24){cornerNotes[pawn.Handle]=$"distance/height: distance={distance:F1}; delta_z={goal.Z-o.Z:F1}";return;}
-  var sight=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+pawn.ViewOffset.Z),new Vector(goal.X,goal.Y,goal.Z+36),pawn,jumpCollision);
-  if(sight.DidHit()||sight.IsAllSolid){cornerNotes[pawn.Handle]="target is not directly visible";return;}
-  // Ignore only the walkable step-height at the feet; the upper body must have a clear corridor.
-  var body=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+18),new Vector(goal.X,goal.Y,goal.Z+18),new Vector(-16,-16,0),new Vector(16,16,54),pawn,jumpCollision);
-  if(body.DidHit()||body.IsAllSolid){var e=body.HitEntity();cornerNotes[pawn.Handle]=$"body blocked: entity={(e.IsValid?e.DesignerName:"world/none")}; hit={body.EndPos}; solid={body.IsAllSolid}";return;}
-  int samples=Math.Max(1,(int)MathF.Ceiling(distance/32));float floor=o.Z;
-  for(int i=1;i<=samples;i++){
-   float f=(float)i/samples,x=o.X+dx*f,y=o.Y+dy*f;
-   // A foot-sized support hull bridges tiny seams just as a player's collision hull does.
-   var support=Trace.TraceHullShape(new Vector(x,y,floor+18),new Vector(x,y,floor-18),new Vector(-16,-16,0),new Vector(16,16,2),pawn,jumpCollision);
-   var entity=support.HitEntity();if(!support.DidHit()||support.IsAllSolid||support.Normal.Z<.65f||Math.Abs(support.EndPos.Z-floor)>18||entity.IsValid&&entity.DesignerName=="player"){cornerNotes[pawn.Handle]=$"support blocked: sample={i}/{samples}; xy={x:F1},{y:F1}; hit={support.DidHit()}; solid={support.IsAllSolid}; normal={support.Normal.Z:F2}; floor={floor:F1}; end={support.EndPos}; entity={(entity.IsValid?entity.DesignerName:"world/none")}";return;}
-   floor=support.EndPos.Z;
-  }
-  if(Math.Abs(floor-goal.Z)>18){cornerNotes[pawn.Handle]=$"endpoint floor mismatch: {floor:F1} vs goal {goal.Z:F1}";return;}
-  cornerNotes[pawn.Handle]="validated visible point, body clearance and floor support";
-  cornerInputs[pawn.Handle]=new(route.Bot,goal,now);
- }
- private void RegisterCornerSteering(){
-  AddCommand("css_zr_corner_status","Server console: inspect corner corridor support and target",(p,c)=>{if(p!=null)return;foreach(var route in automaticRoutes.Values)if(route.Bot.IsValid&&route.Bot.PlayerPawn.Value is {IsValid:true} pawn)c.ReplyToCommand($"[ZRNavigation] corner_bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; tight={route.Graph.TightCorners[route.Cursor.TargetIndex]}; position={pawn.AbsOrigin}; goal={route.Points[route.Cursor.TargetIndex]}; note={cornerNotes.GetValueOrDefault(pawn.Handle,"not sampled")}");});
-  RegisterListener<Listeners.OnMapEnd>(()=>{cornerInputs.Clear();cornerNotes.Clear();});
- }
- private void ApplyCornerInput(){
-   DriveHills();
-   foreach(var pair in cornerInputs.ToArray()){
-    var input=pair.Value;if(!input.Bot.IsValid||input.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key||Server.CurrentTime-input.Sampled>.6f||automaticMapEnding){cornerInputs.Remove(pair.Key);continue;}
-    if(pawn.Bot is not {} bot||pawn.MovementServices is not {} move||pawn.AbsOrigin is not {} o||jumpSequences.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle))continue;
-    float dx=input.Goal.X-o.X,dy=input.Goal.Y-o.Y;
-    if(dx*dx+dy*dy<=input.StopRadius*input.StopRadius){bot.ForwardSpeed=bot.LeftSpeed=0;move.CmdForwardMove=move.CmdLeftMove=0;bot.ButtonFlags&=~MoveMask;move.QueuedButtonDownMask&=~MoveMask;move.QueuedButtonChangeMask|=MoveMask;continue;}
-    float yaw=MathF.Atan2(dy,dx)*180/MathF.PI;
-    bot.LookYaw=yaw;bot.LookPitch=0;bot.InhibitLookAroundTimestamp=Server.CurrentTime+1;bot.LookAtSpot.X=input.Goal.X;bot.LookAtSpot.Y=input.Goal.Y;bot.LookAtSpot.Z=o.Z+pawn.ViewOffset.Z;bot.LookAtSpotTimestamp=Server.CurrentTime;bot.LookAtSpotDuration=.4f;
-    pawn.EyeAngles.Y=yaw;pawn.V_angle.Y=yaw;
-    bot.IsRunning=!slowOwned.ContainsKey(pawn.Handle);bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;
-    bot.ButtonFlags=(bot.ButtonFlags&~MoveMask)|8;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~MoveMask)|8;move.QueuedButtonChangeMask|=MoveMask;
-   }
- }
+
+    private bool ClearLandingPath(CCSPlayerPawn pawn, Vector o, Vector goal)
+    {
+        float dx = goal.X - o.X,
+            dy = goal.Y - o.Y,
+            d = MathF.Sqrt(dx * dx + dy * dy);
+        if (d > 640 || Math.Abs(goal.Z - o.Z) > 80)
+            return false;
+        int steps = Math.Max(1, (int)MathF.Ceiling(d / 28));
+        float x = o.X,
+            y = o.Y,
+            z = o.Z;
+        for (int j = 1; j <= steps; j++)
+        {
+            float nx = o.X + dx * j / steps,
+                ny = o.Y + dy * j / steps;
+            if (!SupportedFoot(pawn, nx, ny, z, 18, out float nz) || Math.Abs(nz - z) > 18)
+                return false;
+            float high = Math.Max(z, nz);
+            var body = Trace.TraceHullShape(
+                new Vector(x, y, high + 2),
+                new Vector(nx, ny, high + 2),
+                new Vector(-16, -16, 0),
+                new Vector(16, 16, 70),
+                pawn,
+                ladderGeometry
+            );
+            if (body.DidHit() || body.IsAllSolid)
+                return false;
+            x = nx;
+            y = ny;
+            z = nz;
+        }
+        return Math.Abs(z - goal.Z) <= 18;
+    }
+
+    private bool SupportedFoot(CCSPlayerPawn pawn, float x, float y, float z, float drop, out float floor)
+    {
+        var tr = Trace.TraceHullShape(
+            new Vector(x, y, z + 20),
+            new Vector(x, y, z - drop),
+            new Vector(-6, -6, 0),
+            new Vector(6, 6, 2),
+            pawn,
+            ladderGeometry
+        );
+        floor = tr.EndPos.Z;
+        return tr.DidHit() && !tr.IsAllSolid && tr.Normal.Z >= .6f;
+    }
+
+    private bool IsNarrowApproach(AutomaticRoute route, CCSPlayerPawn pawn, Vector o, Vector dest)
+    {
+        if (
+            (pawn.Flags & 1) == 0
+            || pawn.WaterLevel > .4f
+            || route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "lock" or "ride")
+        )
+            return false;
+        float dz = dest.Z - o.Z;
+        if (dz > 32 || dz < -168 || Math.Pow(dest.X - o.X, 2) + Math.Pow(dest.Y - o.Y, 2) < 48 * 48)
+            return false;
+        var center = RouteTerrain.Ahead(o.X, o.Y, dest.X, dest.Y, 42);
+        if (!SupportedFoot(pawn, center.X, center.Y, o.Z, 42, out float floor))
+            return false;
+        bool Side(float offset)
+        {
+            var pt = RouteTerrain.Ahead(o.X, o.Y, dest.X, dest.Y, 42, offset);
+            return SupportedFoot(pawn, pt.X, pt.Y, floor, 30, out _);
+        }
+        return RouteTerrain.Narrow(true, Side(80), Side(-80));
+    }
+
+    private bool GuideTerrain(
+        AutomaticRoute route,
+        CCSPlayerPawn pawn,
+        Vector o,
+        Vector goal,
+        float now,
+        bool stalled
+    )
+    {
+        if ((pawn.Flags & 1) == 0 || pawn.WaterLevel > .4f)
+            return false;
+        float dx = goal.X - o.X,
+            dy = goal.Y - o.Y,
+            d = MathF.Sqrt(dx * dx + dy * dy),
+            dz = goal.Z - o.Z;
+        if (d < 32 || d > 800 || dz > 72 || dz < -168)
+            return false;
+        bool down = dz < -22 && -dz < d * .9f;
+        bool up = dz > 18 && d <= 210;
+        if (!stalled && !route.NarrowLane && !down && !up)
+            return false;
+        var end = RouteTerrain.Ahead(o.X, o.Y, goal.X, goal.Y, down ? 110 : 144);
+        bool Blocked(float h, float height)
+        {
+            var hit = Trace.TraceHullShape(
+                new Vector(o.X, o.Y, o.Z + h),
+                new Vector(end.X, end.Y, o.Z + h),
+                new Vector(-13, -13, 0),
+                new Vector(13, 13, height),
+                pawn,
+                ladderGeometry
+            );
+            return hit.DidHit() || hit.IsAllSolid;
+        }
+        if (Blocked(18, 34))
+        {
+            if (
+                up
+                && d <= 155
+                && RouteTerrain.LowObstacle(
+                    true,
+                    Blocked(74, 54),
+                    SupportedFoot(pawn, goal.X, goal.Y, goal.Z, 16, out _)
+                )
+                && StartJumpPulse(route.Bot, true, dx / d, dy / d, planned: true)
+            )
+            {
+                jumpSequences[pawn.Handle].TakeoffPoint = -1;
+                return true;
+            }
+            if (!stalled || now < route.NextBypass || Math.Abs(dz) > 20)
+                return false;
+            route.NextBypass = now + .75f;
+            // Probe both sides in route-relative coordinates. Never sidestep without support.
+            foreach (float side in new[] { 56f, -56, 100, -100, 156, -156 })
+            {
+                var pt = RouteTerrain.Ahead(o.X, o.Y, goal.X, goal.Y, 40, side);
+                if (TrySupportedApproach(pawn, o, new Vector(pt.X, pt.Y, o.Z), now, route.Bot, false, true))
+                    return true;
+            }
+            return false;
+        }
+        if (up || !route.NarrowLane && !down)
+            return false;
+        float floor = o.Z;
+        for (int i = 1; i <= 6; i++)
+        {
+            float f = i / 6f;
+            if (
+                SupportedFoot(
+                    pawn,
+                    o.X + (end.X - o.X) * f,
+                    o.Y + (end.Y - o.Y) * f,
+                    floor,
+                    down ? 42 : 19,
+                    out floor
+                )
+            )
+                continue;
+            if (!route.NarrowLane)
+                return false;
+            float safe = RouteTerrain.SafeFraction(i, 6);
+            cornerNotes[pawn.Handle] = "unsupported span";
+            cornerInputs[pawn.Handle] = new(
+                route.Bot,
+                new Vector(o.X + (end.X - o.X) * safe, o.Y + (end.Y - o.Y) * safe, o.Z),
+                now,
+                safe == 0 ? 256 : 10
+            );
+            return true;
+        }
+        cornerNotes[pawn.Handle] = "supported lane";
+        cornerInputs[pawn.Handle] = new(route.Bot, new Vector(end.X, end.Y, floor), now, 8);
+        return true;
+    }
+
+    private void UpdateCornerSteering(AutomaticRoute route, CCSPlayerPawn pawn, float now)
+    {
+        bool continuing =
+            cornerInputs.TryGetValue(pawn.Handle, out var previous)
+            && now - previous.Sampled <= .6f
+            && ReferenceEquals(previous.Goal, route.Points[route.Cursor.TargetIndex]);
+        cornerInputs.Remove(pawn.Handle);
+        cornerNotes[pawn.Handle] = "not eligible for a short visible walk approach";
+        if (
+            route.Pursuing
+            || route.LadderActive
+            || route.Traversal[route.Cursor.TargetIndex].Movement
+                is not ("walk" or "slow" or "try" or "lock" or "ride" or "jump" or "stack" or "wait")
+            || pawn.MoveType != MoveType_t.MOVETYPE_WALK
+            || pawn.AbsOrigin is not { } o
+            || breakableInputs.ContainsKey(pawn.Handle)
+            || crouchInputs.ContainsKey(pawn.Handle)
+            || swimmingInputs.ContainsKey(pawn.Handle)
+            || jumpSequences.ContainsKey(pawn.Handle)
+        )
+            return;
+        // Keep the approach on the recorded line instead of cutting across the bridge bends.
+        var waypoint = route.Points[route.Cursor.TargetIndex];
+        bool stalled = route.DirectApproach.Observe(now, route.Cursor.TargetIndex, o.X, o.Y, o.Z);
+        // A slow corner still needs a heading. Retain the walk button and
+        // only own the approach if the full corridor and floor are supported.
+        if (route.Traversal[route.Cursor.TargetIndex].Movement == "slow")
+        {
+            if (Math.Abs(waypoint.Z - o.Z) <= 18)
+                TrySupportedApproach(pawn, o, waypoint, now, route.Bot, false, true);
+            return;
+        }
+        // Keep the pack aligned when approaching a gathering point on a ledge.
+        // Never jump or sidestep to the marker. Only override native guidance on a
+        // short, supported approach. UpdateWaitPoint handles the hold itself.
+        if (route.Traversal[route.Cursor.TargetIndex].Movement is "stack" or "wait")
+        {
+            if (
+                Math.Abs(waypoint.Z - o.Z) <= 18
+                && Math.Pow(waypoint.X - o.X, 2) + Math.Pow(waypoint.Y - o.Y, 2) <= 288 * 288
+            )
+                TrySupportedApproach(pawn, o, waypoint, now, route.Bot, false, true);
+            return;
+        }
+        // Native navigation sometimes stops short of a marked takeoff on a ramp.
+        // Follow a supported downhill run-up before the bot starts obstacle recovery.
+        if (route.Traversal[route.Cursor.TargetIndex].Movement == "jump")
+        {
+            if (pendingTakeoffs.ContainsKey(pawn.Handle))
+            {
+                cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now, 0);
+                return;
+            }
+            if (
+                stalled
+                || continuing
+                || route.TakeoffApproachUntil > now
+                || o.Z - waypoint.Z is > 6 and <= 64
+            )
+            {
+                float gapX = waypoint.X - o.X,
+                    gapY = waypoint.Y - o.Y;
+                float gap = MathF.Sqrt(gapX * gapX + gapY * gapY);
+                if (gap is > 28 and <= 300 && Math.Abs(waypoint.Z - o.Z) <= 64)
+                {
+                    float step = Math.Min(96, gap);
+                    var aim = RouteTerrain.Ahead(o.X, o.Y, waypoint.X, waypoint.Y, step);
+                    var partialGoal = new Vector(aim.X, aim.Y, o.Z + (waypoint.Z - o.Z) * step / gap);
+                    if (
+                        TrySupportedApproach(pawn, o, partialGoal, now, route.Bot, false, true)
+                        || (waypoint.Z < o.Z - 22 && GuideTerrain(route, pawn, o, waypoint, now, false))
+                    )
+                        route.TakeoffApproachUntil = now + .55f;
+                }
+            }
+            return;
+        }
+        // On a short landing the next walk marker can sit inside the ladder face.
+        // Steer to a supported spot just in front of it before handing off to the climb.
+        int index = route.Cursor.TargetIndex;
+        if (
+            !route.Finished
+            && route.Inclined[index]
+            && route
+                .Graph.Next[index]
+                .Any(n => route.Traversal[n].Movement == "ladder" && !route.Graph.DescendingLadders[n])
+        )
+        {
+            float deckX = waypoint.X - o.X,
+                deckY = waypoint.Y - o.Y,
+                d = MathF.Sqrt(deckX * deckX + deckY * deckY);
+            if (
+                d is > 36 and <= 144
+                && MathF.Abs(waypoint.Z - o.Z) <= 20
+                && TrySupportedApproach(
+                    pawn,
+                    o,
+                    new Vector(waypoint.X - 20 * deckX / d, waypoint.Y - 20 * deckY / d, o.Z),
+                    now,
+                    route.Bot,
+                    false,
+                    true
+                )
+            )
+                return;
+        }
+        if (
+            !route.Finished
+            && route.LiftTarget == index
+            && route.Traversal[index].Movement == "walk"
+            && TraversalRecovery.CarryOverLift(
+                now - route.LiftHitAt,
+                o.Z - route.LiftBaseZ,
+                waypoint.X - o.X,
+                waypoint.Y - o.Y,
+                waypoint.Z - o.Z,
+                (pawn.Flags & 1) != 0
+            )
+        )
+        {
+            cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now);
+            if (now - route.LastLiftNote >= 3)
+            {
+                route.LastLiftNote = now;
+                Console.WriteLine(
+                    $"[ZRNavigation] LIFT FORWARD bot={route.Bot.PlayerName}; point={index + 1}; rise={o.Z - route.LiftBaseZ:F0}"
+                );
+            }
+            return;
+        }
+        // A verified, intentional drop can have no native path at all. Drive
+        // through the lip. The next update hands control back once airborne.
+        int from = route.Cursor.LastReached;
+        if (
+            !route.Finished
+            && from >= 0
+            && !route.SlowWalking
+            && (pawn.Flags & 1) != 0
+            && now - route.LastDropProbe >= .45f
+            && route.Graph.Next[from].Contains(index)
+            && TraversalRecovery.WalkOff(route.Traversal[from], route.Traversal[index], o.X, o.Y, o.Z)
+        )
+        {
+            route.LastDropProbe = now;
+            var lip = RouteTerrain.Ahead(o.X, o.Y, waypoint.X, waypoint.Y, 96);
+            var level = new Vector(lip.X, lip.Y, o.Z + 4);
+            var dropFloor = Trace.TraceHullShape(
+                level,
+                new Vector(lip.X, lip.Y, waypoint.Z - 22),
+                new Vector(-16, -16, 0),
+                new Vector(16, 16, 72),
+                pawn,
+                ladderGeometry
+            );
+            if (
+                dropFloor.DidHit()
+                && !dropFloor.IsAllSolid
+                && dropFloor.Normal.Z >= .65f
+                && Math.Abs(dropFloor.EndPos.Z - waypoint.Z) <= 22
+            )
+            {
+                var across = Trace.TraceHullShape(
+                    new Vector(o.X, o.Y, o.Z + 4),
+                    level,
+                    new Vector(-16, -16, 0),
+                    new Vector(16, 16, 72),
+                    pawn,
+                    ladderGeometry
+                );
+                if (!across.DidHit() && !across.IsAllSolid)
+                {
+                    cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now);
+                    Console.WriteLine(
+                        $"[ZRNavigation] WALK DROP bot={route.Bot.PlayerName}; point={index + 1}; height={o.Z - dropFloor.EndPos.Z:F1}"
+                    );
+                    return;
+                }
+            }
+        }
+        // Long straight walk edges can exceed the direct steering horizon.
+        // Validate a short stretch of actual floor, preserving the original target.
+        if (
+            !route.Finished
+            && from >= 0
+            && !route.SlowWalking
+            && (pawn.Flags & 1) != 0
+            && route.Graph.Next[from].Contains(index)
+            && TraversalRecovery.LongLane(route.Traversal[from], route.Traversal[index], o.X, o.Y, o.Z)
+        )
+        {
+            var path = RouteTerrain.Ahead(o.X, o.Y, waypoint.X, waypoint.Y, 160);
+            if (TrySupportedApproach(pawn, o, new Vector(path.X, path.Y, o.Z), now, route.Bot, false, true))
+            {
+                cornerNotes[pawn.Handle] = "long walk segment";
+                return;
+            }
+        }
+        // Own movement along supported open legs, leaving native pathfinding for
+        // corners and obstructions. Do not retain direct input during a chase.
+        if (
+            !route.Finished
+            && !route.SlowWalking
+            && route.Traversal[index].Movement is ("walk" or "lock" or "try")
+            && Math.Abs(waypoint.Z - o.Z) <= 18
+            && TrySupportedApproach(pawn, o, waypoint, now, route.Bot, false, true)
+        )
+        {
+            cornerNotes[pawn.Handle] = "direct route control";
+            return;
+        }
+        if (!route.Finished && GuideTerrain(route, pawn, o, waypoint, now, stalled))
+            return;
+        bool terminal = route.Finished || route.Graph.Next[route.Cursor.TargetIndex].Length == 0;
+        if (TrySupportedApproach(pawn, o, waypoint, now, route.Bot, terminal) || route.Finished)
+            return;
+        if (!route.Graph.TightCorners[route.Cursor.TargetIndex] && !stalled && !continuing)
+        {
+            cornerNotes[pawn.Handle] =
+                "native navigation first: waiting for two seconds within a 24-unit area";
+            return;
+        }
+        var goal = route.Points[route.Cursor.TargetIndex];
+        float dx = goal.X - o.X,
+            dy = goal.Y - o.Y,
+            distance = MathF.Sqrt(dx * dx + dy * dy);
+        if (distance < 8 || distance > 256 || Math.Abs(goal.Z - o.Z) > 24)
+        {
+            cornerNotes[pawn.Handle] = $"distance/height: distance={distance:F1}; delta_z={goal.Z - o.Z:F1}";
+            return;
+        }
+        var sight = Trace.TraceEndShape(
+            new Vector(o.X, o.Y, o.Z + pawn.ViewOffset.Z),
+            new Vector(goal.X, goal.Y, goal.Z + 36),
+            pawn,
+            jumpCollision
+        );
+        if (sight.DidHit() || sight.IsAllSolid)
+        {
+            cornerNotes[pawn.Handle] = "target is not directly visible";
+            return;
+        }
+        // Ignore only the walkable step-height at the feet; the upper body must have a clear corridor.
+        var body = Trace.TraceHullShape(
+            new Vector(o.X, o.Y, o.Z + 18),
+            new Vector(goal.X, goal.Y, goal.Z + 18),
+            new Vector(-16, -16, 0),
+            new Vector(16, 16, 54),
+            pawn,
+            jumpCollision
+        );
+        if (body.DidHit() || body.IsAllSolid)
+        {
+            var e = body.HitEntity();
+            cornerNotes[pawn.Handle] =
+                $"body blocked: entity={(e.IsValid ? e.DesignerName : "world/none")}; hit={body.EndPos}; solid={body.IsAllSolid}";
+            return;
+        }
+        int samples = Math.Max(1, (int)MathF.Ceiling(distance / 32));
+        float floor = o.Z;
+        for (int i = 1; i <= samples; i++)
+        {
+            float f = (float)i / samples,
+                x = o.X + dx * f,
+                y = o.Y + dy * f;
+            // A foot-sized support hull bridges tiny seams just as a player's collision hull does.
+            var support = Trace.TraceHullShape(
+                new Vector(x, y, floor + 18),
+                new Vector(x, y, floor - 18),
+                new Vector(-16, -16, 0),
+                new Vector(16, 16, 2),
+                pawn,
+                jumpCollision
+            );
+            var entity = support.HitEntity();
+            if (
+                !support.DidHit()
+                || support.IsAllSolid
+                || support.Normal.Z < .65f
+                || Math.Abs(support.EndPos.Z - floor) > 18
+                || entity.IsValid && entity.DesignerName == "player"
+            )
+            {
+                cornerNotes[pawn.Handle] =
+                    $"support blocked: sample={i}/{samples}; xy={x:F1},{y:F1}; hit={support.DidHit()}; solid={support.IsAllSolid}; normal={support.Normal.Z:F2}; floor={floor:F1}; end={support.EndPos}; entity={(entity.IsValid ? entity.DesignerName : "world/none")}";
+                return;
+            }
+            floor = support.EndPos.Z;
+        }
+        if (Math.Abs(floor - goal.Z) > 18)
+        {
+            cornerNotes[pawn.Handle] = $"endpoint floor mismatch: {floor:F1} vs goal {goal.Z:F1}";
+            return;
+        }
+        cornerNotes[pawn.Handle] = "validated visible point, body clearance and floor support";
+        cornerInputs[pawn.Handle] = new(route.Bot, goal, now);
+    }
+
+    private void RegisterCornerSteering()
+    {
+        AddCommand(
+            "css_zr_corner_status",
+            "Server console: inspect corner corridor support and target",
+            (p, c) =>
+            {
+                if (p != null)
+                    return;
+                foreach (var route in automaticRoutes.Values)
+                    if (route.Bot.IsValid && route.Bot.PlayerPawn.Value is { IsValid: true } pawn)
+                        c.ReplyToCommand(
+                            $"[ZRNavigation] corner_bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; tight={route.Graph.TightCorners[route.Cursor.TargetIndex]}; position={pawn.AbsOrigin}; goal={route.Points[route.Cursor.TargetIndex]}; note={cornerNotes.GetValueOrDefault(pawn.Handle, "not sampled")}"
+                        );
+            }
+        );
+        RegisterListener<Listeners.OnMapEnd>(() =>
+        {
+            cornerInputs.Clear();
+            cornerNotes.Clear();
+        });
+    }
+
+    private void ApplyCornerInput()
+    {
+        DriveHills();
+        foreach (var pair in cornerInputs.ToArray())
+        {
+            var input = pair.Value;
+            if (
+                !input.Bot.IsValid
+                || input.Bot.PlayerPawn.Value is not { IsValid: true, LifeState: 0 } pawn
+                || pawn.Handle != pair.Key
+                || Server.CurrentTime - input.Sampled > .6f
+                || automaticMapEnding
+            )
+            {
+                cornerInputs.Remove(pair.Key);
+                continue;
+            }
+            if (
+                pawn.Bot is not { } bot
+                || pawn.MovementServices is not { } move
+                || pawn.AbsOrigin is not { } o
+                || jumpSequences.ContainsKey(pawn.Handle)
+                || breakableInputs.ContainsKey(pawn.Handle)
+            )
+                continue;
+            float dx = input.Goal.X - o.X,
+                dy = input.Goal.Y - o.Y;
+            if (dx * dx + dy * dy <= input.StopRadius * input.StopRadius)
+            {
+                bot.ForwardSpeed = bot.LeftSpeed = 0;
+                move.CmdForwardMove = move.CmdLeftMove = 0;
+                bot.ButtonFlags &= ~MoveMask;
+                move.QueuedButtonDownMask &= ~MoveMask;
+                move.QueuedButtonChangeMask |= MoveMask;
+                continue;
+            }
+            float yaw = MathF.Atan2(dy, dx) * 180 / MathF.PI;
+            bot.LookYaw = yaw;
+            bot.LookPitch = 0;
+            bot.InhibitLookAroundTimestamp = Server.CurrentTime + 1;
+            bot.LookAtSpot.X = input.Goal.X;
+            bot.LookAtSpot.Y = input.Goal.Y;
+            bot.LookAtSpot.Z = o.Z + pawn.ViewOffset.Z;
+            bot.LookAtSpotTimestamp = Server.CurrentTime;
+            bot.LookAtSpotDuration = .4f;
+            pawn.EyeAngles.Y = yaw;
+            pawn.V_angle.Y = yaw;
+            bot.IsRunning = !slowOwned.ContainsKey(pawn.Handle);
+            bot.ForwardSpeed = Config.ForwardSpeed;
+            bot.LeftSpeed = 0;
+            move.CmdForwardMove = 1;
+            move.CmdLeftMove = 0;
+            bot.ButtonFlags = (bot.ButtonFlags & ~MoveMask) | 8;
+            move.QueuedButtonDownMask = (move.QueuedButtonDownMask & ~MoveMask) | 8;
+            move.QueuedButtonChangeMask |= MoveMask;
+        }
+    }
 }
