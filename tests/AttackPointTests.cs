@@ -11,7 +11,7 @@ public static class AttackPointTests {
   var passage=new GraphCursor(passageGraph,0);passage.Observe(0,0,0,24,24,24);passage.CompleteAttackPoint();passage.SealAttackPassage();passage.Observe(300,0,0,24,24,24);
   check(passage.Observe(0,0,0,24,24,24)==null&&passage.TargetIndex==2,"completed attack passage cannot rejoin its consumed approach by proximity");
   check(passage.Observe(200,0,0,24,24,24)!=null&&passage.TargetIndex==3,"completed attack passage continues along the connected route");
-  check(passage.TryBacktrack(400,0,0,8,24,24,out var recovery)&&recovery>=0,"explicit stuck recovery can still backtrack across an attack checkpoint");
+  check(passage.RecoverAt(0)&&passage.TargetIndex==0,"explicit stuck recovery can still backtrack across an attack checkpoint");
   var face=new AttackTarget(265,214,60,"func_breakable");
   check(!RouteAttack.CrossedFace(288,96,319,214,face),"sideways motion beside captured doorway cannot count as crossing its face");
   check(RouteAttack.CrossedFace(240,100,319,214,face),"crossing beyond marked door face permits passage validation");

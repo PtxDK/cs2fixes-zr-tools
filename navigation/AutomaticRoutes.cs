@@ -32,7 +32,7 @@ public partial class BotNavPlugin {
   public required GraphCursor Cursor;
   public int Stage=>Cursor.Stage;
   public bool Finished=>Cursor.Finished;
-  public float LastDeckLog=-100;public float LastApproach,BestDistance=float.PositiveInfinity,NoPathSince=-1,RecoveryRetryAfter;
+  public float LastDeckLog=-100;
   public float LastVisible=-100,LastIssue,LastProgress;
   public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int DockNode=-1;public float DockStarted,DockHeldUntil;public int WaitNode=-1;public float StackUntil;public float WaitProbeAt=-100;public uint RideGround;public float RideStarted;
   public float NextSegmentProbe,NextBoxProbe;

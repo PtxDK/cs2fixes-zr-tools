@@ -98,7 +98,7 @@ public static class BoundedRecoveryTests {
   int ground=GroundRouteRejoin.Select(graph,2400,0,0,cursor.CanRejoin);check(ground>=13,"ground rejoin obeys the same window instead of resetting the cursor");
   cursor.Observe(5600,0,0,20,20,20);check(cursor.Stage==29&&cursor.ProgressTarget==29,"later forward point remains eligible after an eight-point retreat");
   check(!cursor.CanRejoin(20)&&cursor.CanRejoin(21),"forward skip updates the window using graph distance rather than visit count");
-  check(cursor.TryBacktrack(6400,0,0,100,20,20,out int anchor)&&anchor>=21,"oversized explicit lookback is clamped to eight points");
+  check(!cursor.RecoverAt(20)&&cursor.RecoverAt(21),"oversized explicit lookback is clamped to eight points");
   var seeded=new GraphCursor(graph,21);check(!seeded.CanRejoin(12)&&seeded.CanRejoin(13),"fresh cursor also bounds previously unvisited ancestors");
   check(RouteAttack.ReturnAnchorLost(0,-4400,848,319,214,-6)&&!RouteAttack.ReturnAnchorLost(350,214,-6,319,214,-6),"remote stale attack station is abandoned while normal nearby attack approach remains valid");
   var cutGraph=new RouteGraph(Enumerable.Range(0,7).Select(i=>new GraphPoint(i*100,0,0)).ToArray(),new[]{new[]{0,1,2,3},new[]{4,1,5,6}});

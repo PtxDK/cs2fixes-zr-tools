@@ -93,8 +93,9 @@ Check(InitialInfectionPlan.HumanSlots(20,1,7,1,2)==2,"ratio-derived quota subtra
 Check(InitialInfectionPlan.HumanSlots(1,1,7,3,2)==1,"human remainder limited to eligible humans");
 Check(InitialInfectionPlan.HumanSlots(1,1,7,2,3)==0,"minimum population still applies");
 
-var routePoints=new[]{new BotNav.RoutePoint(0,0,0),new BotNav.RoutePoint(200,0,0),new BotNav.RoutePoint(400,0,0),new BotNav.RoutePoint(600,0,0)};
-var cursor=new BotNav.RouteCursor(routePoints,1);
+// Exercise the same graph as live bots, including a branch where file order is wrong.
+var linearGraph=new Nvm.Routes.RouteGraph(Enumerable.Range(0,4).Select(n=>new Nvm.Routes.GraphPoint(n*200,0,0)).ToArray(),new[]{new[]{0,1,2,3}});
+var cursor=new Nvm.Routes.GraphCursor(linearGraph,0);
 cursor.Observe(0,0,0,50,32,40);
 Check(cursor.Observe(200,0,0,50,32,40) is {Backward:false}&&cursor.Stage==2,"route advances at reached point");
 cursor.Observe(400,0,0,50,32,40);
@@ -103,19 +104,17 @@ Check(cursor.Observe(200,0,0,50,32,40) is {Backward:true}&&cursor.Stage==2,"retu
 Check(cursor.Observe(200,0,0,50,32,40)==null&&cursor.Stage==2,"remaining near prior point does not repeatedly rewind");
 Check(cursor.Observe(600,0,0,50,32,40) is {Completed:true}&&cursor.Finished,"later forward point still skips intermediate points");
 Check(cursor.Observe(400,0,0,50,32,40) is {Backward:true}&&!cursor.Finished&&cursor.Stage==3,"completed route resumes after falling back to earlier point");
-var heightCursor=new BotNav.RouteCursor(routePoints,1);
+var heightCursor=new Nvm.Routes.GraphCursor(linearGraph,1);
 Check(heightCursor.Observe(200,0,-200,50,32,40)==null&&heightCursor.Stage==1,"pool below waypoint does not falsely count as arrival");
-var recoveryCursor=new BotNav.RouteCursor(routePoints,2);
-recoveryCursor.Observe(450,0,-100,50,32,40);
-Check(recoveryCursor.TryBacktrack(450,0,-100,8,40,32,out var firstAnchor)&&firstAnchor<2,"stalled route selects an earlier anchor");
-Check(recoveryCursor.TryBacktrack(450,0,-100,8,40,32,out var secondAnchor)&&secondAnchor!=firstAnchor,"failed anchor tries a different earlier point");
-Check(!recoveryCursor.TryBacktrack(450,0,-100,8,40,32,out _),"recovery attempts are bounded");
-recoveryCursor.ResetAttempts();
-Check(recoveryCursor.TryBacktrack(450,0,-100,8,40,32,out var retryAnchor),"cooldown permits later recovery retry");
-var rp=routePoints[retryAnchor];
-Check(recoveryCursor.Observe(rp.X,rp.Y,rp.Z,50,32,40) is {Backward:true}&&recoveryCursor.Stage==retryAnchor+1&&recoveryCursor.RecoveryAnchor==-1,"reaching recovery anchor resumes forward route");
-
-Check(cursor.TryBacktrack(450,0,-100,8,40,32,out var rewindAnchor)&&rewindAnchor<cursor.Stage,"recovery anchors remain behind the current cursor after rewind");
+Check(!heightCursor.RecoverAt(-1),"negative node cannot become a recovery target");
+Check(!heightCursor.RecoverAt(4),"out of range node cannot become a recovery target");
+Check(heightCursor.RecoverAt(0)&&heightCursor.TargetIndex==0,"explicit recovery targets the selected ancestor");
+Check(heightCursor.Observe(0,0,0,50,32,40)!=null&&heightCursor.RecoveryAnchor==-1,"arrival clears recovery");
+var reordered=new Nvm.Routes.RouteGraph(linearGraph.Points,new[]{new[]{0,3,1},new[]{2,1}});
+var splitCursor=new Nvm.Routes.GraphCursor(reordered,0);
+splitCursor.Observe(0,0,0,50,32,40);
+Check(splitCursor.TargetIndex==3,"graph follows the authored link rather than storage order");
+Check(!splitCursor.RecoverAt(2),"a disconnected approach is not a rewind target");
 
 foreach(var (humans,expected) in new[]{(0,0),(1,1),(2,1),(3,2),(7,6),(13,12),(14,13),(64,63)})Check(AutoBotPopulation.DesiredBots(humans)==expected,$"auto bots: {humans} humans -> {expected} bots");
 for(int humans=0;humans<=64;humans++){int bots=AutoBotPopulation.DesiredBots(humans);Check(bots==(humans==0?0:Math.Max(1,humans-1)),$"uncapped auto bot formula at {humans}");}

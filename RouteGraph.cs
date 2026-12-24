@@ -57,7 +57,7 @@ public sealed class RouteGraph {
 public readonly record struct GraphArrival(int Point,bool Backward,bool Completed);
 public sealed class GraphCursor {
  private readonly RouteGraph graph;private readonly Func<double> random;
- private readonly HashSet<int> contacts=new(),attempted=new(),passedAttackApproach=new();private readonly List<int> history=new();
+ private readonly HashSet<int> contacts=new(),passedAttackApproach=new();private readonly List<int> history=new();
  public const int BackwardPointLimit=8;
  private readonly HashSet<int> forwardWindow=new(),backwardWindow=new();private int progressTarget,lastReached=-1;
  public int LastReached=>lastReached;
@@ -198,7 +198,7 @@ public sealed class GraphCursor {
    i=graph.Next[i][0];
    if(i==Stage||i==lastReached||graph.Points[i].Movement is not ("walk" or "jump"))return false;
    if(!reachable(i))continue;
-   RecoveryAnchor=-1;Stage=progressTarget=i;attempted.Clear();RefreshRecoveryWindow();
+   RecoveryAnchor=-1;Stage=progressTarget=i;RefreshRecoveryWindow();
    return true;
   }
   return false;
@@ -219,7 +219,7 @@ public sealed class GraphCursor {
  public GraphArrival CompleteAttackPoint(){if(Finished||graph.Points[TargetIndex].Movement!="attack")throw new InvalidOperationException("No attack point is targeted.");return Arrive(TargetIndex);}
  private GraphArrival Arrive(int reached){
   if(trial is {Reverse:>=0} back){
-   lastReached=reached;RecoveryAnchor=-1;attempted.Clear();
+   lastReached=reached;RecoveryAnchor=-1;
    Stage=--back.Reverse>=0?back.Trail[back.Reverse]:TrialExit(back);
    if(back.Reverse<0)back.Trail.RemoveRange(1,back.Trail.Count-1);
    progressTarget=Stage;RefreshRecoveryWindow();
@@ -227,7 +227,7 @@ public sealed class GraphCursor {
   }
   bool rejoined=reached!=Stage||Finished;int visited=history.LastIndexOf(reached);
   bool advances=visited<0&&forwardWindow.Contains(reached)||visited>=0&&visited<Math.Max(0,history.Count-BackwardPointLimit)&&reached==Stage&&RecoveryAnchor<0;
-  RecoveryAnchor=-1;attempted.Clear();lastReached=reached;
+  RecoveryAnchor=-1;lastReached=reached;
   if(advances){history.Add(reached);if(history.Count>128)history.RemoveAt(0);}
   var exits=graph.Next[reached];Finished=exits.Length==0;
   bool wasTrying=trial!=null;
@@ -249,9 +249,5 @@ public sealed class GraphCursor {
   var result=new double[current.Length];result[selected]=percent;
   double remainder=100-percent-(current.Length-1),total=current.Where((_,i)=>i!=selected).Sum(v=>Math.Max(0,v-1));
   for(int i=0;i<result.Length;i++)if(i!=selected)result[i]=1+remainder*(total>0?Math.Max(0,current[i]-1)/total:1.0/(current.Length-1));return result;
- } public bool TryBacktrack(float x,float y,float z,int lookback,float rejoin,float height,out int anchor){
-  anchor=-1;if(trial!=null)return false;double best=double.MaxValue;foreach(int i in history.TakeLast(Math.Clamp(lookback,0,BackwardPointLimit)).Distinct()){if(!CanRejoin(i)||attempted.Contains(i)||Near(i,x,y,z,rejoin,height))continue;var p=graph.Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);if(d<best){anchor=i;best=d;}}
-  if(anchor<0){RecoveryAnchor=-1;return false;}attempted.Add(anchor);RecoveryAnchor=anchor;Finished=false;return true;
  }
- public void ResetAttempts()=>attempted.Clear();
 }
