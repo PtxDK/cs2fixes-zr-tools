@@ -47,7 +47,7 @@ public partial class BotNavPlugin {
    return false;
   }
   if(route.DockNode!=i){
-   route.DockStarted=now;route.DockNode=i;Release(route.Bot.Slot);
+   route.DockStarted=now;route.DockNode=i;
    Console.WriteLine($"[ZRNavigation] DOCK WAIT bot={route.Bot.PlayerName}; point={i+1}");
   }
   if(now-route.DockStarted>=32)return false;
@@ -70,7 +70,7 @@ public partial class BotNavPlugin {
    }
    route.StackUntil=point.Movement=="stack"?stackWindows.Join(point,node,now):0;
    route.Cursor.CompleteWaitPoint();route.WaitNode=node;route.WaitingAtPoint=true;route.WaitProbeAt=-100;
-   Release(route.Bot.Slot);ClearCrouch(pawn);cornerInputs.Remove(pawn.Handle);RemoveBreakable(pawn);RemoveSwimming(pawn);attackPointRuns.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);
+   ClearCrouch(pawn);cornerInputs.Remove(pawn.Handle);RemoveBreakable(pawn);RemoveSwimming(pawn);attackPointRuns.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);
    if(jumpSequences.Remove(pawn.Handle,out var jump))ClearJumpSequence(pawn,jump);
    if(guidedLadders.Remove(pawn.Handle))ClearLadderInput(pawn);
    route.LadderActive=route.LadderExiting=route.LadderAttached=false;

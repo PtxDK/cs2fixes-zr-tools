@@ -54,7 +54,7 @@ public partial class BotNavPlugin {
   if(RouteAttack.ReturnAnchorLost(o.X,o.Y,o.Z,station.X,station.Y,station.Z)){
    RemoveBreakable(pawn);attackPointRuns.Remove(pawn.Handle);route.LastIssue=-100;route.LastProgress=now;
    int nearest=NearestAllowedRoutePoint(route,o);
-   if(nearest>=0&&route.Cursor.RecoverAt(nearest)){Release(route.Bot.Slot);Console.WriteLine($"[ZRNavigation] ATTACK RETURN ABANDONED bot={route.Bot.PlayerName}; old_point={run.Node+1}; rejoin={nearest+1}; backward_limit={GraphCursor.BackwardPointLimit}; position={o}");}
+   if(nearest>=0&&route.Cursor.RecoverAt(nearest)){Console.WriteLine($"[ZRNavigation] ATTACK RETURN ABANDONED bot={route.Bot.PlayerName}; old_point={run.Node+1}; rejoin={nearest+1}; backward_limit={GraphCursor.BackwardPointLimit}; position={o}");}
    else{route.RecoveryWaiting=true;InvokeMoveTo(pawn.Bot,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;Console.WriteLine($"[ZRNavigation] ATTACK RETURN ABANDONED bot={route.Bot.PlayerName}; old_point={run.Node+1}; no_nearby_allowed_rejoin=True; backward_limit={GraphCursor.BackwardPointLimit}");}
    return route.RecoveryWaiting;
   }

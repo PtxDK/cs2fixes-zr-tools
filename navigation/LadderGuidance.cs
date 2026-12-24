@@ -63,7 +63,7 @@ public partial class BotNavPlugin {
    var active=new HashSet<nint>();
    foreach(var route in automaticRoutes.Values.ToArray()){
     var controller=route.Bot;
-    if(!controller.IsValid||controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.MovementServices==null||pawn.AbsOrigin==null||route.Finished||route.WaitingAtPoint||route.JumpReanchorPending||automaticMapEnding||routeRunning||(pawn.Flags&32)!=0||pawn.MoveType is not (MoveType_t.MOVETYPE_WALK or MoveType_t.MOVETYPE_LADDER))continue;
+    if(!controller.IsValid||controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.MovementServices==null||pawn.AbsOrigin==null||route.Finished||route.WaitingAtPoint||route.JumpReanchorPending||automaticMapEnding||(pawn.Flags&32)!=0||pawn.MoveType is not (MoveType_t.MOVETYPE_WALK or MoveType_t.MOVETYPE_LADDER))continue;
     var o=pawn.AbsOrigin;int index=route.Cursor.TargetIndex;if(index>=route.Traversal.Length)continue;
     var instruction=route.Traversal[index];var target=route.Points[index];float now=Server.CurrentTime;
     float dx=target.X-o.X,dy=target.Y-o.Y,horizontal=MathF.Sqrt(dx*dx+dy*dy);

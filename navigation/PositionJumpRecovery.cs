@@ -29,7 +29,7 @@ public partial class BotNavPlugin {
    ClearTraversalAfterDrop(route,pawn);
    route.Cursor=new GraphCursor(route.Graph,entry);
    route.GroundTarget=-1;route.LastIssue=-100;route.LastProgress=now;route.GroundRejoinAfter=now+2;
-   Release(route.Bot.Slot);
+
    Console.WriteLine($"[ZRNavigation] FALL ENTRANCE bot={route.Bot.PlayerName}; adjacent={adjacent>=0}; old={old+1}; next={entry+1}; position={o}; traversal_success=False");
    return true;
   }
@@ -39,7 +39,7 @@ public partial class BotNavPlugin {
   var o=pawn.AbsOrigin!;
   if(route.PositionWatch.Observe(now,o.X,o.Y,o.Z)){
    ClearTraversalAfterDrop(route,pawn);
-   route.JumpReanchorGraph=ReadAutomaticPoints()??route.Graph;route.JumpReanchorPending=true;Release(route.Bot.Slot);
+   route.JumpReanchorGraph=ReadAutomaticPoints()??route.Graph;route.JumpReanchorPending=true;
    Console.WriteLine($"[ZRNavigation] POSITION JUMP bot={route.Bot.PlayerName}; old_target={route.Cursor.TargetIndex+1}; position={o}; traversal_success=False");
   }
   if(!route.JumpReanchorPending)return false;

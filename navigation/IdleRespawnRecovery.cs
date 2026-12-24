@@ -22,8 +22,7 @@ public partial class BotNavPlugin {
     live.Add(controller.Handle);if(!stuckBotWatches.TryGetValue(controller.Handle,out var watch))stuckBotWatches[controller.Handle]=watch=new();
     var pawn=controller.PlayerPawn.Value;var o=pawn is {IsValid:true}?pawn.AbsOrigin:null;
     bool active=automaticRoutes.TryGetValue(pawn?.Handle??0,out var route);
-    bool held=_controlled.TryGetValue(controller.Slot,out var control)&&control.Hold;
-    bool eligible=!automaticMapEnding&&!routeRunning&&!held&&Config.EnableAutomaticSavedRoutes&&controller.TeamNum==2&&pawn is {IsValid:true,LifeState:0}&&pawn.Bot!=null&&o!=null&&active&&(!route!.Finished||attackPointRuns.ContainsKey(pawn.Handle));
+    bool eligible=!automaticMapEnding&&Config.EnableAutomaticSavedRoutes&&controller.TeamNum==2&&pawn is {IsValid:true,LifeState:0}&&pawn.Bot!=null&&o!=null&&active&&(!route!.Finished||attackPointRuns.ContainsKey(pawn.Handle));
     bool queued=pawn!=null&&attackPointRuns.TryGetValue(pawn.Handle,out var run)&&(run.SlotNumber<0||run.WaitingGate&&run.Cycle.Phase==Nvm.Routes.AttackPhase.WaitInteraction);
     queued|=active&&(route!.WaitingAtPoint||Server.CurrentTime<route.DockHeldUntil);
     bool productive=pawn!=null&&productiveBotAttacks.TryGetValue(pawn.Handle,out float last)&&now-last<=2;

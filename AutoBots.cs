@@ -70,7 +70,7 @@ public sealed partial class ZRTools {
   return menu;
  }
  private void ReconcileAutoBots(){
-  if(trial!=null)return;
+  if(trial!=null||AppDomain.CurrentDomain.GetData("Nvm.ZRTools.SoloTrial") is true)return;
   RefreshAutoBotsDefault();
   if(!ready||spawningBot)return;
   PruneManualBots();

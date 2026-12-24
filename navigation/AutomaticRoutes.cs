@@ -56,7 +56,7 @@ public partial class BotNavPlugin {
    var bot=e.Userid;
    if(bot is {IsValid:true,IsBot:true}){
     foreach(var key in automaticRoutes.Where(pair=>pair.Value.Bot.Handle==bot.Handle).Select(pair=>pair.Key).ToArray())automaticRoutes.Remove(key);
-    Release(bot.Slot);
+
     Console.WriteLine($"[ZRNavigation] AUTO RESET bot={bot.PlayerName}; reason=spawn");
    }
    return HookResult.Continue;
@@ -64,7 +64,7 @@ public partial class BotNavPlugin {
   RegisterEventHandler<EventPlayerTeam>((e,i)=>{
    var bot=e.Userid;if(bot is {IsValid:true,IsBot:true}){
     foreach(var key in automaticRoutes.Where(pair=>pair.Value.Bot.Handle==bot.Handle).Select(pair=>pair.Key).ToArray())automaticRoutes.Remove(key);
-    Release(bot.Slot);
+
     Console.WriteLine($"[ZRNavigation] AUTO RESET bot={bot.PlayerName}; new_team={e.Team}; reason=team-change");
    }
    return HookResult.Continue;
@@ -78,7 +78,7 @@ public partial class BotNavPlugin {
       route.LiftTarget=route.Cursor.TargetIndex;route.LiftBaseZ=pos.Z;route.LiftHitAt=route.LastDamage;
      }
     }
-    if(Server.CurrentTime-route.LastDiagnostic>=1){route.LastDiagnostic=Server.CurrentTime;Console.WriteLine($"[ZRNavigation] AUTO HURT bot={bot.PlayerName}; damage={e.DmgHealth}; point={route.Stage+1}; pursuing={route.Pursuing}; position={pawn.AbsOrigin}; task={ReadTaskSummary(pawn.Bot!).TaskName}");}
+    if(Server.CurrentTime-route.LastDiagnostic>=1){route.LastDiagnostic=Server.CurrentTime;Console.WriteLine($"[ZRNavigation] AUTO HURT bot={bot.PlayerName}; damage={e.DmgHealth}; point={route.Stage+1}; pursuing={route.Pursuing}; position={pawn.AbsOrigin}; task={TaskName(NavMem.ReadInt(pawn.Bot!.Handle,NavMem.Task))}");}
    }
    return HookResult.Continue;
   });
@@ -93,9 +93,11 @@ public partial class BotNavPlugin {
   }catch(Exception e){if(automaticRouteError!=e.Message){Console.WriteLine("[ZRNavigation] AUTO route unavailable: "+e.Message);automaticRouteError=e.Message;}return null;}
  }
  private void TickAutomaticRoutes(){
-  if(automaticMapEnding||!Config.EnableAutomaticSavedRoutes||!_moveToReady||!NavMem.Ready||routeRunning)return;
+  if(automaticMapEnding||!Config.EnableAutomaticSavedRoutes||!_moveToReady||!NavMem.Ready)return;
+  UpdateSoloTrial();
   var live=new HashSet<nint>();
   foreach(var bot in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum is 2 or 3)){
+   if(soloTrial is {Bot:null})continue;
    if(AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is nint ctHandle&&ctHandle==bot.Handle)continue;
    if(bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.AbsOrigin==null)continue;
    live.Add(pawn.Handle);var o=pawn.AbsOrigin;float now=Server.CurrentTime;
@@ -104,7 +106,7 @@ public partial class BotNavPlugin {
     var graph=ReadAutomaticPoints();if(graph==null)continue;
     int nearest=graph.Nearest(o.X,o.Y,o.Z);
     var points=graph.Points.Select(q=>new Vector(q.X,q.Y,q.Z)).ToArray();
-    route=new(){Bot=bot,Points=points,Graph=graph,Inclined=RouteTerrain.InclinedClimbs(graph),Traversal=graph.Points,Cursor=new GraphCursor(graph,nearest),LastProgress=now,LastIssue=-100};automaticRoutes[pawn.Handle]=route;Release(bot.Slot);
+    route=new(){Bot=bot,Points=points,Graph=graph,Inclined=RouteTerrain.InclinedClimbs(graph),Traversal=graph.Points,Cursor=new GraphCursor(graph,nearest),LastProgress=now,LastIssue=-100};automaticRoutes[pawn.Handle]=route;
     Console.WriteLine($"[ZRNavigation] AUTO BEGIN bot={bot.PlayerName}; point={nearest+1}; points={points.Length}; team={bot.TeamNum}; no_teleport=True");
    }
 
@@ -158,7 +160,7 @@ public partial class BotNavPlugin {
      destination=route.Points[route.Cursor.TargetIndex];
      pendingTakeoffs.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);cornerInputs.Remove(pawn.Handle);
      route.LastProgress=route.GroundProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
-     Release(bot.Slot);
+
      Console.WriteLine($"[ZRNavigation] MISSING LANDING bot={bot.PlayerName}; old={old+1}; goal={route.Cursor.TargetIndex+1}");
     }
    }
@@ -173,7 +175,7 @@ public partial class BotNavPlugin {
     }
     if(approach>=0&&route.Cursor.RecoverAt(approach)){
      route.LastProgress=now;route.LastIssue=-100;route.GroundRejoinAfter=now+3;
-     recoveryMemory.Remove(pawn.Handle);Release(bot.Slot);
+     recoveryMemory.Remove(pawn.Handle);
      Console.WriteLine($"[ZRNavigation] TAKEOFF REJOIN bot={bot.PlayerName}; approach={approach+1}");
     }
    }
@@ -193,7 +195,7 @@ public partial class BotNavPlugin {
       pursuing||awaitLanding||route.WaitingAtPoint||(pawn.Flags&32)!=0||pawn.MoveType==MoveType_t.MOVETYPE_LADDER)){
     cornerInputs.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);
     route.GroundTarget=-1;route.LastIssue=-100;route.LastProgress=now;route.Hill=null;
-    Release(bot.Slot);
+
     Console.WriteLine($"[ZRNavigation] TRY RETURN bot={bot.PlayerName}; fork={route.Cursor.TrialFork+1}; via={route.Cursor.TargetIndex+1}");
    }
    // A junction can select the locked leg during this same update.

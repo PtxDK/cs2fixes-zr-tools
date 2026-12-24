@@ -33,7 +33,7 @@ public partial class BotNavPlugin {
    var lane=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+4),new Vector(q.X,q.Y,q.Z+4),new Vector(-16,-16,0),new Vector(16,16,54),pawn,ladderGeometry);
    if(!lane.DidHit()&&!lane.IsAllSolid&&route.Cursor.RecoverAt(onward)){
     route.LastProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
-    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);Release(route.Bot.Slot);target=q;
+    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);target=q;
     Console.WriteLine($"[ZRNavigation] SWIM ONWARD bot={route.Bot.PlayerName}; old={old+1}; entry={onward+1}; traversal_success=False");
    }
   }
@@ -47,7 +47,7 @@ public partial class BotNavPlugin {
    var lane=Trace.TraceHullShape(new Vector(o.X,o.Y,o.Z+4),new Vector(o.X+dx*fraction,o.Y+dy*fraction,o.Z+4),new Vector(-16,-16,0),new Vector(16,16,50),pawn,ladderGeometry);
    if(!lane.DidHit()&&!lane.IsAllSolid&&route.Cursor.RecoverAt(mount)){
     route.LastProgress=now;route.LastIssue=-100;route.GroundTarget=-1;route.LadderRetryAfter=0;
-    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);Release(route.Bot.Slot);target=q;
+    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);target=q;
     Console.WriteLine($"[ZRNavigation] SWIM RETRY LADDER bot={route.Bot.PlayerName}; old={old+1}; mount={mount+1}");
    }
   }
@@ -76,7 +76,7 @@ public partial class BotNavPlugin {
     if(lane.DidHit()||lane.IsAllSolid)continue;
     Console.WriteLine($"[ZRNavigation] SWIM REJOIN bot={route.Bot.PlayerName}; old={route.Cursor.TargetIndex+1}; entry={entry+1}; rise={rise:F0}; traversal_success=False");
     route.Cursor=new Nvm.Routes.GraphCursor(route.Graph,entry);route.LastProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
-    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);Release(route.Bot.Slot);target=q;break;
+    route.SwimStall.Reset();recoveryMemory.Remove(pawn.Handle);target=q;break;
    }
   }
   int index=route.Cursor.TargetIndex;

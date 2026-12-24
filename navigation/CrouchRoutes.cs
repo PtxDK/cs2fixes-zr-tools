@@ -41,7 +41,7 @@ public partial class BotNavPlugin {
    route.BoxTakeoff=from;route.BoxRetryUntil=now+1.6f;route.NextBoxRetry=now+3;
    route.BoxRunUp=new Vector(start.X-56*dir.X,start.Y-56*dir.Y,start.Z);
    route.FailedApproachGoal=null;route.CrawlAlignmentGoal=null;route.LastIssue=-100;
-   pendingTakeoffs.Remove(pawn.Handle);cornerInputs.Remove(pawn.Handle);Release(route.Bot.Slot);
+   pendingTakeoffs.Remove(pawn.Handle);cornerInputs.Remove(pawn.Handle);
    Console.WriteLine($"[ZRCrouch] STAND RETRY bot={route.Bot.PlayerName}; takeoff={from+1}; landing={target+1}; position={o}");
   }
   crouchInputs.Remove(pawn.Handle);
@@ -78,7 +78,7 @@ public partial class BotNavPlugin {
   if(route.FailedApproach.Observe(now,canRetry,o.X,o.Y,o.Z)){
    foreach(int point in TraversalRecovery.RetryApproaches(route.Graph,route.Cursor,o.X,o.Y,o.Z)){
     if(!TryCrawlLeg(pawn,o,route.Points[point],out var approach)||!route.Cursor.RecoverAt(point))continue;
-    ClearCrouch(pawn);cornerInputs.Remove(pawn.Handle);route.CrawlAlignmentGoal=null;route.FailedApproachGoal=approach;route.FailedApproachPoint=point;route.LastIssue=-100;route.LastProgress=now;Release(route.Bot.Slot);
+    ClearCrouch(pawn);cornerInputs.Remove(pawn.Handle);route.CrawlAlignmentGoal=null;route.FailedApproachGoal=approach;route.FailedApproachPoint=point;route.LastIssue=-100;route.LastProgress=now;
     crouchInputs[pawn.Handle]=new(route.Bot,approach,now);
     Console.WriteLine($"[ZRCrouch] RETRY BACKOFF bot={route.Bot.PlayerName}; approach={point+1}; goal={approach}; stalled_seconds=6; backward_limit={GraphCursor.BackwardPointLimit}");return;
    }
@@ -194,7 +194,7 @@ public partial class BotNavPlugin {
   RegisterListener<Listeners.OnTick>(()=>{
    foreach(var pair in crouchInputs.ToArray()){
     var input=pair.Value;if(!input.Bot.IsValid||input.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key){crouchInputs.Remove(pair.Key);continue;}
-    if(Server.CurrentTime-input.Sampled>1||automaticMapEnding||routeRunning){ClearCrouch(pawn);continue;}
+    if(Server.CurrentTime-input.Sampled>1||automaticMapEnding){ClearCrouch(pawn);continue;}
     if(pawn.Bot is not {} bot||pawn.MovementServices is not {} move)continue;
     if(jumpSequences.ContainsKey(pawn.Handle))continue;
     bot.IsCrouching=true;bot.ButtonFlags|=DuckMask;move.QueuedButtonDownMask|=DuckMask;move.QueuedButtonChangeMask|=DuckMask;

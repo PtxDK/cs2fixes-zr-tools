@@ -28,6 +28,7 @@ public sealed partial class ZRTools {
  private void StartTrial(CCSPlayerController? p){
   if((p!=null&&!CanManage(p))||trial!=null)return;
   void Warn(string message){Console.WriteLine("[ZRCT] "+message);if(p!=null)p.PrintToChat(ChatText.AdminPrefix+message);}
+  if(AppDomain.CurrentDomain.GetData("Nvm.ZRTools.SoloTrial") is true){Warn("Stop the single-bot run first.");return;}
   if(!ready){Warn("ZR Tools is not ready yet.");return;}
   if((p!=null&&p.TeamNum!=1)||Utilities.GetPlayers().Any(a=>!a.IsBot&&a.TeamNum is 2 or 3)){Warn("Everyone must spectate before starting a bot test.");return;}
   if(ctArmed||captures.Values.Any(c=>!c.Complete)||spawningBot){Warn("Stop the current recording, playback or bot spawn first.");return;}
@@ -37,6 +38,7 @@ public sealed partial class ZRTools {
   // The safety hold is configured during staging, before round_start.
   // Never compare it against the previous map's last requested action.
   ctIndex=0;
+  AppDomain.CurrentDomain.SetData("Nvm.ZRTools.Trial",true);
   trial=new(p?.SteamID??0,autoBotsMapOverride,quota.Value,mode.Value,team.Value,join.Value);
   Console.WriteLine($"[ZRCT] menu test preparing slots={Server.MaxPlayers} spawns_ct={Utilities.FindAllEntitiesByDesignerName<CBaseEntity>("info_player_counterterrorist").Count()} spawns_t={Utilities.FindAllEntitiesByDesignerName<CBaseEntity>("info_player_terrorist").Count()}");
 
@@ -116,6 +118,7 @@ public sealed partial class ZRTools {
  }
  private void RestoreTrial(){
   if(trial is not {} run)return;
+  AppDomain.CurrentDomain.SetData("Nvm.ZRTools.Trial",null);
   trial=null;Console.WriteLine("[ZRCT] menu test restoring settings");
   var quota=ConVar<int>.Find("bot_quota")!;
   quota.Value=0;

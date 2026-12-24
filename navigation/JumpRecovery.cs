@@ -162,19 +162,18 @@ public partial class BotNavPlugin {
   var o=pawn.AbsOrigin!;var from=route.Points[jump.TakeoffPoint];
   return RouteJump.RetryFromStart(o.X-from.X,o.Y-from.Y,o.Z-from.Z,jump.X,jump.Y);
  }
- private void ResetJumpRecovery()=>recoveryMemory.Clear();
  private void AutoRecoverZombies(){
   if(!Config.EnableAutomaticJumpRecovery||!NavMem.Ready)return;
   var live=new HashSet<nint>();
   foreach(var controller in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum is 2 or 3)){
    if(AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is nint ctHandle&&ctHandle==controller.Handle)continue;
    if(controller.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot==null||pawn.AbsOrigin==null)continue;
-   live.Add(pawn.Handle);var goal=GetGoal(controller.Slot);
-   RecoverObstacle(controller,pawn,new Vector(goal?.X??pawn.AbsOrigin.X,goal?.Y??pawn.AbsOrigin.Y,goal?.Z??pawn.AbsOrigin.Z));
+   live.Add(pawn.Handle);
+   RecoverObstacle(controller,pawn);
   }
   foreach(var key in recoveryMemory.Keys.Where(k=>!live.Contains(k)).ToArray())recoveryMemory.Remove(key);
  }
- private void RecoverObstacle(CCSPlayerController controller,CCSPlayerPawn pawn,Vector routeTarget){
+ private void RecoverObstacle(CCSPlayerController controller,CCSPlayerPawn pawn){
   if(automaticRoutes.TryGetValue(pawn.Handle,out var pending)&&(pending.JumpReanchorPending||pending.WaitingAtPoint||Server.CurrentTime<pending.DockHeldUntil||Server.CurrentTime<pending.StackReleasedUntil))return;
   if(attackPointRuns.TryGetValue(pawn.Handle,out var attackRun)&&!Nvm.Routes.RouteAttack.AllowObstacleRecovery(attackRun.Cycle.Phase))return;
   if(cornerInputs.ContainsKey(pawn.Handle)||crouchInputs.ContainsKey(pawn.Handle)||breakableInputs.ContainsKey(pawn.Handle)||pawn.Bot==null||pawn.AbsOrigin==null||jumpSequences.ContainsKey(pawn.Handle)||swimmingInputs.ContainsKey(pawn.Handle))return;
@@ -184,13 +183,14 @@ public partial class BotNavPlugin {
   if(Math.Pow(o.X-memory.X,2)+Math.Pow(o.Y-memory.Y,2)>Config.ProgressDistance*Config.ProgressDistance){memory.X=o.X;memory.Y=o.Y;memory.Since=now;memory.Attempts=0;}
   if((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)return;
   Vector? directionTarget=null;
-  if(TryReadPathSnapshot(pawn.Bot,out var path,out _)&&path.Nodes.Length>0){
+  bool hasPath=TryReadPathSnapshot(pawn.Bot,out var path,out _)&&path.Nodes.Length>0;
+  if(hasPath){
    for(int i=Math.Clamp(path.Index,0,path.Nodes.Length-1);i<path.Nodes.Length;i++){var point=path.Nodes[i].Position;if(Math.Pow(point.X-o.X,2)+Math.Pow(point.Y-o.Y,2)>40*40){directionTarget=point;break;}}
   }
   // A stale native endpoint must not send obstacle recovery back toward an old waypoint.
   if(automaticRoutes.TryGetValue(pawn.Handle,out var automatic)&&!automatic.Pursuing&&!automatic.Finished){
    var target=automatic.Points[automatic.Cursor.TargetIndex];
-   if(!TryReadPathSnapshot(pawn.Bot,out var currentPath,out _)||currentPath.Nodes.Length==0||Math.Pow(currentPath.Nodes[^1].Position.X-target.X,2)+Math.Pow(currentPath.Nodes[^1].Position.Y-target.Y,2)>32*32)directionTarget=target;
+   if(!hasPath||Math.Pow(path.Nodes[^1].Position.X-target.X,2)+Math.Pow(path.Nodes[^1].Position.Y-target.Y,2)>32*32)directionTarget=target;
   }
   var enemy=pawn.Bot.Enemy.Value;
   if(AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is not nint&&directionTarget==null&&automatic?.Cursor.RouteLocked!=true&&controller.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0,TeamNum:3}&&enemy.AbsOrigin!=null)directionTarget=enemy.AbsOrigin;

@@ -37,7 +37,7 @@ public partial class BotNavPlugin {
  }
  private static float Dist(Vector a,Vector b)=>MathF.Sqrt((a.X-b.X)*(a.X-b.X)+(a.Y-b.Y)*(a.Y-b.Y));
  private void DriveHills(){
-  if(automaticMapEnding||routeRunning)return;
+  if(automaticMapEnding)return;
   float now=Server.CurrentTime;
   foreach(var r in automaticRoutes.Values){
    if(r.Hill is not {} h||now-h.Updated>.5f||!r.Bot.IsValid||r.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Bot is not {} bot||pawn.AbsOrigin is not {} o||pawn.MovementServices is not {} move)continue;

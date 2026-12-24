@@ -10,7 +10,7 @@ public partial class BotNavPlugin {
   if(nearest<0||nearest==route.Cursor.TargetIndex)return false;
   int previous=route.Cursor.TargetIndex;route.LadderActive=false;route.LadderAttached=false;route.LadderExiting=false;
   if(!route.Cursor.RecoverAt(nearest))return false;route.LastIssue=-100;route.LastProgress=now;route.GroundBest=float.PositiveInfinity;route.GroundProgress=now;route.GroundTarget=nearest;route.GroundRejoinAfter=now+10;
-  Release(route.Bot.Slot);var target=route.Points[nearest];InvokeMoveTo(pawn.Bot,target.X,target.Y,target.Z,RouteType.Fastest);
+  var target=route.Points[nearest];InvokeMoveTo(pawn.Bot,target.X,target.Y,target.Z,RouteType.Fastest);
   Console.WriteLine($"[ZRNavigation] GROUND REJOIN bot={route.Bot.PlayerName}; previous={previous+1}; nearest={nearest+1}; reason={reason}; position={o}");return true;
  }
  private void CheckGroundRouteRecovery(AutomaticRoute route,CCSPlayerPawn pawn,float now){
@@ -28,7 +28,7 @@ public partial class BotNavPlugin {
     int previous=route.Cursor.TargetIndex;
     if(!ClearLandingPath(pawn,o,route.Points[node])||!route.Cursor.RecoverAt(node))continue;
     route.LastIssue=-100;route.GroundRejoinAfter=now+10;route.GroundTarget=-1;route.LastProgress=now;
-    Release(route.Bot.Slot);
+
     Console.WriteLine($"[ZRNavigation] LEVEL REJOIN bot={route.Bot.PlayerName}; old={previous+1}; next={node+1}");
     return;
    }
