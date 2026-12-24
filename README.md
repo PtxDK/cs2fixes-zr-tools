@@ -11,6 +11,57 @@ ZR Tools lets admins edit zombie routes, record human interactions and test a Zo
 
 The package installs `ZRTools` for administration and recording, and `ZRToolsNavigation` for movement. Bots need a usable [navigation mesh](docs/nav-generation.md) and at least two connected waypoints. [Example layouts](examples/README.md) stay separate from active server files.
 
+## In-game quick start
+
+Open `!admin` → **Zombie Escape tools**. Choose **Show / hide markers** to see red zombie routes and blue CT actions. You can edit while playing or in free-fly Spectator.
+
+### Bind your keys
+
+Paste these lines into the **CS2 client console**. Pick unused keys to avoid replacing existing binds.
+
+```cfg
+bind "F7" "css_zr_zombie_waypoint"
+bind "F8" "css_zr_human_waypoint"
+bind "F9" "css_zr_route_undo"
+```
+
+| Aim at | F7 · Zombie | F8 · Human |
+| --- | --- | --- |
+| Empty ground | Start or extend a route | Place a CT action |
+| Red zombie point | Select, cycle or merge | **Delete the zombie point** |
+| Blue CT marker | **Delete the CT marker** | Cycle its action |
+
+F9 removes the last point on the selected route or the latest insertion. It cannot restore a deleted waypoint.
+
+1. **Build a route.** Press F7 on the floor, then place the next point along the path. Press F7 again on the selected point to cycle its movement. To merge an open route, click a point on another route. Click it again within three seconds to cancel the merge and switch routes.
+2. **Mark the finish.** Aim at a red waypoint and type `!zrwin`. This designates the zombie finish without changing the waypoint's movement. Existing bots normally pick up route edits on their next spawn or round.
+3. **Record the human actions.** Type `!zrctrecord start`, then play the next live round as a human. Use switches and pick up required items at normal speed. Type `!zrctrecord stop` before the human victory trigger. A completed, nonempty recording also activates automatically at round end. Review the blue markers before testing.
+4. **Test on an isolated server.** Join Spectator and choose **Run / stop bot test → Start**. This replaces the bot roster and restarts the round with 30 zombies and one protected CT. Use `!zrctrecord score` for arrivals and **Stop test and restore settings** to finish.
+
+### Admin chat commands
+
+Type these in chat. The [admin guide](Admin/README.md) explains permissions. `!zrbinds` repeats the two waypoint binds.
+
+| Chat | Action |
+| --- | --- |
+| `!zrtools_status` · `!zrnavstatus` | Check plugin readiness, immunity and navigation. |
+| `!zrimmunity` | Toggle your infection and zombie knife protection for this map. |
+| `!zrroutearrows` | Toggle your marker overlay. |
+| `!zrzombiewaypoint` · `!zrhumanwaypoint` | Perform the F7 or F8 action without a bind. |
+| `!zrroutenew` · `!zrroutebranch` | Start a separate route or branch from the aimed point. |
+| `!zrrouteinsert` · `!zrrouteinsertstop` | Insert after the aimed point or return to appending. |
+| `!zrrouteundo` · `!zrroutedeleteall` | Undo the last addition or cut a point and all its connections. |
+| `!zrroutejump` · `!zrroutecrouch` · `!zrrouteladder` | Cycle the point type, mark a crawl or place a ladder point. |
+| `!zrrouteattack` · `!zrrouteattackclear` · `!zrrouteprobe` | Mark an attack target, clear it or inspect placement. |
+| `!zrwin` | Toggle WIN on the aimed zombie waypoint. |
+| `!zrctrecord` | Open the recorder. Use `start`, `status`, `stop`, `cancel`, `review` or `score`. |
+| `!zrnavroute` · `!zrnavstop` · `!zrnavjump` | Start or stop a one-bot trial, or test a jump with one zombie. |
+| `!zrjumpcapture` · `!zrmovecapture` | Record a demonstration with `start`, `status` or `stop`. |
+| `!zrautobots auto` | Use the route default. Use `1` to enable or `0` to disable and remove bots. [Population settings](Bots/README.md) |
+| `!zrautoinfiniteammo 10` | Enable no-reload ammo at ten living zombies per living human. Use `0` to disable the rule. |
+| `!infiniteammo 1` | Enable no reload server-wide and turn off the automatic rule. Use `0` for normal ammo. |
+| `!damagemultiplier 2.5` · `!damagemultiplier_all 2.5` | Scale bullet damage for yourself or all current players. Use `1` to reset. |
+
 ## Find a guide
 
 | I want to… | Start here |

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ZR Tools"
+  short_description: "Develop and test CS2Fixes Zombie Escape tools"
+  default_prompt: "Use $zr-tools to implement and verify the requested change in CS2Fixes ZR Tools."
