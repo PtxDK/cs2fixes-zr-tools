@@ -109,6 +109,6 @@ Sam was previously confirmed stationary, manually killed, then observed respawni
 - Generic obstacle recovery checks: 100 ms, with attempt cooldowns.
 - Twenty-second stuck kill eligibility: 500 ms.
 - Per-tick input application: running, knife/Use, jumps, swimming, crouching. Existing ladder guidance also performs its own mount/exit collision checks; therefore not all collision tracing in this code is limited to the route timer.
-- Source: `navigation/AutomaticRoutes.cs`, `navigation/AttackPointRoutes.cs`, `RouteAttack.cs`, `RouteGraph.cs`, `navigation/ZombieGoalCorrection.cs`, `navigation/LadderGuidance.cs`, `navigation/JumpRecovery.cs`, `navigation/CrouchRoutes.cs`, `navigation/SwimmingMovement.cs`, `navigation/GroundRouteRecovery.cs`, `navigation/IdleRespawnRecovery.cs`, `navigation/StuckBotWatch.cs`, and `BotRespawnRecovery.cs`.
+- Source: `navigation/AutomaticRoutes.cs`, `navigation/AttackPointRoutes.cs`, `Routes/RouteAttack.cs`, `Routes/RouteGraph.cs`, `navigation/ZombieGoalCorrection.cs`, `navigation/LadderGuidance.cs`, `navigation/JumpRecovery.cs`, `navigation/CrouchRoutes.cs`, `navigation/SwimmingMovement.cs`, `navigation/GroundRouteRecovery.cs`, `navigation/IdleRespawnRecovery.cs`, `navigation/StuckBotWatch.cs`, and `Bots/BotRespawnRecovery.cs`.
 
 Sharp walk-route corners now require 24-unit arrival and use short supported forward steering when clear; see [stair and doorway navigation](stair-door-navigation.md). The stuck watchdog ignores airborne jump height alone, while preserving grounded, ladder, water and elevator height progress.
