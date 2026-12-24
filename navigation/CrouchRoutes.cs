@@ -190,8 +190,8 @@ public partial class BotNavPlugin {
    }
   });
   RegisterListener<Listeners.OnMapEnd>(ClearCrouches);
-  RegisterEventHandler<EventRoundStart>((e,i)=>{ClearCrouches();return HookResult.Continue;});
-  RegisterListener<Listeners.OnTick>(()=>{
+ }
+ private void ApplyCrouchInput(){
    foreach(var pair in crouchInputs.ToArray()){
     var input=pair.Value;if(!input.Bot.IsValid||input.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key){crouchInputs.Remove(pair.Key);continue;}
     if(Server.CurrentTime-input.Sampled>1||automaticMapEnding){ClearCrouch(pawn);continue;}
@@ -206,6 +206,5 @@ public partial class BotNavPlugin {
     pawn.EyeAngles.Y=yaw;pawn.V_angle.Y=yaw;bot.IsRunning=true;bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;
     bot.ButtonFlags=(bot.ButtonFlags&~MoveMask)|8;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~MoveMask)|8;move.QueuedButtonChangeMask|=MoveMask;
    }
-  });
  }
 }

@@ -6,43 +6,6 @@ using System.Text.Json;
 using Nvm.Routes;
 namespace BotNav;
 public partial class BotNavPlugin {
- private sealed class AutomaticRoute {
-  public HillRun? Hill;
-  public readonly DirectApproachWatch SwimStall=new();
-  public Vector? BoxRunUp;public int BoxTakeoff=-1;public float BoxRetryUntil,NextBoxRetry;
-  public readonly DirectApproachWatch DirectApproach=new(),CrawlAlignmentWatch=new();
-  public readonly PositionJumpWatch PositionWatch=new();
-  public readonly FallLandingWatch FallWatch=new();
-  public readonly FailedApproachWatch FailedApproach=new();public Vector? FailedApproachGoal;public int FailedApproachPoint=-1;
-  public RouteGraph? JumpReanchorGraph;public bool JumpReanchorPending;
-  public float LastCrawlAlignmentProbe=-100,CrawlAlignUntil;public int CrawlSideAttempt;public Vector? CrawlAlignmentGoal;public int CrawlAlignmentTarget=-1;
-  public Vector? DropColumn;public float DropFloorZ,DropStarted,LastDropProbe=-100;
-
-  public required bool[] Inclined;public bool NarrowLane;public float NextLevelProbe,NextLandingProbe,NextBypass,StackReleasedUntil,TakeoffApproachUntil,NextSwimRejoin;
-  public required CCSPlayerController Bot;
-  public required Vector[] Points;
-  public required RouteGraph Graph;
-  public int GroundTarget=-1;
-  public float GroundBest=float.PositiveInfinity,GroundProgress,GroundRejoinAfter,LadderPeakZ;
-  public GraphPoint[] Traversal=Array.Empty<GraphPoint>();
-  public bool LadderActive,LadderAttached,LadderExiting;
-  public float LastLadderMountProbe=-100,LastLadderExitProbe=-100,LadderExitStarted,LadderExitJumpAt=-100,LadderExitFloorZ,LadderExitSideX,LadderExitSideY,LadderExitStartX,LadderExitStartY;
-  public bool LadderExitJumped;public int LadderDirection=1;
-  public float LadderYaw,LadderStarted,LadderRetryAfter,LadderExitYaw,LadderAimYaw,LastLadderAim;
-  public required GraphCursor Cursor;
-  public int Stage=>Cursor.Stage;
-  public bool Finished=>Cursor.Finished;
-  public float LastDeckLog=-100;
-  public float LastVisible=-100,LastIssue,LastProgress;
-  public bool Pursuing,RecoveryWaiting,SlowWalking,WaitingAtPoint;public int DockNode=-1;public float DockStarted,DockHeldUntil;public int WaitNode=-1;public float StackUntil;public float WaitProbeAt=-100;public uint RideGround;public float RideStarted;
-  public float NextSegmentProbe,NextBoxProbe;
-  public float LipProbeAfter,LipUntil,LipX,LipY;
-  public int LipIndex=-1;
-  public float LastStandNote=-100;
-  public float LiftHitAt=-100,LiftBaseZ,LastLiftNote=-100;public int LiftTarget=-1;
-  public float EnemyX,EnemyY,EnemyZ,LastDiagnostic,LastDamage=-100;
-  public bool HasEnemyPosition;
- }
  private readonly Dictionary<nint,AutomaticRoute> automaticRoutes=new();
  private CounterStrikeSharp.API.Modules.Timers.Timer? automaticRouteTimer;
  private bool automaticMapEnding;
@@ -51,24 +14,8 @@ public partial class BotNavPlugin {
   RegisterBreakableDiagnostics();
   RegisterListener<Listeners.OnMapStart>(_=>{automaticMapEnding=false;ClearSwimming();ClearBreakables();automaticRoutes.Clear();automaticRouteError="";});
   RegisterListener<Listeners.OnMapEnd>(()=>{automaticMapEnding=true;ClearSwimming();ClearBreakables();automaticRoutes.Clear();});
-  RegisterEventHandler<EventRoundStart>((e,i)=>{ClearSwimming();ClearBreakables();automaticRoutes.Clear();automaticRouteError="";return HookResult.Continue;});
-  RegisterEventHandler<EventPlayerSpawn>((e,i)=>{
-   var bot=e.Userid;
-   if(bot is {IsValid:true,IsBot:true}){
-    foreach(var key in automaticRoutes.Where(pair=>pair.Value.Bot.Handle==bot.Handle).Select(pair=>pair.Key).ToArray())automaticRoutes.Remove(key);
-
-    Console.WriteLine($"[ZRNavigation] AUTO RESET bot={bot.PlayerName}; reason=spawn");
-   }
-   return HookResult.Continue;
-  });
-  RegisterEventHandler<EventPlayerTeam>((e,i)=>{
-   var bot=e.Userid;if(bot is {IsValid:true,IsBot:true}){
-    foreach(var key in automaticRoutes.Where(pair=>pair.Value.Bot.Handle==bot.Handle).Select(pair=>pair.Key).ToArray())automaticRoutes.Remove(key);
-
-    Console.WriteLine($"[ZRNavigation] AUTO RESET bot={bot.PlayerName}; new_team={e.Team}; reason=team-change");
-   }
-   return HookResult.Continue;
-  });
+  RegisterEventHandler<EventPlayerSpawn>((e,_)=>ForgetRoute(e.Userid,"spawn"));
+  RegisterEventHandler<EventPlayerTeam>((e,_)=>ForgetRoute(e.Userid,"team-change"));
   RegisterEventHandler<EventPlayerHurt>((e,i)=>{
    var bot=e.Userid;
    if(bot is {IsValid:true,IsBot:true,TeamNum:2 or 3} && bot.PlayerPawn.Value is {IsValid:true} pawn && automaticRoutes.TryGetValue(pawn.Handle,out var route)){
@@ -83,6 +30,14 @@ public partial class BotNavPlugin {
    return HookResult.Continue;
   });
   automaticRouteTimer=AddTimer(.25f,TickAutomaticRoutes,TimerFlags.REPEAT);
+ }
+ // Controllers survive a respawn, pawn handles may change.
+ private HookResult ForgetRoute(CCSPlayerController? bot,string reason){
+    if(bot is not {IsValid:true,IsBot:true})return HookResult.Continue;
+    var keys=automaticRoutes.Where(pair=>pair.Value.Bot.Handle==bot.Handle).Select(pair=>pair.Key).ToArray();
+    foreach(var key in keys)automaticRoutes.Remove(key);
+    Console.WriteLine($"[ZRNavigation] AUTO RESET bot={bot.PlayerName}; reason={reason}");
+    return HookResult.Continue;
  }
  // One immutable graph per update, even if a whole wave spawns together.
  // Existing cursors retain their graph until respawn or a position jump.
@@ -114,34 +69,89 @@ public partial class BotNavPlugin {
     var graph=ReadAutomaticPoints();if(graph==null)continue;
     int nearest=graph.Nearest(o.X,o.Y,o.Z);
     var points=graph.Points.Select(q=>new Vector(q.X,q.Y,q.Z)).ToArray();
-    route=new(){Bot=bot,Points=points,Graph=graph,Inclined=RouteTerrain.InclinedClimbs(graph),Traversal=graph.Points,Cursor=new GraphCursor(graph,nearest),LastProgress=now,LastIssue=-100};automaticRoutes[pawn.Handle]=route;
+    route=new(){Bot=bot,Points=points,Graph=graph,Inclined=RouteTerrain.InclinedClimbs(graph),Cursor=new GraphCursor(graph,nearest),LastProgress=now,LastIssue=-100};automaticRoutes[pawn.Handle]=route;
     Console.WriteLine($"[ZRNavigation] AUTO BEGIN bot={bot.PlayerName}; point={nearest+1}; points={points.Length}; team={bot.TeamNum}; no_teleport=True");
    }
 
    route.Bot=bot;
-   if(UpdatePositionJump(route,pawn,now))continue;
-   if(TryRecoverFall(route,pawn,now))continue;
-   ProbeClimbClearance(route,pawn,now);
-   if(UpdateWaitPoint(route,pawn,now))continue;
+   UpdateBotRoute(route,pawn,o,now);
+  }
+  foreach(var key in automaticRoutes.Keys.Where(k=>!live.Contains(k)).ToArray())automaticRoutes.Remove(key);
+  foreach(var key in attackPointRuns.Keys.Where(k=>!live.Contains(k)).ToArray())attackPointRuns.Remove(key);
+  foreach(var key in breakableInputs.Keys.Where(k=>!live.Contains(k)).ToArray()){breakableInputs.Remove(key);breakableLogTimes.Remove(key);}
+  foreach(var key in swimmingInputs.Keys.Where(k=>!live.Contains(k)).ToArray()){swimmingInputs.Remove(key);swimmingLogTimes.Remove(key);}
+ }
+
+ // Each early return means a specific action owns this sample. Pursuit and
+ // posture are modifiers: reaching a waypoint while chasing still counts.
+ private void UpdateBotRoute(AutomaticRoute route,CCSPlayerPawn pawn,Vector origin,float now){
+    if(UpdatePositionJump(route,pawn,now)||TryRecoverFall(route,pawn,now))return;
+    ProbeClimbClearance(route,pawn,now);
+    if(UpdateWaitPoint(route,pawn,now))return;
+    UpdateLadderProgress(route,pawn,origin,now);
+    if(WaitingForRecoveryPoint(route,pawn,origin,now)||UpdateBoxRetry(route,pawn,now))return;
+
+    UpdatePosture(route,pawn,origin,now);
+    if(UpdateAttackPointRoute(route,pawn,now)){
+        cornerInputs.Remove(pawn.Handle);
+        return;
+    }
+    bool wasPursuing=route.Pursuing;
+    UpdatePursuit(route,pawn,origin,now);
+    if(GuideHill(route,pawn,now))return;
+
+    AdvanceWaypoint(route,pawn,origin,now);
+    // Taking a locked exit cancels pursuit immediately, even at a junction.
+    if(route.Cursor.RouteLocked){
+        route.LastVisible=-100;
+        route.HasEnemyPosition=false;
+        if(route.Pursuing)route.LastIssue=-100;
+        route.Pursuing=false;
+    }
+
+    // Re-evaluate the new leg after a transition, before asking for a native goal.
+    UpdatePosture(route,pawn,origin,now);
+    UpdateCornerSteering(route,pawn,now);
+    if(route.Finished)route.LadderActive=false;
+    if(CanRecoverOnGround(pawn.Handle))CheckGroundRouteRecovery(route,pawn,now);
+    UpdateSwimming(route,pawn,now,route.Pursuing);
+    UpdateBreakableAttack(route,pawn,now);
+    CorrectZombieGoal(route,pawn,now,route.Pursuing);
+    if(!route.Finished&&!route.Pursuing)IssueRouteGoal(route,pawn,now,wasPursuing);
+ }
+
+ private bool CanRecoverOnGround(nint handle)=>!cornerInputs.ContainsKey(handle)&&!crouchInputs.ContainsKey(handle)&&!breakableInputs.ContainsKey(handle)&&!jumpSequences.ContainsKey(handle);
+
+ private void UpdatePosture(AutomaticRoute route,CCSPlayerPawn pawn,Vector origin,float now){
+    route.SlowWalking=RouteSlow.Required(route.Graph,route.Cursor.LastReached,route.Cursor.TargetIndex,route.Finished,origin.X,origin.Y,origin.Z);
+    UpdateCrouchRoute(route,pawn,now);
+ }
+
+ private void UpdateLadderProgress(AutomaticRoute route,CCSPlayerPawn pawn,Vector o,float now){
+   var bot=route.Bot;
    if(pawn.MoveType==MoveType_t.MOVETYPE_LADDER){
     bool advanced=route.Cursor.FollowConnectedClimb(o.X,o.Y,o.Z);
     // A fall can end on a different ladder after guidance already cleared its peak.
     int lower=!advanced&&(o.Z<route.LadderPeakZ-96||route.Inclined[route.Cursor.TargetIndex]&&route.Traversal[route.Cursor.TargetIndex].Z-o.Z>320)?route.Cursor.LowerClimb(o.X,o.Y,o.Z):-1;
     if(advanced||lower>=0&&route.Cursor.RecoverAt(lower)){
-     route.LadderActive=route.LadderAttached=route.LadderExiting=false;route.LadderRetryAfter=0;route.LadderPeakZ=o.Z;route.LastIssue=-100;route.LastProgress=now;
+     route.ResetLadder();route.LadderRetryAfter=0;route.LadderPeakZ=o.Z;route.LastIssue=-100;route.LastProgress=now;
      Console.WriteLine($"[ZRNavigation] LADDER TRANSFER bot={bot.PlayerName}; next={route.Cursor.TargetIndex+1}; fall={lower>=0}");
     }
    }
+
+ }
+ private bool WaitingForRecoveryPoint(AutomaticRoute route,CCSPlayerPawn pawn,Vector o,float now){
    if(route.RecoveryWaiting){
     int nearby=NearestAllowedRoutePoint(route,o);
-    if(nearby<0){if(now-route.LastIssue>=1){InvokeMoveTo(pawn.Bot,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;}continue;}
+    if(nearby<0){if(now-route.LastIssue>=1){InvokeMoveTo(pawn.Bot!,o.X,o.Y,o.Z,RouteType.Fastest);route.LastIssue=now;}return true;}
     route.Cursor.RecoverAt(nearby);route.RecoveryWaiting=false;route.LastIssue=-100;route.LastProgress=now;
    }
-   if(UpdateBoxRetry(route,pawn,now))continue;
-   route.SlowWalking=RouteSlow.Required(route.Graph,route.Cursor.LastReached,route.Cursor.TargetIndex,route.Finished,o.X,o.Y,o.Z);
-   UpdateCrouchRoute(route,pawn,now);
-   if(UpdateAttackPointRoute(route,pawn,now)){cornerInputs.Remove(pawn.Handle);continue;}
-   var enemy=pawn.Bot.Enemy.Value;
+
+   return false;
+ }
+ private void UpdatePursuit(AutomaticRoute route,CCSPlayerPawn pawn,Vector o,float now){
+   var bot=route.Bot;
+   var enemy=pawn.Bot!.Enemy.Value;
    bool visible=!route.LadderActive&&bot.TeamNum==2&&pawn.Bot.IsEnemyVisible&&enemy is {IsValid:true,LifeState:0}&&enemy.TeamNum==3;
    if(visible){route.LastVisible=now;if(enemy!.AbsOrigin is {} eo){route.EnemyX=eo.X;route.EnemyY=eo.Y;route.EnemyZ=eo.Z;route.HasEnemyPosition=true;}}
    var destination=route.Points[route.Cursor.TargetIndex];
@@ -150,14 +160,12 @@ public partial class BotNavPlugin {
    if(ignoreSight){route.LastVisible=-100;route.HasEnemyPosition=false;}
    bool pursuing=!ignoreSight&&visible;
    if(pursuing)route.LastProgress=now;
-   bool resume=route.Pursuing&&!pursuing;route.Pursuing=pursuing;
-   if(GuideHill(route,pawn,now))continue;
-   bool Accessible(int index){
-    if(route.Traversal[index].Movement=="ladder")return true;
-    var point=route.Points[index];var trace=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+36),new Vector(point.X,point.Y,point.Z+36),pawn,jumpCollision);
-    var entity=trace.HitEntity();return !trace.IsAllSolid&&(!trace.DidHit()||entity.IsValid&&entity.DesignerName=="player");
-   }
-   bool jumpInProgress=jumpSequences.ContainsKey(pawn.Handle);
+   route.Pursuing=pursuing;
+
+ }
+ private void RedirectMissingLanding(AutomaticRoute route,CCSPlayerPawn pawn,Vector o,float now,bool jumpInProgress){
+   var bot=route.Bot;
+   bool pursuing=route.Pursuing;
    if(!pursuing&&!route.Finished&&!jumpInProgress&&!route.LadderActive&&route.FailedApproachGoal==null&&
       !breakableInputs.ContainsKey(pawn.Handle)&&pawn.MoveType==MoveType_t.MOVETYPE_WALK&&
       (pawn.Flags&33)==1&&pawn.WaterLevel<.4f&&now>=route.NextLandingProbe&&
@@ -165,12 +173,25 @@ public partial class BotNavPlugin {
     route.NextLandingProbe=now+.75f;
     int old=route.Cursor.Stage;
     if(route.Cursor.RedirectMissingLanding(i=>MissingLanding(pawn,o,route.Points[i]),i=>ClearLandingPath(pawn,o,route.Points[i]))){
-     destination=route.Points[route.Cursor.TargetIndex];
+
      pendingTakeoffs.Remove(pawn.Handle);recoveryMemory.Remove(pawn.Handle);cornerInputs.Remove(pawn.Handle);
      route.LastProgress=route.GroundProgress=now;route.LastIssue=-100;route.GroundTarget=-1;
 
      Console.WriteLine($"[ZRNavigation] MISSING LANDING bot={bot.PlayerName}; old={old+1}; goal={route.Cursor.TargetIndex+1}");
     }
+   }
+
+ }
+ private void AdvanceWaypoint(AutomaticRoute route,CCSPlayerPawn pawn,Vector o,float now){
+   var bot=route.Bot;
+   bool pursuing=route.Pursuing;
+   bool jumpInProgress=jumpSequences.ContainsKey(pawn.Handle);
+   RedirectMissingLanding(route,pawn,o,now,jumpInProgress);
+   var destination=route.Points[route.Cursor.TargetIndex];
+   bool Accessible(int index){
+    if(route.Traversal[index].Movement=="ladder")return true;
+    var point=route.Points[index];var trace=Trace.TraceEndShape(new Vector(o.X,o.Y,o.Z+36),new Vector(point.X,point.Y,point.Z+36),pawn,jumpCollision);
+    var entity=trace.HitEntity();return !trace.IsAllSolid&&(!trace.DidHit()||entity.IsValid&&entity.DesignerName=="player");
    }
    bool jumpTakeoff=route.Traversal[route.Cursor.TargetIndex].Movement=="jump";
    bool awaitLanding=route.FailedApproachGoal!=null||jumpInProgress||breakableInputs.ContainsKey(pawn.Handle)||jumpTakeoff&&((pawn.Flags&33)!=1||pawn.MoveType!=MoveType_t.MOVETYPE_WALK)||LadderExitSteering.AwaitLanding(route.Traversal[route.Cursor.TargetIndex].Movement!="ladder",route.LadderActive,pawn.MoveType==MoveType_t.MOVETYPE_LADDER,pawn.MoveType==MoveType_t.MOVETYPE_WALK,(pawn.Flags&1)!=0);
@@ -206,28 +227,23 @@ public partial class BotNavPlugin {
 
     Console.WriteLine($"[ZRNavigation] TRY RETURN bot={bot.PlayerName}; fork={route.Cursor.TrialFork+1}; via={route.Cursor.TargetIndex+1}");
    }
-   // A junction can select the locked leg during this same update.
-   if(route.Cursor.RouteLocked){
-    route.LastVisible=-100;route.HasEnemyPosition=false;
-    if(pursuing){route.Pursuing=pursuing=false;resume=true;route.LastIssue=-100;}
-   }
-   route.SlowWalking=RouteSlow.Required(route.Graph,route.Cursor.LastReached,route.Cursor.TargetIndex,route.Finished,o.X,o.Y,o.Z);
-   UpdateCrouchRoute(route,pawn,now);UpdateCornerSteering(route,pawn,now);
-   if(route.Finished)route.LadderActive=false;
-   if(!cornerInputs.ContainsKey(pawn.Handle)&&!crouchInputs.ContainsKey(pawn.Handle)&&!breakableInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle))CheckGroundRouteRecovery(route,pawn,now);
-   UpdateSwimming(route,pawn,now,pursuing);UpdateBreakableAttack(route,pawn,now);
-   if(route.Finished){CorrectZombieGoal(route,pawn,now,pursuing);continue;}
-   CorrectZombieGoal(route,pawn,now,pursuing);
+
+ }
+ private void IssueRouteGoal(AutomaticRoute route,CCSPlayerPawn pawn,float now,bool resume){
+    var bot=route.Bot;
    // One native goal per leg, plus a refresh after native pursuit or a stalled leg.
-   if(!cornerInputs.ContainsKey(pawn.Handle)&&!(crouchInputs.TryGetValue(pawn.Handle,out var crawl)&&crawl.Goal!=null)&&!breakableInputs.ContainsKey(pawn.Handle)&&!swimmingInputs.ContainsKey(pawn.Handle)&&!jumpSequences.ContainsKey(pawn.Handle)&&!route.LadderActive&&!pursuing&&(route.LastIssue<0||resume||now-route.LastProgress>=Config.WaypointTimeoutSeconds)){
-    var goal=route.Points[route.Cursor.TargetIndex];InvokeMoveTo(pawn.Bot,goal.X,goal.Y,goal.Z,RouteType.Fastest);
-    route.LastIssue=now;route.LastProgress=now;
-    Console.WriteLine($"[ZRNavigation] AUTO MOVE bot={bot.PlayerName}; point={route.Stage+1}; resume={resume}; position={o}; target={goal}");
-   }
-  }
-  foreach(var key in automaticRoutes.Keys.Where(k=>!live.Contains(k)).ToArray())automaticRoutes.Remove(key);
-  foreach(var key in attackPointRuns.Keys.Where(k=>!live.Contains(k)).ToArray())attackPointRuns.Remove(key);
-  foreach(var key in breakableInputs.Keys.Where(k=>!live.Contains(k)).ToArray()){breakableInputs.Remove(key);breakableLogTimes.Remove(key);}
-  foreach(var key in swimmingInputs.Keys.Where(k=>!live.Contains(k)).ToArray()){swimmingInputs.Remove(key);swimmingLogTimes.Remove(key);}
+   bool steering=cornerInputs.ContainsKey(pawn.Handle)
+      || (crouchInputs.TryGetValue(pawn.Handle,out var crawl)&&crawl.Goal!=null)
+      || breakableInputs.ContainsKey(pawn.Handle)
+      || swimmingInputs.ContainsKey(pawn.Handle)
+      || jumpSequences.ContainsKey(pawn.Handle)
+      || route.LadderActive;
+   if(steering)return;
+   if(route.LastIssue>=0&&!resume&&now-route.LastProgress<Config.WaypointTimeoutSeconds)return;
+   var goal=route.Points[route.Cursor.TargetIndex];
+   InvokeMoveTo(pawn.Bot!,goal.X,goal.Y,goal.Z,RouteType.Fastest);
+   route.LastIssue=now;
+   route.LastProgress=now;
+   Console.WriteLine($"[ZRNavigation] AUTO MOVE bot={bot.PlayerName}; point={route.Stage+1}; resume={resume}; position={pawn.AbsOrigin}; target={goal}");
  }
 }

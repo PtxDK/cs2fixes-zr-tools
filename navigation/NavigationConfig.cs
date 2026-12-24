@@ -31,8 +31,30 @@ public sealed class NavigationConfig : BasePluginConfig {
 public partial class BotNavPlugin {
  public NavigationConfig Config {get;set;}=new();
  public void OnConfigParsed(NavigationConfig config){
-  static bool In(float x,float low,float high)=>float.IsFinite(x)&&x>=low&&x<=high;
-  if(!In(config.GoalCorrectionIntervalSeconds,.5f,5)||!In(config.PursuitMeleeDistance,48,192)||!In(config.WaypointRadius,32,512)||!In(config.WaypointHeightTolerance,16,128)||!In(config.StuckSeconds,.2f,10)||!In(config.ProgressDistance,4,128)||!In(config.RecoveryCooldownSeconds,1,30)||config.RecoveryAttemptsBeforeRest<1||config.RecoveryAttemptsBeforeRest>10||!In(config.RecoveryRestSeconds,0,60)||!In(config.SideSpeed,20,300)||!In(config.ForwardSpeed,20,300)||!In(config.SideFirstSeconds,.05f,1)||!In(config.SideOppositeSeconds,.05f,1)||!In(config.SideReturnSeconds,.05f,1)||!In(config.PreJumpSeconds,0,1)||!In(config.JumpPressSeconds,.05f,.5f)||!In(config.ForwardAfterJumpSeconds,.3f,2)||!In(config.DuckAfterJumpSeconds,.3f,2)||!In(config.WaypointTimeoutSeconds,10,600)||!In(config.RouteTimeoutSeconds,30,3600)||!config.AdminPermission.StartsWith("@css/"))throw new InvalidOperationException("Invalid ZR Tools Navigation configuration; see docs/zombie-bots.md.");
+  static void VerifyRange(string field,float value,float min,float max){
+   if(!float.IsFinite(value)||value<min||value>max)throw new InvalidOperationException($"{field} must be between {min} and {max}.");
+  }
+  VerifyRange(nameof(config.GoalCorrectionIntervalSeconds),config.GoalCorrectionIntervalSeconds,.5f,5);
+  VerifyRange(nameof(config.PursuitMeleeDistance),config.PursuitMeleeDistance,48,192);
+  VerifyRange(nameof(config.WaypointRadius),config.WaypointRadius,32,512);
+  VerifyRange(nameof(config.WaypointHeightTolerance),config.WaypointHeightTolerance,16,128);
+  VerifyRange(nameof(config.StuckSeconds),config.StuckSeconds,.2f,10);
+  VerifyRange(nameof(config.ProgressDistance),config.ProgressDistance,4,128);
+  VerifyRange(nameof(config.RecoveryCooldownSeconds),config.RecoveryCooldownSeconds,1,30);
+  VerifyRange(nameof(config.RecoveryAttemptsBeforeRest),config.RecoveryAttemptsBeforeRest,1,10);
+  VerifyRange(nameof(config.RecoveryRestSeconds),config.RecoveryRestSeconds,0,60);
+  VerifyRange(nameof(config.SideSpeed),config.SideSpeed,20,300);
+  VerifyRange(nameof(config.ForwardSpeed),config.ForwardSpeed,20,300);
+  VerifyRange(nameof(config.SideFirstSeconds),config.SideFirstSeconds,.05f,1);
+  VerifyRange(nameof(config.SideOppositeSeconds),config.SideOppositeSeconds,.05f,1);
+  VerifyRange(nameof(config.SideReturnSeconds),config.SideReturnSeconds,.05f,1);
+  VerifyRange(nameof(config.PreJumpSeconds),config.PreJumpSeconds,0,1);
+  VerifyRange(nameof(config.JumpPressSeconds),config.JumpPressSeconds,.05f,.5f);
+  VerifyRange(nameof(config.ForwardAfterJumpSeconds),config.ForwardAfterJumpSeconds,.3f,2);
+  VerifyRange(nameof(config.DuckAfterJumpSeconds),config.DuckAfterJumpSeconds,.3f,2);
+  VerifyRange(nameof(config.WaypointTimeoutSeconds),config.WaypointTimeoutSeconds,10,600);
+  VerifyRange(nameof(config.RouteTimeoutSeconds),config.RouteTimeoutSeconds,30,3600);
+  if(!config.AdminPermission.StartsWith("@css/"))throw new InvalidOperationException("AdminPermission must start with @css/.");
   Config=config;
  }
 }

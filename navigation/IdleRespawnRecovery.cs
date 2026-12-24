@@ -7,7 +7,6 @@ public partial class BotNavPlugin {
  private void ClearStuckWatches(){stuckBotWatches.Clear();productiveBotAttacks.Clear();}
  private void RegisterIdleRespawnRecovery(){
   RegisterListener<Listeners.OnMapStart>(_=>ClearStuckWatches());RegisterListener<Listeners.OnMapEnd>(ClearStuckWatches);
-  RegisterEventHandler<EventRoundStart>((e,i)=>{ClearStuckWatches();return HookResult.Continue;});
   RegisterEventHandler<EventPlayerSpawn>((e,i)=>{if(e.Userid is {} p){stuckBotWatches.Remove(p.Handle);if(p.PlayerPawn.Value is {} pawn)productiveBotAttacks.Remove(pawn.Handle);}return HookResult.Continue;});
   // Productive means an observed health reduction/removal, not merely holding the knife button.
   RegisterListener<Listeners.OnEntityTakeDamagePre>((entity,info)=>{

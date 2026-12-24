@@ -5,8 +5,7 @@ public partial class BotNavPlugin {
  private readonly Dictionary<nint,CCSPlayerPawn> slowOwned=new();
  private static void ReleaseSlow(CCSPlayerPawn pawn){if(!pawn.IsValid||pawn.Bot is not {} bot)return;const ulong walk=1UL<<16;bot.IsRunning=true;bot.ButtonFlags&=~walk;if(pawn.MovementServices is {} move){move.QueuedButtonDownMask&=~walk;move.QueuedButtonChangeMask|=walk;}}
  private void ClearSlowGuidance(){foreach(var pawn in slowOwned.Values)ReleaseSlow(pawn);slowOwned.Clear();}
- private void RegisterSlowGuidance(){
-  RegisterListener<Listeners.OnTick>(()=>{
+ private void ApplySlowInput(){
    const ulong walk=1UL<<16;
    foreach(var entry in slowOwned.ToArray())if(!automaticRoutes.TryGetValue(entry.Key,out var active)||!active.SlowWalking||!entry.Value.IsValid||entry.Value.LifeState!=0){ReleaseSlow(entry.Value);slowOwned.Remove(entry.Key);}
    foreach(var route in automaticRoutes.Values){
@@ -14,6 +13,5 @@ public partial class BotNavPlugin {
     slowOwned[pawn.Handle]=pawn;bot.IsRunning=false;bot.ButtonFlags|=walk;
     if(pawn.MovementServices is {} move){move.QueuedButtonDownMask|=walk;move.QueuedButtonChangeMask|=walk;}
    }
-  });
  }
 }

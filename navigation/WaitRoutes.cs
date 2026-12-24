@@ -106,10 +106,7 @@ public partial class BotNavPlugin {
   bot.ForwardSpeed=bot.LeftSpeed=0;move.CmdForwardMove=move.CmdLeftMove=0;
   bot.ButtonFlags&=~mask;move.QueuedButtonDownMask&=~mask;move.QueuedButtonChangeMask|=mask;
  }
- private void RegisterWaitGuidance(){
-  RegisterListener<Listeners.OnMapStart>(_=>stackWindows.Clear());
-  RegisterEventHandler<EventRoundStart>((e,i)=>{stackWindows.Clear();return HookResult.Continue;});
-  RegisterListener<Listeners.OnTick>(()=>{
+ private void ApplyWaitInput(){
    float now=Server.CurrentTime;
    foreach(var route in automaticRoutes.Values){
     if(!route.WaitingAtPoint&&now>=route.DockHeldUntil&&now>=route.StackReleasedUntil)continue;
@@ -119,6 +116,5 @@ public partial class BotNavPlugin {
        pawn.Bot is not {} bot||pawn.MovementServices is not {} move)continue;
     bot.ButtonFlags&=~2UL;move.QueuedButtonDownMask&=~2UL;move.QueuedButtonChangeMask|=2UL;
    }
-  });
  }
 }

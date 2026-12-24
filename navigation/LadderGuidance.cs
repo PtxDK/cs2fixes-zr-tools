@@ -59,7 +59,8 @@ public partial class BotNavPlugin {
    }
   });
   RegisterListener<Listeners.OnMapEnd>(ClearLadderGuidance);
-  RegisterListener<Listeners.OnTick>(()=>{
+ }
+ private void ApplyLadderInput(){
    var active=new HashSet<nint>();
    foreach(var route in automaticRoutes.Values.ToArray()){
     var controller=route.Bot;
@@ -210,6 +211,5 @@ public partial class BotNavPlugin {
    foreach(var key in guidedLadders.Keys.Where(k=>!active.Contains(k)).ToArray()){
     var c=guidedLadders[key];if(c.IsValid&&c.PlayerPawn.Value is {IsValid:true} p&&p.Handle==key)ClearLadderInput(p);guidedLadders.Remove(key);
    }
-  });
  }
 }

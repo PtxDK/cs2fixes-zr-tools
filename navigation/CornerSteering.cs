@@ -236,8 +236,8 @@ public partial class BotNavPlugin {
  private void RegisterCornerSteering(){
   AddCommand("css_zr_corner_status","Server console: inspect corner corridor support and target",(p,c)=>{if(p!=null)return;foreach(var route in automaticRoutes.Values)if(route.Bot.IsValid&&route.Bot.PlayerPawn.Value is {IsValid:true} pawn)c.ReplyToCommand($"[ZRNavigation] corner_bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex+1}; tight={route.Graph.TightCorners[route.Cursor.TargetIndex]}; position={pawn.AbsOrigin}; goal={route.Points[route.Cursor.TargetIndex]}; note={cornerNotes.GetValueOrDefault(pawn.Handle,"not sampled")}");});
   RegisterListener<Listeners.OnMapEnd>(()=>{cornerInputs.Clear();cornerNotes.Clear();});
-  RegisterEventHandler<EventRoundStart>((e,i)=>{cornerInputs.Clear();cornerNotes.Clear();return HookResult.Continue;});
-  RegisterListener<Listeners.OnTick>(()=>{
+ }
+ private void ApplyCornerInput(){
    DriveHills();
    foreach(var pair in cornerInputs.ToArray()){
     var input=pair.Value;if(!input.Bot.IsValid||input.Bot.PlayerPawn.Value is not {IsValid:true,LifeState:0} pawn||pawn.Handle!=pair.Key||Server.CurrentTime-input.Sampled>.6f||automaticMapEnding){cornerInputs.Remove(pair.Key);continue;}
@@ -250,6 +250,5 @@ public partial class BotNavPlugin {
     bot.IsRunning=!slowOwned.ContainsKey(pawn.Handle);bot.ForwardSpeed=Config.ForwardSpeed;bot.LeftSpeed=0;move.CmdForwardMove=1;move.CmdLeftMove=0;
     bot.ButtonFlags=(bot.ButtonFlags&~MoveMask)|8;move.QueuedButtonDownMask=(move.QueuedButtonDownMask&~MoveMask)|8;move.QueuedButtonChangeMask|=MoveMask;
    }
-  });
  }
 }

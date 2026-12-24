@@ -44,11 +44,8 @@ public partial class BotNavPlugin {
   }
  }
  private void RegisterJumpTools(){
-  RegisterListener<Listeners.OnTick>(FireTakeoffs);
-  RegisterListener<Listeners.OnTick>(ApplyJumpPulse);
   AddTimer(.1f,AutoRecoverZombies,TimerFlags.REPEAT);
   RegisterListener<Listeners.OnMapEnd>(CancelJumpPulses);
-  RegisterEventHandler<EventRoundStart>((e,i)=>{CancelJumpPulses();return HookResult.Continue;});
   AddCommand("css_zrnavjump","Jump the single zombie for diagnosis",(p,c)=>{
    if(p==null||!AdminManager.PlayerHasPermissions(p,Config.AdminPermission))return;
    var bots=Utilities.GetPlayers().Where(x=>x.IsBot&&x.TeamNum is 2 or 3).ToArray();

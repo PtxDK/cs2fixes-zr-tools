@@ -5,7 +5,9 @@ using CounterStrikeSharp.API.Modules.Admin;
 namespace BotNav;
 public partial class BotNavPlugin {
  private void RegisterNavigationTools(){
-  RegisterRunTelemetry();RegisterJumpDemonstrations();RegisterMovementDemonstrations();RegisterIdleRespawnRecovery();RegisterSavedRoute();RegisterJumpTools();RegisterAutomaticRoutes();RegisterCustomNavSelection();RegisterZombieRunning();RegisterLadderGuidance();RegisterCrouchGuidance();RegisterCornerSteering();RegisterSlowGuidance();RegisterWaitGuidance();
+  RegisterListener<Listeners.OnTick>(ApplyMovementInputs);
+  RegisterEventHandler<EventRoundStart>(OnNavigationRoundStart);
+  RegisterRunTelemetry();RegisterJumpDemonstrations();RegisterMovementDemonstrations();RegisterIdleRespawnRecovery();RegisterSavedRoute();RegisterJumpTools();RegisterAutomaticRoutes();RegisterCustomNavSelection();RegisterLadderGuidance();RegisterCrouchGuidance();RegisterCornerSteering();
   AddCommand("css_zr_route_recovery_status","Server console bounded route recovery state",(p,c)=>{if(p!=null)return;foreach(var route in automaticRoutes.Values)if(route.Bot.IsValid)c.ReplyToCommand($"[ZRNavigation] recovery_bot={route.Bot.PlayerName}; target={route.Cursor.TargetIndex+1}; progress_target={route.Cursor.ProgressTarget+1}; backward_limit={GraphCursor.BackwardPointLimit}; allowed_backward_points={string.Join(',',route.Cursor.BackwardWindow.OrderBy(n=>n).Select(n=>n+1))}");});
   AddCommand("css_zrnavstatus","Report navigation readiness",(p,c)=>{
    if(p!=null&&!AdminManager.PlayerHasPermissions(p,Config.AdminPermission))return;
@@ -14,5 +16,34 @@ public partial class BotNavPlugin {
   });
   AddCommand("css_zrnavstop","Stop the admin route run",(p,c)=>{if(p==null||AdminManager.PlayerHasPermissions(p,Config.AdminPermission))EndRoute();});
   RegisterListener<Listeners.OnMapEnd>(EndRoute);
+ }
+
+ // Keep expensive decisions in TickAutomaticRoutes (250 ms). Apply sustained
+ // input in this order so a platform hold can override a jump on the same tick.
+ private void ApplyMovementInputs(){
+    FireTakeoffs();
+    ApplyJumpPulse();
+    ApplyRunningAndCombat();
+    ApplyLadderInput();
+    ApplyCrouchInput();
+    ApplyCornerInput();
+    ApplySlowInput();
+    ApplyWaitInput();
+ }
+ private HookResult OnNavigationRoundStart(EventRoundStart round,GameEventInfo info){
+    ClearStuckWatches();
+    CancelJumpPulses();
+    ClearSwimming();
+    ClearBreakables();
+    ClearCrouches();
+    ClearLadderGuidance();
+    ClearSlowGuidance();
+    pendingTakeoffs.Clear();
+    cornerInputs.Clear();
+    cornerNotes.Clear();
+    stackWindows.Clear();
+    automaticRoutes.Clear();
+    automaticRouteError="";
+    return HookResult.Continue;
  }
 }
