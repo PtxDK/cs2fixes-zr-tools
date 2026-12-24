@@ -1,0 +1,71 @@
+# CT actions and zombie tests
+
+Record the path a human could actually take. Review it before playback. Stop before any action that kills all zombies or awards a map win. A separate zombie WIN waypoint measures arrival.
+
+## Record one human
+
+Use `!zrctrecord` in chat or `css_zr_ct_record` in the player console. Both open the recorder without arguments. Add `start` to arm the next live round, `stop` to cancel before the round or save during it, `status` for counts, or `review` to open the recorder. The compact console alias is `css_zrctrecord`. On maps without active CT markers, admins with the menu and player management permissions get one private reminder per map load.
+
+Arming during warmup waits through warmup resets. Timing starts at the first live round_start after arming, including freeze time. Markers store the player's position, aim, elapsed server seconds, entity class, name, index and output. Standard trigger touches, button presses and post-freeze item pickups are candidates. Script-only events and outputs with another activator can be missed. Repeated outputs for the same action and entity within 250 ms coalesce.
+
+Stop before the victory zone or let the round end. At round end or manual stop, a complete nonempty recording automatically replaces active markers and turns on normal waypoint visibility for the recorder. The previous layout is backed up alongside the recording. Interrupted, truncated and empty sessions leave active markers unchanged. Check for incidental pickups, dangerous teleports and victory triggers. Recording never starts playback. Recordings remain in `configs/plugins/ZRTools/ct-tests/recordings/<map>/` after a map change. A truncated run over 256 steps cannot be activated. The server console command `css_zr_ct_record_status` shows session and marker counts.
+
+Playback uses recorded arrival times relative to round start plus individual delay adjustments. Manual markers still use travel estimates. Blocked destinations and pickup checks can delay playback.
+
+Under **Admin > Zombie Escape tools**, choose **Zombie Route Editor > Activate route...** to choose an existing route. **Place / cycle zombie waypoint** runs the same action as the zombie bind. For human markers, use **CT Marker Editor > Place / cycle human waypoint**.
+
+- **Edit active markers** lists live CT steps. Select a numbered step to inspect, change its action or delete it immediately.
+- **Saved recordings** lets you restore a previous recording after confirmation.
+- Under **Record CT triggers / review**, cancel an armed recording before round start or use **Cancel current recording** to discard an in-progress run. Chat `!zrctrecord cancel` and console `css_zr_ct_record cancel` also support these actions. **Stop and save** activates the recorded markers.
+- **Cancel most recent recording** archives the newest recording on this map after confirmation. This is map-wide, regardless of who recorded it. Removing the last saved marker also archives that file. Archived recordings remain under `recordings/<map>/cancelled/`. Neither operation removes active markers.
+
+### Automatic marker descriptions
+
+New recordings show the marker number, round time and a short description in the CT Marker Editor. On LinuxGSM servers, ZR Tools checks the local console log for map announcements shortly after a touch or button press. For example, a gate countdown beside a single touch can label that marker. Select the entry to inspect the original announcement, position and trigger details.
+
+These labels describe timing correlations. They do not prove that the interaction caused the announcement. If several interactions overlap, the message arrives late, or the LinuxGSM log is unavailable, the menu uses the source name or entity type and ID. Check possible endings before activation. A radio prompt alone never becomes a USE marker. Older drafts work without descriptions.
+
+## Edit actions
+
+Use **CT Marker Editor** or the [human waypoint bind](../Routes/README.md). Active actions are stored in `configs/plugins/ZRTools/ct-tests/<map>.json` separately from the zombie route. The blue numbers show playback order.
+
+* TOUCH teleports onto a floor trigger.
+* PICKUP teleports onto a weapon and pulses Use. Playback pauses if no new inventory handle appears within three seconds.
+* USE pulses E. For buttons use **Record USE here facing my aim** while standing within reach. Verify the resulting door or relay in game.
+* HOLD stops before visiting this marker. Never include a human win or zombie kill trigger as a destination. End on a safe observation spot.
+
+Use `css_zr_ct_delay 1.5` while aiming at a marker to add 1.5 seconds before it, or adjust in the menu. The minimum interval is the larger of 0.5 seconds and straight-line distance / 250, rounded up to the test timer. Include intermediate positions around walls and add real traversal and gate delays. This is a timing estimate, not proof of reachability.
+
+## Run a trial
+
+Under **Zombie Escape tools > Run / stop bot test**, spectate on the current map and choose Start. This ends warmup, replaces the bot population in stages, arms one protected CT, parks it immediately and restarts the round with 30 zombies. Stop from the same menu. With exactly one spectating route admin, the server console can invoke the same setup with `css_zr_ct_test start` and stop it with `css_zr_ct_test stop`. Round end, leaving spectate or leaving the server also stops the test. The previous quota settings and automatic mode are restored. Existing individual bots are replaced. Use a HOLD before victory actions. Stop manually if a marker cannot run.
+
+During setup and playback the test owns bot population. Automatic population pauses, and the normal spawn, kick and population controls in the admin menu cannot change the roster. A server-wide `bot_kick` stops the test. Use **Stop test and restore settings** to return to the previous population policy.
+
+The test uses `bot_quota_mode fill`, `bot_join_team any` and `bot_join_after_player 0`. It waits for the same connected bots on playing teams in two consecutive samples at 4, 12, 22 and 31 bots before advancing. If the engine counts observers toward the quota, the test compensates for the observed difference. ZR handles infection and one bot stays protected. Use `css_zr_ct_test status` in the server console to see the current stage, bot target, quota and elapsed game time. Look for `[ZRCT] roster`, `[ZRCT] departure` and `[ZRCT] ABORT` in the console log to diagnose startup failures.
+
+During a menu test, server console `css_zr_ct_test hold N` parks the CT before action N for the rest of that trial. Zombie scoring continues until round end or `css_zr_ct_test stop`.
+
+On an empty server use `css_zr_ct_test unattended` for the same staged setup without a spectating admin. The immune CT parks outside the route between actions. Use `css_zr_ct_test status` to check progress and `css_zr_ct_test stop` to restore the previous policy.
+
+For unattended diagnostics, `css_zr_ct_test unattended optional_pickups` tries each automatically recorded item pickup for three seconds. If no new weapon appears it logs a MISS and continues without the item. Ordinary playback and manual pickups still hold. An obstructed recorded TOUCH is retried once a second after 20 seconds during a bot trial. The CT stays parked until the original location passes the normal clearance and support checks. No weapon, teleport through a solid, or win is granted by a retry.
+
+For an independently prepared roster, `css_zr_ct_test arm` reserves one CT for the next round. This requires a ready server, saved actions, automatic population off, no active human players and no other trial. Manage that roster manually.
+
+## Zombie test finish
+
+On maps with zombie waypoints but no WIN, waypoint admins receive a chat reminder after joining, even when CT actions are already recorded.
+
+In **Zombie Route Editor** choose **Toggle WIN on aimed zombie waypoint** or type `!zrwin` (console `css_zr_zombie_win`). WIN is stored as `win: true` on a zombie waypoint. It keeps its movement type and connections. Select another waypoint to move WIN or repeat on the same one to clear it. CT recording and playback are independent.
+
+The server counts the first arrival of each finishing zombie. The average excludes nonfinishers. Earlier map transfers can inflate the count. Keep uninterrupted arrivals separate from arrivals after a transfer.
+
+`[ZRCT] Z` logs elapsed seconds, user ID, XYZ and horizontal speed twice per second. Compare continuous zombie checkpoint arrivals and times. Exclude teleports, deaths and map wins from completion evidence.
+
+[Six-pass results and scoring instructions](../docs/experiments/2026-12-23-six-pass/README.md) show finish times, transfer credits and the limits of each measure. The offline scorer reads archived trial logs without connecting to a server.
+
+## Diagnostics
+
+Use `css_zr_debug_mark owner label x y z` to show a temporary diagnostic position. Clear those markers with `css_zr_debug_mark_clear`. These server commands do not change the route.
+
+`CtRecording.cs` captures timed actions. `CtMarkerEditor.cs` manages individual steps. `BotTrial.cs` owns roster setup and cleanup. `CtTools.cs` drives playback and win checks.

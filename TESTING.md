@@ -1,5 +1,9 @@
 # Validation and limits
 
+Run `python tools/build.py` for both plugin builds, the state tests, scorer tests and ZIP verification. See the [build guide](tools/README.md) and [live trial procedure](Trials/README.md). Historical notes below describe their respective builds. For measured performance see the [seven-map baseline](docs/experiments/2026-12-23-six-pass/README.md).
+
+## Early navigation experiments
+
 Core: release builds, 22 automated immunity/default/native-symbol/round-guard checks, live admin menu and role conversion, operator-confirmed round continuation and chat colors. Zombie-only spawn/kick was confirmed live. Duplicate spawning was reproduced with bot_add_t; quota-based spawning produced one bot in subsequent logged tests.
 
 Navigation: Naruto originally had an empty NAV and native path length zero. Generated NAV v36 was parsed independently (29,728 areas, 5 ladders). Loose NAV selection was confirmed through engine file-open logging after nav_ignore_vpk_navdata=1. A two-point route completed at 7.1/14.1 seconds with one MoveTo per leg. Continuous 0.1-second goal overrides and Hold performed poorly; the route runner uses neither.

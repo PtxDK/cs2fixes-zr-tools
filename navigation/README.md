@@ -1,0 +1,89 @@
+# Bot navigation
+
+Read `AutomaticRoutes.cs` first. The same code runs for all maps, including the [solo test](#one-bot-test). Map data comes from [saved routes](../Routes/README.md) and navigation meshes.
+
+## A movement update
+
+1. **Acquire a route.** Every 250 ms, `TickAutomaticRoutes` visits live bots except the protected CT. Bots acquiring a route in the same update share a graph. Each bot owns its own cursor and movement state in `AutomaticRoute.cs`.
+2. **Choose an action.** `UpdateBotRoute` handles position jumps and falls first. A platform hold, ladder, obstacle or attack can take control. Pursuit can change the goal while the cursor continues to observe reached points.
+3. **Advance or recover.** `AdvanceWaypoint` validates the next arrival. Ground recovery can rejoin a connected point. `IssueRouteGoal` sends a native MoveTo only when no more specific controller owns steering.
+4. **Apply input.** `NavigationLifecycle.cs` writes the cached actions in order every tick. WAIT runs last so a hold can suppress movement.
+
+See the [decision flow](../docs/bot-decision-flow.md), [bounded recovery](../docs/bounded-route-recovery.md), [stuck detection](../docs/stuck-recovery.md) and [traversal recovery](../docs/traversal-recovery.md).
+
+## One-bot test
+
+Start with no bots, a zero quota and a graph with at least two points. `SoloTrial.cs` requests one bot and places it at the first waypoint. The normal route loop then chooses branches and handles recovery. A [full CT test](../Trials/README.md) and a solo run cannot share the quota.
+
+| Chat | Client console / bind command | Purpose |
+|---|---|---|
+| `!zrnavroute` | `css_zrnavroute` | Start one bot at point 1 on the normal graph |
+| `!zrnavstop` | `css_zrnavstop` | Stop the route run |
+| `!zrnavjump` | `css_zrnavjump` | Manually verify jump input on the single zombie |
+| `!zrnavstatus` | `css_zrnavstatus` | Navigation readiness and recovery status |
+
+## Collision and movement
+
+Climb guidance centers sideways before mounting, verifies the base floor and a clear supported approach, keeps its facing stable, accepts passed height markers, and checks the landing before dismounting. Normal approach points immediately before ladders require 24-unit horizontal / 32-unit height proximity. Turns are bounded. Enemy pursuit and ordinary obstacle recovery yield during guidance. These tools assist real ladder collision and do not invent missing map/NAV links.
+
+### Swimming
+
+Bots steer toward the current route point or visible enemy and send upward/downward swim input according to target height. Decisions reuse the **250 ms automatic-route timer**. The existing input writer applies cached directions. No per-tick route searches, traces or file reads are added. Freeze time, shallow-water walking and ladder control retain their own behavior. Map/round changes and unload clear owned input. `css_zrnavstatus` reports water level and movement input. SWIM diagnostics are rate-limited.
+
+### Breakable path blockers
+
+Bots detect damageable `func_breakable`, `func_physbox`, physics and dynamic props with positive health within 96 units of their path. They face the actual contact point, approach knife range, and **hold primary attack** until the blocker is gone or no longer damageable. Ordinary walls, players and doors are excluded. Attack control takes priority over obstacle jumping. Detection reuses the 250 ms route timer. The existing input writer applies cached held attack, with no per-tick obstacle searches. Actual weapon damage and map filters remain authoritative: no synthetic damage or entity removal is used.
+
+`css_zr_bot_obstacle` reports traces and attack input. BREAKABLE ATTACK logs include target health. BREAKABLE HIT logs record actual damage when reported by the entity hook. Map filters, weapon restrictions and route coverage can still prevent an individual obstruction from being cleared. See TESTING.md.
+
+## Obstacle knife swings
+
+During confirmed obstacle recovery, bots occasionally swing their active knife while returning to forward movement before jumping. A six-second cooldown and a short 0.2-second attack pulse are built in. There are no configuration options. A player blocking the path does not trigger this behavior. It only presses attack when a knife is active, never switches to a gun, and releases its injected attack on completion, cancellation or weapon change. Normal movement/jump recovery continues. Diagnostic logs use `[ZRJumpRecovery] KNIFE`. This can help with breakable obstacles. It does not guarantee that any given map object is breakable or within knife reach.
+
+## Navigation settings
+
+| Setting | Default | Meaning |
+|---|---:|---|
+| EnableAutomaticSavedRoutes | true | Read saved graphs for living bots |
+| ForceBotRunning | true | Run when the current action allows it |
+| EnforceZombieForwardGoals | true | Correct missing or diverted goals |
+| GoalCorrectionIntervalSeconds | 1 | Minimum time between goal corrections |
+| PursuitMeleeDistance | 96 | Keep native combat near the target |
+| EnableAutomaticJumpRecovery | true | Recovery independent of route playback |
+| AdminPermission | @css/slay | Permission for navigation commands |
+| WaypointRadius | 128 | Horizontal pass-through radius, game units |
+| WaypointHeightTolerance | 64 | Vertical acceptance limit |
+| StuckSeconds | 0.9 | No-progress interval before a collision response |
+| ProgressDistance | 24 | Movement that resets the stuck anchor |
+| RecoveryCooldownSeconds | 2.5 | Minimum interval between attempts |
+| RecoveryAttemptsBeforeRest | 3 | Attempts before a short rest |
+| RecoveryRestSeconds | 4 | Rest after repeated failed attempts |
+| SideSpeed / ForwardSpeed | 140 / 220 | Movement-input speeds |
+| SideFirstSeconds | 0.18 | First side step |
+| SideOppositeSeconds | 0.36 | Opposite side step |
+| SideReturnSeconds | 0.18 | Return step |
+| PreJumpSeconds | 0.33 | Forward/crouch preparation after side steps |
+| JumpPressSeconds | 0.35 | Jump button pulse |
+| ForwardAfterJumpSeconds | 1 | Forward input after takeoff |
+| DuckAfterJumpSeconds | 0.9 | Crouch duration after takeoff when selected |
+| WaypointTimeoutSeconds | 60 | Time without progress before refreshing a goal or ending a solo run |
+| RouteTimeoutSeconds | 600 | Overall solo run limit |
+| RemoveRouteBotOnFinish | true | Remove the route-owned bot at run end |
+
+Invalid or non-finite settings are rejected. Consult NavigationConfig.cs for accepted ranges. Reload ZRToolsNavigation after editing settings. Stop any route first. Owned input bits are released on map end/unload.
+
+## Server diagnostics
+
+| Command | Reports |
+| --- | --- |
+| `css_zr_run_snapshot` | Current route progress |
+| `css_zr_route_recovery_status` | Target and allowed backtrack window |
+| `css_zr_corner_status` / `css_zr_crouch_status` | Current steering and crouch state |
+| `css_zr_ladder_status` / `css_zr_ladder_probe_at x y z landing-point` | Exit clearance or a replay of a ladder probe |
+| `css_zr_bot_attack_status` / `css_zr_bot_obstacle` | Attack batches, reservations and nearby blockers |
+
+To capture a player's inputs use `!zrjumpcapture` (`css_zr_jump_capture`) or `!zrmovecapture` (`css_zr_move_capture`) with `start`, `stop` or `status`. See [jump captures](../docs/jump-demonstrations.md) and [movement captures](../docs/movement-demonstrations.md).
+
+## Mesh selection
+
+A valid standalone `maps/<map>.nav` takes precedence over the packaged default. [Generate a mesh](../docs/nav-generation.md) in the separate generator, then place it with its metadata under `navmeshes/`. Packaging validates each file. A positive area count alone cannot guarantee a path between two points.

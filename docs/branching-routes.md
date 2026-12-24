@@ -12,7 +12,7 @@ Routes are directed in placement order. At each junction arrival, each bot indep
 
 Bots begin at the nearest point across all routes, with vertical separation weighted to avoid selecting another floor. Existing human pursuit, running, jump recovery, and map NAV loading remain active. Bots can rejoin a point after chasing an enemy. Route and percentage snapshots load when a bot starts/reset its route, including the next round; existing followers keep their current snapshot until then.
 
-**Show bot route arrows** displays every outgoing edge. Zombie routes are light red and CT markers are sky blue. Selected zombie routes use brighter, thicker lines, including terminal X markers. Shared connections are highlighted when they belong to your selection. Each admin sees colors for their own selection; selecting an editing route does not disable any bot routes. Colors update within one second of selection changes. They are private to admins who enable the visualization. The menu identifies destinations by point number.
+**Show / hide markers** displays every outgoing edge. Zombie routes are light red and CT markers are sky blue. Selected zombie routes use brighter, thicker lines, including terminal X markers. Shared connections are highlighted when they belong to your selection. Each admin sees colors for their own selection; selecting an editing route does not disable any bot routes. Colors update within one second of selection changes. They are private to admins who enable the visualization. The menu identifies destinations by point number.
 
 Live files remain `configs/plugins/ZRTools/routes/<map>.draft.json`. Legacy version-1 linear routes load unchanged and become version 2 on the first editor save. Version 2 has one global `points` array, a `routes` array of `{id, points: [indices], closed}` records, and optional `weights` records `{from, to, percent}`. Shared indices define merges/splits; indices in JSON are zero-based, while menus show one-based point numbers. Percentage groups must include all exits and total 100. Files are validated and saved atomically. Live editing does not automatically commit to Git, and Ansible preserves existing live route files.
 
@@ -20,11 +20,14 @@ Limits: 4,096 unique points, 1,024 routes, and 100 exits per junction. Visualiza
 
 ## Delete a point at your crosshair
 
-Bind `css_zr_human_waypoint` or use chat `!zrhumanwaypoint`. **Delete aimed point** is also in the route editor menu. Aim at the floor within 32 units of the saved point. This deletes it from every route that shares it, reconnecting each incoming path to each outgoing path. Ordinary middle points simply join their neighbors; shared junctions retain all their connections. Point numbers can shift after deletion. Only changed exit groups reset to equal percentages; unrelated junction percentages remain intact. Deleting the final saved point disables route-default auto bots. Existing bot snapshots update on the next route reset/round, as with other edits.
+Use `css_zr_human_waypoint` or `!zrhumanwaypoint` on a red point to remove it. A blue CT marker under the crosshair takes priority.
 
-Console commands use underscores: `css_zr_zombie_waypoint`, `css_zr_route_undo`, `css_zr_route_new`, `css_zr_route_branch`, `css_zr_route_arrows`, `css_zr_human_waypoint`. Chat stays compact: `!zrzombiewaypoint`, `!zrrouteundo`, `!zrroutenew`, `!zrroutebranch`, `!zrroutearrows`, `!zrhumanwaypoint`. Old compact console names remain aliases, so existing binds keep working. `undo` still removes the selected route's last point; it does not restore a point removed with delete.
+- Deleting a middle point joins its neighbors. At a shared junction, incoming paths normally reconnect to outgoing paths.
+- If one closed branch ends at a merge in the middle of one other route, deleting the merge keeps the through route connected and leaves the branch detached.
+- To cut every connection, use `!zrroutedeleteall`. This splits paths at the deleted point.
+- Point numbers may change. Only affected junctions reset to equal weights. Removing the last point disables route-based automatic population.
 
-Empty routes are never saved. Removing the last point with undo/delete removes that route from the file and menu. One-point branch routes are valid; they already contain their shared starting point. Existing empty records are ignored by the editor and dropped on the next save.
+[Editor commands](../Routes/README.md#commands) include undo, which removes the selected route's last point. Undo cannot restore a deleted waypoint.
 
 ## Picking points on uneven surfaces
 

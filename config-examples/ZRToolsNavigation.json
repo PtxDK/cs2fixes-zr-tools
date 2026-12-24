@@ -3,7 +3,6 @@
   "AdminPermission": "@css/slay",
   "WaypointRadius": 128,
   "WaypointHeightTolerance": 64,
-  "PursuitGraceSeconds": 2,
   "StuckSeconds": 0.9,
   "ProgressDistance": 24,
   "RecoveryCooldownSeconds": 2.5,
