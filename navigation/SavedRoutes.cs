@@ -28,6 +28,7 @@ public partial class BotNavPlugin
    if(ConVar<int>.Find("bot_quota")?.Value!=0||Utilities.GetPlayers().Any(p=>p.IsBot)||AppDomain.CurrentDomain.GetData("Nvm.ZRTools.Trial") is true){
     info.ReplyToCommand("Stop the bot test and clear existing bots first.");return;
    }
+   sampledThisUpdate=false;
    if(ReadAutomaticPoints() is not {} graph){info.ReplyToCommand("Need a valid graph with at least two waypoints.");return;}
    if(ConVar<string>.Find("bot_quota_mode") is not {} mode||ConVar<string>.Find("bot_join_team") is not {} team||ConVar<bool>.Find("bot_join_after_player") is not {} join)return;
    soloTrial=new(graph,mode.Value,team.Value,join.Value);

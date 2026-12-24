@@ -32,7 +32,7 @@ public sealed partial class ZRTools {
    string path=RouteDraftPath(map);var file=new FileInfo(path);string stamp=file.Exists?$"{file.LastWriteTimeUtc.Ticks}:{file.Length}":"missing";
    if(routeCacheMap!=map||routeCacheStamp!=stamp){
     routeCacheMap=map;routeCacheStamp=stamp;routeCache=Array.Empty<SavedRoutePoint>();routeCacheRoutes=Array.Empty<SavedRoute>();routeGraph=new(Array.Empty<GraphPoint>(),Array.Empty<int[]>());routeMarkersDirty=true;
-    try{var d=LoadRouteDraft(map,path);routeGraph=RouteGraph.Parse(System.Text.Json.JsonSerializer.Serialize(d,RouteJson),map);routeCache=d.Points.ToArray();routeCacheRoutes=d.Routes!.ToArray();}catch(Exception e){Console.WriteLine("[ZRTools] Route tools: "+e.Message);}
+    try{var d=LoadRouteDraft(map,path,out routeGraph);routeCache=d.Points.ToArray();routeCacheRoutes=d.Routes!.ToArray();}catch(Exception e){Console.WriteLine("[ZRTools] Route tools: "+e.Message);}
    }
   }catch(Exception e){Console.WriteLine("[ZRTools] Route tools: "+e.Message);routeCache=Array.Empty<SavedRoutePoint>();}
   return routeCache;
@@ -114,7 +114,7 @@ public sealed partial class ZRTools {
   UpdateRouteLettering(viewers);
   if(!routeMarkersDirty&&routeBeams.All(b=>b.Beam.IsValid)&&routePointLabels.All(t=>t.IsValid))return;ClearRouteMarkers();routeMarkersDirty=false;DrawCtMarkers();
   foreach(var viewer in viewers){
-   if(pointCycles.TryGetValue(viewer.SteamID,out var mode)&&mode.Point<points.Length&&RouteJump.ActionLabel(mode.State) is {Length:>0} label){
+   if(pointCycles.TryGetValue(viewer.SteamID,out var mode)&&mode.Point<points.Length&&WaypointCycle.ActionLabel(mode.State) is {Length:>0} label){
     var anchor=points[mode.Point];
     DrawRouteLettering(new(mode.Point,-5),anchor with{Z=anchor.Z+56},viewer.SteamID,label);
    }

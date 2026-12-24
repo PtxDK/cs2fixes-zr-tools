@@ -36,7 +36,7 @@ public sealed partial class ZRTools {
  private void FinishInsertion(CCSPlayerController p){if(!CanManage(p))return;routeInsertions.Remove(p.SteamID);p.PrintToChat(ChatText.AdminPrefix+"Finished inserting points. Normal append mode restored.");}
  private void AddInsertionPoint(CCSPlayerController p,InsertionCursor cursor,bool ladder=false,bool attack=false,bool crouch=false){
   var d=ReadInsertion(p,cursor);int routeIndex=d.Routes!.FindIndex(r=>r.Id==cursor.RouteId);if(routeIndex<0)throw new InvalidOperationException("Selected route no longer exists.");
-  var route=d.Routes[routeIndex];var graph=RouteGraph.Parse(EditorSnapshot(d),d.Map);var view=GetRouteAimView(p);var (picked,attackPick)=PickRouteInteraction(view,ladder,attack,crouch);attack=attackPick!=null;WarnRaisedAttack(p,attackPick);ladder=picked!=null;var at=attackPick?.Stand??picked?.Position??AimFloor(view);int point=NearPoint(d,at,32,route.Points.ToHashSet());
+  var route=d.Routes[routeIndex];var graph=d.BuildGraph();var view=GetRouteAimView(p);var (picked,attackPick)=PickRouteInteraction(view,ladder,attack,crouch);attack=attackPick!=null;WarnRaisedAttack(p,attackPick);ladder=picked!=null;var at=attackPick?.Stand??picked?.Position??AimFloor(view);int point=NearPoint(d,at,32,route.Points.ToHashSet());
   bool explicitCrouch=crouch;
   if(point<0&&!ladder&&!attack){at=FitRouteMovement(view,at,ref crouch);point=NearPoint(d,at,32,route.Points.ToHashSet());}
   if(point<0&&RouteInsertion.RemoteFromSegment(graph.Points[route.Points[cursor.After]],graph.Points[cursor.Next],at.X,at.Y,at.Z)){
@@ -57,7 +57,7 @@ public sealed partial class ZRTools {
   if(ladder&&point>=0&&d.Points[point].Movement!="ladder")throw new InvalidOperationException("A normal point already exists there. Aim a little farther up the ladder for a new climb point.");
   if(attack&&point>=0){SetAttackPoint(p,d,point,attackPick!.Target);return;}
   if(point==cursor.Next){FinishInsertion(p);return;}
-  if(!ladder&&point==route.Points[cursor.After]){ChangeJumpPoint(p,d,point);return;}
+  if(!ladder&&point==route.Points[cursor.After]){CycleWaypoint(p,d,point);return;}
   if(point==route.Points[cursor.After])throw new InvalidOperationException("That is already the last inserted/starting point.");
   if(point>=0&&(route.Points.Contains(point)||RouteInsertion.WouldLoop(graph.Next,route.Points[cursor.After],point)||RouteInsertion.WouldLoop(graph.Next,point,cursor.Next)))
    throw new InvalidOperationException("That insertion would loop back. Aim directly at the marker to select it.");

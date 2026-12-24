@@ -84,16 +84,24 @@ public partial class BotNavPlugin {
   });
   automaticRouteTimer=AddTimer(.25f,TickAutomaticRoutes,TimerFlags.REPEAT);
  }
+ // One immutable graph per update, even if a whole wave spawns together.
+ // Existing cursors retain their graph until respawn or a position jump.
+ private RouteGraph? sampledGraph;
+ private bool sampledThisUpdate;
  private RouteGraph? ReadAutomaticPoints(){
+  if(sampledThisUpdate)return sampledGraph;
+  sampledThisUpdate=true;
+  sampledGraph=null;
   try{
    string file=Path.GetFullPath(Path.Combine(ModuleDirectory,"../../configs/plugins/ZRTools/routes",Server.MapName+".draft.json"));
    if(!File.Exists(file))return null;
    var graph=RouteGraph.Parse(File.ReadAllText(file),Server.MapName);
-   return graph.Points.Length<2?null:graph;
+   sampledGraph=graph.Points.Length<2?null:graph;return sampledGraph;
   }catch(Exception e){if(automaticRouteError!=e.Message){Console.WriteLine("[ZRNavigation] AUTO route unavailable: "+e.Message);automaticRouteError=e.Message;}return null;}
  }
  private void TickAutomaticRoutes(){
   if(automaticMapEnding||!Config.EnableAutomaticSavedRoutes||!_moveToReady||!NavMem.Ready)return;
+  sampledThisUpdate=false;
   UpdateSoloTrial();
   var live=new HashSet<nint>();
   foreach(var bot in Utilities.GetPlayers().Where(p=>p.IsBot&&p.TeamNum is 2 or 3)){

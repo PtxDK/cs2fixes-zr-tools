@@ -66,7 +66,7 @@ public sealed partial class ZRTools {
    if(d.Weights!.Any(v=>v.From==from))throw new InvalidOperationException("Junction weights changed. Nothing was overwritten.");
   }
   foreach(var w in old.Weights)d.Weights!.Add(new(Find(w.From),Find(w.To),w.Percent));
-  var graph=RouteGraph.Parse(EditorSnapshot(d),d.Map);
+  var graph=d.BuildGraph();
   if(graph.Next[node].Any(n=>RouteInsertion.WouldLoop(graph.Next,node,n)))throw new InvalidOperationException("Restoring these links would create a loop.");
   CommitEditor(d);detachedStarts.Remove(key);ActivateAfterMove(p,old.Selected);
   var restored=routes.First(r=>r.Id==old.Selected);int pos=restored.Points.IndexOf(node);

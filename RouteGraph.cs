@@ -1,11 +1,11 @@
 #nullable enable
-using System.Text.Json;
+using System.Text.Json.Serialization;
 namespace Nvm.Routes;
-public sealed record AttackTarget(float X,float Y,float Z,string EntityClass="",string EntityName="");
+public sealed record AttackTarget([property:JsonRequired] float X,[property:JsonRequired] float Y,[property:JsonRequired] float Z,string EntityClass="",string EntityName="");
 public readonly record struct GraphPoint(float X,float Y,float Z,string Movement="walk",float? LadderYaw=null,AttackTarget? Attack=null);
 public sealed class RouteGraph {
  public GraphPoint[] Points {get;}
- public int FinishIndex {get;private init;}=-1;
+ public int FinishIndex {get;internal init;}=-1;
  public int[][] Next {get;}
  public int[][] Previous {get;}
  public double[][] Percent {get;}
@@ -41,17 +41,7 @@ public sealed class RouteGraph {
    Percent[group.Key]=exits.Select(to=>values.Single(v=>v.To==to).Percent).ToArray();
   }
  }
- public static RouteGraph Parse(string json,string map){
-  using var doc=JsonDocument.Parse(json);var root=doc.RootElement;
-  int version=root.GetProperty("version").GetInt32();if(version is not (1 or 2)||root.GetProperty("map").GetString()!=map)throw new InvalidOperationException("Unsupported route version or map mismatch.");
-  var points=root.GetProperty("points").EnumerateArray().Select(p=>new GraphPoint(p.GetProperty("x").GetSingle(),p.GetProperty("y").GetSingle(),p.GetProperty("z").GetSingle(),p.TryGetProperty("movement",out var movement)?movement.GetString()??"walk":"walk",p.TryGetProperty("ladderYaw",out var yaw)&&yaw.ValueKind!=JsonValueKind.Null?yaw.GetSingle():null,p.TryGetProperty("attack",out var attack)&&attack.ValueKind==JsonValueKind.Object?new AttackTarget(attack.GetProperty("x").GetSingle(),attack.GetProperty("y").GetSingle(),attack.GetProperty("z").GetSingle(),attack.TryGetProperty("entityClass",out var cls)?cls.GetString()??"":"",attack.TryGetProperty("entityName",out var nm)?nm.GetString()??"":""):null)).ToArray();
-  var routes=version==1?new[]{Enumerable.Range(0,points.Length).ToArray()}:root.GetProperty("routes").EnumerateArray().Select(p=>p.GetProperty("points").EnumerateArray().Select(i=>i.GetInt32()).ToArray()).ToArray();
-  if(routes.Length>1024)throw new InvalidOperationException("Too many routes.");
-  if(version==2){var ids=root.GetProperty("routes").EnumerateArray().Select(p=>p.GetProperty("id").GetString()).ToArray();if(ids.Any(string.IsNullOrWhiteSpace)||ids.Distinct().Count()!=ids.Length)throw new InvalidOperationException("Route IDs must be unique.");if(routes.SelectMany(p=>p).Distinct().Count()!=points.Length)throw new InvalidOperationException("Unreferenced route point.");}
-    var weights=root.TryGetProperty("weights",out var w)?w.EnumerateArray().Select(e=>(e.GetProperty("from").GetInt32(),e.GetProperty("to").GetInt32(),e.GetProperty("percent").GetDouble())).ToArray():null;
-  int finish=Array.FindIndex(root.GetProperty("points").EnumerateArray().ToArray(),p=>p.TryGetProperty("win",out var win)&&win.ValueKind==JsonValueKind.True);
-  return new(points,routes,weights){FinishIndex=finish};
- }
+ public static RouteGraph Parse(string json,string map)=>SavedRouteDraft.Parse(json,map).BuildGraph();
  public int Nearest(float x,float y,float z){int nearest=-1;double best=double.MaxValue;for(int i=0;i<Points.Length;i++){var p=Points[i];double d=Math.Pow(p.X-x,2)+Math.Pow(p.Y-y,2)+4*Math.Pow(p.Z-z,2);if(d<best){nearest=i;best=d;}}return nearest;}
 }
 public readonly record struct GraphArrival(int Point,bool Backward,bool Completed);

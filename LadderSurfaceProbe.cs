@@ -36,7 +36,7 @@ public sealed partial class ZRTools {
       id=draft.Points.FindIndex(v=>Math.Pow(v.X-xyz[0],2)+Math.Pow(v.Y-xyz[1],2)+Math.Pow(v.Z-xyz[2],2)<=1)+1;
      }else if(!int.TryParse(token,out id)){c.ReplyToCommand("Invalid point number.");return;}
      if(id<1||id>draft.Points.Count){c.ReplyToCommand("Point no longer exists.");return;}
-     var saved=draft.Points[id-1];var graph=RouteGraph.Parse(EditorSnapshot(draft),draft.Map);
+     var saved=draft.Points[id-1];var graph=draft.BuildGraph();
      var adjacent=graph.Previous[id-1].Concat(graph.Next[id-1]).Where(n=>draft.Points[n].Movement=="ladder"&&draft.Points[n].LadderYaw.HasValue).Select(n=>draft.Points[n].LadderYaw!.Value).ToArray();
      float? knownYaw=adjacent.Length>0&&adjacent.All(y=>Math.Abs((y-adjacent[0]+540)%360-180)<15)?adjacent[0]:null;
      var surface=NearbyLadderSurface(knownYaw.HasValue?saved with{LadderYaw=knownYaw}:saved,pawn);

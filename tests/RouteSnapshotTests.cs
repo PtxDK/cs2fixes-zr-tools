@@ -2,15 +2,15 @@ using Nvm.Routes;
 using System.Text.Json;
 public static class RouteSnapshotTests {
  public static void Run(Action<bool,string> check){
-  check(RouteJump.Toggle("walk")=="jump"&&RouteJump.Toggle("jump")=="slow"&&RouteJump.Toggle("slow")=="wait"&&RouteJump.Toggle("wait")=="stack"&&RouteJump.Toggle("stack")=="ride"&&RouteJump.Toggle("ride")=="crouch"&&RouteJump.Toggle("crouch")=="lock"&&RouteJump.Toggle("lock")=="try"&&RouteJump.Toggle("try")=="walk","jump point toggles without topology changes");
+  check(WaypointCycle.Next(WaypointAction.Walk)==WaypointAction.Jump&&WaypointCycle.Next(WaypointAction.Jump)==WaypointAction.Slow&&WaypointCycle.Next(WaypointAction.Slow)==WaypointAction.Wait&&WaypointCycle.Next(WaypointAction.Wait)==WaypointAction.Stack&&WaypointCycle.Next(WaypointAction.Stack)==WaypointAction.Ride&&WaypointCycle.Next(WaypointAction.Ride)==WaypointAction.Crouch&&WaypointCycle.Next(WaypointAction.Crouch)==WaypointAction.Lock&&WaypointCycle.Next(WaypointAction.Lock)==WaypointAction.Try&&WaypointCycle.Next(WaypointAction.Try)==WaypointAction.Branch,"jump point toggles without topology changes");
   check(Nvm.ZRTools.RouteBeamText.Lines(RouteWait.Label("try"),0,0,0,0).Length==10,"TRY label");
   var launch=new GraphPoint(0,0,0,"jump");var low=new GraphPoint(300,0,-120);
   check(RouteJump.ShortChain(launch,new GraphPoint(146,0,0,"jump"))&&!RouteJump.ShortChain(launch,new GraphPoint(146,0,0))&&!RouteJump.ShortChain(launch,low),"short jump chains preserve ordinary jump run-up");
   check(RouteJump.RetryFromStart(4,5,0,1,0)&&!RouteJump.RetryFromStart(32,0,0,1,0),"do not turn back after moving through takeoff");
   check(!RouteJump.RetryFromStart(0,0,-160,1,0)&&!RouteJump.RetryFromStart(0,96,0,1,0),"falls and deflections cannot force a stale jump retry");
   foreach(string original in new[]{"jump","crouch","wait","ladder","attack"}){
-   check(RouteJump.SavedMovement("new",original)=="walk","X does not carry hidden "+original);
-   check(RouteJump.SavedMovement("branch",original)==original,"branch keeps source "+original);
+   check(WaypointCycle.SavedMovement(WaypointAction.NewRoute,original)=="walk","X does not carry hidden "+original);
+   check(WaypointCycle.SavedMovement(WaypointAction.Branch,original)==original,"branch keeps source "+original);
   }
   GraphCursor Missing(string middle="walk"){
    var nodes=new[]{new GraphPoint(0,0,0,"jump"),new GraphPoint(90,0,64),new GraphPoint(140,0,81,middle),new GraphPoint(230,0,0),new GraphPoint(320,0,0),new GraphPoint(390,0,0),new GraphPoint(480,0,0)};
@@ -25,7 +25,7 @@ public static class RouteSnapshotTests {
   var retryJump=Missing();retryJump.RecoverAt(0);
   check(retryJump.RedirectMissingLanding(i=>i==1,i=>i==2)&&retryJump.TargetIndex==2,"failed jump retry can redirect past vanished landing");
   var stairs=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(110,0,0),new GraphPoint(150,0,56),new GraphPoint(240,0,130,"jump")},new[]{new[]{0,1,2,3}});
-  check(RouteJump.EditorNext("jump",true)=="attack"&&RouteJump.EditorNext("attack")=="slow"&&RouteJump.EditorNext("jump")=="slow","contextual attack cycle");
+  check(WaypointCycle.Next(WaypointAction.Jump,true)==WaypointAction.Attack&&WaypointCycle.Next(WaypointAction.Attack)==WaypointAction.Slow&&WaypointCycle.Next(WaypointAction.Jump)==WaypointAction.Slow,"contextual attack cycle");
   foreach(string mid in new[]{"jump","stack","wait"}){
 
    var fallChain=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,120,mid),new GraphPoint(230,0,120,"jump")},new[]{new[]{0,1,2}});
@@ -78,10 +78,10 @@ public static class RouteSnapshotTests {
    otherBot.Observe(0,0,0,32,32,32);
   }
   check(otherBot.TargetIndex==1,"all exits blocked retries weighted exits after exhausting alternatives");
-  check(RouteJump.Toggle("ladder")=="jump","re-click can replace a ladder movement type with jump");
+  check(WaypointCycle.Next(WaypointAction.Ladder)==WaypointAction.Jump,"re-click can replace a ladder movement type with jump");
   check(RouteJump.CanReach(20,0,2,true)&&!RouteJump.CanReach(40,0,0,true)&&!RouteJump.CanReach(0,0,30,true)&&!RouteJump.CanReach(0,0,0,false),"jump takeoff requires close grounded contact");
-  check(RouteJump.Toggle("crouch")=="lock"&&RouteJump.Toggle("lock")=="try"&&RouteJump.Toggle("try")=="walk","crouch point cycles back to normal movement");
-  check(RouteJump.Toggle("attack")=="jump","re-click can replace an attack movement type with jump");
+  check(WaypointCycle.Next(WaypointAction.Crouch)==WaypointAction.Lock&&WaypointCycle.Next(WaypointAction.Lock)==WaypointAction.Try&&WaypointCycle.Next(WaypointAction.Try)==WaypointAction.Branch,"crouch point cycles to the branch action");
+  check(WaypointCycle.Next(WaypointAction.Attack)==WaypointAction.Slow,"re-click can advance from attack to slow");
   var slowGraph=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,0,"slow"),new GraphPoint(200,0,0)},new[]{new[]{0,1,2}});
   check(!RouteSlow.Required(slowGraph,0,1,false,49,0,0)&&RouteSlow.Required(slowGraph,0,1,false,50,0,0),"slow zone begins at incoming midpoint");
   check(RouteSlow.Required(slowGraph,1,2,false,150,0,0)&&!RouteSlow.Required(slowGraph,1,2,false,151,0,0),"slow zone ends at outgoing midpoint");
@@ -181,12 +181,12 @@ public static class RouteSnapshotTests {
   var cursor=new GraphCursor(jumpGraph,0);check(cursor.Observe(70,0,0,128,64,128)==null&&cursor.Stage==0,"jump takeoff cannot be skipped by overlapping next point radius");
   check(cursor.Observe(20,0,0,128,64,128)?.Point==0&&cursor.Stage==1,"jump takeoff advances along selected edge at close range");
   check(RouteWait.Label("jump")=="JUMP"&&Nvm.ZRTools.RouteBeamText.Lines("JUMP",0,0,0,0).Length==19,"JUMP beam lettering");
-  check(RouteJump.StartsBranch(RouteJump.EditorNext("lock"))&&RouteJump.StartsBranch("branch")&&!RouteJump.StartsBranch("new")&&!RouteJump.StartsBranch("walk"),"TRY and BRANCH arm a new leg without detaching the anchor");
+  check(WaypointCycle.StartsBranch(WaypointCycle.Next(WaypointAction.Lock))&&WaypointCycle.StartsBranch(WaypointAction.Branch)&&!WaypointCycle.StartsBranch(WaypointAction.NewRoute)&&!WaypointCycle.StartsBranch(WaypointAction.Walk),"TRY and BRANCH arm a new leg without detaching the anchor");
   var splitTest=new RouteGraph(new[]{new GraphPoint(0,0,0),new GraphPoint(100,0,0,"try"),new GraphPoint(200,0,0),new GraphPoint(100,100,0)},new[]{new[]{0,1,2},new[]{1,3}});
   check(splitTest.Next[1].SequenceEqual(new[]{2,3})&&splitTest.Previous[3].SequenceEqual(new[]{1})&&splitTest.Percent[1].All(w=>w==50),"TRY placement preserves original continuation and adds an equal exit");
-  check(RouteJump.EditorNext("lock")=="try"&&RouteJump.EditorNext("try")=="branch"&&RouteJump.EditorNext("branch")=="new"&&RouteJump.EditorNext("new")=="walk","editor actions cycle back to walk");
-  check(Nvm.ZRTools.RouteBeamText.Lines(RouteJump.ActionLabel("branch"),0,0,0,0).Length>20,"branch lettering");
-  check(RouteJump.ActionLabel("new")==""&&Nvm.ZRTools.RouteArrow.Lines(0,0,0,null,null,0).Length==2,"detached point uses standard endpoint X without lettering");
+  check(WaypointCycle.Next(WaypointAction.Lock)==WaypointAction.Try&&WaypointCycle.Next(WaypointAction.Try)==WaypointAction.Branch&&WaypointCycle.Next(WaypointAction.Branch)==WaypointAction.NewRoute&&WaypointCycle.Next(WaypointAction.NewRoute)==WaypointAction.Walk,"editor actions cycle back to walk");
+  check(Nvm.ZRTools.RouteBeamText.Lines(WaypointCycle.ActionLabel(WaypointAction.Branch),0,0,0,0).Length>20,"branch lettering");
+  check(WaypointCycle.ActionLabel(WaypointAction.NewRoute)==""&&Nvm.ZRTools.RouteArrow.Lines(0,0,0,null,null,0).Length==2,"detached point uses standard endpoint X without lettering");
   var bypass=RouteDetach.Without(new[]{265,279,266},279);
   check(bypass.SequenceEqual(new[]{265,266})&&RouteDetach.RestoreIndex(bypass,265,266)==1,"Pirates #280 detaches from #266 -> #267 and restores at the same gap");
   check(RouteDetach.RestoreIndex(new[]{265,301,266},265,266)==-1,"never overwrite a later edit to the detached gap");
@@ -222,6 +222,11 @@ public static class RouteSnapshotTests {
   foreach(string path in Directory.GetFiles(root,"*.draft.json")){
    using var json=JsonDocument.Parse(File.ReadAllText(path));string map=json.RootElement.GetProperty("map").GetString()!;
    var graph=RouteGraph.Parse(File.ReadAllText(path),map);
+   var draft=SavedRouteDraft.Parse(File.ReadAllText(path),map);
+   var reloaded=RouteGraph.Parse(JsonSerializer.Serialize(draft,SavedRouteDraft.Json),map);
+   check(graph.Points.SequenceEqual(reloaded.Points)&&graph.FinishIndex==reloaded.FinishIndex,"preserve saved movements, attacks and WIN on "+map);
+   check(Enumerable.Range(0,graph.Points.Length).All(i=>graph.Next[i].SequenceEqual(reloaded.Next[i])&&graph.Percent[i].SequenceEqual(reloaded.Percent[i])),"preserve exits and branch percentages on "+map);
+   check(graph.Points.All(p=>WaypointCycle.FromMovement(p.Movement).ToString().ToLowerInvariant()==p.Movement),"all saved movements have a cycle entry on "+map);
    check(graph.Points.Length>0&&json.RootElement.GetProperty("routes").EnumerateArray().All(r=>r.GetProperty("points").GetArrayLength()>0),"published live route validates: "+map+" ("+graph.Points.Length+" points)");
   }
  }

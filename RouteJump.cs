@@ -39,15 +39,6 @@ public static class RouteJump {
   dz>=-48&&dx*dx+dy*dy<=64*64&&dx*headingX+dy*headingY<24;
  public static bool FailedRaisedLanding(float targetZ,float actualZ,bool grounded)=>grounded&&targetZ-actualZ>18;
  public static bool DuckDuring(float now,float jumpAt,float until,float delay)=>now>=jumpAt+delay&&now<until;
- public static string EditorNext(string state,bool attackAvailable=false)=>state switch{
-  "jump" when attackAvailable=>"attack","attack"=>"slow",
-  "lock"=>"try","try"=>"branch","branch"=>"new","new"=>"walk",_=>Toggle(state)
- };
- public static bool StartsBranch(string state)=>state is "try" or "branch";
- // An X creates a normal independent start. BRANCH alone retains the source action.
- public static string SavedMovement(string state,string original)=>state switch{"new"=>"walk","branch"=>original,_=>state};
- public static string ActionLabel(string state)=>state switch{"branch"=>"BRANCH",_=>""};
- public static string Toggle(string movement)=>movement=="jump"?"slow":movement=="slow"?"wait":movement=="wait"?"stack":movement=="stack"?"ride":movement=="ride"?"crouch":movement=="crouch"?"lock":movement=="lock"?"try":movement=="try"?"walk":"jump";
  public static bool UseCrouch(bool overhead,int cycle)=>overhead||(cycle&1)!=0;
  public static bool CanReach(float dx,float dy,float dz,bool grounded)=>grounded&&dx*dx+dy*dy<=28*28&&MathF.Abs(dz)<=24;
  public static (float X,float Y)? Direction(float dx,float dy){float length=MathF.Sqrt(dx*dx+dy*dy);return float.IsFinite(length)&&length>=8?(dx/length,dy/length):null;}

@@ -160,6 +160,11 @@ Check(Nvm.Routes.RouteGraph.Parse(legacy,"test").Next[0].SequenceEqual(new[]{1})
 string v2="{\"version\":2,\"map\":\"test\",\"points\":[{\"x\":0,\"y\":0,\"z\":0},{\"x\":200,\"y\":0,\"z\":0},{\"x\":0,\"y\":200,\"z\":0}],\"routes\":[{\"id\":\"main\",\"points\":[0,1]},{\"id\":\"branch\",\"points\":[0,2]}],\"weights\":[{\"from\":0,\"to\":1,\"percent\":1},{\"from\":0,\"to\":2,\"percent\":99}]}";
 Check(Nvm.Routes.RouteGraph.Parse(v2,"test").Percent[0].SequenceEqual(new[]{1d,99d}),"version two graph and weights round trip");
 
+bool missingCoordinateRejected=false;
+try {Nvm.Routes.RouteGraph.Parse(legacy.Replace("\"x\":0,",""),"test");}
+catch(System.Text.Json.JsonException){missingCoordinateRejected=true;}
+Check(missingCoordinateRejected,"missing coordinates cannot silently turn into origin points");
+
 var straightDelete=new Nvm.Routes.RouteGraph(gp,new[]{new[]{0,1,2}});
 var straightPlan=Nvm.Routes.RouteDeletion.Plan(straightDelete,new[]{new[]{0,1,2}},1);
 Check(straightPlan.Routes[0].SequenceEqual(new[]{0,1})&&straightPlan.Connections.Length==0,"delete middle point reconnects route without extra paths");
