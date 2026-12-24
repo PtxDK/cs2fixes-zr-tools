@@ -2,6 +2,16 @@
 
 ZR Tools lets admins edit zombie routes, record human interactions and test a Zombie Escape map with bots. It runs alongside [CS2Fixes Zombie Reborn](https://github.com/Source2ZE/CS2Fixes) on Linux x64.
 
+## Contributions welcome
+
+**We welcome pull requests for both code changes and zombie waypoints for new maps.** You can contribute a route without writing any code.
+
+- **Waypoints** — Use the [in-game editor](#in-game-quick-start). Copy `<map>.draft.json` from `addons/counterstrikesharp/configs/plugins/ZRTools/routes/` into `examples/routes/`. Include any reviewed [CT actions](Trials/README.md) in `examples/ct-tests/`. Check the files for editor identifiers before sharing them publicly.
+- **Navigation meshes** — If the map needs a mesh, follow the [new-map NAV guide](docs/nav-generation.md) and submit the NAV with its metadata.
+- **Code** — See the [build and test guide](tools/README.md). Keep bot behavior shared across maps and include a regression test for fixes where practical.
+
+For map contributions, include the Workshop link, the sections you tested and any unfinished areas. [Open a pull request](https://github.com/PtxDK/cs2fixes-zr-tools/compare).
+
 ## Install
 
 1. Enable Zombie Reborn and install CounterStrikeSharp with .NET 10 and the CS2-SimpleAdmin API.

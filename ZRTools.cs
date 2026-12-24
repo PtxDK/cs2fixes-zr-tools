@@ -33,7 +33,7 @@ public sealed class ToolsConfig : BasePluginConfig
 public sealed partial class ZRTools : BasePlugin, IPluginConfig<ToolsConfig>
 {
     public override string ModuleName => "CS2Fixes ZR Tools";
-    public override string ModuleVersion => "0.18.0";
+    public override string ModuleVersion => "0.19.0";
     public override string ModuleAuthor => "PtxDK";
     public ToolsConfig Config { get; set; } = new();
 

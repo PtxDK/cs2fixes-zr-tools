@@ -1,6 +1,9 @@
 # Changes
 
-## Unreleased
+## v0.19.0 - Shared bot navigation and map contributions
+
+- Added an in-game command reference, contribution instructions and a [new-map NAV guide](docs/nav-generation.md).
+- Recorded [seven-map comparison results](docs/experiments/2026-12-24-refactor/README.md), including slower progression on Naruto.
 
 - Removed the twelve upstream `bot_nav_*` console commands and their public BotNav control methods. External scripts and plugins calling those interfaces will need to change.
 - `!zrnavroute` now uses the same branch selection, movement and recovery as a normal round. It requires automatic routes enabled, an empty bot roster and zero quota.
