@@ -135,7 +135,7 @@ public partial class BotNavPlugin
 
     private bool UpdateAttackPointRoute(AutomaticRoute route, CCSPlayerPawn pawn, float now)
     {
-        if (pawn.Bot == null || pawn.AbsOrigin is not { } o)
+        if (pawn.Bot == null || pawn.AbsOrigin is not { } origin)
             return false;
         if (attackPointRuns.TryGetValue(pawn.Handle, out var run) && !ReferenceEquals(run.Route, route))
         {
@@ -156,31 +156,32 @@ public partial class BotNavPlugin
             int node = route.Cursor.TargetIndex;
             var p = route.Points[node];
             if (
-                Math.Pow(p.X - o.X, 2) + Math.Pow(p.Y - o.Y, 2) > Math.Pow(Config.WaypointRadius + 96, 2)
-                || Math.Abs(p.Z - o.Z) > 96
+                Math.Pow(p.X - origin.X, 2) + Math.Pow(p.Y - origin.Y, 2)
+                    > Math.Pow(Config.WaypointRadius + 96, 2)
+                || Math.Abs(p.Z - origin.Z) > 96
             )
                 return false;
             run = BeginAttackPoint(route, node);
             attackPointRuns[pawn.Handle] = run;
         }
         var station = route.Points[run.Node];
-        if (RouteAttack.ReturnAnchorLost(o.X, o.Y, o.Z, station.X, station.Y, station.Z))
+        if (RouteAttack.ReturnAnchorLost(origin.X, origin.Y, origin.Z, station.X, station.Y, station.Z))
         {
             RemoveBreakable(pawn);
             attackPointRuns.Remove(pawn.Handle);
             route.LastIssue = -100;
             route.LastProgress = now;
-            int nearest = NearestAllowedRoutePoint(route, o);
+            int nearest = NearestAllowedRoutePoint(route, origin);
             if (nearest >= 0 && route.Cursor.RecoverAt(nearest))
             {
                 Console.WriteLine(
-                    $"[ZRNavigation] ATTACK RETURN ABANDONED bot={route.Bot.PlayerName}; old_point={run.Node + 1}; rejoin={nearest + 1}; backward_limit={GraphCursor.BackwardPointLimit}; position={o}"
+                    $"[ZRNavigation] ATTACK RETURN ABANDONED bot={route.Bot.PlayerName}; old_point={run.Node + 1}; rejoin={nearest + 1}; backward_limit={GraphCursor.BackwardPointLimit}; position={origin}"
                 );
             }
             else
             {
                 route.RecoveryWaiting = true;
-                InvokeMoveTo(pawn.Bot, o.X, o.Y, o.Z, RouteType.Fastest);
+                InvokeMoveTo(pawn.Bot, origin.X, origin.Y, origin.Z, RouteType.Fastest);
                 route.LastIssue = now;
                 Console.WriteLine(
                     $"[ZRNavigation] ATTACK RETURN ABANDONED bot={route.Bot.PlayerName}; old_point={run.Node + 1}; no_nearby_allowed_rejoin=True; backward_limit={GraphCursor.BackwardPointLimit}"
@@ -193,7 +194,7 @@ public partial class BotNavPlugin
         route.Pursuing = false;
         route.LastProgress = now;
         route.GroundProgress = now;
-        var eye = new Vector(o.X, o.Y, o.Z + pawn.ViewOffset.Z);
+        var eye = new Vector(origin.X, origin.Y, origin.Z + pawn.ViewOffset.Z);
         float ex = target.X - eye.X,
             ey = target.Y - eye.Y,
             ez = target.Z - eye.Z,
@@ -227,7 +228,7 @@ public partial class BotNavPlugin
             }
         }
         run.LastTrace =
-            $"position={o}; slot={run.Slot}; range={range:F1}; trace_hit={trace.DidHit()}; solid={trace.IsAllSolid}; hit={(hit is { IsValid: true } ? hit.DesignerName : "world/none")}; hit_health={(hit is { IsValid: true } ? hit.Health : 0)}; hit_end={trace.EndPos}; target={target.X:F1},{target.Y:F1},{target.Z:F1}";
+            $"position={origin}; slot={run.Slot}; range={range:F1}; trace_hit={trace.DidHit()}; solid={trace.IsAllSolid}; hit={(hit is { IsValid: true } ? hit.DesignerName : "world/none")}; hit_health={(hit is { IsValid: true } ? hit.Health : 0)}; hit_end={trace.EndPos}; target={target.X:F1},{target.Y:F1},{target.Z:F1}";
         bool same = Matches(hit);
         bool hitDoor = TryDoor(hit, out var doorInfo);
         // A destructible cover can disappear and reveal the real door. Adopt only that interactive entity, never a wall/player.
@@ -287,7 +288,9 @@ public partial class BotNavPlugin
             }
             return true;
         }
-        float slotDistance = MathF.Sqrt(MathF.Pow(o.X - run.Slot.X, 2) + MathF.Pow(o.Y - run.Slot.Y, 2));
+        float slotDistance = MathF.Sqrt(
+            MathF.Pow(origin.X - run.Slot.X, 2) + MathF.Pow(origin.Y - run.Slot.Y, 2)
+        );
         bool knife = ObstacleKnifePulse.IsKnife(ActiveKnifeWeaponName(pawn));
         // Check the knife lane on the route timer. Only the rear bot yields.
         if (now < run.YieldUntil)
@@ -295,7 +298,7 @@ public partial class BotNavPlugin
             RemoveBreakable(pawn);
             return true;
         }
-        bool crowded = range <= 96 && KnifeLaneBlocked(pawn, o, ex, ey);
+        bool crowded = range <= 96 && KnifeLaneBlocked(pawn, origin, ex, ey);
         if (
             crowded
             && run.Cycle.Phase == AttackPhase.Attack
@@ -305,16 +308,21 @@ public partial class BotNavPlugin
         {
             run.RetryYield = now + 1.5f;
             float scaleBack = 36 / MathF.Max(1, MathF.Sqrt(ex * ex + ey * ey));
-            var back = new Vector(o.X - ex * scaleBack, o.Y - ey * scaleBack, o.Z + 2);
+            var back = new Vector(origin.X - ex * scaleBack, origin.Y - ey * scaleBack, origin.Z + 2);
             var sweep = Trace.TraceHullShape(
-                new Vector(o.X, o.Y, o.Z + 2),
+                new Vector(origin.X, origin.Y, origin.Z + 2),
                 back,
                 new Vector(-16, -16, 0),
                 new Vector(16, 16, 70),
                 pawn,
                 jumpCollision
             );
-            var floor = Trace.TraceEndShape(back, new Vector(back.X, back.Y, o.Z - 16), pawn, jumpCollision);
+            var floor = Trace.TraceEndShape(
+                back,
+                new Vector(back.X, back.Y, origin.Z - 16),
+                pawn,
+                jumpCollision
+            );
             if (
                 !sweep.DidHit()
                 && !sweep.IsAllSolid
@@ -337,12 +345,22 @@ public partial class BotNavPlugin
         Vector? next = run.Next >= 0 ? route.Points[run.Next] : null;
         bool passed =
             next != null
-            && RouteAttack.Passed(o.X, o.Y, o.Z, marked.X, marked.Y, marked.Z, next.X, next.Y, next.Z)
-            && RouteAttack.CrossedFace(o.X, o.Y, marked.X, marked.Y, target);
+            && RouteAttack.Passed(
+                origin.X,
+                origin.Y,
+                origin.Z,
+                marked.X,
+                marked.Y,
+                marked.Z,
+                next.X,
+                next.Y,
+                next.Z
+            )
+            && RouteAttack.CrossedFace(origin.X, origin.Y, marked.X, marked.Y, target);
         if (passed)
         {
             var passage = Trace.TraceEndShape(
-                new Vector(o.X, o.Y, o.Z + 36),
+                new Vector(origin.X, origin.Y, origin.Z + 36),
                 new Vector(next!.X, next.Y, next.Z + 36),
                 pawn,
                 jumpCollision
@@ -354,7 +372,7 @@ public partial class BotNavPlugin
         var before = run.Cycle.Phase;
         run.Cycle.Update(
             now,
-            slotDistance <= (knownDoor ? 48 : 18) && Math.Abs(o.Z - run.Slot.Z) < 32,
+            slotDistance <= (knownDoor ? 48 : 18) && Math.Abs(origin.Z - run.Slot.Z) < 32,
             clearShot,
             primary,
             passed,

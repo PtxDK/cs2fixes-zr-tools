@@ -1,26 +1,30 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><Version>0.18.0</Version><AssemblyName>ZRToolsNavigation</AssemblyName>
-    </PropertyGroup><ItemGroup>
-        <Compile Include="../Routes/RouteWait.cs" Link="RouteWait.cs" /><Compile
-            Include="../Routes/RouteSlow.cs"
-            Link="RouteSlow.cs"
-        /><Compile Include="../Bots/JumpObservation.cs" Link="JumpObservation.cs" /><Compile
-            Include="../Routes/RouteCrouch.cs"
-            Link="RouteCrouch.cs"
-        /><Compile Include="../Routes/RouteAttack.cs" Link="RouteAttack.cs" /><Compile
-            Include="../Routes/RouteJump.cs"
-            Link="RouteJump.cs"
-        /><Compile Include="../Routes/RouteLadderMarker.cs" Link="RouteLadderMarker.cs" /><Compile
-            Include="../Routes/RouteDocument.cs"
-            Link="RouteDocument.cs"
-        /><Compile Include="../Routes/GraphCursor.cs" Link="GraphCursor.cs" /><Compile
-            Include="../Routes/RouteGraph.cs"
-            Link="RouteGraph.cs"
-        /><Reference Include="CounterStrikeSharp.API">
-            <HintPath>$(CounterStrikeSharpApiPath)</HintPath><Private>false</Private>
-        </Reference><Reference Include="Microsoft.Extensions.Logging.Abstractions">
-            <HintPath>$(LoggingAbstractionsPath)</HintPath><Private>false</Private>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <Version>0.18.0</Version>
+        <AssemblyName>ZRToolsNavigation</AssemblyName>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="../Routes/RouteWait.cs" Link="RouteWait.cs" />
+        <Compile Include="../Routes/RouteSlow.cs" Link="RouteSlow.cs" />
+        <Compile Include="../Bots/JumpObservation.cs" Link="JumpObservation.cs" />
+        <Compile Include="../Routes/RouteCrouch.cs" Link="RouteCrouch.cs" />
+        <Compile Include="../Routes/RouteAttack.cs" Link="RouteAttack.cs" />
+        <Compile Include="../Routes/RouteJump.cs" Link="RouteJump.cs" />
+        <Compile Include="../Routes/RouteLadderMarker.cs" Link="RouteLadderMarker.cs" />
+        <Compile Include="../Routes/RouteDocument.cs" Link="RouteDocument.cs" />
+        <Compile Include="../Routes/GraphCursor.cs" Link="GraphCursor.cs" />
+        <Compile Include="../Routes/RouteGraph.cs" Link="RouteGraph.cs" />
+        <Reference Include="CounterStrikeSharp.API">
+            <HintPath>$(CounterStrikeSharpApiPath)</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Microsoft.Extensions.Logging.Abstractions">
+            <HintPath>$(LoggingAbstractionsPath)</HintPath>
+            <Private>false</Private>
         </Reference>
     </ItemGroup>
 </Project>

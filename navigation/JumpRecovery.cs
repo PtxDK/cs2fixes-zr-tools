@@ -87,7 +87,7 @@ public partial class BotNavPlugin
                 || cursor.Finished
                 || route.Pursuing
                 || !bot.IsValid
-                || bot.PlayerPawn.Value is not { IsValid: true, LifeState: 0, AbsOrigin: { } o } pawn
+                || bot.PlayerPawn.Value is not { IsValid: true, LifeState: 0, AbsOrigin: { } origin } pawn
                 || pawn.Handle != pair.Key
             )
             {
@@ -96,14 +96,14 @@ public partial class BotNavPlugin
             }
             var p = route.Points[index];
             if (
-                !RouteJump.AtTakeoff(p.X - o.X, p.Y - o.Y, p.Z - o.Z)
+                !RouteJump.AtTakeoff(p.X - origin.X, p.Y - origin.Y, p.Z - origin.Z)
                 || (pawn.Flags & 33) != 1
                 || pawn.MoveType != MoveType_t.MOVETYPE_WALK
                 || jumpSequences.ContainsKey(pair.Key)
             )
                 continue;
             pendingTakeoffs.Remove(pair.Key);
-            if (cursor.Observe(o.X, o.Y, o.Z, 8, 24, 8) == null)
+            if (cursor.Observe(origin.X, origin.Y, origin.Z, 8, 24, 8) == null)
                 continue;
             cornerInputs.Remove(pair.Key);
             route.LastProgress = Server.CurrentTime;
@@ -112,11 +112,11 @@ public partial class BotNavPlugin
                 continue;
             var landing = route.Points[cursor.TargetIndex];
             if (
-                RouteJump.Direction(landing.X - o.X, landing.Y - o.Y) is { } aim
+                RouteJump.Direction(landing.X - origin.X, landing.Y - origin.Y) is { } aim
                 && StartJumpPulse(bot, true, aim.X, aim.Y, planned: true, marker: true)
             )
                 Console.WriteLine(
-                    $"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={index + 1}; next={cursor.TargetIndex + 1}; position={o}"
+                    $"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={index + 1}; next={cursor.TargetIndex + 1}; position={origin}"
                 );
         }
     }
@@ -564,9 +564,15 @@ public partial class BotNavPlugin
 
     private static bool RetryMarkedTakeoff(AutomaticRoute route, JumpSequence jump, CCSPlayerPawn pawn)
     {
-        var o = pawn.AbsOrigin!;
+        var origin = pawn.AbsOrigin!;
         var from = route.Points[jump.TakeoffPoint];
-        return RouteJump.RetryFromStart(o.X - from.X, o.Y - from.Y, o.Z - from.Z, jump.X, jump.Y);
+        return RouteJump.RetryFromStart(
+            origin.X - from.X,
+            origin.Y - from.Y,
+            origin.Z - from.Z,
+            jump.X,
+            jump.Y
+        );
     }
 
     private void AutoRecoverZombies()
@@ -594,6 +600,8 @@ public partial class BotNavPlugin
             recoveryMemory.Remove(key);
     }
 
+    // Run the collision probe only when other controllers have released input.
+    // A low step can be handled before the bot qualifies as stuck.
     private void RecoverObstacle(CCSPlayerController controller, CCSPlayerPawn pawn)
     {
         if (
@@ -623,31 +631,34 @@ public partial class BotNavPlugin
             return;
         if (automaticRoutes.TryGetValue(pawn.Handle, out var climbing) && climbing.LadderActive)
             return;
-        var o = pawn.AbsOrigin;
+        var origin = pawn.AbsOrigin;
         float now = Server.CurrentTime;
         if (!recoveryMemory.TryGetValue(pawn.Handle, out var memory))
         {
             memory = new()
             {
-                X = o.X,
-                Y = o.Y,
+                X = origin.X,
+                Y = origin.Y,
                 Since = now,
             };
             recoveryMemory[pawn.Handle] = memory;
             return;
         }
         if (
-            Math.Pow(o.X - memory.X, 2) + Math.Pow(o.Y - memory.Y, 2)
+            Math.Pow(origin.X - memory.X, 2) + Math.Pow(origin.Y - memory.Y, 2)
             > Config.ProgressDistance * Config.ProgressDistance
         )
         {
-            memory.X = o.X;
-            memory.Y = o.Y;
+            memory.X = origin.X;
+            memory.Y = origin.Y;
             memory.Since = now;
             memory.Attempts = 0;
         }
         if ((pawn.Flags & 33) != 1 || pawn.MoveType != MoveType_t.MOVETYPE_WALK)
             return;
+
+        // Look ahead along the native path before falling back to the route
+        // or a visible enemy. A bot can face a player while moving elsewhere.
         Vector? directionTarget = null;
         bool hasPath = TryReadPathSnapshot(pawn.Bot, out var path, out _) && path.Nodes.Length > 0;
         if (hasPath)
@@ -655,7 +666,7 @@ public partial class BotNavPlugin
             for (int i = Math.Clamp(path.Index, 0, path.Nodes.Length - 1); i < path.Nodes.Length; i++)
             {
                 var point = path.Nodes[i].Position;
-                if (Math.Pow(point.X - o.X, 2) + Math.Pow(point.Y - o.Y, 2) > 40 * 40)
+                if (Math.Pow(point.X - origin.X, 2) + Math.Pow(point.Y - origin.Y, 2) > 40 * 40)
                 {
                     directionTarget = point;
                     break;
@@ -691,20 +702,20 @@ public partial class BotNavPlugin
             directionTarget = enemy.AbsOrigin;
         if (directionTarget == null)
             return;
-        double dx = directionTarget.X - o.X,
-            dy = directionTarget.Y - o.Y,
+        double dx = directionTarget.X - origin.X,
+            dy = directionTarget.Y - origin.Y,
             length = Math.Sqrt(dx * dx + dy * dy);
         if (length < 40)
             return;
-        float x = o.X + (float)(dx / length) * 48,
-            y = o.Y + (float)(dy / length) * 48;
+        float x = origin.X + (float)(dx / length) * 48,
+            y = origin.Y + (float)(dy / length) * 48;
         var mins = new Vector(-16, -16, 0);
         // Detect a walkable sill before native avoidance turns the bot back. No jump/sidestep is needed.
         if (now - memory.LastAttempt >= 1.5f)
         {
             var feet = Trace.TraceHullShape(
-                new Vector(o.X, o.Y, o.Z + 2),
-                new Vector(x, y, o.Z + 2),
+                new Vector(origin.X, origin.Y, origin.Z + 2),
+                new Vector(x, y, origin.Z + 2),
                 mins,
                 new Vector(16, 16, 24),
                 pawn,
@@ -714,24 +725,24 @@ public partial class BotNavPlugin
             if (feet.DidHit() && !feet.IsAllSolid && (!blocker.IsValid || blocker.DesignerName != "player"))
             {
                 var lift = Trace.TraceHullShape(
-                    new Vector(o.X, o.Y, o.Z + 2),
-                    new Vector(o.X, o.Y, o.Z + 18),
+                    new Vector(origin.X, origin.Y, origin.Z + 2),
+                    new Vector(origin.X, origin.Y, origin.Z + 18),
                     mins,
                     new Vector(16, 16, 72),
                     pawn,
                     jumpCollision
                 );
                 var raised = Trace.TraceHullShape(
-                    new Vector(o.X, o.Y, o.Z + 18),
-                    new Vector(x, y, o.Z + 18),
+                    new Vector(origin.X, origin.Y, origin.Z + 18),
+                    new Vector(x, y, origin.Z + 18),
                     mins,
                     new Vector(16, 16, 72),
                     pawn,
                     jumpCollision
                 );
                 var support = Trace.TraceHullShape(
-                    new Vector(x, y, o.Z + 20),
-                    new Vector(x, y, o.Z - 8),
+                    new Vector(x, y, origin.Z + 20),
+                    new Vector(x, y, origin.Z - 8),
                     mins,
                     new Vector(16, 16, 2),
                     pawn,
@@ -745,7 +756,7 @@ public partial class BotNavPlugin
                         support.DidHit(),
                         support.IsAllSolid,
                         support.Normal.Z,
-                        support.EndPos.Z - o.Z
+                        support.EndPos.Z - origin.Z
                     ) && StartStepPulse(controller, pawn, (float)(dx / length), (float)(dy / length))
                 )
                 {
@@ -766,9 +777,12 @@ public partial class BotNavPlugin
             memory.RestUntil = now + Config.RecoveryRestSeconds;
             return;
         }
+
+        // Reserve the slower sidestep and jump for a real obstacle above
+        // step height. A player crossing the path must not trigger a swing.
         var low = Trace.TraceHullShape(
-            new Vector(o.X, o.Y, o.Z + 18),
-            new Vector(x, y, o.Z + 18),
+            new Vector(origin.X, origin.Y, origin.Z + 18),
+            new Vector(x, y, origin.Z + 18),
             mins,
             new Vector(16, 16, 24),
             pawn,
@@ -780,8 +794,8 @@ public partial class BotNavPlugin
         if (hit.IsValid && hit.DesignerName == "player")
             return;
         var head = Trace.TraceHullShape(
-            new Vector(o.X, o.Y, o.Z + 1),
-            new Vector(o.X, o.Y, o.Z + 52),
+            new Vector(origin.X, origin.Y, origin.Z + 1),
+            new Vector(origin.X, origin.Y, origin.Z + 52),
             mins,
             new Vector(16, 16, 72),
             pawn,
@@ -789,7 +803,7 @@ public partial class BotNavPlugin
         );
         bool crouch = RouteJump.UseCrouch(head.DidHit(), memory.Cycle);
         bool knife =
-            !KnifeLaneBlocked(pawn, o, (float)(64 * dx / length), (float)(64 * dy / length))
+            !KnifeLaneBlocked(pawn, origin, (float)(64 * dx / length), (float)(64 * dy / length))
             && ObstacleKnifePulse.CanStart(now, memory.LastKnife, ActiveKnifeWeaponName(pawn))
             && (pawn.Bot.ButtonFlags & AttackMask) == 0
             && (
@@ -804,7 +818,7 @@ public partial class BotNavPlugin
             memory.Cycle++;
             memory.LastAttempt = now;
             Console.WriteLine(
-                $"[ZRJumpRecovery] SEQUENCE bot={controller.PlayerName}; attempt={memory.Attempts}; cycle={memory.Cycle}; crouch={crouch}; order=side-side-forward-jump; direction={(float)(dx / length):F2},{(float)(dy / length):F2}; position={o}"
+                $"[ZRJumpRecovery] SEQUENCE bot={controller.PlayerName}; attempt={memory.Attempts}; cycle={memory.Cycle}; crouch={crouch}; order=side-side-forward-jump; direction={(float)(dx / length):F2},{(float)(dy / length):F2}; position={origin}"
             );
         }
     }

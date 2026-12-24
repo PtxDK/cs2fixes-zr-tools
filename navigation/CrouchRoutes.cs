@@ -101,7 +101,7 @@ public partial class BotNavPlugin
     private bool UpdateBoxRetry(AutomaticRoute route, CCSPlayerPawn pawn, float now)
     {
         if (
-            pawn.AbsOrigin is not { } o
+            pawn.AbsOrigin is not { } origin
             || route.LadderActive
             || route.LadderExiting
             || route.DropColumn != null
@@ -126,12 +126,18 @@ public partial class BotNavPlugin
             && from >= 0
             && route.Graph.Next[from].Length == 1
             && route.Graph.Next[from][0] == target
-            && RouteCrouch.MissedBox(route.Traversal[from], route.Traversal[target], o.X, o.Y, o.Z);
+            && RouteCrouch.MissedBox(
+                route.Traversal[from],
+                route.Traversal[target],
+                origin.X,
+                origin.Y,
+                origin.Z
+            );
         if (!missed && route.BoxRunUp == null)
             return false;
         var stand = Trace.TraceHullShape(
-            o,
-            o,
+            origin,
+            origin,
             new Vector(-16, -16, 3),
             new Vector(16, 16, 72),
             pawn,
@@ -161,7 +167,7 @@ public partial class BotNavPlugin
             pendingTakeoffs.Remove(pawn.Handle);
             cornerInputs.Remove(pawn.Handle);
             Console.WriteLine(
-                $"[ZRCrouch] STAND RETRY bot={route.Bot.PlayerName}; takeoff={from + 1}; landing={target + 1}; position={o}"
+                $"[ZRCrouch] STAND RETRY bot={route.Bot.PlayerName}; takeoff={from + 1}; landing={target + 1}; position={origin}"
             );
         }
         crouchInputs.Remove(pawn.Handle);
@@ -172,7 +178,10 @@ public partial class BotNavPlugin
             move.QueuedButtonDownMask &= ~DuckMask;
             move.QueuedButtonChangeMask |= DuckMask;
         }
-        if (route.BoxRunUp is { } goal && TrySupportedApproach(pawn, o, goal, now, route.Bot, false, true))
+        if (
+            route.BoxRunUp is { } goal
+            && TrySupportedApproach(pawn, origin, goal, now, route.Bot, false, true)
+        )
             return true;
         route.BoxRunUp = null;
         return false;
@@ -180,7 +189,7 @@ public partial class BotNavPlugin
 
     private void UpdateCrouchRoute(AutomaticRoute route, CCSPlayerPawn pawn, float now)
     {
-        if (pawn.AbsOrigin is not { } o)
+        if (pawn.AbsOrigin is not { } origin)
             return;
         // Jump pulses exclusively own duck until landing/timeout.
         if (jumpSequences.ContainsKey(pawn.Handle))
@@ -192,12 +201,12 @@ public partial class BotNavPlugin
         {
             if (
                 route.Cursor.TargetIndex != route.FailedApproachPoint
-                || Math.Pow(retreat.X - o.X, 2) + Math.Pow(retreat.Y - o.Y, 2) <= 16 * 16
+                || Math.Pow(retreat.X - origin.X, 2) + Math.Pow(retreat.Y - origin.Y, 2) <= 16 * 16
             )
             {
                 route.FailedApproachGoal = null;
             }
-            else if (TryCrawlLeg(pawn, o, retreat, out var checkedRetreat))
+            else if (TryCrawlLeg(pawn, origin, retreat, out var checkedRetreat))
             {
                 crouchInputs[pawn.Handle] = new(route.Bot, checkedRetreat, now);
                 return;
@@ -234,15 +243,15 @@ public partial class BotNavPlugin
             && RouteCrouch.StandForTakeoff(
                 route.Traversal[route.Cursor.LastReached],
                 route.Traversal[route.Cursor.TargetIndex],
-                o.X,
-                o.Y,
-                o.Z
+                origin.X,
+                origin.Y,
+                origin.Z
             )
         )
         {
             var head = Trace.TraceHullShape(
-                new Vector(o.X, o.Y, o.Z + 52),
-                new Vector(destination.X, destination.Y, o.Z + 52),
+                new Vector(origin.X, origin.Y, origin.Z + 52),
+                new Vector(destination.X, destination.Y, origin.Z + 52),
                 new Vector(-16, -16, 0),
                 new Vector(16, 16, 20),
                 pawn,
@@ -252,16 +261,24 @@ public partial class BotNavPlugin
             {
                 ClearCrouch(pawn);
                 route.CrawlAlignmentGoal = null;
-                route.FailedApproach.Observe(now, false, o.X, o.Y, o.Z);
+                route.FailedApproach.Observe(now, false, origin.X, origin.Y, origin.Z);
                 return;
             }
         }
-        if (route.FailedApproach.Observe(now, canRetry, o.X, o.Y, o.Z))
+        if (route.FailedApproach.Observe(now, canRetry, origin.X, origin.Y, origin.Z))
         {
-            foreach (int point in TraversalRecovery.RetryApproaches(route.Graph, route.Cursor, o.X, o.Y, o.Z))
+            foreach (
+                int point in TraversalRecovery.RetryApproaches(
+                    route.Graph,
+                    route.Cursor,
+                    origin.X,
+                    origin.Y,
+                    origin.Z
+                )
+            )
             {
                 if (
-                    !TryCrawlLeg(pawn, o, route.Points[point], out var approach)
+                    !TryCrawlLeg(pawn, origin, route.Points[point], out var approach)
                     || !route.Cursor.RecoverAt(point)
                 )
                     continue;
@@ -282,7 +299,7 @@ public partial class BotNavPlugin
         if (
             required
             && !route.LadderActive
-            && destination.Z - o.Z > 18
+            && destination.Z - origin.Z > 18
             && pawn.MoveType == MoveType_t.MOVETYPE_WALK
             && (pawn.Flags & 33) == 1
         )
@@ -290,8 +307,8 @@ public partial class BotNavPlugin
             // The ZR pack overlaps when collision is disabled. A teammate's hull
             // cannot make a standing takeoff impossible. Ignore feet touching the floor.
             var stand = Trace.TraceHullShape(
-                o,
-                o,
+                origin,
+                origin,
                 new Vector(-16, -16, 3),
                 new Vector(16, 16, 72),
                 pawn,
@@ -301,13 +318,13 @@ public partial class BotNavPlugin
             {
                 route.LastStandNote = now;
                 Console.WriteLine(
-                    $"[ZRCrouch] LOW TAKEOFF bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; position={o}; rise={destination.Z - o.Z:F1}"
+                    $"[ZRCrouch] LOW TAKEOFF bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; position={origin}; rise={destination.Z - origin.Z:F1}"
                 );
             }
             if (!stand.DidHit() && !stand.IsAllSolid)
             {
                 ClearCrouch(pawn);
-                if (!RouteJump.RaisedCrouch(destination.Z - o.Z))
+                if (!RouteJump.RaisedCrouch(destination.Z - origin.Z))
                 {
                     // A fall can leave the destination above jump height. Recover a connected low approach, never jump straight at the top.
                     var queue = new Queue<(int Point, int Depth)>();
@@ -321,11 +338,11 @@ public partial class BotNavPlugin
                         if (!seen.Add(item.Point))
                             continue;
                         var point = route.Points[item.Point];
-                        double distance = Math.Pow(point.X - o.X, 2) + Math.Pow(point.Y - o.Y, 2);
+                        double distance = Math.Pow(point.X - origin.X, 2) + Math.Pow(point.Y - origin.Y, 2);
                         if (
                             item.Depth > 0
                             && route.Cursor.CanRejoin(item.Point)
-                            && Math.Abs(point.Z - o.Z) <= 24
+                            && Math.Abs(point.Z - origin.Z) <= 24
                             && distance <= 256 * 256
                             && route.Traversal[item.Point].Movement is "walk" or "slow" or "jump"
                             && distance < best
@@ -343,21 +360,21 @@ public partial class BotNavPlugin
                         route.LastIssue = -100;
                         route.LastProgress = now;
                         Console.WriteLine(
-                            $"[ZRCrouch] RECOVER LOW APPROACH bot={route.Bot.PlayerName}; point={approach + 1}; position={o}"
+                            $"[ZRCrouch] RECOVER LOW APPROACH bot={route.Bot.PlayerName}; point={approach + 1}; position={origin}"
                         );
                     }
                     return;
                 }
-                float dx = destination.X - o.X,
-                    dy = destination.Y - o.Y;
+                float dx = destination.X - origin.X,
+                    dy = destination.Y - origin.Y;
                 if (dx * dx + dy * dy <= 96 * 96 && RouteJump.Direction(dx, dy) is { } direction)
                 {
                     if (!recoveryMemory.TryGetValue(pawn.Handle, out var memory))
                     {
                         memory = new()
                         {
-                            X = o.X,
-                            Y = o.Y,
+                            X = origin.X,
+                            Y = origin.Y,
                             Since = now,
                         };
                         recoveryMemory[pawn.Handle] = memory;
@@ -369,7 +386,7 @@ public partial class BotNavPlugin
                     {
                         memory.LastAttempt = now;
                         Console.WriteLine(
-                            $"[ZRJumpRecovery] BOX APPROACH bot={route.Bot.PlayerName}; target={route.Cursor.TargetIndex + 1}; rise={destination.Z - o.Z:F1}"
+                            $"[ZRJumpRecovery] BOX APPROACH bot={route.Bot.PlayerName}; target={route.Cursor.TargetIndex + 1}; rise={destination.Z - origin.Z:F1}"
                         );
                     }
                 }
@@ -381,12 +398,12 @@ public partial class BotNavPlugin
             required
             && route.Traversal[route.Cursor.TargetIndex].Movement != "crouch"
             && route.Cursor.LastReached >= 0
-            && RouteCrouch.DroppedBelow(route.Points[route.Cursor.LastReached].Z, o.Z)
+            && RouteCrouch.DroppedBelow(route.Points[route.Cursor.LastReached].Z, origin.Z)
         )
         {
             var roof = Trace.TraceHullShape(
-                o,
-                o,
+                origin,
+                origin,
                 new Vector(-16, -16, 0),
                 new Vector(16, 16, 72),
                 pawn,
@@ -401,8 +418,8 @@ public partial class BotNavPlugin
         if (!required && crouchInputs.ContainsKey(pawn.Handle))
         {
             var stand = Trace.TraceHullShape(
-                o,
-                o,
+                origin,
+                origin,
                 new Vector(-16, -16, 0),
                 new Vector(16, 16, 72),
                 pawn,
@@ -421,15 +438,21 @@ public partial class BotNavPlugin
             !route.Finished
             && !route.LadderActive
             && pawn.MoveType == MoveType_t.MOVETYPE_WALK
-            && Math.Pow(target.X - o.X, 2) + Math.Pow(target.Y - o.Y, 2) <= 256 * 256
-            && Math.Abs(target.Z - o.Z) <= 32
+            && Math.Pow(target.X - origin.X, 2) + Math.Pow(target.Y - origin.Y, 2) <= 256 * 256
+            && Math.Abs(target.Z - origin.Z) <= 32
         )
         {
-            bool stalled = route.CrawlAlignmentWatch.Observe(now, route.Cursor.TargetIndex, o.X, o.Y, o.Z);
+            bool stalled = route.CrawlAlignmentWatch.Observe(
+                now,
+                route.Cursor.TargetIndex,
+                origin.X,
+                origin.Y,
+                origin.Z
+            );
             bool local =
                 canRetry
                 && route.Traversal[route.Cursor.TargetIndex].Movement == "crouch"
-                && Math.Abs(target.Z - o.Z) <= 18
+                && Math.Abs(target.Z - origin.Z) <= 18
                 && !route.LadderExiting
                 && !route.WaitingAtPoint
                 && route.Cursor.LastReached >= 0
@@ -437,11 +460,11 @@ public partial class BotNavPlugin
             if (
                 now < route.CrawlAlignUntil
                 && route.CrawlAlignmentGoal is { } cached
-                && Math.Pow(cached.X - o.X, 2) + Math.Pow(cached.Y - o.Y, 2) > 12 * 12
-                && TryCrawlLeg(pawn, o, cached, out var checkedGoal)
+                && Math.Pow(cached.X - origin.X, 2) + Math.Pow(cached.Y - origin.Y, 2) > 12 * 12
+                && TryCrawlLeg(pawn, origin, cached, out var checkedGoal)
             )
                 goal = checkedGoal;
-            else if (TryCrawlLeg(pawn, o, target, out var fitted) && !(local && stalled))
+            else if (TryCrawlLeg(pawn, origin, target, out var fitted) && !(local && stalled))
             {
                 goal = fitted;
                 route.CrawlAlignmentGoal = null;
@@ -453,11 +476,13 @@ public partial class BotNavPlugin
                     route.CrawlAlignmentGoal = null;
                     route.LastCrawlAlignmentProbe = now;
                     float best = float.MaxValue;
-                    foreach (var offset in TraversalRecovery.CrawlOffsets(target.X - o.X, target.Y - o.Y))
+                    foreach (
+                        var offset in TraversalRecovery.CrawlOffsets(target.X - origin.X, target.Y - origin.Y)
+                    )
                     {
-                        var candidate = new Vector(o.X + offset.X, o.Y + offset.Y, o.Z);
+                        var candidate = new Vector(origin.X + offset.X, origin.Y + offset.Y, origin.Z);
                         if (
-                            !TryCrawlLeg(pawn, o, candidate, out var aligned)
+                            !TryCrawlLeg(pawn, origin, candidate, out var aligned)
                             || !TryCrawlLeg(pawn, aligned, target, out _)
                         )
                             continue;
@@ -478,14 +503,14 @@ public partial class BotNavPlugin
                     {
                         foreach (
                             var step in TraversalRecovery.LocalCrawlSteps(
-                                target.X - o.X,
-                                target.Y - o.Y,
+                                target.X - origin.X,
+                                target.Y - origin.Y,
                                 route.CrawlSideAttempt++
                             )
                         )
                         {
-                            var candidate = new Vector(o.X + step.X, o.Y + step.Y, o.Z);
-                            if (!TryCrawlLeg(pawn, o, candidate, out var aligned))
+                            var candidate = new Vector(origin.X + step.X, origin.Y + step.Y, origin.Z);
+                            if (!TryCrawlLeg(pawn, origin, candidate, out var aligned))
                                 continue;
                             goal = aligned;
                             break;
@@ -495,7 +520,7 @@ public partial class BotNavPlugin
                     route.CrawlAlignmentGoal = goal;
                     if (goal != null)
                         Console.WriteLine(
-                            $"[ZRCrouch] ALIGN bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; goal={goal}; position={o}"
+                            $"[ZRCrouch] ALIGN bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; goal={goal}; position={origin}"
                         );
                 }
             }
@@ -506,11 +531,11 @@ public partial class BotNavPlugin
             && !route.Finished
             && !route.LadderActive
             && pawn.MoveType == MoveType_t.MOVETYPE_WALK
-            && RouteCrouch.LocalDrop(target.Z - o.Z)
+            && RouteCrouch.LocalDrop(target.Z - origin.Z)
         )
         {
-            float dx = target.X - o.X,
-                dy = target.Y - o.Y,
+            float dx = target.X - origin.X,
+                dy = target.Y - origin.Y,
                 length = MathF.Sqrt(dx * dx + dy * dy);
             // Carry momentum beyond a drop lip when the lower marker is inside the braking radius.
             var exits = route.Graph.Next[route.Cursor.TargetIndex];
@@ -522,9 +547,9 @@ public partial class BotNavPlugin
                     span = MathF.Sqrt(ax * ax + ay * ay);
                 if (span >= 24 && span <= 192 && route.Traversal[exits[0]].Movement is "walk" or "crouch")
                 {
-                    var carry = new Vector(target.X + ax / span * 22, target.Y + ay / span * 22, o.Z);
+                    var carry = new Vector(target.X + ax / span * 22, target.Y + ay / span * 22, origin.Z);
                     var path = Trace.TraceHullShape(
-                        o,
+                        origin,
                         carry,
                         new Vector(-16, -16, 4),
                         new Vector(16, 16, 54),
@@ -532,7 +557,7 @@ public partial class BotNavPlugin
                         ladderGeometry
                     );
                     var floor = Trace.TraceHullShape(
-                        new Vector(target.X, target.Y, o.Z + 2),
+                        new Vector(target.X, target.Y, origin.Z + 2),
                         new Vector(target.X, target.Y, target.Z - 12),
                         new Vector(-3, -3, 0),
                         new Vector(3, 3, 2),
@@ -553,9 +578,13 @@ public partial class BotNavPlugin
             if (goal == null && length >= 1 && length <= 192)
             {
                 float step = Math.Min(length, 24);
-                var ahead = new Vector(o.X + dx / length * step, o.Y + dy / length * step, o.Z);
+                var ahead = new Vector(
+                    origin.X + dx / length * step,
+                    origin.Y + dy / length * step,
+                    origin.Z
+                );
                 var corridor = Trace.TraceHullShape(
-                    o,
+                    origin,
                     ahead,
                     new Vector(-16, -16, 4),
                     new Vector(16, 16, 54),
@@ -563,8 +592,8 @@ public partial class BotNavPlugin
                     jumpCollision
                 );
                 var support = Trace.TraceHullShape(
-                    new Vector(ahead.X, ahead.Y, o.Z + 2),
-                    new Vector(ahead.X, ahead.Y, o.Z - 96),
+                    new Vector(ahead.X, ahead.Y, origin.Z + 2),
+                    new Vector(ahead.X, ahead.Y, origin.Z - 96),
                     new Vector(-4, -4, 0),
                     new Vector(4, 4, 2),
                     pawn,
@@ -594,12 +623,12 @@ public partial class BotNavPlugin
             foreach (var route in automaticRoutes.Values)
             {
                 var pawn = route.Bot.PlayerPawn.Value;
-                if (pawn is not { IsValid: true } || pawn.AbsOrigin is not { } o)
+                if (pawn is not { IsValid: true } || pawn.AbsOrigin is not { } origin)
                     continue;
                 crouchInputs.TryGetValue(pawn.Handle, out var input);
                 var target = route.Points[route.Cursor.TargetIndex];
                 c.ReplyToCommand(
-                    $"[ZRCrouch] bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; movement={route.Traversal[route.Cursor.TargetIndex].Movement}; target={target}; position={o}; goal={input?.Goal}; active={input != null}; jumping={jumpSequences.ContainsKey(pawn.Handle)}; saved_points={route.Points.Length}"
+                    $"[ZRCrouch] bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; movement={route.Traversal[route.Cursor.TargetIndex].Movement}; target={target}; position={origin}; goal={input?.Goal}; active={input != null}; jumping={jumpSequences.ContainsKey(pawn.Handle)}; saved_points={route.Points.Length}"
                 );
             }
         });
@@ -635,15 +664,15 @@ public partial class BotNavPlugin
             move.QueuedButtonChangeMask |= DuckMask;
             if (
                 input.Goal is not { } goal
-                || pawn.AbsOrigin is not { } o
+                || pawn.AbsOrigin is not { } origin
                 || jumpSequences.ContainsKey(pawn.Handle)
                 || breakableInputs.ContainsKey(pawn.Handle)
                 || swimmingInputs.ContainsKey(pawn.Handle)
                 || automaticRoutes.TryGetValue(pawn.Handle, out var route) && route.LadderActive
             )
                 continue;
-            float dx = goal.X - o.X,
-                dy = goal.Y - o.Y;
+            float dx = goal.X - origin.X,
+                dy = goal.Y - origin.Y;
             if (dx * dx + dy * dy <= 10 * 10)
             {
                 bot.ForwardSpeed = bot.LeftSpeed = 0;
@@ -659,7 +688,7 @@ public partial class BotNavPlugin
             bot.InhibitLookAroundTimestamp = Server.CurrentTime + 1;
             bot.LookAtSpot.X = goal.X;
             bot.LookAtSpot.Y = goal.Y;
-            bot.LookAtSpot.Z = o.Z + pawn.ViewOffset.Z;
+            bot.LookAtSpot.Z = origin.Z + pawn.ViewOffset.Z;
             bot.LookAtSpotTimestamp = Server.CurrentTime;
             bot.LookAtSpotDuration = .4f;
             pawn.EyeAngles.Y = yaw;

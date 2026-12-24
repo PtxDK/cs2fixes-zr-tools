@@ -110,6 +110,8 @@ public sealed class GraphCursor
     public int ProgressTarget => progressTarget;
     public IReadOnlyCollection<int> BackwardWindow => backwardWindow;
 
+    // Search all reachable successors, but cap the reverse search at eight
+    // edges. During a temporary detour the original progress target stays put.
     private void RefreshRecoveryWindow()
     {
         forwardWindow.Clear();
@@ -159,6 +161,8 @@ public sealed class GraphCursor
         return true;
     }
 
+    // Stage follows the chosen branch. A recovery anchor temporarily steers
+    // the bot to another point without counting that point as reached.
     public int Stage { get; private set; }
     public int TargetIndex => RecoveryAnchor >= 0 ? RecoveryAnchor : Stage;
     public int RecoveryAnchor { get; private set; } = -1;

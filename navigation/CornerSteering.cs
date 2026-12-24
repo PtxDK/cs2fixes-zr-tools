@@ -104,9 +104,12 @@ public partial class BotNavPlugin
         return true;
     }
 
-    private bool MissingLanding(CCSPlayerPawn pawn, Vector o, Vector point)
+    private bool MissingLanding(CCSPlayerPawn pawn, Vector origin, Vector point)
     {
-        if (point.Z - o.Z < 24 || Math.Pow(point.X - o.X, 2) + Math.Pow(point.Y - o.Y, 2) > 420 * 420)
+        if (
+            point.Z - origin.Z < 24
+            || Math.Pow(point.X - origin.X, 2) + Math.Pow(point.Y - origin.Y, 2) > 420 * 420
+        )
             return false;
         var floor = Trace.TraceHullShape(
             new Vector(point.X, point.Y, point.Z + 12),
@@ -119,21 +122,21 @@ public partial class BotNavPlugin
         return !floor.IsAllSolid && !floor.DidHit();
     }
 
-    private bool ClearLandingPath(CCSPlayerPawn pawn, Vector o, Vector goal)
+    private bool ClearLandingPath(CCSPlayerPawn pawn, Vector origin, Vector goal)
     {
-        float dx = goal.X - o.X,
-            dy = goal.Y - o.Y,
+        float dx = goal.X - origin.X,
+            dy = goal.Y - origin.Y,
             d = MathF.Sqrt(dx * dx + dy * dy);
-        if (d > 640 || Math.Abs(goal.Z - o.Z) > 80)
+        if (d > 640 || Math.Abs(goal.Z - origin.Z) > 80)
             return false;
         int steps = Math.Max(1, (int)MathF.Ceiling(d / 28));
-        float x = o.X,
-            y = o.Y,
-            z = o.Z;
+        float x = origin.X,
+            y = origin.Y,
+            z = origin.Z;
         for (int j = 1; j <= steps; j++)
         {
-            float nx = o.X + dx * j / steps,
-                ny = o.Y + dy * j / steps;
+            float nx = origin.X + dx * j / steps,
+                ny = origin.Y + dy * j / steps;
             if (!SupportedFoot(pawn, nx, ny, z, 18, out float nz) || Math.Abs(nz - z) > 18)
                 return false;
             float high = Math.Max(z, nz);
@@ -168,7 +171,7 @@ public partial class BotNavPlugin
         return tr.DidHit() && !tr.IsAllSolid && tr.Normal.Z >= .6f;
     }
 
-    private bool IsNarrowApproach(AutomaticRoute route, CCSPlayerPawn pawn, Vector o, Vector dest)
+    private bool IsNarrowApproach(AutomaticRoute route, CCSPlayerPawn pawn, Vector origin, Vector dest)
     {
         if (
             (pawn.Flags & 1) == 0
@@ -176,15 +179,15 @@ public partial class BotNavPlugin
             || route.Traversal[route.Cursor.TargetIndex].Movement is not ("walk" or "lock" or "ride")
         )
             return false;
-        float dz = dest.Z - o.Z;
-        if (dz > 32 || dz < -168 || Math.Pow(dest.X - o.X, 2) + Math.Pow(dest.Y - o.Y, 2) < 48 * 48)
+        float dz = dest.Z - origin.Z;
+        if (dz > 32 || dz < -168 || Math.Pow(dest.X - origin.X, 2) + Math.Pow(dest.Y - origin.Y, 2) < 48 * 48)
             return false;
-        var center = RouteTerrain.Ahead(o.X, o.Y, dest.X, dest.Y, 42);
-        if (!SupportedFoot(pawn, center.X, center.Y, o.Z, 42, out float floor))
+        var center = RouteTerrain.Ahead(origin.X, origin.Y, dest.X, dest.Y, 42);
+        if (!SupportedFoot(pawn, center.X, center.Y, origin.Z, 42, out float floor))
             return false;
         bool Side(float offset)
         {
-            var pt = RouteTerrain.Ahead(o.X, o.Y, dest.X, dest.Y, 42, offset);
+            var pt = RouteTerrain.Ahead(origin.X, origin.Y, dest.X, dest.Y, 42, offset);
             return SupportedFoot(pawn, pt.X, pt.Y, floor, 30, out _);
         }
         return RouteTerrain.Narrow(true, Side(80), Side(-80));
@@ -193,7 +196,7 @@ public partial class BotNavPlugin
     private bool GuideTerrain(
         AutomaticRoute route,
         CCSPlayerPawn pawn,
-        Vector o,
+        Vector origin,
         Vector goal,
         float now,
         bool stalled
@@ -201,22 +204,22 @@ public partial class BotNavPlugin
     {
         if ((pawn.Flags & 1) == 0 || pawn.WaterLevel > .4f)
             return false;
-        float dx = goal.X - o.X,
-            dy = goal.Y - o.Y,
+        float dx = goal.X - origin.X,
+            dy = goal.Y - origin.Y,
             d = MathF.Sqrt(dx * dx + dy * dy),
-            dz = goal.Z - o.Z;
+            dz = goal.Z - origin.Z;
         if (d < 32 || d > 800 || dz > 72 || dz < -168)
             return false;
         bool down = dz < -22 && -dz < d * .9f;
         bool up = dz > 18 && d <= 210;
         if (!stalled && !route.NarrowLane && !down && !up)
             return false;
-        var end = RouteTerrain.Ahead(o.X, o.Y, goal.X, goal.Y, down ? 110 : 144);
+        var end = RouteTerrain.Ahead(origin.X, origin.Y, goal.X, goal.Y, down ? 110 : 144);
         bool Blocked(float h, float height)
         {
             var hit = Trace.TraceHullShape(
-                new Vector(o.X, o.Y, o.Z + h),
-                new Vector(end.X, end.Y, o.Z + h),
+                new Vector(origin.X, origin.Y, origin.Z + h),
+                new Vector(end.X, end.Y, origin.Z + h),
                 new Vector(-13, -13, 0),
                 new Vector(13, 13, height),
                 pawn,
@@ -246,23 +249,33 @@ public partial class BotNavPlugin
             // Probe both sides in route-relative coordinates. Never sidestep without support.
             foreach (float side in new[] { 56f, -56, 100, -100, 156, -156 })
             {
-                var pt = RouteTerrain.Ahead(o.X, o.Y, goal.X, goal.Y, 40, side);
-                if (TrySupportedApproach(pawn, o, new Vector(pt.X, pt.Y, o.Z), now, route.Bot, false, true))
+                var pt = RouteTerrain.Ahead(origin.X, origin.Y, goal.X, goal.Y, 40, side);
+                if (
+                    TrySupportedApproach(
+                        pawn,
+                        origin,
+                        new Vector(pt.X, pt.Y, origin.Z),
+                        now,
+                        route.Bot,
+                        false,
+                        true
+                    )
+                )
                     return true;
             }
             return false;
         }
         if (up || !route.NarrowLane && !down)
             return false;
-        float floor = o.Z;
+        float floor = origin.Z;
         for (int i = 1; i <= 6; i++)
         {
             float f = i / 6f;
             if (
                 SupportedFoot(
                     pawn,
-                    o.X + (end.X - o.X) * f,
-                    o.Y + (end.Y - o.Y) * f,
+                    origin.X + (end.X - origin.X) * f,
+                    origin.Y + (end.Y - origin.Y) * f,
                     floor,
                     down ? 42 : 19,
                     out floor
@@ -275,7 +288,11 @@ public partial class BotNavPlugin
             cornerNotes[pawn.Handle] = "unsupported span";
             cornerInputs[pawn.Handle] = new(
                 route.Bot,
-                new Vector(o.X + (end.X - o.X) * safe, o.Y + (end.Y - o.Y) * safe, o.Z),
+                new Vector(
+                    origin.X + (end.X - origin.X) * safe,
+                    origin.Y + (end.Y - origin.Y) * safe,
+                    origin.Z
+                ),
                 now,
                 safe == 0 ? 256 : 10
             );
@@ -300,7 +317,7 @@ public partial class BotNavPlugin
             || route.Traversal[route.Cursor.TargetIndex].Movement
                 is not ("walk" or "slow" or "try" or "lock" or "ride" or "jump" or "stack" or "wait")
             || pawn.MoveType != MoveType_t.MOVETYPE_WALK
-            || pawn.AbsOrigin is not { } o
+            || pawn.AbsOrigin is not { } origin
             || breakableInputs.ContainsKey(pawn.Handle)
             || crouchInputs.ContainsKey(pawn.Handle)
             || swimmingInputs.ContainsKey(pawn.Handle)
@@ -309,13 +326,19 @@ public partial class BotNavPlugin
             return;
         // Keep the approach on the recorded line instead of cutting across the bridge bends.
         var waypoint = route.Points[route.Cursor.TargetIndex];
-        bool stalled = route.DirectApproach.Observe(now, route.Cursor.TargetIndex, o.X, o.Y, o.Z);
+        bool stalled = route.DirectApproach.Observe(
+            now,
+            route.Cursor.TargetIndex,
+            origin.X,
+            origin.Y,
+            origin.Z
+        );
         // A slow corner still needs a heading. Retain the walk button and
         // only own the approach if the full corridor and floor are supported.
         if (route.Traversal[route.Cursor.TargetIndex].Movement == "slow")
         {
-            if (Math.Abs(waypoint.Z - o.Z) <= 18)
-                TrySupportedApproach(pawn, o, waypoint, now, route.Bot, false, true);
+            if (Math.Abs(waypoint.Z - origin.Z) <= 18)
+                TrySupportedApproach(pawn, origin, waypoint, now, route.Bot, false, true);
             return;
         }
         // Keep the pack aligned when approaching a gathering point on a ledge.
@@ -324,10 +347,10 @@ public partial class BotNavPlugin
         if (route.Traversal[route.Cursor.TargetIndex].Movement is "stack" or "wait")
         {
             if (
-                Math.Abs(waypoint.Z - o.Z) <= 18
-                && Math.Pow(waypoint.X - o.X, 2) + Math.Pow(waypoint.Y - o.Y, 2) <= 288 * 288
+                Math.Abs(waypoint.Z - origin.Z) <= 18
+                && Math.Pow(waypoint.X - origin.X, 2) + Math.Pow(waypoint.Y - origin.Y, 2) <= 288 * 288
             )
-                TrySupportedApproach(pawn, o, waypoint, now, route.Bot, false, true);
+                TrySupportedApproach(pawn, origin, waypoint, now, route.Bot, false, true);
             return;
         }
         // Native navigation sometimes stops short of a marked takeoff on a ramp.
@@ -343,20 +366,27 @@ public partial class BotNavPlugin
                 stalled
                 || continuing
                 || route.TakeoffApproachUntil > now
-                || o.Z - waypoint.Z is > 6 and <= 64
+                || origin.Z - waypoint.Z is > 6 and <= 64
             )
             {
-                float gapX = waypoint.X - o.X,
-                    gapY = waypoint.Y - o.Y;
+                float gapX = waypoint.X - origin.X,
+                    gapY = waypoint.Y - origin.Y;
                 float gap = MathF.Sqrt(gapX * gapX + gapY * gapY);
-                if (gap is > 28 and <= 300 && Math.Abs(waypoint.Z - o.Z) <= 64)
+                if (gap is > 28 and <= 300 && Math.Abs(waypoint.Z - origin.Z) <= 64)
                 {
                     float step = Math.Min(96, gap);
-                    var aim = RouteTerrain.Ahead(o.X, o.Y, waypoint.X, waypoint.Y, step);
-                    var partialGoal = new Vector(aim.X, aim.Y, o.Z + (waypoint.Z - o.Z) * step / gap);
+                    var aim = RouteTerrain.Ahead(origin.X, origin.Y, waypoint.X, waypoint.Y, step);
+                    var partialGoal = new Vector(
+                        aim.X,
+                        aim.Y,
+                        origin.Z + (waypoint.Z - origin.Z) * step / gap
+                    );
                     if (
-                        TrySupportedApproach(pawn, o, partialGoal, now, route.Bot, false, true)
-                        || (waypoint.Z < o.Z - 22 && GuideTerrain(route, pawn, o, waypoint, now, false))
+                        TrySupportedApproach(pawn, origin, partialGoal, now, route.Bot, false, true)
+                        || (
+                            waypoint.Z < origin.Z - 22
+                            && GuideTerrain(route, pawn, origin, waypoint, now, false)
+                        )
                     )
                         route.TakeoffApproachUntil = now + .55f;
                 }
@@ -374,16 +404,16 @@ public partial class BotNavPlugin
                 .Any(n => route.Traversal[n].Movement == "ladder" && !route.Graph.DescendingLadders[n])
         )
         {
-            float deckX = waypoint.X - o.X,
-                deckY = waypoint.Y - o.Y,
+            float deckX = waypoint.X - origin.X,
+                deckY = waypoint.Y - origin.Y,
                 d = MathF.Sqrt(deckX * deckX + deckY * deckY);
             if (
                 d is > 36 and <= 144
-                && MathF.Abs(waypoint.Z - o.Z) <= 20
+                && MathF.Abs(waypoint.Z - origin.Z) <= 20
                 && TrySupportedApproach(
                     pawn,
-                    o,
-                    new Vector(waypoint.X - 20 * deckX / d, waypoint.Y - 20 * deckY / d, o.Z),
+                    origin,
+                    new Vector(waypoint.X - 20 * deckX / d, waypoint.Y - 20 * deckY / d, origin.Z),
                     now,
                     route.Bot,
                     false,
@@ -398,10 +428,10 @@ public partial class BotNavPlugin
             && route.Traversal[index].Movement == "walk"
             && TraversalRecovery.CarryOverLift(
                 now - route.LiftHitAt,
-                o.Z - route.LiftBaseZ,
-                waypoint.X - o.X,
-                waypoint.Y - o.Y,
-                waypoint.Z - o.Z,
+                origin.Z - route.LiftBaseZ,
+                waypoint.X - origin.X,
+                waypoint.Y - origin.Y,
+                waypoint.Z - origin.Z,
                 (pawn.Flags & 1) != 0
             )
         )
@@ -411,7 +441,7 @@ public partial class BotNavPlugin
             {
                 route.LastLiftNote = now;
                 Console.WriteLine(
-                    $"[ZRNavigation] LIFT FORWARD bot={route.Bot.PlayerName}; point={index + 1}; rise={o.Z - route.LiftBaseZ:F0}"
+                    $"[ZRNavigation] LIFT FORWARD bot={route.Bot.PlayerName}; point={index + 1}; rise={origin.Z - route.LiftBaseZ:F0}"
                 );
             }
             return;
@@ -426,12 +456,18 @@ public partial class BotNavPlugin
             && (pawn.Flags & 1) != 0
             && now - route.LastDropProbe >= .45f
             && route.Graph.Next[from].Contains(index)
-            && TraversalRecovery.WalkOff(route.Traversal[from], route.Traversal[index], o.X, o.Y, o.Z)
+            && TraversalRecovery.WalkOff(
+                route.Traversal[from],
+                route.Traversal[index],
+                origin.X,
+                origin.Y,
+                origin.Z
+            )
         )
         {
             route.LastDropProbe = now;
-            var lip = RouteTerrain.Ahead(o.X, o.Y, waypoint.X, waypoint.Y, 96);
-            var level = new Vector(lip.X, lip.Y, o.Z + 4);
+            var lip = RouteTerrain.Ahead(origin.X, origin.Y, waypoint.X, waypoint.Y, 96);
+            var level = new Vector(lip.X, lip.Y, origin.Z + 4);
             var dropFloor = Trace.TraceHullShape(
                 level,
                 new Vector(lip.X, lip.Y, waypoint.Z - 22),
@@ -448,7 +484,7 @@ public partial class BotNavPlugin
             )
             {
                 var across = Trace.TraceHullShape(
-                    new Vector(o.X, o.Y, o.Z + 4),
+                    new Vector(origin.X, origin.Y, origin.Z + 4),
                     level,
                     new Vector(-16, -16, 0),
                     new Vector(16, 16, 72),
@@ -459,7 +495,7 @@ public partial class BotNavPlugin
                 {
                     cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now);
                     Console.WriteLine(
-                        $"[ZRNavigation] WALK DROP bot={route.Bot.PlayerName}; point={index + 1}; height={o.Z - dropFloor.EndPos.Z:F1}"
+                        $"[ZRNavigation] WALK DROP bot={route.Bot.PlayerName}; point={index + 1}; height={origin.Z - dropFloor.EndPos.Z:F1}"
                     );
                     return;
                 }
@@ -473,11 +509,27 @@ public partial class BotNavPlugin
             && !route.SlowWalking
             && (pawn.Flags & 1) != 0
             && route.Graph.Next[from].Contains(index)
-            && TraversalRecovery.LongLane(route.Traversal[from], route.Traversal[index], o.X, o.Y, o.Z)
+            && TraversalRecovery.LongLane(
+                route.Traversal[from],
+                route.Traversal[index],
+                origin.X,
+                origin.Y,
+                origin.Z
+            )
         )
         {
-            var path = RouteTerrain.Ahead(o.X, o.Y, waypoint.X, waypoint.Y, 160);
-            if (TrySupportedApproach(pawn, o, new Vector(path.X, path.Y, o.Z), now, route.Bot, false, true))
+            var path = RouteTerrain.Ahead(origin.X, origin.Y, waypoint.X, waypoint.Y, 160);
+            if (
+                TrySupportedApproach(
+                    pawn,
+                    origin,
+                    new Vector(path.X, path.Y, origin.Z),
+                    now,
+                    route.Bot,
+                    false,
+                    true
+                )
+            )
             {
                 cornerNotes[pawn.Handle] = "long walk segment";
                 return;
@@ -489,17 +541,17 @@ public partial class BotNavPlugin
             !route.Finished
             && !route.SlowWalking
             && route.Traversal[index].Movement is ("walk" or "lock" or "try")
-            && Math.Abs(waypoint.Z - o.Z) <= 18
-            && TrySupportedApproach(pawn, o, waypoint, now, route.Bot, false, true)
+            && Math.Abs(waypoint.Z - origin.Z) <= 18
+            && TrySupportedApproach(pawn, origin, waypoint, now, route.Bot, false, true)
         )
         {
             cornerNotes[pawn.Handle] = "direct route control";
             return;
         }
-        if (!route.Finished && GuideTerrain(route, pawn, o, waypoint, now, stalled))
+        if (!route.Finished && GuideTerrain(route, pawn, origin, waypoint, now, stalled))
             return;
         bool terminal = route.Finished || route.Graph.Next[route.Cursor.TargetIndex].Length == 0;
-        if (TrySupportedApproach(pawn, o, waypoint, now, route.Bot, terminal) || route.Finished)
+        if (TrySupportedApproach(pawn, origin, waypoint, now, route.Bot, terminal) || route.Finished)
             return;
         if (!route.Graph.TightCorners[route.Cursor.TargetIndex] && !stalled && !continuing)
         {
@@ -508,16 +560,17 @@ public partial class BotNavPlugin
             return;
         }
         var goal = route.Points[route.Cursor.TargetIndex];
-        float dx = goal.X - o.X,
-            dy = goal.Y - o.Y,
+        float dx = goal.X - origin.X,
+            dy = goal.Y - origin.Y,
             distance = MathF.Sqrt(dx * dx + dy * dy);
-        if (distance < 8 || distance > 256 || Math.Abs(goal.Z - o.Z) > 24)
+        if (distance < 8 || distance > 256 || Math.Abs(goal.Z - origin.Z) > 24)
         {
-            cornerNotes[pawn.Handle] = $"distance/height: distance={distance:F1}; delta_z={goal.Z - o.Z:F1}";
+            cornerNotes[pawn.Handle] =
+                $"distance/height: distance={distance:F1}; delta_z={goal.Z - origin.Z:F1}";
             return;
         }
         var sight = Trace.TraceEndShape(
-            new Vector(o.X, o.Y, o.Z + pawn.ViewOffset.Z),
+            new Vector(origin.X, origin.Y, origin.Z + pawn.ViewOffset.Z),
             new Vector(goal.X, goal.Y, goal.Z + 36),
             pawn,
             jumpCollision
@@ -529,7 +582,7 @@ public partial class BotNavPlugin
         }
         // Ignore only the walkable step-height at the feet; the upper body must have a clear corridor.
         var body = Trace.TraceHullShape(
-            new Vector(o.X, o.Y, o.Z + 18),
+            new Vector(origin.X, origin.Y, origin.Z + 18),
             new Vector(goal.X, goal.Y, goal.Z + 18),
             new Vector(-16, -16, 0),
             new Vector(16, 16, 54),
@@ -544,12 +597,12 @@ public partial class BotNavPlugin
             return;
         }
         int samples = Math.Max(1, (int)MathF.Ceiling(distance / 32));
-        float floor = o.Z;
+        float floor = origin.Z;
         for (int i = 1; i <= samples; i++)
         {
             float f = (float)i / samples,
-                x = o.X + dx * f,
-                y = o.Y + dy * f;
+                x = origin.X + dx * f,
+                y = origin.Y + dy * f;
             // A foot-sized support hull bridges tiny seams just as a player's collision hull does.
             var support = Trace.TraceHullShape(
                 new Vector(x, y, floor + 18),
@@ -626,13 +679,13 @@ public partial class BotNavPlugin
             if (
                 pawn.Bot is not { } bot
                 || pawn.MovementServices is not { } move
-                || pawn.AbsOrigin is not { } o
+                || pawn.AbsOrigin is not { } origin
                 || jumpSequences.ContainsKey(pawn.Handle)
                 || breakableInputs.ContainsKey(pawn.Handle)
             )
                 continue;
-            float dx = input.Goal.X - o.X,
-                dy = input.Goal.Y - o.Y;
+            float dx = input.Goal.X - origin.X,
+                dy = input.Goal.Y - origin.Y;
             if (dx * dx + dy * dy <= input.StopRadius * input.StopRadius)
             {
                 bot.ForwardSpeed = bot.LeftSpeed = 0;
@@ -648,7 +701,7 @@ public partial class BotNavPlugin
             bot.InhibitLookAroundTimestamp = Server.CurrentTime + 1;
             bot.LookAtSpot.X = input.Goal.X;
             bot.LookAtSpot.Y = input.Goal.Y;
-            bot.LookAtSpot.Z = o.Z + pawn.ViewOffset.Z;
+            bot.LookAtSpot.Z = origin.Z + pawn.ViewOffset.Z;
             bot.LookAtSpotTimestamp = Server.CurrentTime;
             bot.LookAtSpotDuration = .4f;
             pawn.EyeAngles.Y = yaw;

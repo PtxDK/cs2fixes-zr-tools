@@ -50,7 +50,7 @@ public partial class BotNavPlugin
             || route.LadderExiting
             || route.Pursuing
             || pawn.MoveType != MoveType_t.MOVETYPE_LADDER
-            || pawn.AbsOrigin is not { } o
+            || pawn.AbsOrigin is not { } origin
         )
             return;
         int i = route.Cursor.TargetIndex;
@@ -59,7 +59,7 @@ public partial class BotNavPlugin
             now < route.LipProbeAfter
             || !LadderExitSteering.StalledBelowDeck(
                 p.Movement,
-                p.Z - o.Z,
+                p.Z - origin.Z,
                 pawn.AbsVelocity.Z,
                 now - route.LadderStarted
             )
@@ -73,14 +73,14 @@ public partial class BotNavPlugin
             var tr = Trace.TraceHullShape(a, b, mins, maxs, pawn, ladderGeometry);
             return !tr.DidHit() && !tr.IsAllSolid;
         }
-        if (Clear(o, new Vector(o.X, o.Y, p.Z + 3)))
+        if (Clear(origin, new Vector(origin.X, origin.Y, p.Z + 3)))
             return;
-        var side = LadderExitSteering.SideDirection(p.X - o.X, p.Y - o.Y, route.LadderYaw);
+        var side = LadderExitSteering.SideDirection(p.X - origin.X, p.Y - origin.Y, route.LadderYaw);
         // Only strafe along the ladder if both the side and the vertical hull fit.
         foreach (float offset in new[] { 24f, -24f, 44f, -44f, 64f, -64f })
         {
-            var next = new Vector(o.X + side.X * offset, o.Y + side.Y * offset, o.Z);
-            if (!Clear(o, next) || !Clear(next, new Vector(next.X, next.Y, p.Z + 3)))
+            var next = new Vector(origin.X + side.X * offset, origin.Y + side.Y * offset, origin.Z);
+            if (!Clear(origin, next) || !Clear(next, new Vector(next.X, next.Y, p.Z + 3)))
                 continue;
             route.LipIndex = i;
             route.LipUntil = now + .25f;
@@ -169,7 +169,7 @@ public partial class BotNavPlugin
             foreach (var route in automaticRoutes.Values)
             {
                 var pawn = route.Bot.PlayerPawn.Value;
-                if (pawn is not { IsValid: true, LifeState: 0 } || pawn.AbsOrigin is not { } o)
+                if (pawn is not { IsValid: true, LifeState: 0 } || pawn.AbsOrigin is not { } origin)
                     continue;
                 int index = route.Cursor.TargetIndex;
                 var target = route.Points[index];
@@ -184,11 +184,11 @@ public partial class BotNavPlugin
                 if (crouch)
                 {
                     var side = LadderExitSteering.SideDirection(
-                        target.X - o.X,
-                        target.Y - o.Y,
+                        target.X - origin.X,
+                        target.Y - origin.Y,
                         route.LadderYaw
                     );
-                    target = new Vector(o.X + side.X * 40, o.Y + side.Y * 40, target.Z);
+                    target = new Vector(origin.X + side.X * 40, origin.Y + side.Y * 40, target.Z);
                 }
                 var floor = Trace.TraceHullShape(
                     new Vector(target.X, target.Y, target.Z + 18),
@@ -198,14 +198,14 @@ public partial class BotNavPlugin
                     pawn,
                     ladderGeometry
                 );
-                var end = new Vector(target.X, target.Y, crouch ? o.Z : target.Z + 2);
-                var from = new Vector(o.X, o.Y, o.Z + (crouch ? 0 : 2));
+                var end = new Vector(target.X, target.Y, crouch ? origin.Z : target.Z + 2);
+                var from = new Vector(origin.X, origin.Y, origin.Z + (crouch ? 0 : 2));
                 var mins = new Vector(-16, -16, crouch ? 4 : 0);
                 var maxs = new Vector(16, 16, crouch ? 54 : 72);
                 var occupied = Trace.TraceHullShape(from, end, mins, maxs, pawn, jumpCollision);
                 var geometry = Trace.TraceHullShape(from, end, mins, maxs, pawn, ladderGeometry);
                 c.ReplyToCommand(
-                    $"[ZRLadder] bot={route.Bot.PlayerName}; point={index + 1}; movement={route.Traversal[index].Movement}; exit_point={exitIndex + 1}; active={route.LadderActive}; exiting={route.LadderExiting}; pos={o}; target={end}; original_hit={occupied.DidHit()}; original_entity={(occupied.HitEntity().IsValid ? occupied.HitEntity().DesignerName : "world/none")}; geometry_hit={geometry.DidHit()}; geometry_solid={geometry.IsAllSolid}; geometry_entity={(geometry.HitEntity().IsValid ? geometry.HitEntity().DesignerName : "world/none")}; floor={floor.DidHit() && !floor.IsAllSolid}; floor_z={floor.EndPos.Z:F3}"
+                    $"[ZRLadder] bot={route.Bot.PlayerName}; point={index + 1}; movement={route.Traversal[index].Movement}; exit_point={exitIndex + 1}; active={route.LadderActive}; exiting={route.LadderExiting}; pos={origin}; target={end}; original_hit={occupied.DidHit()}; original_entity={(occupied.HitEntity().IsValid ? occupied.HitEntity().DesignerName : "world/none")}; geometry_hit={geometry.DidHit()}; geometry_solid={geometry.IsAllSolid}; geometry_entity={(geometry.HitEntity().IsValid ? geometry.HitEntity().DesignerName : "world/none")}; floor={floor.DidHit() && !floor.IsAllSolid}; floor_z={floor.EndPos.Z:F3}"
                 );
             }
         });
@@ -232,15 +232,15 @@ public partial class BotNavPlugin
                 || pawn.MoveType is not (MoveType_t.MOVETYPE_WALK or MoveType_t.MOVETYPE_LADDER)
             )
                 continue;
-            var o = pawn.AbsOrigin;
+            var origin = pawn.AbsOrigin;
             int index = route.Cursor.TargetIndex;
             if (index >= route.Traversal.Length)
                 continue;
             var instruction = route.Traversal[index];
             var target = route.Points[index];
             float now = Server.CurrentTime;
-            float dx = target.X - o.X,
-                dy = target.Y - o.Y,
+            float dx = target.X - origin.X,
+                dy = target.Y - origin.Y,
                 horizontal = MathF.Sqrt(dx * dx + dy * dy);
             if (
                 (route.DropColumn != null || route.Graph.DescendingLadders[index])
@@ -262,7 +262,7 @@ public partial class BotNavPlugin
                 && priorLadder < 0
                 && pawn.MoveType == MoveType_t.MOVETYPE_LADDER
                 && horizontal <= 144
-                && Math.Abs(target.Z - o.Z) <= 40
+                && Math.Abs(target.Z - origin.Z) <= 40
                 && route
                     .Graph.Next[index]
                     .Any(n => route.Traversal[n].Movement == "ladder" && !route.Graph.DescendingLadders[n]);
@@ -279,6 +279,9 @@ public partial class BotNavPlugin
                 ?? (priorLadder >= 0 ? route.Traversal[priorLadder].LadderYaw : null)
                 ?? route.LadderYaw;
             var approach = LadderApproachSteering.Calculate(dx, dy, instruction.LadderYaw ?? route.LadderYaw);
+
+            // Probe the mount at most four times a second. Once attached, the
+            // engine contact normal can correct the facing recorded by the editor.
             bool mountReady = false;
             if (
                 !route.LadderActive
@@ -292,8 +295,8 @@ public partial class BotNavPlugin
                 bool attached = pawn.MoveType == MoveType_t.MOVETYPE_LADDER;
                 float? baseHeight = LadderApproachSteering.BaseHeight(route.Graph, index);
                 bool rightFloor = baseHeight.HasValue
-                    ? MathF.Abs(o.Z - baseHeight.Value) <= 48
-                    : target.Z - o.Z <= 256;
+                    ? MathF.Abs(origin.Z - baseHeight.Value) <= 48
+                    : target.Z - origin.Z <= 256;
                 if (attached)
                     mountReady = true;
                 else if (rightFloor && (pawn.Flags & 1) != 0 && approach.ForwardGap >= -12)
@@ -305,8 +308,8 @@ public partial class BotNavPlugin
                             ? Math.Max(0, 1 - 24 / Math.Max(1, horizontal))
                             : 1;
                     var corridor = Trace.TraceHullShape(
-                        new Vector(o.X, o.Y, o.Z),
-                        new Vector(o.X + dx * fraction, o.Y + dy * fraction, o.Z),
+                        new Vector(origin.X, origin.Y, origin.Z),
+                        new Vector(origin.X + dx * fraction, origin.Y + dy * fraction, origin.Z),
                         new Vector(-16, -16, 4),
                         new Vector(16, 16, pawn.Bot.IsCrouching ? 54 : 72),
                         pawn,
@@ -316,11 +319,11 @@ public partial class BotNavPlugin
                     if (mountReady)
                         foreach (float part in new[] { .25f, .5f, .75f, 1f })
                         {
-                            float x = o.X + dx * part * fraction,
-                                y = o.Y + dy * part * fraction;
+                            float x = origin.X + dx * part * fraction,
+                                y = origin.Y + dy * part * fraction;
                             var support = Trace.TraceHullShape(
-                                new Vector(x, y, o.Z + 20),
-                                new Vector(x, y, o.Z - 32),
+                                new Vector(x, y, origin.Z + 20),
+                                new Vector(x, y, origin.Z - 32),
                                 new Vector(-8, -8, 0),
                                 new Vector(8, 8, 2),
                                 pawn,
@@ -330,7 +333,7 @@ public partial class BotNavPlugin
                                 !support.DidHit()
                                 || support.IsAllSolid
                                 || support.Normal.Z < .5f
-                                || MathF.Abs(support.EndPos.Z - o.Z) > 18
+                                || MathF.Abs(support.EndPos.Z - origin.Z) > 18
                             )
                             {
                                 mountReady = false;
@@ -342,7 +345,7 @@ public partial class BotNavPlugin
             if (
                 !route.LadderActive
                 && mountReady
-                && (adoptExit || direction * (target.Z - o.Z) is >= -24 and <= 1200)
+                && (adoptExit || direction * (target.Z - origin.Z) is >= -24 and <= 1200)
             )
             {
                 route.LadderActive = true;
@@ -355,9 +358,9 @@ public partial class BotNavPlugin
                 route.LadderExiting = false;
                 route.LadderAimYaw = pawn.EyeAngles.Y;
                 route.LastLadderAim = now;
-                route.LadderPeakZ = o.Z;
+                route.LadderPeakZ = origin.Z;
                 Console.WriteLine(
-                    $"[ZRNavigation] LADDER BEGIN bot={controller.PlayerName}; point={index + 1}; direction={route.LadderDirection}; facing={route.LadderYaw:F1}; position={o}"
+                    $"[ZRNavigation] LADDER BEGIN bot={controller.PlayerName}; point={index + 1}; direction={route.LadderDirection}; facing={route.LadderYaw:F1}; position={origin}"
                 );
             }
             if (!route.LadderActive)
@@ -369,7 +372,7 @@ public partial class BotNavPlugin
                 && pawn.MoveType == MoveType_t.MOVETYPE_WALK
                 && (pawn.Flags & 1) != 0
                 && route.LadderDirection > 0
-                && target.Z > o.Z + 16
+                && target.Z > origin.Z + 16
             )
             {
                 route.LadderAttached = false;
@@ -377,7 +380,7 @@ public partial class BotNavPlugin
                 route.LadderYaw = face;
                 route.LadderStarted = now;
             }
-            route.LadderPeakZ = MathF.Max(route.LadderPeakZ, o.Z);
+            route.LadderPeakZ = MathF.Max(route.LadderPeakZ, origin.Z);
             bool detached =
                 pawn.MoveType == MoveType_t.MOVETYPE_WALK
                 && (pawn.Flags & 1) != 0
@@ -388,14 +391,14 @@ public partial class BotNavPlugin
                             horizontal,
                             now - route.LadderStarted
                         )
-                    || route.LadderDirection > 0 && o.Z < route.LadderPeakZ - 64
+                    || route.LadderDirection > 0 && origin.Z < route.LadderPeakZ - 64
                 );
             if (detached)
             {
                 route.LadderActive = false;
                 route.LadderRetryAfter = now + (route.Inclined[index] ? .75f : 2f);
                 Console.WriteLine(
-                    $"[ZRNavigation] LADDER ABANDON bot={controller.PlayerName}; reason=left-ladder; position={o}"
+                    $"[ZRNavigation] LADDER ABANDON bot={controller.PlayerName}; reason=left-ladder; position={origin}"
                 );
                 RejoinGroundRoute(route, pawn, now, "left-ladder");
                 continue;
@@ -419,15 +422,18 @@ public partial class BotNavPlugin
             }
             bool timeout = now - route.LadderStarted > 20;
             float exitTravel =
-                (o.X - route.LadderExitStartX) * route.LadderExitSideX
-                + (o.Y - route.LadderExitStartY) * route.LadderExitSideY;
+                (origin.X - route.LadderExitStartX) * route.LadderExitSideX
+                + (origin.Y - route.LadderExitStartY) * route.LadderExitSideY;
+
+            // A sideways exit into a crawl needs floor contact and lateral
+            // travel. Turning back at the right height alone can drop the bot.
             bool sideLanded =
                 route.LadderExiting
                 && instruction.Movement == "crouch"
                 && LadderExitSteering.OnExitSurface(
                     pawn.MoveType == MoveType_t.MOVETYPE_WALK,
                     (pawn.Flags & 1) != 0,
-                    o.Z,
+                    origin.Z,
                     route.LadderExitFloorZ,
                     exitTravel
                 );
@@ -436,7 +442,7 @@ public partial class BotNavPlugin
                 || !ladder
                     && pawn.MoveType == MoveType_t.MOVETYPE_WALK
                     && (pawn.Flags & 1) != 0
-                    && MathF.Abs(target.Z - o.Z) < 24
+                    && MathF.Abs(target.Z - origin.Z) < 24
                     && horizontal <= (instruction.Movement == "crouch" ? 28 : 128);
             if (timeout || landed)
             {
@@ -445,7 +451,7 @@ public partial class BotNavPlugin
                 route.LadderRetryAfter = now + (landed ? .15f : 2f);
                 route.LastIssue = -100;
                 Console.WriteLine(
-                    $"[ZRNavigation] LADDER END bot={controller.PlayerName}; timeout={timeout}; position={o}"
+                    $"[ZRNavigation] LADDER END bot={controller.PlayerName}; timeout={timeout}; position={origin}"
                 );
                 continue;
             }
@@ -458,7 +464,7 @@ public partial class BotNavPlugin
             if (
                 !route.LadderExiting
                 && !ladder
-                && MathF.Abs(target.Z - o.Z) <= 48
+                && MathF.Abs(target.Z - origin.Z) <= 48
                 && horizontal <= 192
                 && now - route.LastLadderExitProbe >= .25f
             )
@@ -467,7 +473,9 @@ public partial class BotNavPlugin
                 bool crouch = instruction.Movement == "crouch";
                 // Slide along the ladder's plane toward the landing's side before turning onto the pipe.
                 var side = LadderExitSteering.SideDirection(dx, dy, route.LadderYaw);
-                var exitTarget = crouch ? new Vector(o.X + side.X * 40, o.Y + side.Y * 40, target.Z) : target;
+                var exitTarget = crouch
+                    ? new Vector(origin.X + side.X * 40, origin.Y + side.Y * 40, target.Z)
+                    : target;
                 var floor = Trace.TraceHullShape(
                     new Vector(exitTarget.X, exitTarget.Y, exitTarget.Z + 18),
                     new Vector(exitTarget.X, exitTarget.Y, exitTarget.Z - 24),
@@ -476,16 +484,16 @@ public partial class BotNavPlugin
                     pawn,
                     ladderGeometry
                 );
-                float exitZ = crouch ? o.Z : exitTarget.Z + 2;
+                float exitZ = crouch ? origin.Z : exitTarget.Z + 2;
                 var exit = Trace.TraceHullShape(
-                    new Vector(o.X, o.Y, o.Z + (crouch ? 0 : 2)),
+                    new Vector(origin.X, origin.Y, origin.Z + (crouch ? 0 : 2)),
                     new Vector(exitTarget.X, exitTarget.Y, exitZ),
                     new Vector(-16, -16, crouch ? 4 : 0),
                     new Vector(16, 16, crouch ? 54 : 72),
                     pawn,
                     ladderGeometry
                 );
-                bool levelReady = !crouch || LadderExitSteering.CanDismount(o.Z, floor.EndPos.Z);
+                bool levelReady = !crouch || LadderExitSteering.CanDismount(origin.Z, floor.EndPos.Z);
                 if (
                     levelReady
                     && !exit.DidHit()
@@ -498,15 +506,15 @@ public partial class BotNavPlugin
                     route.LadderExitYaw = MathF.Atan2(side.Y, side.X) * 180 / MathF.PI;
                     route.LadderExitSideX = side.X;
                     route.LadderExitSideY = side.Y;
-                    route.LadderExitStartX = o.X;
-                    route.LadderExitStartY = o.Y;
+                    route.LadderExitStartX = origin.X;
+                    route.LadderExitStartY = origin.Y;
                     if (!crouch)
                         route.LadderExitYaw = MathF.Atan2(dy, dx) * 180 / MathF.PI;
                     route.LadderExiting = true;
                     route.LadderExitStarted = now;
                     route.LadderExitFloorZ = floor.EndPos.Z;
                     Console.WriteLine(
-                        $"[ZRNavigation] LADDER EXIT bot={controller.PlayerName}; point={index + 1}; crouch={crouch}; mode={(crouch ? "side-slide" : "normal")}; side={side.X:F2},{side.Y:F2}; position={o}"
+                        $"[ZRNavigation] LADDER EXIT bot={controller.PlayerName}; point={index + 1}; crouch={crouch}; mode={(crouch ? "side-slide" : "normal")}; side={side.X:F2},{side.Y:F2}; position={origin}"
                     );
                 }
             }
@@ -537,7 +545,7 @@ public partial class BotNavPlugin
                 && route.LadderDirection > 0
                 && !route.LadderExiting
                 && pawn.MoveType == MoveType_t.MOVETYPE_LADDER
-                && target.Z - o.Z > 48
+                && target.Z - origin.Z > 48
                 && route.Graph.Next[index].Any(i => route.Traversal[i].Movement == "ladder");
             // Approach sloping consecutive rungs straight on. Keep the existing
             // side exit for a crouched landing and the diagonal climb on vertical faces.
@@ -547,7 +555,7 @@ public partial class BotNavPlugin
                 if (!ladder && pawn.MoveType == MoveType_t.MOVETYPE_LADDER)
                 {
                     // Stay centred until the lip, before turning onto a clear landing.
-                    pitch = target.Z - o.Z > 48 ? -42 : -22;
+                    pitch = target.Z - origin.Z > 48 ? -42 : -22;
                     float lateral = -dx * moveY + dy * moveX;
                     float steer = Math.Clamp(lateral / 72, -.2f, .2f);
                     (moveX, moveY) = (moveX - moveY * steer, moveY + moveX * steer);
@@ -561,7 +569,7 @@ public partial class BotNavPlugin
                 if (ladder)
                 {
                     yaw = face;
-                    pitch = target.Z - o.Z > 64 ? -42 : -23;
+                    pitch = target.Z - origin.Z > 64 ? -42 : -23;
                     float angle = face * MathF.PI / 180,
                         fx = MathF.Cos(angle),
                         fy = MathF.Sin(angle);
@@ -571,7 +579,7 @@ public partial class BotNavPlugin
                     moveY = fy + fx * correction;
                     if (pawn.MoveType == MoveType_t.MOVETYPE_WALK)
                     {
-                        if (approach.ForwardGap < -20 && target.Z > o.Z + 24)
+                        if (approach.ForwardGap < -20 && target.Z > origin.Z + 24)
                         {
                             moveX = -fx;
                             moveY = -fy;
@@ -593,8 +601,8 @@ public partial class BotNavPlugin
                 && pawn.MoveType == MoveType_t.MOVETYPE_LADDER
             )
             {
-                float sx = route.LipX - o.X,
-                    sy = route.LipY - o.Y,
+                float sx = route.LipX - origin.X,
+                    sy = route.LipY - origin.Y,
                     length = MathF.Sqrt(sx * sx + sy * sy);
                 if (length > 5)
                 {
@@ -612,6 +620,9 @@ public partial class BotNavPlugin
                 yaw = route.LadderYaw + 45;
                 pitch = -45;
             }
+
+            // Turn the view gradually, then project the desired world direction
+            // onto the new view axes so the bot keeps moving toward the landing.
             route.LadderAimYaw = LadderExitSteering.Turn(route.LadderAimYaw, yaw, now - route.LastLadderAim);
             route.LastLadderAim = now;
             yaw = route.LadderAimYaw;
@@ -620,9 +631,9 @@ public partial class BotNavPlugin
             bot.LookPitch = pitch;
             bot.LookYaw = yaw;
             bot.InhibitLookAroundTimestamp = now + 1;
-            bot.LookAtSpot.X = o.X + MathF.Cos(radians) * 96;
-            bot.LookAtSpot.Y = o.Y + MathF.Sin(radians) * 96;
-            bot.LookAtSpot.Z = o.Z + pawn.ViewOffset.Z + 96 * MathF.Tan(-pitch * MathF.PI / 180);
+            bot.LookAtSpot.X = origin.X + MathF.Cos(radians) * 96;
+            bot.LookAtSpot.Y = origin.Y + MathF.Sin(radians) * 96;
+            bot.LookAtSpot.Z = origin.Z + pawn.ViewOffset.Z + 96 * MathF.Tan(-pitch * MathF.PI / 180);
             bot.LookAtSpotTimestamp = now;
             bot.LookAtSpotDuration = .5f;
             bot.LookAtSpotClearIfClose = false;

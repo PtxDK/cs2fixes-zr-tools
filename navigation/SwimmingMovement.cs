@@ -51,7 +51,7 @@ public partial class BotNavPlugin
     private void UpdateSwimming(AutomaticRoute route, CCSPlayerPawn pawn, float now, bool pursuing)
     {
         if (
-            pawn.AbsOrigin is not { } o
+            pawn.AbsOrigin is not { } origin
             || pawn.Bot == null
             || !SwimmingSteering.Active(
                 pawn.WaterLevel,
@@ -80,7 +80,8 @@ public partial class BotNavPlugin
             && !route.WaitingAtPoint
             && now >= route.NextSwimRejoin
             && now - route.LastProgress >= 2
-            && SwimmingSteering.PassedTarget(route.Graph, route.Cursor, o.X, o.Y, o.Z) is int onward
+            && SwimmingSteering.PassedTarget(route.Graph, route.Cursor, origin.X, origin.Y, origin.Z)
+                is int onward
             && onward >= 0
         )
         {
@@ -88,7 +89,7 @@ public partial class BotNavPlugin
             var q = route.Points[onward];
             int old = route.Cursor.TargetIndex;
             var lane = Trace.TraceHullShape(
-                new Vector(o.X, o.Y, o.Z + 4),
+                new Vector(origin.X, origin.Y, origin.Z + 4),
                 new Vector(q.X, q.Y, q.Z + 4),
                 new Vector(-16, -16, 0),
                 new Vector(16, 16, 54),
@@ -114,7 +115,8 @@ public partial class BotNavPlugin
             && !route.WaitingAtPoint
             && now >= route.NextSwimRejoin
             && now - route.LastProgress >= 2
-            && SwimmingSteering.PreviousMount(route.Graph, route.Cursor, o.X, o.Y, o.Z) is int mount
+            && SwimmingSteering.PreviousMount(route.Graph, route.Cursor, origin.X, origin.Y, origin.Z)
+                is int mount
             && mount >= 0
         )
         {
@@ -122,13 +124,13 @@ public partial class BotNavPlugin
             var q = route.Points[mount];
             int old = route.Cursor.TargetIndex;
             // Check the approach in the water, ending just short of the ladder face.
-            float dx = q.X - o.X,
-                dy = q.Y - o.Y,
+            float dx = q.X - origin.X,
+                dy = q.Y - origin.Y,
                 d = MathF.Sqrt(dx * dx + dy * dy);
             float fraction = d > 28 ? 1 - 28 / d : 0;
             var lane = Trace.TraceHullShape(
-                new Vector(o.X, o.Y, o.Z + 4),
-                new Vector(o.X + dx * fraction, o.Y + dy * fraction, o.Z + 4),
+                new Vector(origin.X, origin.Y, origin.Z + 4),
+                new Vector(origin.X + dx * fraction, origin.Y + dy * fraction, origin.Z + 4),
                 new Vector(-16, -16, 0),
                 new Vector(16, 16, 50),
                 pawn,
@@ -148,7 +150,7 @@ public partial class BotNavPlugin
                 );
             }
         }
-        float rise = target.Z - o.Z;
+        float rise = target.Z - origin.Z;
         bool eligible =
             !pursuing
             && !climbing
@@ -159,7 +161,8 @@ public partial class BotNavPlugin
             && rise >= 96;
         if (!eligible)
             route.SwimStall.Reset();
-        bool stalled = eligible && route.SwimStall.Observe(now, route.Cursor.TargetIndex, o.X, o.Y, o.Z);
+        bool stalled =
+            eligible && route.SwimStall.Observe(now, route.Cursor.TargetIndex, origin.X, origin.Y, origin.Z);
         bool deepFall = eligible && rise >= 384 && pawn.WaterLevel >= .75f && now - route.LastProgress >= 2;
         if ((stalled || deepFall) && now >= route.NextSwimRejoin)
         {
@@ -171,9 +174,9 @@ public partial class BotNavPlugin
                 if (route.Graph.Next[i].Length == 0 || route.Traversal[i].Movement != "walk")
                     continue;
                 var q = route.Points[i];
-                float dx = q.X - o.X,
-                    dy = q.Y - o.Y,
-                    dz = q.Z - o.Z;
+                float dx = q.X - origin.X,
+                    dy = q.Y - origin.Y,
+                    dz = q.Z - origin.Z;
                 bool entry =
                     deepFall
                     && route.Graph.Previous[i].Length == 0
@@ -183,8 +186,8 @@ public partial class BotNavPlugin
                     stalled
                     && SwimmingSteering.WaterApproach(rise, dx, dy, dz)
                     && (
-                        route.Graph.Next[i].Any(n => route.Points[n].Z <= o.Z + 16)
-                        || route.Graph.Previous[i].Any(n => route.Points[n].Z <= o.Z + 16)
+                        route.Graph.Next[i].Any(n => route.Points[n].Z <= origin.Z + 16)
+                        || route.Graph.Previous[i].Any(n => route.Points[n].Z <= origin.Z + 16)
                     );
                 if (entry || lane)
                     candidates.Add((GroundRouteRejoin.LevelCost(dx, dy, dz), i));
@@ -194,7 +197,7 @@ public partial class BotNavPlugin
                 int entry = candidate.Node;
                 var q = route.Points[entry];
                 var lane = Trace.TraceHullShape(
-                    new Vector(o.X, o.Y, o.Z + 4),
+                    new Vector(origin.X, origin.Y, origin.Z + 4),
                     new Vector(q.X, q.Y, q.Z + 4),
                     new Vector(-16, -16, 0),
                     new Vector(16, 16, 54),
@@ -225,9 +228,9 @@ public partial class BotNavPlugin
             && route.Traversal[exits[0]].Movement == "walk"
             && route.Traversal[exits[0]].Z < target.Z - 6;
         var direction = SwimmingSteering.Calculate(
-            target.X - o.X,
-            target.Y - o.Y,
-            target.Z - o.Z,
+            target.X - origin.X,
+            target.Y - origin.Y,
+            target.Z - origin.Z,
             descending,
             (pawn.Flags & 1) != 0
         );
@@ -236,7 +239,7 @@ public partial class BotNavPlugin
         {
             swimmingLogTimes[pawn.Handle] = now;
             Console.WriteLine(
-                $"[ZRNavigation] SWIM bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; water={pawn.WaterLevel:F2}; old_water={OldWaterLevel(pawn)}; descending={descending}; grounded={(pawn.Flags & 1) != 0}; up={direction.Up}; speed={pawn.AbsVelocity.Length():F1}; position={o}; target={target}"
+                $"[ZRNavigation] SWIM bot={route.Bot.PlayerName}; point={route.Cursor.TargetIndex + 1}; water={pawn.WaterLevel:F2}; old_water={OldWaterLevel(pawn)}; descending={descending}; grounded={(pawn.Flags & 1) != 0}; up={direction.Up}; speed={pawn.AbsVelocity.Length():F1}; position={origin}; target={target}"
             );
         }
     }

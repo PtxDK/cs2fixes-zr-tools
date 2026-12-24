@@ -150,7 +150,7 @@ public partial class BotNavPlugin
             )
                 continue;
             live.Add(pawn.Handle);
-            var o = pawn.AbsOrigin;
+            var origin = pawn.AbsOrigin;
             float now = Server.CurrentTime;
             if (
                 automaticRoutes.TryGetValue(pawn.Handle, out var route)
@@ -165,7 +165,7 @@ public partial class BotNavPlugin
                 var graph = ReadAutomaticPoints();
                 if (graph == null)
                     continue;
-                int nearest = graph.Nearest(o.X, o.Y, o.Z);
+                int nearest = graph.Nearest(origin.X, origin.Y, origin.Z);
                 var points = graph.Points.Select(q => new Vector(q.X, q.Y, q.Z)).ToArray();
                 route = new()
                 {
@@ -184,7 +184,7 @@ public partial class BotNavPlugin
             }
 
             route.Bot = bot;
-            UpdateBotRoute(route, pawn, o, now);
+            UpdateBotRoute(route, pawn, origin, now);
         }
         foreach (var key in automaticRoutes.Keys.Where(k => !live.Contains(k)).ToArray())
             automaticRoutes.Remove(key);
@@ -271,27 +271,27 @@ public partial class BotNavPlugin
         UpdateCrouchRoute(route, pawn, now);
     }
 
-    private void UpdateLadderProgress(AutomaticRoute route, CCSPlayerPawn pawn, Vector o, float now)
+    private void UpdateLadderProgress(AutomaticRoute route, CCSPlayerPawn pawn, Vector origin, float now)
     {
         var bot = route.Bot;
         if (pawn.MoveType == MoveType_t.MOVETYPE_LADDER)
         {
-            bool advanced = route.Cursor.FollowConnectedClimb(o.X, o.Y, o.Z);
+            bool advanced = route.Cursor.FollowConnectedClimb(origin.X, origin.Y, origin.Z);
             // A fall can end on a different ladder after guidance already cleared its peak.
             int lower =
                 !advanced
                 && (
-                    o.Z < route.LadderPeakZ - 96
+                    origin.Z < route.LadderPeakZ - 96
                     || route.Inclined[route.Cursor.TargetIndex]
-                        && route.Traversal[route.Cursor.TargetIndex].Z - o.Z > 320
+                        && route.Traversal[route.Cursor.TargetIndex].Z - origin.Z > 320
                 )
-                    ? route.Cursor.LowerClimb(o.X, o.Y, o.Z)
+                    ? route.Cursor.LowerClimb(origin.X, origin.Y, origin.Z)
                     : -1;
             if (advanced || lower >= 0 && route.Cursor.RecoverAt(lower))
             {
                 route.ResetLadder();
                 route.LadderRetryAfter = 0;
-                route.LadderPeakZ = o.Z;
+                route.LadderPeakZ = origin.Z;
                 route.LastIssue = -100;
                 route.LastProgress = now;
                 Console.WriteLine(
@@ -301,16 +301,16 @@ public partial class BotNavPlugin
         }
     }
 
-    private bool WaitingForRecoveryPoint(AutomaticRoute route, CCSPlayerPawn pawn, Vector o, float now)
+    private bool WaitingForRecoveryPoint(AutomaticRoute route, CCSPlayerPawn pawn, Vector origin, float now)
     {
         if (route.RecoveryWaiting)
         {
-            int nearby = NearestAllowedRoutePoint(route, o);
+            int nearby = NearestAllowedRoutePoint(route, origin);
             if (nearby < 0)
             {
                 if (now - route.LastIssue >= 1)
                 {
-                    InvokeMoveTo(pawn.Bot!, o.X, o.Y, o.Z, RouteType.Fastest);
+                    InvokeMoveTo(pawn.Bot!, origin.X, origin.Y, origin.Z, RouteType.Fastest);
                     route.LastIssue = now;
                 }
                 return true;
@@ -324,7 +324,7 @@ public partial class BotNavPlugin
         return false;
     }
 
-    private void UpdatePursuit(AutomaticRoute route, CCSPlayerPawn pawn, Vector o, float now)
+    private void UpdatePursuit(AutomaticRoute route, CCSPlayerPawn pawn, Vector origin, float now)
     {
         var bot = route.Bot;
         var enemy = pawn.Bot!.Enemy.Value;
@@ -337,16 +337,16 @@ public partial class BotNavPlugin
         if (visible)
         {
             route.LastVisible = now;
-            if (enemy!.AbsOrigin is { } eo)
+            if (enemy!.AbsOrigin is { } enemyOrigin)
             {
-                route.EnemyX = eo.X;
-                route.EnemyY = eo.Y;
-                route.EnemyZ = eo.Z;
+                route.EnemyX = enemyOrigin.X;
+                route.EnemyY = enemyOrigin.Y;
+                route.EnemyZ = enemyOrigin.Z;
                 route.HasEnemyPosition = true;
             }
         }
         var destination = route.Points[route.Cursor.TargetIndex];
-        route.NarrowLane = !route.Finished && IsNarrowApproach(route, pawn, o, destination);
+        route.NarrowLane = !route.Finished && IsNarrowApproach(route, pawn, origin, destination);
         bool ignoreSight =
             AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") is nint
             || route.NarrowLane
@@ -365,7 +365,7 @@ public partial class BotNavPlugin
     private void RedirectMissingLanding(
         AutomaticRoute route,
         CCSPlayerPawn pawn,
-        Vector o,
+        Vector origin,
         float now,
         bool jumpInProgress
     )
@@ -390,8 +390,8 @@ public partial class BotNavPlugin
             int old = route.Cursor.Stage;
             if (
                 route.Cursor.RedirectMissingLanding(
-                    i => MissingLanding(pawn, o, route.Points[i]),
-                    i => ClearLandingPath(pawn, o, route.Points[i])
+                    i => MissingLanding(pawn, origin, route.Points[i]),
+                    i => ClearLandingPath(pawn, origin, route.Points[i])
                 )
             )
             {
@@ -409,20 +409,23 @@ public partial class BotNavPlugin
         }
     }
 
-    private void AdvanceWaypoint(AutomaticRoute route, CCSPlayerPawn pawn, Vector o, float now)
+    private void AdvanceWaypoint(AutomaticRoute route, CCSPlayerPawn pawn, Vector origin, float now)
     {
         var bot = route.Bot;
         bool pursuing = route.Pursuing;
         bool jumpInProgress = jumpSequences.ContainsKey(pawn.Handle);
-        RedirectMissingLanding(route, pawn, o, now, jumpInProgress);
+        RedirectMissingLanding(route, pawn, origin, now, jumpInProgress);
         var destination = route.Points[route.Cursor.TargetIndex];
+
+        // Ladder progress is measured by height. On foot, reject a nearby
+        // waypoint behind a wall even when it fits inside the arrival radius.
         bool Accessible(int index)
         {
             if (route.Traversal[index].Movement == "ladder")
                 return true;
             var point = route.Points[index];
             var trace = Trace.TraceEndShape(
-                new Vector(o.X, o.Y, o.Z + 36),
+                new Vector(origin.X, origin.Y, origin.Z + 36),
                 new Vector(point.X, point.Y, point.Z + 36),
                 pawn,
                 jumpCollision
@@ -467,7 +470,7 @@ public partial class BotNavPlugin
             && now >= route.GroundRejoinAfter
         )
         {
-            int approach = route.Cursor.LowerTakeoffApproach(o.X, o.Y, o.Z, Accessible);
+            int approach = route.Cursor.LowerTakeoffApproach(origin.X, origin.Y, origin.Z, Accessible);
             if (
                 approach < 0
                 && !route.LadderActive
@@ -477,8 +480,8 @@ public partial class BotNavPlugin
             )
             {
                 route.NextBoxProbe = now + 1;
-                approach = route.Cursor.LowerBoxRunUp(o.X, o.Y, o.Z, i =>
-                    ClearLandingPath(pawn, o, route.Points[i])
+                approach = route.Cursor.LowerBoxRunUp(origin.X, origin.Y, origin.Z, i =>
+                    ClearLandingPath(pawn, origin, route.Points[i])
                 );
             }
             if (approach >= 0 && route.Cursor.RecoverAt(approach))
@@ -497,8 +500,8 @@ public partial class BotNavPlugin
             && !awaitLanding
             && !route.Finished
             && !pursuing
-            && Math.Pow(destination.X - o.X, 2) + Math.Pow(destination.Y - o.Y, 2) <= 128 * 128
-            && Math.Abs(destination.Z - o.Z) <= 60
+            && Math.Pow(destination.X - origin.X, 2) + Math.Pow(destination.Y - origin.Y, 2) <= 128 * 128
+            && Math.Abs(destination.Z - origin.Z) <= 60
             && Accessible(route.Cursor.TargetIndex)
         )
         {
@@ -506,13 +509,16 @@ public partial class BotNavPlugin
         }
         else
             pendingTakeoffs.Remove(pawn.Handle);
+
+        // A jump marker is consumed by FireTakeoffs at tick resolution.
+        // Ordinary arrivals and rejoins are sampled here every 250 ms.
         GraphArrival? arrival =
             awaitLanding || jumpTakeoff && !route.Finished
                 ? null
                 : route.Cursor.Observe(
-                    o.X,
-                    o.Y,
-                    o.Z,
+                    origin.X,
+                    origin.Y,
+                    origin.Z,
                     narrow ? 36 : Config.WaypointRadius,
                     Config.WaypointHeightTolerance,
                     narrow ? 36 : Config.WaypointRadius,
@@ -526,13 +532,13 @@ public partial class BotNavPlugin
             if (route.Traversal[reached.Point].Movement == "jump" && !route.Finished)
             {
                 var landing = route.Points[route.Cursor.TargetIndex];
-                var direction = RouteJump.Direction(landing.X - o.X, landing.Y - o.Y);
+                var direction = RouteJump.Direction(landing.X - origin.X, landing.Y - origin.Y);
                 if (
                     direction is { } aim
                     && StartJumpPulse(bot, true, aim.X, aim.Y, planned: true, marker: true)
                 )
                     Console.WriteLine(
-                        $"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point + 1}; next={route.Cursor.TargetIndex + 1}; position={o}"
+                        $"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={reached.Point + 1}; next={route.Cursor.TargetIndex + 1}; position={origin}"
                     );
             }
             Console.WriteLine(
@@ -545,9 +551,9 @@ public partial class BotNavPlugin
             route.Cursor.TrialFork >= 0
             && route.Cursor.CheckTrial(
                 now,
-                o.X,
-                o.Y,
-                o.Z,
+                origin.X,
+                origin.Y,
+                origin.Z,
                 pursuing
                     || awaitLanding
                     || route.WaitingAtPoint

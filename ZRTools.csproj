@@ -1,16 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Version>0.18.0</Version><AssemblyName>ZRTools</AssemblyName>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Version>0.18.0</Version>
+        <AssemblyName>ZRTools</AssemblyName>
     </PropertyGroup>
     <ItemGroup>
         <Reference Include="CounterStrikeSharp.API">
-            <HintPath>$(CounterStrikeSharpApiPath)</HintPath><Private>false</Private>
-        </Reference><Reference Include="CS2-SimpleAdminApi">
-            <HintPath>$(SimpleAdminApiPath)</HintPath><Private>false</Private>
+            <HintPath>$(CounterStrikeSharpApiPath)</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="CS2-SimpleAdminApi">
+            <HintPath>$(SimpleAdminApiPath)</HintPath>
+            <Private>false</Private>
         </Reference>
     </ItemGroup>
     <ItemGroup>
         <None Include="compatibility.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
-    <ItemGroup><Compile Remove="tests/**/*.cs" /><Compile Remove="navigation/**/*.cs" /></ItemGroup>
+    <ItemGroup>
+        <Compile Remove="tests/**/*.cs" />
+        <Compile Remove="navigation/**/*.cs" />
+    </ItemGroup>
 </Project>

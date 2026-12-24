@@ -18,8 +18,14 @@ public partial class BotNavPlugin
             || now < route.GroundRejoinAfter
         )
             return false;
-        var o = pawn.AbsOrigin;
-        int nearest = GroundRouteRejoin.Select(route.Graph, o.X, o.Y, o.Z, route.Cursor.CanRejoin);
+        var origin = pawn.AbsOrigin;
+        int nearest = GroundRouteRejoin.Select(
+            route.Graph,
+            origin.X,
+            origin.Y,
+            origin.Z,
+            route.Cursor.CanRejoin
+        );
         if (nearest < 0 || nearest == route.Cursor.TargetIndex)
             return false;
         int previous = route.Cursor.TargetIndex;
@@ -35,7 +41,7 @@ public partial class BotNavPlugin
         var target = route.Points[nearest];
         InvokeMoveTo(pawn.Bot, target.X, target.Y, target.Z, RouteType.Fastest);
         Console.WriteLine(
-            $"[ZRNavigation] GROUND REJOIN bot={route.Bot.PlayerName}; previous={previous + 1}; nearest={nearest + 1}; reason={reason}; position={o}"
+            $"[ZRNavigation] GROUND REJOIN bot={route.Bot.PlayerName}; previous={previous + 1}; nearest={nearest + 1}; reason={reason}; position={origin}"
         );
         return true;
     }
@@ -44,11 +50,13 @@ public partial class BotNavPlugin
     {
         if (pawn.AbsOrigin == null || route.Finished)
             return;
-        var o = pawn.AbsOrigin;
+        var origin = pawn.AbsOrigin;
         var target = route.Points[route.Cursor.TargetIndex];
         float distance = (float)
             Math.Sqrt(
-                Math.Pow(target.X - o.X, 2) + Math.Pow(target.Y - o.Y, 2) + 4 * Math.Pow(target.Z - o.Z, 2)
+                Math.Pow(target.X - origin.X, 2)
+                    + Math.Pow(target.Y - origin.Y, 2)
+                    + 4 * Math.Pow(target.Z - origin.Z, 2)
             );
         if (route.GroundTarget != route.Cursor.TargetIndex)
         {
@@ -83,16 +91,24 @@ public partial class BotNavPlugin
             && pawn.WaterLevel < .4f
             && GroundRouteRejoin.HighWalk(
                 route.Traversal[route.Cursor.TargetIndex].Movement,
-                target.Z - o.Z,
+                target.Z - origin.Z,
                 now - route.GroundProgress
             )
         )
         {
             route.NextLevelProbe = now + 2;
-            foreach (int node in GroundRouteRejoin.NearbyWalks(route.Graph, route.Cursor, o.X, o.Y, o.Z))
+            foreach (
+                int node in GroundRouteRejoin.NearbyWalks(
+                    route.Graph,
+                    route.Cursor,
+                    origin.X,
+                    origin.Y,
+                    origin.Z
+                )
+            )
             {
                 int previous = route.Cursor.TargetIndex;
-                if (!ClearLandingPath(pawn, o, route.Points[node]) || !route.Cursor.RecoverAt(node))
+                if (!ClearLandingPath(pawn, origin, route.Points[node]) || !route.Cursor.RecoverAt(node))
                     continue;
                 route.LastIssue = -100;
                 route.GroundRejoinAfter = now + 10;
