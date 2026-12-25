@@ -27,6 +27,8 @@ public sealed partial class ZRTools
         public bool Armed,
             ContinueRecordedPickups;
         public int? HoldBefore;
+        public int LimitSeconds;
+        public DateTime? CompareCtVersion;
     }
 
     private TrialSettings? trial;
@@ -52,7 +54,7 @@ public sealed partial class ZRTools
 
     private void StartTrial(CCSPlayerController? p)
     {
-        if ((p != null && !CanManage(p)) || trial != null)
+        if ((p != null && !CanManage(p)) || trial != null || pendingComparison != null)
             return;
         void Warn(string message)
         {
@@ -119,6 +121,11 @@ public sealed partial class ZRTools
 
     private void AdvanceTrial()
     {
+        if (pendingComparison != null)
+        {
+            AdvanceComparison();
+            return;
+        }
         if (trial is not { } run)
             return;
         var players = Utilities.GetPlayers();
@@ -155,6 +162,11 @@ public sealed partial class ZRTools
         float now = Server.CurrentTime;
         if (run.Armed && ctActor != null)
         {
+            if (run.LimitSeconds > 0 && now - ctStart >= run.LimitSeconds)
+            {
+                CompleteTrial();
+                return;
+            }
             if (
                 ctIndex >= ctSteps.Count
                 && !ctAway
@@ -162,7 +174,7 @@ public sealed partial class ZRTools
                 && (finish == null || finishTimes.Count >= 30 || now - ctDue > 90)
             )
             {
-                StopCt();
+                CompleteTrial();
                 return;
             }
         }
@@ -262,6 +274,7 @@ public sealed partial class ZRTools
     {
         if (trial is not { } run)
             return;
+        AppDomain.CurrentDomain.SetData(CandidateKey, null);
         AppDomain.CurrentDomain.SetData("Nvm.ZRTools.Trial", null);
         trial = null;
         Console.WriteLine("[ZRCT] menu test restoring settings");

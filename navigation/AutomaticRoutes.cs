@@ -94,6 +94,8 @@ public partial class BotNavPlugin
     // Existing cursors retain their graph until respawn or a position jump.
     private RouteGraph? sampledGraph;
     private bool sampledThisUpdate;
+    private string? trialRoute;
+    private bool reportCandidateLoad;
 
     private RouteGraph? ReadAutomaticPoints()
     {
@@ -110,9 +112,14 @@ public partial class BotNavPlugin
                     Server.MapName + ".draft.json"
                 )
             );
-            if (!File.Exists(file))
+            if (trialRoute == null && !File.Exists(file))
                 return null;
-            var graph = RouteGraph.Parse(File.ReadAllText(file), Server.MapName);
+            var graph = RouteGraph.Parse(trialRoute ?? File.ReadAllText(file), Server.MapName);
+            if (reportCandidateLoad)
+            {
+                Console.WriteLine("[ZRNavigation] Candidate graph loaded for staged trial");
+                reportCandidateLoad = false;
+            }
             sampledGraph = graph.Points.Length < 2 ? null : graph;
             return sampledGraph;
         }
@@ -131,6 +138,15 @@ public partial class BotNavPlugin
     {
         if (automaticMapEnding || !Config.EnableAutomaticSavedRoutes || !_moveToReady || !NavMem.Ready)
             return;
+        string? active = AppDomain.CurrentDomain.GetData("Nvm.ZRTools.TrialRoute") as string;
+        if (!ReferenceEquals(active, trialRoute))
+        {
+            // An abort can leave a pawn alive. Do not retain candidate
+            // cursors after restoring normal bot population.
+            automaticRoutes.Clear();
+            trialRoute = active;
+            reportCandidateLoad = active != null;
+        }
         sampledThisUpdate = false;
         UpdateSoloTrial();
         var live = new HashSet<nint>();

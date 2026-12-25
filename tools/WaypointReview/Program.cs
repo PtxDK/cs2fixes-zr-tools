@@ -19,7 +19,7 @@ var audit = new WaypointReview(draft.BuildGraph());
 foreach (string folder in args.Skip(2))
 {
     var snapshot = SavedRouteDraft.Parse(File.ReadAllText(Path.Combine(folder, "route.json")), map);
-    if (Layout(snapshot) != Layout(draft))
+    if (WaypointPlan.Fingerprint(snapshot) != WaypointPlan.Fingerprint(draft))
         throw new InvalidDataException("Trial layout does not match the input.");
     // Per-run cutoffs live with the recording, outside of gameplay code.
     string cutoffFile = Path.Combine(folder, "review-until.txt");
@@ -50,14 +50,18 @@ RouteDraftStorage.Save(args[1], JsonSerializer.Serialize(result, SavedRouteDraft
 Console.WriteLine(
     $"{map} {result.Points.Count} points, {result.Points.Count(p => p.Quality!.Visits > 0)} observed"
 );
-return 0;
-
-static string Layout(SavedRouteDraft draft) =>
-    JsonSerializer.Serialize(
-        draft with
-        {
-            Points = draft
-                .Points.Select(p => p with { AddedAtUtc = default, AddedBy = 0, Quality = null })
-                .ToList(),
-        }
+var plan = audit.Propose(result);
+File.WriteAllText(args[1] + ".proposals.json", JsonSerializer.Serialize(plan, SavedRouteDraft.Json));
+if (plan.Moves.Count > 0)
+{
+    var candidate = plan.Apply(draft);
+    RouteDraftStorage.Save(
+        args[1] + ".candidate.json",
+        JsonSerializer.Serialize(candidate, SavedRouteDraft.Json),
+        map
     );
+    Console.WriteLine($"Test waypoint #{plan.Moves[0].Point} in the candidate copy.");
+}
+else
+    Console.WriteLine("No supported move. Ignore any candidate from a previous run.");
+return 0;

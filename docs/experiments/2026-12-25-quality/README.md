@@ -2,6 +2,8 @@
 
 This checkpoint preserves the unchanged route geometry before testing any moves. [Review method](../../../Trials/README.md#reading-a-waypoint-review) · [Per-map coverage](coverage.csv) · [Per-run results](runs.csv) · [Anonymous bot outcomes](bots.csv)
 
+[Comparison of six proposed moves and two independent verification runs](comparison.md)
+
 ## Naruto
 
 Each row uses the same NAV, CT playback, hold before #18, two optional pickup timeouts and 30 zombies per round. Time is pooled across finishers only. Avoidance credits each bot that avoided at least one inferred group transfer. A clean finish has no detected large displacement before WIN.

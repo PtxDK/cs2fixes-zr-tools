@@ -41,3 +41,5 @@ dotnet run --project tools/WaypointReview -c Release -- examples/routes/<map>.dr
 ```
 
 Omit trial folders to grade geometry only. Each folder needs a matching `route.json` snapshot and an `observations.log` containing the trial's `[ZRCT] Z` records. A trial ends at the optional exclusive time in `review-until.txt`, expressed in seconds on the replay clock. This keeps post-transfer samples out of a section test. Use one folder per round. Pool only trials with unchanged routes. The CLI ignores editor identity, creation time and previous grades when matching layouts. Bot and editor IDs in raw archives should stay private.
+
+The reviewer also writes `<output>.proposals.json` and, for one supported change, `<output>.candidate.json`. Use a fresh output destination for each experiment. The plan includes a layout fingerprint. The [server test](../Trials/README.md#testing-a-proposed-move) validates it again before using that one move. Keep the original route available for comparisons.

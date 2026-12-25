@@ -18,6 +18,7 @@ internal static class WaypointReviewTests
                     ]
                 )
             );
+        TestProposals(check);
         var review = Linear();
         check(review.Grade(0).Reasons.Contains("unobserved"), "geometry alone has no trial coverage");
         review.Observe([new(0, 0, 0, 0), new(.5f, 150, 0, 0), new(1, 300, 0, 0), new(1.5f, 0, 0, 0)]);
@@ -63,5 +64,91 @@ internal static class WaypointReviewTests
         );
         fork.Observe([new(0, 0, 0, 0), new(.5f, 0, 300, 0)]);
         check(fork.Grade(0).Exits == 1, "any real junction exit counts");
+    }
+
+    private static void TestProposals(Action<bool, string> check)
+    {
+        SavedRoutePoint Walk(float x) => new(x, 0, 0, 0, 0, default);
+        var draft = new SavedRouteDraft(
+            2,
+            "fixture",
+            [Walk(0), Walk(300), Walk(600)],
+            [new("main", [0, 1, 2])],
+            new()
+        );
+        var graph = draft.BuildGraph();
+        var reviewer = new WaypointReview(graph);
+        for (int i = 0; i < 8; i++)
+        {
+            var stalled = Enumerable
+                .Range(0, 27)
+                .Select(n => new FinishSample(n * .5f, n == 0 ? 0 : 300, 0, 0))
+                .ToArray();
+            reviewer.Observe(stalled);
+        }
+        check(
+            reviewer.Propose(reviewer.Annotate(draft)).Moves.Count == 0,
+            "never propose an untraversed point"
+        );
+        for (int i = 0; i < 3; i++)
+            reviewer.Observe([new(0, 0, 0, 0), new(.5f, 300, 24 + i, 1), new(1, 600, 0, 0)]);
+        var plan = reviewer.Propose(reviewer.Annotate(draft));
+        var candidate = plan.Apply(draft);
+        check(
+            candidate.Points[1].Y == 24 && draft.Points[1].Y == 0 && candidate.Points[1].Z == 0,
+            "supported single move leaves original intact"
+        );
+        check(
+            !WaypointReview.CanMove(graph, 1, 600, 0) && !WaypointReview.CanMove(graph, 1, 300, float.NaN),
+            "reject unsafe moves"
+        );
+        check(
+            !WaypointReview.CanMove(graph, 0, 0, 24) && !WaypointReview.CanMove(graph, 2, 600, 24),
+            "preserve endpoints"
+        );
+        foreach (var mode in new[] { "jump", "crouch", "wait", "try", "lock", "slow", "ride", "stack" })
+        {
+            var copy = draft with { Points = draft.Points.ToList() };
+            copy.Points[1] = copy.Points[1] with { Movement = mode };
+            check(!WaypointReview.CanMove(copy.BuildGraph(), 1, 300, 24), "protect " + mode);
+        }
+        bool stale = false;
+        try
+        {
+            plan.Apply(candidate);
+        }
+        catch (InvalidDataException)
+        {
+            stale = true;
+        }
+        check(stale, "reject proposal after a layout change");
+        var finish = new RouteGraph(
+            graph.Points,
+            [
+                [0, 1, 2],
+            ]
+        )
+        {
+            FinishIndex = 1,
+        };
+        var fork = new RouteGraph(
+            graph.Points,
+            [
+                [0, 1, 2],
+                [1, 0],
+            ]
+        );
+        check(
+            !WaypointReview.CanMove(finish, 1, 300, 24) && !WaypointReview.CanMove(fork, 1, 300, 24),
+            "protect WIN and branches"
+        );
+        var serialized = System.Text.Json.JsonSerializer.Serialize(
+            reviewer.Annotate(draft),
+            SavedRouteDraft.Json
+        );
+        check(
+            SavedRouteDraft.Parse(serialized, draft.Map).Points[1].Quality!.Blocked == 8,
+            "grade metadata roundtrips"
+        );
     }
 }

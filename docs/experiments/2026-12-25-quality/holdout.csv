@@ -1,0 +1,3 @@
+run,map,bots,sampled_s,wins,mean,from_first_sample,clean,clean_mean,cutoff,events,positive,all_avoided,some_avoided,all_carried,unknown,no_event,credits,missed_pickups,hold,abnormal_start,infection_logs_including_setup,core,navigation,retreats,arrived_5s,resets,wait,ladder_entries,deck,deck_avg_s,pocket,escaped,pocket_resets
+1,ze_jurassicpark_p,30,225.3,9,201.27,188.18,0,,,88.66 178.25,14,0,14,9,7,0,14,0,"HOLD before #6; test limit, zombie scoring continues",False,2,7fec0876f4a2,e8051d357000,1,1,1,,,,,,,
+9,ze_jurassicpark_p,30,225.34,8,196.69,184.64,0,,,88.62,0,0,0,29,1,0,0,0,"HOLD before #6; test limit, zombie scoring continues",False,1,7fec0876f4a2,91098426be5d,53,22,5,,,,,,,

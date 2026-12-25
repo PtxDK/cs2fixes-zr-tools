@@ -4,7 +4,7 @@ namespace Nvm.ZRTools;
 
 // One pass over existing half-second samples after the test. The route graph
 // has no knowledge of the map or any of the scores.
-internal sealed class WaypointReview
+internal sealed partial class WaypointReview
 {
     private readonly RouteGraph graph;
     private readonly Dictionary<(int X, int Y), List<int>> cells = new();
@@ -152,6 +152,7 @@ internal sealed class WaypointReview
                     count.Blocked++;
                 continue;
             }
+            RecordCrossing(id, track, first, start, end);
             var goal = graph.Points[destination];
             count.Exits++;
             float seconds = track[end].Time - track[start].Time;

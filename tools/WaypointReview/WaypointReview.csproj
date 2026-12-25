@@ -6,6 +6,7 @@
         <OutputType>Exe</OutputType>
     </PropertyGroup>
     <ItemGroup>
+        <Compile Include="../../Trials/WaypointProposals.cs" Link="WaypointProposals.cs" />
         <Compile Include="../../Routes/RouteDraftStorage.cs" />
         <Compile Include="../../Routes/RouteDocument.cs" />
         <Compile Include="../../Routes/RouteGraph.cs" />

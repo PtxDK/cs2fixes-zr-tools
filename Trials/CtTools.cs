@@ -419,8 +419,11 @@ public sealed partial class ZRTools
         ctAway = false;
     }
 
-    private void StopCt()
+    private void StopCt() => EndPlayback(keepRoster: false);
+
+    private void EndPlayback(bool keepRoster)
     {
+        pendingComparison = null;
         if (ctArmed && finishTracks.Count > 0)
         {
             var report = FinishReport();
@@ -453,7 +456,8 @@ public sealed partial class ZRTools
         ctUse = false;
         ctWeapons = null;
         ctSample = 0;
-        RestoreTrial();
+        if (!keepRoster)
+            RestoreTrial();
         FinishTrialReview();
     }
 
@@ -773,6 +777,11 @@ public sealed partial class ZRTools
             if (p != null)
                 return;
             string op = c.ArgCount >= 2 ? c.GetArg(1) : "status";
+            if (op is "compare" or "candidate")
+            {
+                StartComparison(c, op == "candidate");
+                return;
+            }
             if (op == "unattended")
             {
                 var before = trial;
@@ -802,6 +811,7 @@ public sealed partial class ZRTools
             if (
                 op == "hold"
                 && trial != null
+                && trial.LimitSeconds == 0
                 && c.ArgCount == 3
                 && int.TryParse(c.GetArg(2), out int step)
                 && step > ctIndex
@@ -816,6 +826,11 @@ public sealed partial class ZRTools
             {
                 StopCt();
                 c.ReplyToCommand("[ZRCT] stopped");
+                return;
+            }
+            if (pendingComparison != null)
+            {
+                c.ReplyToCommand("[ZRCT] Waiting for waypoint comparison. Use stop to cancel.");
                 return;
             }
             if (op == "arm")
@@ -882,7 +897,7 @@ public sealed partial class ZRTools
                     Console.WriteLine(
                         $"[ZRCT] END elapsed={Server.CurrentTime - ctStart:F2}s requested={ctIndex}; {FinishReport()}"
                     );
-                    StopCt();
+                    CompleteTrial();
                 }
                 return HookResult.Continue;
             }
