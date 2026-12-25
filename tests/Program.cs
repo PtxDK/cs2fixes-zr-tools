@@ -1,5 +1,6 @@
 using Nvm.ZRTools;
 
+WaypointVersionTests.Run(Check);
 var state = new ImmunityState();
 Check(AutoBotPopulation.TrialFillQuota(4, 4, 2, 2) == 6, "fill compensates for two counted humans");
 Check(AutoBotPopulation.TrialFillQuota(4, 4, 4, 2) == 4, "fill ignores spectators if engine excludes them");

@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using Nvm.Routes;
+
 namespace Nvm.ZRTools;
 
 public sealed record CtStep(
@@ -17,7 +20,8 @@ public sealed record CtStep(
     string? Output = null,
     uint? SourceIndex = null,
     string? Purpose = null,
-    string? Evidence = null
+    string? Evidence = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WaypointVersion? MapVersion = null
 )
 {
     public static List<CtStep> EditMarker(

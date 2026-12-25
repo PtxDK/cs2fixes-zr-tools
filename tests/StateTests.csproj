@@ -44,6 +44,8 @@
         <Compile Include="../navigation/SwimmingSteering.cs" Link="SwimmingSteering.cs" />
         <Compile Include="../Routes/WaypointCycle.cs" Link="WaypointCycle.cs" />
         <Compile Include="../Routes/RouteJump.cs" Link="RouteJump.cs" />
+        <Compile Include="../Routes/WorkshopCatalog.cs" Link="WorkshopCatalog.cs" />
+        <Compile Include="../Trials/WaypointVerification.cs" Link="WaypointVerification.cs" />
         <Compile Include="../Routes/RouteDocument.cs" Link="RouteDocument.cs" />
         <Compile Include="../Routes/GraphCursor.cs" Link="GraphCursor.cs" />
         <Compile Include="../Routes/RouteGraph.cs" Link="RouteGraph.cs" />

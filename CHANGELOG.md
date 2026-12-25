@@ -1,5 +1,11 @@
 # Changes
 
+## v0.21.0 - Workshop versions and waypoint display
+
+- Cycle markers in Zombie Escape tools through Off, On and Details. Details adds numbers, shows known revisions and prints the current map revision privately.
+- Save the installed Workshop revision for new zombie and CT markers. Missing Workshop data leaves map loading and editing available.
+- After 30 original zombies reach WIN in a staged test, record the verified map revision while preserving the original placement history.
+
 ## v0.20.0 - Obstacle recovery and waypoint reviews
 
 - Improved shared obstacle recovery for tight turns, ladder dismounts, raised jumps and low openings. See the [navigation guide](navigation/README.md) and [live results](docs/experiments/2026-12-25-raccoon/README.md).

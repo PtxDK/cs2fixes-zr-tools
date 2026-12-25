@@ -11,6 +11,7 @@ public sealed partial class ZRTools
 
     private void BeginTrialReview()
     {
+        verification = null;
         reviewLayout = null;
         if (trial == null)
             return;
@@ -25,6 +26,8 @@ public sealed partial class ZRTools
                     File.GetLastWriteTimeUtc(path),
                     AppDomain.CurrentDomain.GetData(CandidateKey) as string
                 );
+            if (reviewLayout is { Candidate: null } && finish != null && CurrentRevision() is { } current)
+                verification = new(current, File.GetLastWriteTimeUtc(CtFile()));
         }
         catch (Exception ex)
         {

@@ -3,8 +3,31 @@ namespace Nvm.Routes;
 
 public readonly record struct RouteMarkerEdge(int From, int To);
 
+internal enum MarkerMode
+{
+    Off,
+    Markers,
+    Details,
+}
+
 public static class RouteMarkerSelection
 {
+    internal static MarkerMode Next(MarkerMode mode) =>
+        mode switch
+        {
+            MarkerMode.Off => MarkerMode.Markers,
+            MarkerMode.Markers => MarkerMode.Details,
+            _ => MarkerMode.Off,
+        };
+
+    internal static string Describe(MarkerMode mode) =>
+        mode switch
+        {
+            MarkerMode.Markers => "Markers without numbers",
+            MarkerMode.Details => "Markers with numbers and versions",
+            _ => "Markers off",
+        };
+
     public static HashSet<RouteMarkerEdge> Edges(
         IEnumerable<int> selected,
         int[][] outgoing,

@@ -488,7 +488,8 @@ public sealed partial class ZRTools
             SourceClass: cls,
             SourceName: label,
             Output: output,
-            SourceIndex: id
+            SourceIndex: id,
+            MapVersion: CurrentPlacement()
         );
         if (!step.Valid || run.Steps.TakeLast(12).Any(prev => prev.DuplicateOf(step)))
             return;

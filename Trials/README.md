@@ -8,7 +8,7 @@ Use `!zrctrecord` in chat or `css_zr_ct_record` in the player console. Both open
 
 Arming during warmup waits through warmup resets. Timing starts at the first live round_start after arming, including freeze time. Markers store the player's position, aim, elapsed server seconds, entity class, name, index and output. Standard trigger touches, button presses and post-freeze item pickups are candidates. Script-only events and outputs with another activator can be missed. Repeated outputs for the same action and entity within 250 ms coalesce.
 
-Stop before the victory zone or let the round end. At round end or manual stop, a complete nonempty recording automatically replaces active markers and turns on normal waypoint visibility for the recorder. The previous layout is backed up alongside the recording. Interrupted, truncated and empty sessions leave active markers unchanged. Check for incidental pickups, dangerous teleports and victory triggers. Recording never starts playback. Recordings remain in `configs/plugins/ZRTools/ct-tests/recordings/<map>/` after a map change. A truncated run over 256 steps cannot be activated. The server console command `css_zr_ct_record_status` shows session and marker counts.
+Stop before the victory zone or let the round end. At round end or manual stop, a complete nonempty recording automatically replaces active markers and leaves your marker display setting unchanged. The previous layout is backed up alongside the recording. Interrupted, truncated and empty sessions leave active markers unchanged. Check for incidental pickups, dangerous teleports and victory triggers. Recording never starts playback. Recordings remain in `configs/plugins/ZRTools/ct-tests/recordings/<map>/` after a map change. A truncated run over 256 steps cannot be activated. The server console command `css_zr_ct_record_status` shows session and marker counts.
 
 Playback uses recorded arrival times relative to round start plus individual delay adjustments. Manual markers still use travel estimates. Blocked destinations and pickup checks can delay playback.
 
@@ -27,7 +27,7 @@ These labels describe timing correlations. They do not prove that the interactio
 
 ## Edit actions
 
-Use **CT Marker Editor** or the [human waypoint bind](../Routes/README.md). Active actions are stored in `configs/plugins/ZRTools/ct-tests/<map>.json` separately from the zombie route. The blue numbers show playback order.
+Use **CT Marker Editor** or the [human waypoint bind](../Routes/README.md). Active actions are stored in `configs/plugins/ZRTools/ct-tests/<map>.json` separately from the zombie route. The blue numbers in the detailed marker view show playback order.
 
 * TOUCH teleports onto a floor trigger.
 * PICKUP teleports onto a weapon and pulses Use. Playback pauses if no new inventory handle appears within three seconds.
@@ -103,3 +103,9 @@ The trial reviewer also writes `reviews/<map>.proposals.json`. It can suggest on
 5. Compare WIN, finish times, transfer counts and the changed point in `reviews/<map>.draft.json` and `reviews/<map>.candidate.draft.json`. No move becomes permanent. Repeat a promising result before changing the active layout.
 
 The solver considers ordinary walk points between two walks, with one predecessor and one successor. It leaves branches, merges, action points and the finish alone. A candidate needs a grade under 80, five measured departures and at least three slow or missed exits. It uses continuous samples that passed all three points in order, within 12 vertical units of the original point. It picks an observed XY with at least three samples within 32 units among the fastest twelve qualifying crossings. Displacement must be 12–64 units. The point must remain between its neighbors along their common axis, at least 48 units from each. Moving terrain can change the available clearance. When successful crossings are absent the tool leaves the point for manual inspection.
+
+## Workshop verification
+
+A staged test verifies the active zombie and CT waypoints when all 30 original zombie bots cross the zombie WIN marker in one round. The protected CT is excluded. The normal WIN entry check rejects direct teleports into the finish. Substitutions, partial results, candidate layouts and edits during the run cannot verify the files.
+
+ZR Tools writes `mapVersion.verified` for a newer installed manifest of the same Workshop item and keeps `mapVersion.placed` intact. A point with no version history can receive its first verification this way. An unknown or changed installation skips the update. A successful run validates the layout as a whole, including alternate branches that individual bots may have skipped. It does not apply suggested moves or change CT timings.

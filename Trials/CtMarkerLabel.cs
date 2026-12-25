@@ -6,12 +6,12 @@ namespace Nvm.ZRTools;
 
 public sealed partial class ZRTools
 {
-    private static CPointWorldText? CreateCtLabel(CtStep step, int index)
+    private static CPointWorldText? CreateCtLabel(CtStep step, string text, float offset)
     {
         var label = Utilities.CreateEntityByName<CPointWorldText>("point_worldtext");
         if (label == null)
             return null;
-        label.MessageText = $"CT #{index + 1} {step.Action} {CtLabels.Clock(step)}";
+        label.MessageText = text;
         label.Enabled = true;
         label.Fullbright = true;
         label.DrawBackground = false;
@@ -22,7 +22,7 @@ public sealed partial class ZRTools
         label.JustifyHorizontal =
             PointWorldTextJustifyHorizontal_t.POINT_WORLD_TEXT_JUSTIFY_HORIZONTAL_CENTER;
         label.ReorientMode = PointWorldTextReorientMode_t.POINT_WORLD_TEXT_REORIENT_AROUND_UP;
-        label.Teleport(new Vector(step.X, step.Y, step.Z + 32), UprightLabelAngles(), null);
+        label.Teleport(new Vector(step.X, step.Y, step.Z + offset), UprightLabelAngles(), null);
         label.DispatchSpawn();
         return label;
     }

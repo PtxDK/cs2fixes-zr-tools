@@ -583,7 +583,8 @@ public sealed partial class ZRTools
                             : crouch ? "crouch"
                             : "walk",
                         picked?.Yaw,
-                        attackPick?.Target
+                        attackPick?.Target,
+                        MapVersion: CurrentPlacement()
                     )
                 );
                 route.Points.Add(existing);
@@ -976,7 +977,7 @@ public sealed partial class ZRTools
                 _ => { },
                 true
             );
-            if (routeViewers.Contains(player.SteamID))
+            if (routeViewers.ContainsKey(player.SteamID))
                 api.AddMenuOption(
                     menu,
                     "Zombies: light red (brighter when selected) | CT: blue",

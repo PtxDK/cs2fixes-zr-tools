@@ -20,7 +20,8 @@ public sealed partial class ZRTools
         public int Stage,
             Offset,
             Departures;
-        public int[]? Roster;
+        public int[]? Roster,
+            StartingBots;
         public float NextReport;
         public int Target => Stage == 0 ? 0 : TrialCounts[Stage - 1];
         public int QuotaGoal => Target == 0 ? 0 : Target + Offset;
@@ -263,6 +264,7 @@ public sealed partial class ZRTools
             return;
         }
         Console.WriteLine("[ZRCT] stable roster before restart " + Status());
+        run.StartingBots = roster;
         run.Armed = true;
         ctArmed = true;
         ctStart = float.PositiveInfinity;

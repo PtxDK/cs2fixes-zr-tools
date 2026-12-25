@@ -33,7 +33,7 @@ public sealed class ToolsConfig : BasePluginConfig
 public sealed partial class ZRTools : BasePlugin, IPluginConfig<ToolsConfig>
 {
     public override string ModuleName => "CS2Fixes ZR Tools";
-    public override string ModuleVersion => "0.20.0";
+    public override string ModuleVersion => "0.21.0";
     public override string ModuleAuthor => "PtxDK";
     public ToolsConfig Config { get; set; } = new();
 
@@ -357,22 +357,8 @@ public sealed partial class ZRTools : BasePlugin, IPluginConfig<ToolsConfig>
         api.RegisterMenu(
             "zr_tools",
             "zr_markers",
-            "Show / hide markers",
-            (Func<CCSPlayerController, object>)(
-                p =>
-                {
-                    if (CanManage(p))
-                        ToggleRouteMarkers(p);
-                    var menu = api.CreateMenuWithBack("Route markers", "zr_tools", p);
-                    api.AddMenuOption(
-                        menu,
-                        routeViewers.Contains(p.SteamID) ? "Markers visible" : "Markers hidden",
-                        _ => { },
-                        true
-                    );
-                    return menu;
-                }
-            ),
+            "Cycle markers (Off / On / Details)",
+            (Func<CCSPlayerController, object>)CycleMarkerMenu,
             Config.PlayerManagementPermission
         );
         api.RegisterMenu(
@@ -593,6 +579,8 @@ public sealed partial class ZRTools : BasePlugin, IPluginConfig<ToolsConfig>
         c.ReplyToCommand(
             $"{(p == null ? "[ZRTools] " : ChatText.AdminPrefix)}ready={ready}; waiting_initial={awaitingInitialInfection}; map={Server.MapName}; blocked={blockedInfections}; mother_blocked={blockedMothers}; candidates_excluded={excludedCandidates}; pending_restore={excluded.Count}; debug_round_ends_skipped={suppressedDebugWins}; debug_conversion_active={debugWinGuard.IsActive}; menu_registered={api != null}; live_bot_teams={string.Join(',', Utilities.GetPlayers().Where(b => b.IsBot && b.PawnIsAlive).Select(b => b.TeamNum))}"
         );
+        if (p == null)
+            c.ReplyToCommand("[ZRTools] " + WorkshopStatus());
         if (p == null)
             foreach (var player in Utilities.GetPlayers().Where(x => !x.IsBot))
                 c.ReplyToCommand(

@@ -15,7 +15,15 @@ internal sealed record WaypointPlan(string Map, string Layout, List<WaypointMove
         var shape = draft with
         {
             Points = draft
-                .Points.Select(p => p with { AddedAtUtc = default, AddedBy = 0, Quality = null })
+                .Points.Select(p =>
+                    p with
+                    {
+                        AddedAtUtc = default,
+                        AddedBy = 0,
+                        Quality = null,
+                        MapVersion = null,
+                    }
+                )
                 .ToList(),
         };
         return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(shape)));

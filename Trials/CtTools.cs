@@ -25,7 +25,6 @@ public sealed partial class ZRTools
             bool enable = !draft.Points[index].Win;
             for (int i = 0; i < draft.Points.Count; i++)
                 draft.Points[i] = draft.Points[i] with { Win = enable && i == index };
-            routeViewers.Add(p.SteamID);
             CommitEditor(draft);
             p.PrintToChat(
                 ChatText.AdminPrefix
@@ -118,8 +117,6 @@ public sealed partial class ZRTools
         File.Move(path + ".tmp", path, true);
         ctSteps = data;
         ctMap = Server.MapName;
-        if (p != null)
-            routeViewers.Add(p.SteamID);
         routeMarkersDirty = true;
         UpdateRouteMarkers();
         p?.PrintToChat(ChatText.AdminPrefix + text);
@@ -232,7 +229,7 @@ public sealed partial class ZRTools
                 i = data.FindIndex(s => s.MatchesButton(end.X, end.Y, end.Z));
                 if (i < 0 && op == "cycle")
                 {
-                    data.Add(PlaceCtButton(v, button));
+                    data.Add(PlaceCtButton(v, button) with { MapVersion = CurrentPlacement() });
                     SaveCt(p, data, $"CT #{data.Count} USE facing button. Click the button again to cycle.");
                     return;
                 }
@@ -244,7 +241,9 @@ public sealed partial class ZRTools
                     || pawn.Handle != v.Pawn.Handle
                 )
                     throw new InvalidOperationException("Stand at the button and face it while alive.");
-                data.Add(new(pos.X, pos.Y, pos.Z, v.Angles.X, v.Angles.Y, "USE", 0));
+                data.Add(
+                    new(pos.X, pos.Y, pos.Z, v.Angles.X, v.Angles.Y, "USE", 0, MapVersion: CurrentPlacement())
+                );
                 i = data.Count - 1;
             }
             else if (i < 0)
@@ -252,7 +251,7 @@ public sealed partial class ZRTools
                 if (op != "cycle")
                     throw new InvalidOperationException("Aim at a CT marker.");
                 var at = FitRoutePoint(v, AimFloor(v));
-                data.Add(new(at.X, at.Y, at.Z, 0, v.Angles.Y, "TOUCH", 0));
+                data.Add(new(at.X, at.Y, at.Z, 0, v.Angles.Y, "TOUCH", 0, MapVersion: CurrentPlacement()));
                 i = data.Count - 1;
             }
             else if (op == "delete")
@@ -309,8 +308,17 @@ public sealed partial class ZRTools
             var steps = CtSteps();
             for (int i = 0; i < steps.Count; i++)
             {
-                if (CreateCtLabel(steps[i], i) is { } label)
+                if (
+                    CreateCtLabel(steps[i], $"CT {steps[i].Action} {CtLabels.Clock(steps[i])}", 32) is
+                    { } label
+                )
                     routePointLabels.Add(label);
+                if (
+                    detailViewers.Count > 0
+                    && CreateCtLabel(steps[i], WaypointVersion.Label(i + 1, steps[i].MapVersion), 45)
+                        is { } detail
+                )
+                    detailLabels.Add(detail);
             }
         }
         catch (Exception e)
@@ -353,6 +361,8 @@ public sealed partial class ZRTools
                 )
             );
         }
+        if (finishTimes.Count == 30 && verification != null)
+            VerifyWaypoints();
     }
 
     private float ctStart,

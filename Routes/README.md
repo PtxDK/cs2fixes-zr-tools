@@ -1,6 +1,6 @@
 # Zombie route editor
 
-Open **Admin → Zombie Escape tools → Show / hide markers**, then **Zombie Route Editor**. Pick free keys in the CS2 console. These examples replace any existing F7 and F8 bindings.
+Open **Admin → Zombie Escape tools → Cycle markers (Off / On / Details)**, then **Zombie Route Editor**. Pick free keys in the CS2 console. These examples replace any existing F7 and F8 bindings.
 
 ```cfg
 bind "F7" "css_zr_zombie_waypoint"
@@ -28,7 +28,7 @@ The editor writes updates atomically. The overlay refreshes immediately. A bot k
 | `!zrhumanwaypoint` | `css_zr_human_waypoint` | Place or cycle a blue CT marker, or delete an aimed zombie point and reconnect its paths |
 | `!zrroutenew` | `css_zr_route_new` | Start a separate route |
 | `!zrroutebranch` | `css_zr_route_branch` | Start a branch from the aimed existing point |
-| `!zrroutearrows` | `css_zr_route_arrows` | Toggle your private route arrows |
+| `!zrroutearrows` | `css_zr_route_arrows` | Cycle your private marker view |
 | `!zrroutejump` | `css_zr_route_jump` | Cycle the aimed point |
 | `!zrroutecrouch` | `css_zr_route_crouch` | Place or convert a crouch point |
 | `!zrrouteladder` | `css_zr_route_ladder` | Force a ladder point |
@@ -46,9 +46,19 @@ For tight passages and breakable targets see [crouch placement](../docs/crouch-p
 
 ## Visualizing route points
 
-**Admin > Zombie Escape tools > Show / hide markers for player** lists other connected players, including spectators. Select a name to show or hide zombie paths, arrows, numbers, labels and CT markers for that player only. Sharing ends on disconnect and grants no editing or admin permissions.
+**Admin > Zombie Escape tools > Show / hide markers for player** lists other connected players, including spectators. Select a name to show or hide zombie paths, arrows, action labels and CT markers without numbers or versions for that player only. Sharing ends on disconnect and grants no editing or admin permissions.
 
-Admin > Zombie Escape tools > Show / hide markers toggles private V-shaped arrows for every outgoing connection. Zombie routes are light red with brighter, thicker strokes on the selected route. CT markers are blue. Terminal points use X markers. Colors follow each admin's own selection. Admins can also share the overlay with another player. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts. Visibility persists across maps and reconnects until plugin/server restart. Visualization shows up to 512 outgoing or terminal markers. Route defaults accept any nonempty valid route. Actual route movement still requires at least two points.
+**Cycle markers (Off / On / Details)**, `!zrroutearrows` and `css_zr_route_arrows` cycle the same private view.
+
+1. **Off** is the default.
+2. **Markers** shows the route, action labels and WIN beacon without waypoint numbers.
+3. **Details** adds numbers and map versions to zombie and CT markers. Chat shows the current map, UTC revision, Workshop item and manifest to you alone. The next press turns everything off.
+
+A tag such as `#42 v20251114.221321` means waypoint 42 on the Workshop revision updated on 14 November 2025 at 22:13:21 UTC. After [a qualifying run](../Trials/README.md#workshop-verification), the newest verified version appears first and the original placement version follows in parentheses. Unknown dates are omitted. A point with no version history shows only its number. Cycling keeps the Zombie Escape tools menu open.
+
+New zombie points, manual CT actions and recorded CT steps save `mapVersion.placed` with the Workshop item ID, manifest ID and Unix update time. The route file's top-level `version` still describes the JSON format. ZR Tools checks the local Steam Workshop installation in the background when the map loads. It matches the map inside a VPK to the installed manifest. If the lookup is pending, missing, unreadable or ambiguous, the map loads normally and editing remains available with unknown placement versions.
+
+V-shaped arrows show outgoing connections. Zombie routes are light red with brighter, thicker strokes on the selected route. CT markers are blue. Terminal points use X markers. Colors follow each admin's own selection. Admins can also share the overlay with another player. Use `!zrroutearrows` or bind `css_zr_route_arrows` to a key. This does not spawn solid props or alter pathing. Markers refresh after route edits and round starts. Visibility persists across maps and reconnects until plugin/server restart. Visualization shows up to 512 outgoing or terminal markers. Route defaults accept any nonempty valid route. Actual route movement still requires at least two points.
 
 See [Branching routes and junction percentages](../docs/branching-routes.md) for the in-game route editor, merges, splits and 1% routing.
 
@@ -80,7 +90,7 @@ A slow point holds the walk button from halfway along its incoming leg until hal
 
 ### WAIT points for elevators and timed transport
 
-Cycle an existing point to **WAIT** with `css_zr_zombie_waypoint` or the route editor's cycle item. Place it inside the elevator where bots should stand, connected to the landing/exit point (which may be far away or at a different height). The marker reads `WAIT`. Crouch markers now read `CROUTCH`. Point numbers and connection lines remain visible.
+Cycle an existing point to **WAIT** with `css_zr_zombie_waypoint` or the route editor's cycle item. Place it inside the elevator where bots should stand, connected to the landing/exit point (which may be far away or at a different height). The marker reads `WAIT`. Crouch markers now read `CROUTCH`. Connection lines appear in both visible modes. Point numbers appear in Details.
 
 Bots approach within 24 units, then stand still and choose the next branch once. They ride with the platform instead of trying to return to the original boarding height. Every 0.5 seconds, a waiting bot checks whether its selected exit is within 192 horizontal units and 18 vertical units, has a clear standing corridor, and has supported floor along the exit. A closed door, open shaft or distant landing keeps the bot waiting. Waiting overrides enemy pursuit and obstacle jumping, and is exempt from the 20-second stuck kill. It sends no Use/E input: keep an attack/use point before WAIT if the elevator needs activation. A terminal WAIT holds indefinitely until round reset, respawn or external position relocation. No arbitrary timer releases a bot into a shaft. Actual map teleports use the existing position-jump reanchor instead of counting as successful traversal.
 

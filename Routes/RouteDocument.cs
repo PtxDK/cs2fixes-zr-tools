@@ -3,6 +3,46 @@ using System.Text.Json.Serialization;
 
 namespace Nvm.Routes;
 
+// A manifest identifies content. Only the installed update time orders revisions.
+public sealed record WorkshopRevision(string WorkshopId, string Manifest, long Updated)
+{
+    internal string Stamp() =>
+        Updated is > 0 and <= 253402300799
+            ? DateTimeOffset
+                .FromUnixTimeSeconds(Updated)
+                .ToString("yyyyMMdd.HHmmss", System.Globalization.CultureInfo.InvariantCulture)
+            : "unknown";
+}
+
+public sealed record WaypointVersion(WorkshopRevision? Placed, WorkshopRevision? Verified = null)
+{
+    internal static WaypointVersion? Verify(WaypointVersion? previous, WorkshopRevision current)
+    {
+        var known = previous?.Verified ?? previous?.Placed;
+        if (
+            known != null
+            && (
+                known.WorkshopId != current.WorkshopId
+                || known.Updated >= current.Updated
+                || known.Manifest == current.Manifest
+            )
+        )
+            return previous;
+        return new(previous?.Placed, current);
+    }
+
+    internal static string Label(int number, WaypointVersion? version)
+    {
+        var placed = version?.Placed?.Stamp();
+        var verified = version?.Verified?.Stamp();
+        if (verified is null or "unknown")
+            return placed is null or "unknown" ? $"#{number}" : $"#{number} v{placed}";
+        return placed is null or "unknown"
+            ? $"#{number} v{verified}"
+            : $"#{number} v{verified} (placed {placed})";
+    }
+}
+
 // Keep editing metadata in the file model. Bots only see the projected graph.
 internal sealed record PointQuality(
     int Score,
@@ -25,7 +65,8 @@ internal sealed record SavedRoutePoint(
     float? LadderYaw = null,
     AttackTarget? Attack = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Win = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PointQuality? Quality = null
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PointQuality? Quality = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WaypointVersion? MapVersion = null
 );
 
 internal sealed record SavedRoute(string Id, List<int> Points, bool Closed = false);

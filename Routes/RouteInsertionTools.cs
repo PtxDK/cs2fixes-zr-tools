@@ -165,7 +165,8 @@ public sealed partial class ZRTools
                         : crouch ? "crouch"
                         : "walk",
                     picked?.Yaw,
-                    attackPick?.Target
+                    attackPick?.Target,
+                    MapVersion: CurrentPlacement()
                 )
             );
             d.Routes.Add(new(newId, new() { point }));
@@ -249,7 +250,8 @@ public sealed partial class ZRTools
                         : crouch ? "crouch"
                         : "walk",
                     picked?.Yaw,
-                    attackPick?.Target
+                    attackPick?.Target,
+                    MapVersion: CurrentPlacement()
                 )
             );
             route.Points.Add(point);
@@ -278,7 +280,8 @@ public sealed partial class ZRTools
                         : crouch ? "crouch"
                         : "walk",
                     picked?.Yaw,
-                    attackPick?.Target
+                    attackPick?.Target,
+                    MapVersion: CurrentPlacement()
                 )
             );
         }

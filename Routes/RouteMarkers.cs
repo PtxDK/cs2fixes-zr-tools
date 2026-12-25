@@ -27,7 +27,7 @@ public sealed partial class ZRTools
         routeCacheStamp = "",
         routeViewSignature = "";
     private SavedRoutePoint[] routeCache = Array.Empty<SavedRoutePoint>();
-    private readonly HashSet<ulong> routeViewers = new();
+    private readonly Dictionary<ulong, MarkerMode> routeViewers = new();
     private Dictionary<int, HashSet<RouteMarkerEdge>> routeViewerEdges = new();
 
     private sealed record RouteMarkerBeam(
@@ -39,6 +39,8 @@ public sealed partial class ZRTools
     );
 
     private readonly List<RouteMarkerBeam> routeBeams = new();
+    private readonly HashSet<ulong> detailViewers = new();
+    private readonly List<CPointWorldText> detailLabels = new();
     private readonly List<CPointWorldText> routePointLabels = new();
     private CounterStrikeSharp.API.Modules.Timers.Timer? routeMarkerTimer;
     private bool routeMarkersDirty = true,
@@ -104,7 +106,7 @@ public sealed partial class ZRTools
         && !p.IsHLTV
         && RouteMarkerSelection.CanView(
             p.SteamID,
-            routeViewers.Contains(p.SteamID) && CanManage(p),
+            routeViewers.ContainsKey(p.SteamID) && CanManage(p),
             sharedMarkerViewers.GetValueOrDefault(p.Slot)
         );
 
@@ -180,6 +182,8 @@ public sealed partial class ZRTools
                 routeMarkersDirty = true;
         });
         RegisterDiagnosticMarkers();
+        if (!string.IsNullOrEmpty(Server.MapName))
+            LoadWorkshopRevision(Server.MapName);
         AddCommand(
             "css_zr_route_arrows_show",
             "Server console: enable arrows for a connected route admin by name or SteamID",
@@ -209,18 +213,18 @@ public sealed partial class ZRTools
                     c.ReplyToCommand("Expected exactly one connected route admin.");
                     return;
                 }
-                routeViewers.Add(matches[0].SteamID);
+                routeViewers.TryAdd(matches[0].SteamID, MarkerMode.Markers);
                 routeMarkersDirty = true;
                 UpdateRouteMarkers();
                 c.ReplyToCommand($"[ZRTools] Route arrows ON for {matches[0].PlayerName}.");
             }
         );
-        AddCommand("css_zr_route_arrows", "Toggle private route direction markers", (p, c) =>
+        AddCommand("css_zr_route_arrows", "Cycle markers: off, markers, numbers and map versions", (p, c) =>
         {
             if (p != null && CanManage(p))
                 ToggleRouteMarkers(p);
         });
-        AddCommand("css_zrroutearrows", "Toggle private route direction markers", (p, c) =>
+        AddCommand("css_zrroutearrows", "Cycle markers: off, markers, numbers and map versions", (p, c) =>
         {
             if (p != null && CanManage(p))
                 ToggleRouteMarkers(p);
@@ -231,6 +235,10 @@ public sealed partial class ZRTools
             {
                 HashSet<RouteMarkerEdge>? active = null;
                 bool enabled = player != null && routeViewerEdges.TryGetValue(player.Slot, out active);
+                if (!enabled || !detailViewers.Contains(player!.SteamID))
+                    foreach (var label in detailLabels)
+                        if (label.IsValid)
+                            info.TransmitEntities.Remove(label);
                 if (!enabled)
                     foreach (var label in routePointLabels)
                         if (label.IsValid)
@@ -251,8 +259,9 @@ public sealed partial class ZRTools
                         info.TransmitEntities.Remove(marker.Beam);
             }
         });
-        RegisterListener<Listeners.OnMapStart>(_ =>
+        RegisterListener<Listeners.OnMapStart>(map =>
         {
+            LoadWorkshopRevision(map);
             routeMarkersMapChanging = false;
             ClearRouteMarkers();
             routeViewerEdges = new();
@@ -277,24 +286,52 @@ public sealed partial class ZRTools
         routeMarkerTimer = AddTimer(1, UpdateRouteMarkers, TimerFlags.REPEAT);
     }
 
+    // SimpleAdmin 1.9 expects a menu factory even for a single action. Rebuild
+    // its category so SimpleAdmin still applies permissions and menu ordering.
+    private object CycleMarkerMenu(CCSPlayerController admin)
+    {
+        if (CanManage(admin))
+            ToggleRouteMarkers(admin);
+
+        var type = api!.GetType().Assembly.GetType("CS2_SimpleAdmin.Menus.MenuManager");
+        if (type?.GetProperty("Instance")?.GetValue(null) is not { } instance)
+            return api.CreateMenuWithBack("Zombie Escape tools", "zr_tools", admin);
+
+        dynamic manager = instance;
+        dynamic category = manager.GetMenuCategories()["zr_tools"];
+        object menu = manager.CreateCategoryMenuPublic(category, admin);
+
+        // The factory caller assigns the previous category as this menu's
+        // parent after we return. Restore the main Back action on the next frame
+        // so repeated clicks don't stack copies of the category.
+        Server.NextFrame(() =>
+        {
+            if (api == null || !admin.IsValid || !CanManage(admin))
+                return;
+            Action<CCSPlayerController> back = p => manager.OpenMainMenu(p);
+            ((dynamic)menu).WithBackAction(back);
+            api.OpenMenu(menu, admin);
+        });
+        return menu;
+    }
+
     private void ToggleRouteMarkers(CCSPlayerController admin)
     {
-        bool show = !MarkerViewer(admin);
+        var mode = RouteMarkerSelection.Next(routeViewers.GetValueOrDefault(admin.SteamID));
         sharedMarkerViewers.Remove(admin.Slot);
-        if (show)
-            routeViewers.Add(admin.SteamID);
-        else
+        if (mode == MarkerMode.Off)
             routeViewers.Remove(admin.SteamID);
+        else
+            routeViewers[admin.SteamID] = mode;
         routeMarkersDirty = true;
         UpdateRouteMarkers();
         admin.PrintToChat(
             ChatText.AdminPrefix
-                + (
-                    routeViewers.Contains(admin.SteamID)
-                        ? "Route arrows ON: zombies LIGHT RED, CT BLUE. Selected route is brighter."
-                        : "Route arrows OFF."
-                )
+                + RouteMarkerSelection.Describe(mode)
+                + $". Next: {RouteMarkerSelection.Next(mode)}."
         );
+        if (mode == MarkerMode.Details)
+            PrintWorkshopRevision(admin);
     }
 
     private void UpdateRouteMarkers()
@@ -305,6 +342,7 @@ public sealed partial class ZRTools
         var viewers = Utilities.GetPlayers().Where(MarkerViewer).ToArray();
         var selections = new Dictionary<int, HashSet<RouteMarkerEdge>>();
         var signature = new List<string>();
+        detailViewers.Clear();
         foreach (var viewer in viewers.OrderBy(p => p.Slot))
         {
             string? selected = null;
@@ -319,7 +357,11 @@ public sealed partial class ZRTools
                 routeGraph.Next,
                 routeGraph.Points
             );
-            signature.Add($"{viewer.Slot}:{viewer.SteamID}:{selected}");
+            bool details =
+                routeViewers.GetValueOrDefault(viewer.SteamID) == MarkerMode.Details && CanManage(viewer);
+            if (details)
+                detailViewers.Add(viewer.SteamID);
+            signature.Add($"{viewer.Slot}:{viewer.SteamID}:{selected}:{details}");
         }
         routeViewerEdges = selections;
         string current = string.Join("|", signature);
@@ -334,7 +376,12 @@ public sealed partial class ZRTools
             return;
         }
         UpdateRouteLettering(viewers);
-        if (!routeMarkersDirty && routeBeams.All(b => b.Beam.IsValid) && routePointLabels.All(t => t.IsValid))
+        if (
+            !routeMarkersDirty
+            && routeBeams.All(b => b.Beam.IsValid)
+            && routePointLabels.All(t => t.IsValid)
+            && detailLabels.All(t => t.IsValid)
+        )
             return;
         ClearRouteMarkers();
         routeMarkersDirty = false;
@@ -444,12 +491,15 @@ public sealed partial class ZRTools
     {
         if (point.Win)
             DrawWinBeacon(index, point);
+        if (detailViewers.Count == 0)
+            return;
         DrawMarkerLabel(
             point,
-            (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            WaypointVersion.Label(index + 1, point.MapVersion),
             point.Win ? 10 : 44,
             ZombieMarker,
-            .25f
+            .22f,
+            details: true
         );
     }
 
@@ -457,7 +507,14 @@ public sealed partial class ZRTools
     // so REORIENT_AROUND_UP can turn the face toward each viewer.
     private static QAngle UprightLabelAngles() => new(0, 0, 90);
 
-    private void DrawMarkerLabel(SavedRoutePoint point, string label, float offset, Color color, float scale)
+    private void DrawMarkerLabel(
+        SavedRoutePoint point,
+        string label,
+        float offset,
+        Color color,
+        float scale,
+        bool details = false
+    )
     {
         var text = Utilities.CreateEntityByName<CPointWorldText>("point_worldtext");
         if (text == null)
@@ -478,7 +535,7 @@ public sealed partial class ZRTools
         text.ReorientMode = PointWorldTextReorientMode_t.POINT_WORLD_TEXT_REORIENT_AROUND_UP;
         text.Teleport(new Vector(point.X, point.Y, point.Z + offset), UprightLabelAngles(), null);
         text.DispatchSpawn();
-        routePointLabels.Add(text);
+        (details ? detailLabels : routePointLabels).Add(text);
     }
 
     private void DrawRouteMarker(RouteMarkerEdge edge, bool active, SavedRoutePoint[] points)
@@ -544,10 +601,11 @@ public sealed partial class ZRTools
     private void ClearRouteMarkers()
     {
         routeLettering.Clear();
-        foreach (var label in routePointLabels)
+        foreach (var label in routePointLabels.Concat(detailLabels))
             if (label.IsValid)
                 label.Remove();
         routePointLabels.Clear();
+        detailLabels.Clear();
         foreach (var marker in routeBeams)
             if (marker.Beam.IsValid)
                 marker.Beam.Remove();

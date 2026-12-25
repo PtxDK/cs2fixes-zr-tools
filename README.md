@@ -17,13 +17,13 @@ For map contributions, include the Workshop link, the sections you tested and an
 1. Enable Zombie Reborn and install CounterStrikeSharp with .NET 10 and the CS2-SimpleAdmin API.
 2. Download `ZRTools-linux-x64.zip` and `SHA256SUMS` from [Releases](https://github.com/PtxDK/cs2fixes-zr-tools/releases). Verify the checksum and extract the ZIP into `game/csgo`.
 3. Start the server. Check `css_zrtools_status` and `css_zrnavstatus` in the server console. Look for `ready=True`, `move_to=True` and `paths=True`.
-4. Open **Admin â†’ Zombie Escape tools**. Choose **Show / hide markers** and open the **Zombie Route Editor** or **CT Marker Editor**.
+4. Open **Admin → Zombie Escape tools**. Choose **Cycle markers (Off / On / Details)** and open the **Zombie Route Editor** or **CT Marker Editor**.
 
 The package installs `ZRTools` for administration and recording, and `ZRToolsNavigation` for movement. Bots need a usable [navigation mesh](docs/nav-generation.md) and at least two connected waypoints. [Example layouts](examples/README.md) stay separate from active server files.
 
 ## In-game quick start
 
-Open `!admin` â†’ **Zombie Escape tools**. Choose **Show / hide markers** to see red zombie routes and blue CT actions. You can edit while playing or in free-fly Spectator.
+Open `!admin` → **Zombie Escape tools**. Choose **Cycle markers (Off / On / Details)** once for red zombie routes and blue CT actions, twice for waypoint numbers and Workshop versions, and a third time to hide them. The detailed view prints the installed map revision privately in chat. You can edit while playing or in free-fly Spectator.
 
 ### Bind your keys
 
@@ -46,7 +46,7 @@ F9 removes the last point on the selected route or the latest insertion. It cann
 1. **Build a route.** Press F7 on the floor, then place the next point along the path. Press F7 again on the selected point to cycle its movement. To merge an open route, click a point on another route. Click it again within three seconds to cancel the merge and switch routes.
 2. **Mark the finish.** Aim at a red waypoint and type `!zrwin`. This designates the zombie finish without changing the waypoint's movement. Existing bots normally pick up route edits on their next spawn or round.
 3. **Record the human actions.** Type `!zrctrecord start`, then play the next live round as a human. Use switches and pick up required items at normal speed. Type `!zrctrecord stop` before the human victory trigger. A completed, nonempty recording also activates automatically at round end. Review the blue markers before testing.
-4. **Test on an isolated server.** Join Spectator and choose **Run / stop bot test â†’ Start**. This replaces the bot roster and restarts the round with 30 zombies and one protected CT. Use `!zrctrecord score` for arrivals and **Stop test and restore settings** to finish.
+4. **Test on an isolated server.** Join Spectator and choose **Run / stop bot test → Start**. This replaces the bot roster and restarts the round with 30 zombies and one protected CT. Use `!zrctrecord score` for arrivals and **Stop test and restore settings** to finish.
 
 ### Admin chat commands
 
@@ -56,7 +56,7 @@ Type these in chat. The [admin guide](Admin/README.md) explains permissions. `!z
 | --- | --- |
 | `!zrtools_status` Â· `!zrnavstatus` | Check plugin readiness, immunity and navigation. |
 | `!zrimmunity` | Toggle your infection and zombie knife protection for this map. |
-| `!zrroutearrows` | Toggle your marker overlay. |
+| `!zrroutearrows` | Cycle off, markers, and markers with numbers and versions. Console command `css_zr_route_arrows`. |
 | `!zrzombiewaypoint` Â· `!zrhumanwaypoint` | Perform the F7 or F8 action without a bind. |
 | `!zrroutenew` Â· `!zrroutebranch` | Start a separate route or branch from the aimed point. |
 | `!zrrouteinsert` Â· `!zrrouteinsertstop` | Insert after the aimed point or return to appending. |
