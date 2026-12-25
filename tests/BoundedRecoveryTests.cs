@@ -108,6 +108,49 @@ public static class BoundedRecoveryTests
                 && RouteJump.BoxSettle(lipJump, sideBox with { Y = -60 }, 240, 0) == 0,
             "ordinary jumps and short box jumps retain instant takeoff"
         );
+        check(
+            RouteJump.BoxSettle(lipJump, sideBox, 0, -70) > 0
+                && RouteJump.BoxSettle(lipJump, sideBox with { Movement = "jump", Y = -75 }, 0, -70) > 0
+                && RouteJump.BoxSettle(lipJump, sideBox, 0, -240) == 0,
+            "a slow exit from a crawl gets a run-up before climbing a box"
+        );
+        var stepUp = new GraphPoint(90, 0, 42, "jump");
+        check(
+            RouteJump.TakeoffRadius(lipJump, stepUp, 40) == 24
+                && RouteJump.TakeoffRadius(lipJump, stepUp, 0) == 8
+                && RouteJump.TakeoffRadius(lipJump, stepUp with { X = 300 }, 42) == 8
+                && RouteJump.TakeoffRadius(null, stepUp, 42) == 8,
+            "only a reached, close raised jump step accepts a slightly offset launch"
+        );
+        check(
+            RouteJump.BoxSettle(lipJump, sideBox with { Y = -44 }, 0, 0) > 0
+                && RouteJump.BoxSettle(lipJump, sideBox with { Y = -44 }, 0, -80) == 0,
+            "release duck before a stationary launch at a low opening, keep moving hops immediate"
+        );
+        check(
+            RouteCrouch.OpeningOffset(.2f, .2f) == null
+                && RouteCrouch.OpeningOffset(.25f, .25f) == 0
+                && RouteCrouch.OpeningOffset(.25f, .75f) == 8
+                && RouteCrouch.OpeningOffset(.75f, .25f) == -8,
+            "reject narrow gaps and center the probe between the two inside faces"
+        );
+        CheckObstacleRecovery(check);
+        var bend = new RouteGraph(
+            new[] { new GraphPoint(-200, 0, 0), new GraphPoint(0, 0, 0), new GraphPoint(0, 200, 0) },
+            new[] { new[] { 0, 1, 2 } }
+        );
+        bool Turn(float start, float y, float z, bool visible = true) =>
+            new GraphCursor(bend, 1)
+                .Observe(36, y, 0, 128, 64, 32, accessible: _ => visible, previous: (start, y, z))
+                ?.Point == 1;
+        check(
+            Turn(-36, 10, 0)
+                && !Turn(-36, 25, 0)
+                && !Turn(-110, 5, 0)
+                && !Turn(-36, 0, 48)
+                && !Turn(-36, 0, 0, false),
+            "only a local, visible, level walk through the corner counts between samples"
+        );
         var ledges = new[]
         {
             new GraphPoint(0, 0, 0, "jump"),
@@ -488,6 +531,66 @@ public static class BoundedRecoveryTests
         check(
             !cut.Segments[0].KeepsOriginalEnd && cut.Segments[1].KeepsOriginalEnd,
             "cut prefix reopens for editing while surviving original suffix keeps its endpoint state"
+        );
+    }
+
+    private static void CheckObstacleRecovery(Action<bool, string> check)
+    {
+        var path = new[] { new[] { 0, 1, 2 } };
+        var jump = new GraphPoint(0, 0, 0, "jump");
+        var lip = new GraphPoint(120, 0, 58);
+        var next = new GraphPoint(228, 0, 58);
+        RouteGraph Landing(GraphPoint exit) => new(new[] { jump, lip, exit }, path);
+        var steps = Landing(next with { Z = 90 });
+        check(
+            RouteCrouch.IsBoxLanding(steps, 1)
+                && RouteCrouch.IsBoxLanding(Landing(next with { Movement = "crouch" }), 1)
+                && !RouteCrouch.IsBoxLanding(Landing(next), 1),
+            "only chained heights and crawl entrances narrow a walk landing"
+        );
+        check(
+            RouteCrouch.SteerLanding(steps, 1, 0, true)
+                && RouteCrouch.SteerLanding(steps, 2, 58, false)
+                && !RouteCrouch.SteerLanding(steps, 2, 90, true),
+            "compensate drift on both steps, never on a level walk"
+        );
+        var cursor = new GraphCursor(steps, 1);
+        check(
+            cursor.Observe(115, 0, 0, 128, 64, 32) == null
+                && cursor.TargetIndex == 1
+                && cursor.Observe(115, 0, 58, 128, 64, 32)?.Point == 1,
+            "do not count the floor as a raised step"
+        );
+        check(
+            RouteCrouch.IsUpperStep(steps, 2)
+                && cursor.Observe(196, 0, 58, 128, 64, 32) == null
+                && cursor.Observe(196, 0, 90, 128, 64, 32)?.Point == 2,
+            "the bot must also climb the upper step"
+        );
+        var ladder = new GraphPoint(0, 0, 10, "ladder", LadderYaw: 90);
+        var dismount = new GraphPoint(56, 0, 48, "crouch");
+        var exitPath = new RouteGraph(new[] { ladder, dismount, next }, path);
+        var climb = new GraphCursor(exitPath, 0);
+        climb.Observe(0, 0, 10, 20, 20, 20, true);
+        check(
+            !climb.AcceptLadderLanding(24, 0, 24)
+                && !climb.AcceptLadderLanding(0, 0, 48)
+                && climb.AcceptLadderLanding(24, 0, 48)
+                && climb.TargetIndex == 2
+                && !climb.AcceptLadderLanding(24, 0, 48),
+            "a side landing must be near the exit at deck height and advances exactly once"
+        );
+        check(
+            RouteTerrain.SteerAgainstDrift(0, 0, 4, 0) == null
+                && RouteTerrain.SteerAgainstDrift(80, 0, 0, 160) is { X: 1, Y: -1 }
+                && RouteTerrain.SteerAgainstDrift(0, 80, -160, 0) is { X: 1, Y: 1 },
+            "landing compensation counters drift in the local travel frame"
+        );
+        check(
+            RouteCrouch.Align(1, 0, 40, 4, 0, 80) == (1, 0)
+                && RouteCrouch.Align(0, -1, 50, -40, 0, 0) == (6, -1)
+                && RouteCrouch.Align(0, -1, -50, -40, 0, 0) == (-6, -1),
+            "crawl approaches brake sideways motion and keep forward input"
         );
     }
 }

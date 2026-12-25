@@ -4,6 +4,8 @@ Run `python tools/build.py` for both plugin builds, the state tests, scorer test
 
 [Refactor benchmark and limitations](docs/experiments/2026-12-24-refactor/README.md) covers the seven-map comparison on 24 December.
 
+[Raised landings and passage recovery](docs/experiments/2026-12-25-raccoon/README.md) separates reaching WIN, uninterrupted finishes and clearing the final obstacles.
+
 ## Early navigation experiments
 
 Core: release builds, 22 automated immunity/default/native-symbol/round-guard checks, live admin menu and role conversion, operator-confirmed round continuation and chat colors. Zombie-only spawn/kick was confirmed live. Duplicate spawning was reproduced with bot_add_t; quota-based spawning produced one bot in subsequent logged tests.

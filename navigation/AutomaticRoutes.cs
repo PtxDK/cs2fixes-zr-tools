@@ -231,6 +231,7 @@ public partial class BotNavPlugin
         if (WaitingForRecoveryPoint(route, pawn, origin, now) || UpdateBoxRetry(route, pawn, now))
             return;
 
+        var leg = (route.Cursor.LastReached, route.Cursor.TargetIndex, route.Finished, route.Pursuing);
         UpdatePosture(route, pawn, origin, now);
         if (UpdateAttackPointRoute(route, pawn, now))
         {
@@ -253,8 +254,9 @@ public partial class BotNavPlugin
             route.Pursuing = false;
         }
 
-        // Re-evaluate the new leg after a transition, before asking for a native goal.
-        UpdatePosture(route, pawn, origin, now);
+        // Preserve the sampled steering decision unless the leg changed.
+        if (leg != (route.Cursor.LastReached, route.Cursor.TargetIndex, route.Finished, route.Pursuing))
+            UpdatePosture(route, pawn, origin, now);
         if (TryObstacleRetry(route, pawn, origin, now))
             return;
         UpdateCornerSteering(route, pawn, now);
@@ -518,6 +520,24 @@ public partial class BotNavPlugin
             && !awaitLanding
             && !route.Finished
             && !pursuing
+            && TryClimbToTakeoff(route, origin, destination, now)
+        )
+            return;
+
+        // Arm a second, raised takeoff on approach. FireTakeoffs still
+        // requires a grounded landing and completion of the first jump.
+        bool approachingStep =
+            jumpInProgress
+            && route.Cursor.LastReached >= 0
+            && RouteJump.RaisedStep(
+                route.Traversal[route.Cursor.LastReached],
+                route.Traversal[route.Cursor.TargetIndex]
+            );
+        if (
+            jumpTakeoff
+            && (!awaitLanding || approachingStep)
+            && !route.Finished
+            && !pursuing
             && Math.Pow(destination.X - origin.X, 2) + Math.Pow(destination.Y - origin.Y, 2) <= 128 * 128
             && Math.Abs(destination.Z - origin.Z) <= 60
             && Accessible(route.Cursor.TargetIndex)
@@ -541,7 +561,8 @@ public partial class BotNavPlugin
                     Config.WaypointHeightTolerance,
                     narrow ? 36 : Config.WaypointRadius,
                     pawn.MoveType == MoveType_t.MOVETYPE_LADDER,
-                    Accessible
+                    Accessible,
+                    !pursuing && (pawn.Flags & 33) == 1 ? route.PositionWatch.Previous : null
                 );
         if (arrival is { } reached)
         {

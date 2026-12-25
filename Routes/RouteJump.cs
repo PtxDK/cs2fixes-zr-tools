@@ -7,8 +7,19 @@ public static class RouteJump
 {
     public const float RunUpSeconds = .3f;
 
-    public static bool AtTakeoff(float dx, float dy, float dz) =>
-        dx * dx + dy * dy <= 8 * 8 && Math.Abs(dz) <= 24;
+    public static bool AtTakeoff(float dx, float dy, float dz, float radius = 8) =>
+        dx * dx + dy * dy <= radius * radius && Math.Abs(dz) <= 24;
+
+    // On a short staircase, centering after landing can walk off the lip.
+    // Only loosen XY once the bot is on the raised step.
+    public static int TakeoffRadius(GraphPoint? prior, GraphPoint step, float feetZ) =>
+        Math.Abs(step.Z - feetZ) <= 8 && RaisedStep(prior, step) ? 24 : 8;
+
+    public static bool RaisedStep(GraphPoint? prior, GraphPoint step) =>
+        prior is { Movement: "jump" } launch
+        && step.Movement == "jump"
+        && RaisedCrouch(step.Z - launch.Z)
+        && Math.Pow(launch.X - step.X, 2) + Math.Pow(launch.Y - step.Y, 2) <= 128 * 128;
 
     public static bool ShortChain(GraphPoint start, GraphPoint end) =>
         start.Movement == "jump"
@@ -51,21 +62,32 @@ public static class RouteJump
 
     // A sharp turn into a box leaves sideways speed at the takeoff marker.
     // Let ground friction and forward input change the velocity before jumping.
-    public static float BoxSettle(GraphPoint start, GraphPoint end, float vx, float vy)
+    public static float BoxSettle(GraphPoint start, GraphPoint end, float vx, float vy, bool boxLip = false)
     {
-        if (start.Movement != "jump" || end.Movement != "crouch" || !RaisedCrouch(end.Z - start.Z))
+        if (
+            start.Movement != "jump"
+            || (!boxLip && end.Movement is not ("crouch" or "jump"))
+            || !RaisedCrouch(end.Z - start.Z)
+        )
             return 0;
         float x = end.X - start.X,
             y = end.Y - start.Y,
             d = MathF.Sqrt(x * x + y * y);
-        if (d < 96 || d > 192)
+        // Trapped against the lip after a crawl, release duck on the
+        // ground before trying to gain height. Never delay a moving hop.
+        if (d < 68)
+            return end.Movement == "crouch" && vx * vx + vy * vy < 40 * 40 ? .2f : 0;
+        if (d > 192)
             return 0;
         float side = Math.Abs(x * vy - y * vx) / d,
             forward = (vx * x + vy * y) / d;
-        if (side <= 90 || side <= Math.Abs(forward) * .6f)
+        // Walking out of a crawl leaves too little momentum to reach the lip.
+        // Preserve immediate takeoff on short hops and at running speed.
+        if (d >= 96 && side > 90 && side > Math.Abs(forward) * .6f)
+            return forward < -50 ? .23f : .16f;
+        if (forward >= 120)
             return 0;
-        // A retreating bot needs extra braking time before the forward run-up.
-        return forward < -50 ? .23f : .16f;
+        return d < 96 ? .12f : .2f;
     }
 
     public const float BoxDuckDelay = .03f;

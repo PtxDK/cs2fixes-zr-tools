@@ -5,6 +5,7 @@ namespace BotNav;
 public sealed class PositionJumpWatch
 {
     private bool initialized;
+    public (float X, float Y, float Z)? Previous { get; private set; }
     private float x,
         y,
         z,
@@ -21,6 +22,7 @@ public sealed class PositionJumpWatch
             && dt > 0
             && dt <= 2
             && dx * dx + dy * dy + dz * dz > MathF.Pow(MathF.Max(256, 650 * dt), 2);
+        Previous = initialized && dt > 0 && dt < .4f ? (x, y, z) : null;
         initialized = true;
         x = px;
         y = py;
@@ -397,6 +399,15 @@ public static class TraversalRecovery
 // and translating the same layouts in the state tests.
 public static class RouteTerrain
 {
+    public static (float X, float Y)? SteerAgainstDrift(float dx, float dy, float vx, float vy)
+    {
+        if (RouteJump.Direction(dx, dy) is not { } aim)
+            return null;
+        float sideways = aim.X * vy - aim.Y * vx;
+        float correction = Math.Clamp(sideways / 160, -1.5f, 1.5f);
+        return (aim.X + correction * aim.Y, aim.Y - correction * aim.X);
+    }
+
     public static bool Inclined(GraphPoint a, GraphPoint b)
     {
         if (a.Movement != "ladder" || b.Movement != "ladder" || b.Z - a.Z < 30)

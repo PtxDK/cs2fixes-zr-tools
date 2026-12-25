@@ -35,7 +35,8 @@ public partial class BotNavPlugin
             StartZ,
             KnifeAt,
             PeakZ;
-        public GraphPoint? PrecisionLanding;
+        public GraphPoint? PrecisionLanding,
+            BoxLanding;
         public (float X, float Y)? Retreat;
         public bool Marker,
             Planned,
@@ -71,6 +72,27 @@ public partial class BotNavPlugin
         (AutomaticRoute Route, Nvm.Routes.GraphCursor Cursor, int Index, float Since)
     > pendingTakeoffs = new();
 
+    // A raised takeoff point directly above the bot offers no heading.
+    // Use its only outgoing edge to climb up without choosing a branch.
+    private bool TryClimbToTakeoff(AutomaticRoute route, Vector origin, Vector target, float now)
+    {
+        if (
+            now < route.NextBoxRetry
+            || !RouteJump.RaisedCrouch(target.Z - origin.Z)
+            || Math.Pow(target.X - origin.X, 2) + Math.Pow(target.Y - origin.Y, 2) > 28 * 28
+            || route.Graph.Next[route.Cursor.TargetIndex] is not [var exit]
+        )
+            return false;
+        var next = route.Points[exit];
+        if (
+            RouteJump.Direction(next.X - origin.X, next.Y - origin.Y) is not { } rise
+            || !StartJumpPulse(route.Bot, true, rise.X, rise.Y, planned: true, marker: true)
+        )
+            return false;
+        route.NextBoxRetry = now + 1.25f;
+        return true;
+    }
+
     private void FireTakeoffs()
     {
         if (pendingTakeoffs.Count == 0)
@@ -97,15 +119,20 @@ public partial class BotNavPlugin
                 continue;
             }
             var p = route.Points[index];
+            int radius = RouteJump.TakeoffRadius(
+                cursor.LastReached >= 0 ? route.Traversal[cursor.LastReached] : null,
+                route.Traversal[index],
+                origin.Z
+            );
             if (
-                !RouteJump.AtTakeoff(p.X - origin.X, p.Y - origin.Y, p.Z - origin.Z)
+                !RouteJump.AtTakeoff(p.X - origin.X, p.Y - origin.Y, p.Z - origin.Z, radius)
                 || (pawn.Flags & 33) != 1
                 || pawn.MoveType != MoveType_t.MOVETYPE_WALK
                 || jumpSequences.ContainsKey(pair.Key)
             )
                 continue;
             pendingTakeoffs.Remove(pair.Key);
-            if (cursor.Observe(origin.X, origin.Y, origin.Z, 8, 24, 8) == null)
+            if (cursor.Observe(origin.X, origin.Y, origin.Z, radius, 24, 8) == null)
                 continue;
             cornerInputs.Remove(pair.Key);
             route.LastProgress = Server.CurrentTime;
@@ -202,8 +229,13 @@ public partial class BotNavPlugin
                     box.Traversal[box.Cursor.LastReached],
                     box.Traversal[box.Cursor.TargetIndex],
                     v.X,
-                    v.Y
+                    v.Y,
+                    RouteCrouch.IsBoxLanding(box.Graph, box.Cursor.TargetIndex)
                 );
+                // A clipped jump can otherwise retrigger duck several times a
+                // second without ever letting the bot stand up.
+                if (box.RestTakeoff == box.Cursor.LastReached && box.RestUntil > now)
+                    preparation = Math.Max(preparation, box.RestUntil - now);
                 if (preparation > 0)
                     Console.WriteLine(
                         $"[ZRJumpRecovery] ALIGN TAKEOFF bot={controller.PlayerName}; point={box.Cursor.LastReached + 1}; speed={v.X:F0},{v.Y:F0}; seconds={preparation}"
@@ -251,6 +283,8 @@ public partial class BotNavPlugin
             jumpSequences[pawn.Handle].LandingPoint = route.Cursor.TargetIndex;
             int start = route.Cursor.LastReached,
                 end = route.Cursor.TargetIndex;
+            if (start >= 0 && RouteCrouch.SteerLanding(route.Graph, end, pawn.AbsOrigin!.Z, marker))
+                jumpSequences[pawn.Handle].BoxLanding = route.Traversal[end];
             if (
                 marker
                 && start >= 0
@@ -402,10 +436,19 @@ public partial class BotNavPlugin
                 float yaw = pawn.EyeAngles.Y * MathF.PI / 180f,
                     forward = x * MathF.Cos(yaw) + y * MathF.Sin(yaw),
                     left = -x * MathF.Sin(yaw) + y * MathF.Cos(yaw);
-                if (sequence.Marker)
+                if (sequence.Marker || sequence.BoxLanding != null)
                 {
                     // Face the landing throughout the jump. Native look changes must not turn
                     // a forward press into a sideways strafe while airborne.
+                    if (sequence.BoxLanding is { } box && pawn.AbsOrigin is { } feet)
+                    {
+                        var v = pawn.AbsVelocity;
+                        if (
+                            RouteTerrain.SteerAgainstDrift(box.X - feet.X, box.Y - feet.Y, v.X, v.Y) is
+                            { } aim
+                        )
+                            (x, y) = aim;
+                    }
                     float face = MathF.Atan2(y, x) * 180 / MathF.PI;
                     pawn.Bot.LookYaw = face;
                     pawn.Bot.LookPitch = 0;
@@ -542,6 +585,11 @@ public partial class BotNavPlugin
                     && retry.Cursor.RecoverAt(sequence.TakeoffPoint)
                 )
                 {
+                    if (sequence.BoxLanding is { Movement: "crouch" } && sequence.Air && sequence.PeakZ < 18)
+                    {
+                        retry.RestTakeoff = sequence.TakeoffPoint;
+                        retry.RestUntil = now + 1;
+                    }
                     retry.LastIssue = -100;
                     retry.LastProgress = now;
                     retry.Pursuing = false;

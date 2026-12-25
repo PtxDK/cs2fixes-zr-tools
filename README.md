@@ -85,6 +85,7 @@ On an empty server, `css_zr_ct_test compare <seconds> <hold_before> [optional_pi
 | Bind keys, place waypoints and edit junctions | [Zombie routes](Routes/README.md) |
 | Record a CT, run a test and score finishes | [Trials](Trials/README.md) |
 | Understand movement, recovery and navigation settings | [Navigation](navigation/README.md) |
+| Check obstacle recovery results, finish times and teleport counts | [Live trials](docs/experiments/2026-12-25-raccoon/README.md) |
 | Check compatibility or upgrade a server | [Core](Core/README.md) Â· [Deployment](docs/deployment.md) |
 
 ## Develop

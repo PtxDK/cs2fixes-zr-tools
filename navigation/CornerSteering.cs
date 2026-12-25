@@ -10,7 +10,8 @@ public partial class BotNavPlugin
         CCSPlayerController Bot,
         Vector Goal,
         float Sampled,
-        float StopRadius = 12
+        float StopRadius = 12,
+        bool DirectWalk = false
     );
 
     private readonly Dictionary<nint, CornerInput> cornerInputs = new();
@@ -23,7 +24,8 @@ public partial class BotNavPlugin
         float now,
         CCSPlayerController bot,
         bool terminal,
-        bool corridor = false
+        bool corridor = false,
+        bool directWalk = false
     )
     {
         float dx = goal.X - origin.X,
@@ -64,11 +66,14 @@ public partial class BotNavPlugin
         }
         if (!corridor && !terminal && !Dynamic(goal) && !Dynamic(origin))
             return false;
+        // A marker may sit slightly above a walkable step. Give the trace
+        // a seam tolerance, then check the actual rise of each support.
+        const float step = 18.25f;
         var body = Trace.TraceHullShape(
-            new Vector(origin.X, origin.Y, origin.Z + 18),
-            new Vector(goal.X, goal.Y, goal.Z + 18),
-            new Vector(-16, -16, 0),
-            new Vector(16, 16, 54),
+            new Vector(origin.X, origin.Y, origin.Z + step),
+            new Vector(goal.X, goal.Y, goal.Z + step),
+            new Vector(-15.9f, -15.9f, 0),
+            new Vector(15.9f, 15.9f, 54),
             pawn,
             ladderGeometry
         );
@@ -83,14 +88,14 @@ public partial class BotNavPlugin
                 x = origin.X + f * dx,
                 y = origin.Y + f * dy;
             var tr = Trace.TraceHullShape(
-                new Vector(x, y, floor + 18),
+                new Vector(x, y, floor + step),
                 new Vector(x, y, floor - 18),
                 new Vector(-8, -8, 0),
                 new Vector(8, 8, 2),
                 pawn,
                 ladderGeometry
             );
-            if (!tr.DidHit() || tr.IsAllSolid || tr.Normal.Z < .65f)
+            if (!tr.DidHit() || tr.IsAllSolid || tr.Normal.Z < .65f || tr.EndPos.Z - floor > 18.05f)
                 return false;
             floor = tr.EndPos.Z;
         }
@@ -100,7 +105,7 @@ public partial class BotNavPlugin
             corridor ? "supported obstacle bypass"
             : terminal ? "returning to route endpoint"
             : "supported dynamic floor";
-        cornerInputs[pawn.Handle] = new(bot, goal, now, terminal ? 56 : 12);
+        cornerInputs[pawn.Handle] = new(bot, goal, now, terminal ? 56 : 12, directWalk);
         return true;
     }
 
@@ -541,8 +546,17 @@ public partial class BotNavPlugin
             !route.Finished
             && !route.SlowWalking
             && route.Traversal[index].Movement is ("walk" or "lock" or "try")
-            && Math.Abs(waypoint.Z - origin.Z) <= 18
-            && TrySupportedApproach(pawn, origin, waypoint, now, route.Bot, false, true)
+            && Math.Abs(waypoint.Z - origin.Z) <= (stalled ? 18 : 22)
+            && TrySupportedApproach(
+                pawn,
+                origin,
+                waypoint,
+                now,
+                route.Bot,
+                terminal: false,
+                corridor: true,
+                directWalk: true
+            )
         )
         {
             cornerNotes[pawn.Handle] = "direct route control";
@@ -684,6 +698,14 @@ public partial class BotNavPlugin
                 || breakableInputs.ContainsKey(pawn.Handle)
             )
                 continue;
+            // Native navigation can jump off a clear platform to chase a
+            // different path. Explicit takeoffs already own their input above.
+            if (input.DirectWalk)
+            {
+                bot.ButtonFlags &= ~JumpMask;
+                move.QueuedButtonDownMask &= ~JumpMask;
+                move.QueuedButtonChangeMask |= JumpMask;
+            }
             float dx = input.Goal.X - origin.X,
                 dy = input.Goal.Y - origin.Y;
             if (dx * dx + dy * dy <= input.StopRadius * input.StopRadius)
@@ -694,6 +716,14 @@ public partial class BotNavPlugin
                 move.QueuedButtonDownMask &= ~MoveMask;
                 move.QueuedButtonChangeMask |= MoveMask;
                 continue;
+            }
+            // A sharp turn can leave enough sideways momentum to carry
+            // the bot off the supported path before the next sample.
+            if (input.DirectWalk && (pawn.Flags & 1) != 0)
+            {
+                var velocity = pawn.AbsVelocity;
+                if (RouteTerrain.SteerAgainstDrift(dx, dy, velocity.X, velocity.Y) is { } aim)
+                    (dx, dy) = aim;
             }
             float yaw = MathF.Atan2(dy, dx) * 180 / MathF.PI;
             bot.LookYaw = yaw;

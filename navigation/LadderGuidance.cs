@@ -446,6 +446,8 @@ public partial class BotNavPlugin
                     && horizontal <= (instruction.Movement == "crouch" ? 28 : 128);
             if (timeout || landed)
             {
+                if (sideLanded && route.Cursor.AcceptLadderLanding(origin.X, origin.Y, origin.Z))
+                    route.LastProgress = now;
                 route.LadderActive = false;
                 route.LadderExiting = false;
                 route.LadderRetryAfter = now + (landed ? .15f : 2f);
@@ -473,8 +475,9 @@ public partial class BotNavPlugin
                 bool crouch = instruction.Movement == "crouch";
                 // Slide along the ladder's plane toward the landing's side before turning onto the pipe.
                 var side = LadderExitSteering.SideDirection(dx, dy, route.LadderYaw);
+                float reach = Math.Clamp(dx * side.X + dy * side.Y, 20, 40);
                 var exitTarget = crouch
-                    ? new Vector(origin.X + side.X * 40, origin.Y + side.Y * 40, target.Z)
+                    ? new Vector(origin.X + side.X * reach, origin.Y + side.Y * reach, target.Z)
                     : target;
                 var floor = Trace.TraceHullShape(
                     new Vector(exitTarget.X, exitTarget.Y, exitTarget.Z + 18),

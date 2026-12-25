@@ -208,6 +208,8 @@ public sealed class GraphCursor
             _ when Returning => (24, 24),
             "try" or "crouch" or "wait" or "stack" or "ride" => (24, 24),
             "jump" => (28, 24),
+            "walk" when RouteCrouch.IsBoxLanding(graph, index) => (48, 18),
+            "walk" when RouteCrouch.IsUpperStep(graph, index) => (radius, 18),
             "ladder" => (32, 16),
             _ when graph.Next[index].Any(next => graph.Points[next].Movement == "ladder") => (24, 32),
             _ => (radius, height),
@@ -218,6 +220,28 @@ public sealed class GraphCursor
             && Math.Abs(point.Z - z) <= height;
     }
 
+    // A runner can travel farther than a tight corner's diameter between
+    // samples. Check the actual segment without widening the corner radius.
+    private bool CrossedTurn((float X, float Y, float Z) previous, float x, float y, float z)
+    {
+        var p = graph.Points[TargetIndex];
+        if (
+            !graph.TightCorners[TargetIndex]
+            || p.Movement != "walk"
+            || IsVerticalBoarding(TargetIndex)
+            || Math.Abs(p.Z - previous.Z) > 18
+            || Math.Abs(p.Z - z) > 18
+        )
+            return false;
+        float dx = x - previous.X,
+            dy = y - previous.Y;
+        float length2 = dx * dx + dy * dy;
+        if (length2 is < 1 or > 96 * 96)
+            return false;
+        float t = ((p.X - previous.X) * dx + (p.Y - previous.Y) * dy) / length2;
+        return t is > 0 and < 1 && Near(TargetIndex, previous.X + t * dx, previous.Y + t * dy, z, 24, 18);
+    }
+
     public GraphArrival? Observe(
         float x,
         float y,
@@ -226,7 +250,8 @@ public sealed class GraphCursor
         float height,
         float rejoin,
         bool climbing = false,
-        Func<int, bool>? accessible = null
+        Func<int, bool>? accessible = null,
+        (float X, float Y, float Z)? previous = null
     )
     {
         if (!Finished && graph.Points[TargetIndex].Movement is "attack" or "wait" or "stack" or "ride")
@@ -245,10 +270,11 @@ public sealed class GraphCursor
                 entered.Add(i);
             }
         }
-        bool blockedTarget =
-            Near(TargetIndex, x, y, z, radius, height) && !(accessible?.Invoke(TargetIndex) ?? true);
-        int reached =
-            Near(TargetIndex, x, y, z, radius, height) && !Finished && !blockedTarget ? TargetIndex : -1;
+        bool nearTarget =
+            Near(TargetIndex, x, y, z, radius, height)
+            || previous is { } sample && CrossedTurn(sample, x, y, z);
+        bool blockedTarget = nearTarget && !(accessible?.Invoke(TargetIndex) ?? true);
+        int reached = nearTarget && !Finished && !blockedTarget ? TargetIndex : -1;
         // A 250 ms sample can skip a narrow height band; accept passed climb markers on this ladder's corridor.
         if (
             !Finished
@@ -467,6 +493,23 @@ public sealed class GraphCursor
             distance = xy + dz * dz;
         }
         return best;
+    }
+
+    // A verified side dismount can land one hull width short of a
+    // marker at the lip. Do not send the bot back onto the ladder.
+    public bool AcceptLadderLanding(float x, float y, float z)
+    {
+        if (Finished || lastReached < 0 || graph.Points[lastReached].Movement != "ladder")
+            return false;
+        var point = graph.Points[TargetIndex];
+        if (
+            point.Movement != "crouch"
+            || Math.Abs(point.Z - z) > 8
+            || Math.Pow(point.X - x, 2) + Math.Pow(point.Y - y, 2) > 40 * 40
+        )
+            return false;
+        Arrive(TargetIndex);
+        return true;
     }
 
     public GraphArrival CompleteWaitPoint()

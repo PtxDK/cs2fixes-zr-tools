@@ -29,6 +29,8 @@ public partial class BotNavPlugin
         public readonly DirectApproachWatch SwimStall = new();
         public Vector? BoxRunUp;
         public int BoxTakeoff = -1;
+        public int RestTakeoff = -1;
+        public float RestUntil;
         public float BoxRetryUntil,
             NextBoxRetry;
         public readonly DirectApproachWatch DirectApproach = new(),

@@ -93,3 +93,14 @@ A valid standalone `maps/<map>.nav` takes precedence over the packaged default. 
 An ordinary walking target can stay unreachable even as the bot repeatedly gains height. The sampled route update watches horizontal progress. After a stalled takeoff or a longer standstill it checks floor support and a player-sized hull for a new run-up. The bot alternates sides on retries. Two rises from the low band also allow a brief lateral input when the route update never sees a landing. A bot suspended at the same height for four seconds can also try this input. A continuous fall cannot qualify. Checks stay out of the tick handler.
 
 The retry preserves the current cursor and yields to special movement, attacks, waits and pursuit. The 20-second stuck watchdog remains the fallback. See [ObstacleRetry.cs](ObstacleRetry.cs) for the observation window and [JumpRecovery.cs](JumpRecovery.cs) for the collision checks.
+
+## Raised steps and low passages
+
+Keep the jump marker at takeoff and put the next marker at the intended landing height. Use a crouch marker inside a low opening. A flat walk marker on a box lip can lead into a crawl or another step up. No new marker types or configuration settings are needed.
+
+- **Approach.** A short, level walk can cross a tight turn between samples. `GraphCursor` checks the segment against the original radius and still checks visibility. A verified walk corrects sideways drift and suppresses native jumps until another controller takes over.
+- **Takeoff.** The bot can build forward speed after a slow crawl. On closely spaced rising jumps it can prepare the next takeoff in the air but must land before jumping again. A bot directly below a takeoff uses the outgoing direction only when there is one exit.
+- **Landing.** Both steps of a raised sequence require the right height. A failed jump into a crawl that gained less than one step gives the bot time to release duck before a retry. A sideways ladder dismount can advance to the next crawl marker only after a confirmed landing near its height and position.
+- **Clearance.** `CrawlPassage.cs` samples the wall facing the bot and checks up to nine offsets for an opening. It checks the full crouched hull and floor before steering through the gap. A bot backing out can use the same alignment. If the opening is unclear, the bot can slide along the face or try a short supported approach. The tick handler uses cached directions and current velocity without searching or tracing.
+
+Use `css_zr_crouch_status` to check the selected lane and `css_zr_corner_status` to see why a walk was accepted or rejected. See the [recovery trials](../docs/experiments/2026-12-25-raccoon/README.md) for what the finish counts measure.

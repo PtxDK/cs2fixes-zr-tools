@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Improved shared obstacle recovery for tight turns, ladder dismounts, raised jumps and low openings. See the [navigation guide](navigation/README.md) and [live results](docs/experiments/2026-12-25-raccoon/README.md).
+- Added [waypoint quality reviews and reversible comparison trials](Trials/README.md#testing-a-proposed-move). The saved layouts retain their original coordinates.
+
 ## v0.19.0 - Shared bot navigation and map contributions
 
 - Added an in-game command reference, contribution instructions and a [new-map NAV guide](docs/nav-generation.md).
