@@ -1,0 +1,15 @@
+run,map,bots,sampled_s,raw_wins,raw_mean,wins,mean,from_first_sample,clean,clean_mean,cutoff,events,positive,all_avoided,some_avoided,all_carried,unknown,no_event,credits,missed_pickups,hold,abnormal_start,infection_logs_including_setup,core,navigation,retreats,arrived_5s,resets
+1,ze_boatescape101_p,30,370.44,0,,0,,,0,,,140.2,20,20,0,10,0,0,20,0,"HOLD before #5; test limit, zombie scoring continues",False,1,7fec0876f4a2,a064128dc7f7,1,0,16
+1,ze_jurassicpark_p,30,225.3,9,201.27,9,201.27,188.18,0,,,88.66 178.25,14,0,14,9,7,0,14,0,"HOLD before #6; test limit, zombie scoring continues",False,2,7fec0876f4a2,e8051d357000,1,1,1
+1,ze_lotr_mines_of_moria_p,30,,,,0,,,0,,110.14,90.12 110.14,29,8,21,1,0,0,37,0,"HOLD before #21; test limit, zombie scoring continues",False,1,7fec0876f4a2,a064128dc7f7,0,0,1
+1,ze_naruto_z,30,351.08,14,306.19,14,306.19,283.13,3,306.08,,142.08 235.08,13,3,10,16,1,0,16,2,"HOLD before #18; test limit, zombie scoring continues",False,2,7fec0876f4a2,a064128dc7f7,8,5,22
+2,ze_naruto_z,30,350.23,18,316.58,18,316.58,295.56,0,,,141.98 233.77,11,1,10,18,1,0,12,2,"HOLD before #18; test limit, zombie scoring continues",False,1,7fec0876f4a2,a064128dc7f7,10,8,23
+3,ze_naruto_z,30,350.16,9,305.48,9,305.48,288.45,0,,,141.91 234.78,12,2,10,17,1,0,14,2,"HOLD before #18; test limit, zombie scoring continues",False,1,7fec0876f4a2,a064128dc7f7,8,5,24
+4,ze_naruto_z,30,350.23,12,306.62,12,306.62,284.6,1,292.45,,141.98 234.27,13,1,12,15,2,0,14,2,"HOLD before #18; test limit, zombie scoring continues",False,1,7fec0876f4a2,a064128dc7f7,6,6,24
+5,ze_naruto_z,30,350.39,17,309.73,17,309.73,286.67,4,304.09,,141.69 235.28,8,4,4,19,3,0,12,2,"HOLD before #18; test limit, zombie scoring continues",False,1,7fec0876f4a2,e8051d357000,7,4,26
+6,ze_naruto_z,30,350.34,11,306.03,11,306.03,286.0,2,295.55,,141.64 232.73,13,4,9,16,1,0,17,2,"HOLD before #18; test limit, zombie scoring continues",False,1,7fec0876f4a2,e8051d357000,4,2,24
+7,ze_naruto_z,30,350.91,22,307.69,22,307.69,283.6,1,298.36,,141.7 233.3,19,1,18,9,2,0,20,2,"HOLD before #18; test limit, zombie scoring continues",False,1,7fec0876f4a2,91098426be5d,90,49,11
+8,ze_naruto_z,30,350.36,14,305.86,14,305.86,284.81,3,299.82,,141.66 233.25,17,4,13,13,0,0,21,2,"HOLD before #18; test limit, zombie scoring continues",False,1,7fec0876f4a2,91098426be5d,93,47,13
+1,ze_potc_p,30,400.41,10,370.12,10,370.12,353.04,0,,,131.36 184.14 307.81,19,2,17,11,0,0,31,0,HOLD blocked marker #16 solid=False obstructed=False supported=False,False,1,7fec0876f4a2,a064128dc7f7,8,3,31
+1,ze_raccoon_facility_p,30,235.3,2,231.3,2,231.3,214.22,1,232.8,,136.2,15,15,0,15,0,0,15,0,,False,1,7fec0876f4a2,a064128dc7f7,1,1,8
+1,ze_rooftop_runaway1_p,30,260.83,0,,0,,,0,,,112.69,0,0,0,30,0,0,0,0,HOLD blocked marker #2 solid=False obstructed=False supported=False,False,1,7fec0876f4a2,a064128dc7f7,1,0,3

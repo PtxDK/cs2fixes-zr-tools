@@ -6,63 +6,63 @@
       "map": "ze_boatescape101_p",
       "points": 307,
       "routes": 21,
-      "sha256": "8ba0810e9378c3e0bb91377852c8e5f708d138cbb2b7975dc48ca34442cc5acd"
+      "sha256": "0e864f7d3d945ea471e5dfa8dd02716e27942f058a0d61a07c32007995a745ca"
     },
     {
       "file": "ze_dark_souls.draft.json",
       "map": "ze_dark_souls",
       "points": 250,
       "routes": 6,
-      "sha256": "37d2f9659f818957bfea48e10e8aac1662690076c3afaed439be508077e0612b"
+      "sha256": "805fd7e52ca5b5b4481af19ee63c4f56ce5b3a7d9e3d94c58853879a6f20a03f"
     },
     {
       "file": "ze_jurassicpark_p.draft.json",
       "map": "ze_jurassicpark_p",
       "points": 217,
       "routes": 8,
-      "sha256": "451f65356021df2673a15f1d53baea93b14e6ae0c6d298e4f484ae3e73658e2a"
+      "sha256": "ebdf2538e4b1482b9429c096a601c6e73afbaae8bb0af420c1523dfeb50fb3f6"
     },
     {
       "file": "ze_lotr_mines_of_moria_p.draft.json",
       "map": "ze_lotr_mines_of_moria_p",
       "points": 326,
       "routes": 17,
-      "sha256": "fade5a36aa18727a8dca5817ecf4476ba6b66fdb8e4e94c17ce377e5d918584c"
+      "sha256": "d76e1bf7c0d7e1ad1368a2dcad6a6bf1eafad86a918d49412108350a5758cb62"
     },
     {
       "file": "ze_lotr_mount_doom_p.draft.json",
       "map": "ze_lotr_mount_doom_p",
       "points": 320,
       "routes": 5,
-      "sha256": "ee041485ec89ef90fb8df83e2652cde71aa37da12a396c0592b0114ff9e3f7af"
+      "sha256": "d3f62139c2dbedbba2683d6bef579643002bc47ae283b7aa4d3deeeae027b6c5"
     },
     {
       "file": "ze_naruto_z.draft.json",
       "map": "ze_naruto_z",
       "points": 147,
       "routes": 5,
-      "sha256": "bbbec67f61e3048fc77269b0da891666d0194a7a447f6e4c6b50917f2413f050"
+      "sha256": "c15d4cb87cd33f88f866a9f1edd7f8253f94f26d12ced59d6ce7cfc0410caa9a"
     },
     {
       "file": "ze_potc_p.draft.json",
       "map": "ze_potc_p",
       "points": 389,
       "routes": 15,
-      "sha256": "25bf2eae9125e8466f0d23e4e712009b4b0615e2e79896cea803e5bc222dd055"
+      "sha256": "285fe956e5dc804761e91f4cfe5e5e8e6fa07f02e60e2c6136f33090d4177ac4"
     },
     {
       "file": "ze_raccoon_facility_p.draft.json",
       "map": "ze_raccoon_facility_p",
       "points": 357,
       "routes": 39,
-      "sha256": "39fc9d2cd9379bde842be795d84ef38dea66e9c2b48e1c27b919d120d075a6d7"
+      "sha256": "36b17fb8f747d9aea7605a6d49a2dee65b3ad177a30d381f02c2fd259e866589"
     },
     {
       "file": "ze_rooftop_runaway1_p.draft.json",
       "map": "ze_rooftop_runaway1_p",
       "points": 290,
       "routes": 13,
-      "sha256": "afe79e393e298193628cd963353af14e41c9de08d6f238a85d2758149059a784"
+      "sha256": "8519358f49952ea2f667e318a8571a91acf79e62b72328dea8e39040db8a2844"
     }
   ],
   "ct_tests": [

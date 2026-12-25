@@ -15,6 +15,35 @@ public static class StuckAndAimTests
             RouteAttack.AutoDetect("func_button", false) && !RouteAttack.AutoDetect("worldent", false),
             "non-damageable buttons detected without converting static world surfaces"
         );
+        var retry = new ObstacleRetry();
+        int Sample(int tick, int goal = 1, float x = 0, bool air = false) =>
+            retry.Observe(goal, tick * .25f, x, 0, air ? 40 : 0, !air);
+        for (int i = 0; i < 9; i++)
+            check(Sample(i, air: i == 5) == 0, "wait for stalled landing");
+        check(Sample(9) == -1 && Sample(10) == 0, "retry once after vertical-only movement");
+        for (int i = 11; i < 25; i++)
+            check(Sample(i) == 0, "suppress repeated retries");
+        check(Sample(25) == 1, "alternate approach side");
+        for (int i = 27; i < 50; i++)
+            check(Sample(i, x: i * 10) == 0, "forward motion needs no retry");
+        check(Sample(80, 2) == 0, "new segment resets stalled position");
+        var suspended = new ObstacleRetry();
+        for (int i = 0; i <= 16; i++)
+            check(
+                (suspended.Observe(1, i * .25f, 0, 0, 6 * (i % 2), false) != 0) == (i == 16),
+                "suspended bot must have four seconds without horizontal or vertical progress"
+            );
+        var bouncing = new ObstacleRetry();
+        var falling = new ObstacleRetry();
+        for (int i = 0; i < 20; i++)
+        {
+            check(
+                falling.Observe(1, i * .25f, 0, 0, 600 - i * 30, false) == 0,
+                "a single long fall never starts a retreat"
+            );
+            int action = bouncing.Observe(1, i * .25f, 0, 0, i % 3 == 0 ? 0 : 30, false);
+            check((action != 0) == (i == 9), "vertical oscillation can escape without a sampled landing");
+        }
         var doorGraph = new RouteGraph(
             new[]
             {

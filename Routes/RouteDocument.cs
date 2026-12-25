@@ -4,6 +4,16 @@ using System.Text.Json.Serialization;
 namespace Nvm.Routes;
 
 // Keep editing metadata in the file model. Bots only see the projected graph.
+internal sealed record PointQuality(
+    int Score,
+    int Visits,
+    int Exits,
+    int Slow,
+    int Blocked,
+    int Bypassed,
+    string[] Reasons
+);
+
 internal sealed record SavedRoutePoint(
     [property: JsonRequired] float X,
     [property: JsonRequired] float Y,
@@ -14,7 +24,8 @@ internal sealed record SavedRoutePoint(
     string Movement = "walk",
     float? LadderYaw = null,
     AttackTarget? Attack = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Win = false
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Win = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PointQuality? Quality = null
 );
 
 internal sealed record SavedRoute(string Id, List<int> Points, bool Closed = false);

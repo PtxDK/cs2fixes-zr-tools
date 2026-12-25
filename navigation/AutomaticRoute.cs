@@ -11,6 +11,8 @@ public partial class BotNavPlugin
 {
     private sealed class AutomaticRoute
     {
+        public readonly ObstacleRetry Retry = new();
+
         public void ResetLadder()
         {
             LadderActive = LadderAttached = LadderExiting = false;

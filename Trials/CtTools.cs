@@ -454,6 +454,7 @@ public sealed partial class ZRTools
         ctWeapons = null;
         ctSample = 0;
         RestoreTrial();
+        FinishTrialReview();
     }
 
     private static void CtInput(CCSPlayerPawn pawn, bool hold, bool use)
@@ -864,6 +865,7 @@ public sealed partial class ZRTools
                     {
                         finishTracks.Clear();
                         finishTimes.Clear();
+                        BeginTrialReview();
                         ctStart = Server.CurrentTime;
                         ctIndex = 0;
                         ctRetry = 0;

@@ -6,6 +6,8 @@
         <OutputType>Exe</OutputType>
     </PropertyGroup>
     <ItemGroup>
+        <Compile Include="../Trials/WaypointReview.cs" Link="WaypointReview.cs" />
+        <Compile Include="../navigation/ObstacleRetry.cs" Link="ObstacleRetry.cs" />
         <Compile Include="../Trials/CtLabels.cs" Link="CtLabels.cs" />
         <Compile Include="../Trials/CtStep.cs" Link="CtStep.cs" />
         <Compile Include="../Routes/RouteBeamText.cs" Link="RouteBeamText.cs" />

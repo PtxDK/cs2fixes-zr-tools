@@ -9,6 +9,7 @@
       "yaw": -119.618835,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:20.9514607Z",
+      "quality": {"score": 100, "visits": 13, "exits": 13, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -20,6 +21,7 @@
       "yaw": -11.553549,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:36.1435032Z",
+      "quality": {"score": 92, "visits": 13, "exits": 12, "slow": 1, "blocked": 0, "bypassed": 0, "reasons": ["turn", "slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -31,6 +33,7 @@
       "yaw": -74.06564,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:42.5699187Z",
+      "quality": {"score": 100, "visits": 23, "exits": 23, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -42,6 +45,7 @@
       "yaw": -129.20407,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:43.6011251Z",
+      "quality": {"score": 95, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -53,6 +57,7 @@
       "yaw": -115.82379,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:44.4761206Z",
+      "quality": {"score": 95, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -64,6 +69,7 @@
       "yaw": -126.84656,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:45.272994Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -75,6 +81,7 @@
       "yaw": -125.98117,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:45.9917618Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -86,6 +93,7 @@
       "yaw": 37.71601,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:49.9917733Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -97,6 +105,7 @@
       "yaw": -33.5864,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:50.7104362Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -108,6 +117,7 @@
       "yaw": 6.503978,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:12:55.7418251Z",
+      "quality": {"score": 85, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["long-leg", "turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -119,6 +129,7 @@
       "yaw": 2.0522885,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:02.5699495Z",
+      "quality": {"score": 95, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -130,6 +141,7 @@
       "yaw": -40.082096,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:03.5073297Z",
+      "quality": {"score": 89, "visits": 30, "exits": 29, "slow": 3, "blocked": 1, "bypassed": 0, "reasons": ["turn", "missed-exit", "slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -141,6 +153,7 @@
       "yaw": -114.644936,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:23.8510571Z",
+      "quality": {"score": 56, "visits": 29, "exits": 20, "slow": 18, "blocked": 7, "bypassed": 2, "reasons": ["missed-exit", "slow-exit"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -152,6 +165,7 @@
       "yaw": -91.421104,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:32.3041988Z",
+      "quality": {"score": 100, "visits": 20, "exits": 20, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -163,6 +177,7 @@
       "yaw": -92.06059,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:33.4765517Z",
+      "quality": {"score": 100, "visits": 22, "exits": 22, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -174,6 +189,7 @@
       "yaw": -91.01964,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:34.1323275Z",
+      "quality": {"score": 100, "visits": 22, "exits": 17, "slow": 0, "blocked": 0, "bypassed": 5, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -185,6 +201,7 @@
       "yaw": 57.228092,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:37.6791778Z",
+      "quality": {"score": 100, "visits": 17, "exits": 17, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -196,6 +213,7 @@
       "yaw": -45.83813,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:39.7885611Z",
+      "quality": {"score": 100, "visits": 22, "exits": 22, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -207,6 +225,7 @@
       "yaw": -56.33409,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:40.5386337Z",
+      "quality": {"score": 100, "visits": 22, "exits": 22, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -218,6 +237,7 @@
       "yaw": -63.619785,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:13:41.194855Z",
+      "quality": {"score": 100, "visits": 22, "exits": 14, "slow": 0, "blocked": 0, "bypassed": 7, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -229,6 +249,7 @@
       "yaw": -79.666794,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:14:55.2886113Z",
+      "quality": {"score": 100, "visits": 7, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "ladder",
       "ladderYaw": -90,
       "attack": null
@@ -240,6 +261,7 @@
       "yaw": -79.47892,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:14:58.3511778Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -251,6 +273,7 @@
       "yaw": -82.13761,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:14:59.3510715Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -262,6 +285,7 @@
       "yaw": -85.1347,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:15:00.538577Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -273,6 +297,7 @@
       "yaw": -86.82781,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:15:02.4293165Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -284,6 +309,7 @@
       "yaw": 177.42932,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:15:07.3042831Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -295,6 +321,7 @@
       "yaw": -161.50404,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:14.8981244Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -306,6 +333,7 @@
       "yaw": -167.32266,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:16.2118059Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -317,6 +345,7 @@
       "yaw": -5.504494,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:36.9765319Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -328,6 +357,7 @@
       "yaw": -11.536226,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:37.8514572Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -339,6 +369,7 @@
       "yaw": -16.163471,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:38.476257Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -350,6 +381,7 @@
       "yaw": -28.929205,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:39.5386904Z",
+      "quality": {"score": 92, "visits": 30, "exits": 30, "slow": 2, "blocked": 0, "bypassed": 0, "reasons": ["turn", "slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -361,6 +393,7 @@
       "yaw": 86.67707,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:40.6636613Z",
+      "quality": {"score": 100, "visits": 30, "exits": 27, "slow": 0, "blocked": 0, "bypassed": 3, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -372,6 +405,7 @@
       "yaw": 89.97505,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:41.3355629Z",
+      "quality": {"score": 100, "visits": 27, "exits": 26, "slow": 0, "blocked": 0, "bypassed": 1, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -383,6 +417,7 @@
       "yaw": 90.17583,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:51.4136599Z",
+      "quality": {"score": 91, "visits": 30, "exits": 29, "slow": 3, "blocked": 0, "bypassed": 1, "reasons": ["turn", "slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -394,6 +429,7 @@
       "yaw": 114.9674,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:52.4761893Z",
+      "quality": {"score": 99, "visits": 30, "exits": 30, "slow": 1, "blocked": 0, "bypassed": 0, "reasons": ["slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -405,6 +441,7 @@
       "yaw": 132.05934,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:53.3671339Z",
+      "quality": {"score": 100, "visits": 30, "exits": 29, "slow": 0, "blocked": 0, "bypassed": 1, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -416,6 +453,7 @@
       "yaw": 144.59923,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:54.2261925Z",
+      "quality": {"score": 100, "visits": 29, "exits": 29, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -427,6 +465,7 @@
       "yaw": 146.46808,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:56.8980187Z",
+      "quality": {"score": 81, "visits": 30, "exits": 29, "slow": 14, "blocked": 0, "bypassed": 1, "reasons": ["slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -438,6 +477,7 @@
       "yaw": 147.18297,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:16:57.8355708Z",
+      "quality": {"score": 100, "visits": 29, "exits": 29, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -449,6 +489,7 @@
       "yaw": 109.97666,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:01.0083393Z",
+      "quality": {"score": 100, "visits": 30, "exits": 29, "slow": 0, "blocked": 0, "bypassed": 1, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -460,6 +501,7 @@
       "yaw": 100.12021,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:03.6480896Z",
+      "quality": {"score": 100, "visits": 29, "exits": 29, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -471,6 +513,7 @@
       "yaw": 132.5486,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:04.9137578Z",
+      "quality": {"score": 95, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -482,6 +525,7 @@
       "yaw": -172.0874,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:08.9449322Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -493,6 +537,7 @@
       "yaw": 165.15237,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:11.492159Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -504,6 +549,7 @@
       "yaw": 98.53981,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:13.0543399Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -515,6 +561,7 @@
       "yaw": 179.27219,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:15.1012488Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -526,6 +573,7 @@
       "yaw": -179.02231,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:15.8046227Z",
+      "quality": {"score": 90, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["long-leg"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -537,6 +585,7 @@
       "yaw": 174.82051,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:16.7262934Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -548,6 +597,7 @@
       "yaw": 179.77364,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:17.4449836Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -559,6 +609,7 @@
       "yaw": 178.20625,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:19.7265559Z",
+      "quality": {"score": 95, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -570,6 +621,7 @@
       "yaw": -88.96026,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:22.5543576Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -581,6 +633,7 @@
       "yaw": -93.261536,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:23.0231596Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -592,6 +645,7 @@
       "yaw": -99.33091,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:23.5864579Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -603,6 +657,7 @@
       "yaw": -92.98567,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:24.101239Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -614,6 +669,7 @@
       "yaw": -93.27414,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:24.6796388Z",
+      "quality": {"score": 92, "visits": 30, "exits": 24, "slow": 0, "blocked": 3, "bypassed": 3, "reasons": ["missed-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -625,6 +681,7 @@
       "yaw": -98.32784,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:25.2886867Z",
+      "quality": {"score": 100, "visits": 24, "exits": 14, "slow": 0, "blocked": 0, "bypassed": 10, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -636,6 +693,7 @@
       "yaw": -87.31778,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:25.8513141Z",
+      "quality": {"score": 100, "visits": 17, "exits": 16, "slow": 0, "blocked": 0, "bypassed": 1, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -647,6 +705,7 @@
       "yaw": -79.29215,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:26.492866Z",
+      "quality": {"score": 100, "visits": 29, "exits": 28, "slow": 0, "blocked": 0, "bypassed": 1, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -658,6 +717,7 @@
       "yaw": -47.77912,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:27.5702663Z",
+      "quality": {"score": 95, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -669,6 +729,7 @@
       "yaw": -2.4845767,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:32.4920047Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -680,6 +741,7 @@
       "yaw": -3.8138165,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:32.9610394Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -691,6 +753,7 @@
       "yaw": -1.4186761,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:33.351279Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -702,6 +765,7 @@
       "yaw": 1.039164,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:33.7419775Z",
+      "quality": {"score": 95, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -713,6 +777,7 @@
       "yaw": -4.290336,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:34.1168881Z",
+      "quality": {"score": 100, "visits": 12, "exits": 12, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -724,6 +789,7 @@
       "yaw": -5.2057543,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:34.5701048Z",
+      "quality": {"score": 100, "visits": 12, "exits": 12, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -735,6 +801,7 @@
       "yaw": -3.5880952,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:34.9923203Z",
+      "quality": {"score": 100, "visits": 12, "exits": 12, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -746,6 +813,7 @@
       "yaw": -3.5003147,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:35.4294173Z",
+      "quality": {"score": 100, "visits": 15, "exits": 12, "slow": 0, "blocked": 0, "bypassed": 2, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -757,6 +825,7 @@
       "yaw": -3.425074,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:35.8200928Z",
+      "quality": {"score": 98, "visits": 26, "exits": 26, "slow": 1, "blocked": 0, "bypassed": 0, "reasons": ["slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -768,6 +837,7 @@
       "yaw": -3.174272,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:36.257563Z",
+      "quality": {"score": 100, "visits": 26, "exits": 26, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -779,6 +849,7 @@
       "yaw": -3.1491919,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:36.6481931Z",
+      "quality": {"score": 100, "visits": 26, "exits": 26, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -790,6 +861,7 @@
       "yaw": -3.048871,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:36.9923197Z",
+      "quality": {"score": 94, "visits": 26, "exits": 4, "slow": 1, "blocked": 0, "bypassed": 0, "reasons": ["few-samples", "slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -801,6 +873,7 @@
       "yaw": -0.9923109,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:37.5543991Z",
+      "quality": {"score": 100, "visits": 5, "exits": 5, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -812,6 +885,7 @@
       "yaw": -14.823932,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:38.3826271Z",
+      "quality": {"score": 100, "visits": 5, "exits": 5, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -823,6 +897,7 @@
       "yaw": -37.80976,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:39.1169264Z",
+      "quality": {"score": 100, "visits": 5, "exits": 5, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -834,6 +909,7 @@
       "yaw": 136.22173,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:56.9294499Z",
+      "quality": {"score": 100, "visits": 5, "exits": 5, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -845,6 +921,7 @@
       "yaw": -150.44429,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:17:58.8357906Z",
+      "quality": {"score": 100, "visits": 10, "exits": 10, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -856,6 +933,7 @@
       "yaw": -105.40063,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:18:01.3201Z",
+      "quality": {"score": 100, "visits": 10, "exits": 10, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -867,6 +945,7 @@
       "yaw": -87.94535,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:18:10.9310337Z",
+      "quality": {"score": 100, "visits": 9, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -878,6 +957,7 @@
       "yaw": -88.49725,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:18:12.0716194Z",
+      "quality": {"score": 100, "visits": 9, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -889,6 +969,7 @@
       "yaw": -19.552277,
       "addedBy": 0,
       "addedAtUtc": "2026-12-09T22:18:17.4934906Z",
+      "quality": {"score": 100, "visits": 9, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -900,6 +981,7 @@
       "yaw": -98.48896,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:26.7920054Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -911,6 +993,7 @@
       "yaw": -71.766266,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:27.6562507Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -922,6 +1005,7 @@
       "yaw": -48.46689,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:28.5159623Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -933,6 +1017,7 @@
       "yaw": -35.33754,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:29.4062669Z",
+      "quality": {"score": 95, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn", "unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -944,6 +1029,7 @@
       "yaw": -18.872519,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:30.1562454Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -955,6 +1041,7 @@
       "yaw": 1.9564408,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:30.9842803Z",
+      "quality": {"score": 95, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn", "unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -966,6 +1053,7 @@
       "yaw": -32.014416,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:31.9062167Z",
+      "quality": {"score": 95, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn", "unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -977,6 +1065,7 @@
       "yaw": -15.612096,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:32.7345887Z",
+      "quality": {"score": 95, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn", "unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -988,6 +1077,7 @@
       "yaw": -72.4559,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:33.4530931Z",
+      "quality": {"score": 95, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn", "unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -999,6 +1089,7 @@
       "yaw": -132.18372,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:37.0936426Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1010,6 +1101,7 @@
       "yaw": 175.17339,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:39.9224922Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1021,6 +1113,7 @@
       "yaw": 165.34222,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:42.5311997Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1032,6 +1125,7 @@
       "yaw": 163.69908,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:45.4686814Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1043,6 +1137,7 @@
       "yaw": 102.55397,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:53.4695416Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": 90,
       "attack": null
@@ -1054,6 +1149,7 @@
       "yaw": 102.89229,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:55.4061351Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": 90,
       "attack": null
@@ -1065,6 +1161,7 @@
       "yaw": 102.7796,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:57.1404158Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": 90,
       "attack": null
@@ -1076,6 +1173,7 @@
       "yaw": 102.80469,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:06:58.0467204Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": 90,
       "attack": null
@@ -1087,6 +1185,7 @@
       "yaw": 163.48586,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:07:11.3125409Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1098,6 +1197,7 @@
       "yaw": 147.02092,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:07:12.9688875Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1109,6 +1209,7 @@
       "yaw": 114.956215,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:07:13.8281956Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1120,6 +1221,7 @@
       "yaw": 82.77854,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:07:14.5313233Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1131,6 +1233,7 @@
       "yaw": 41.195915,
       "addedBy": 0,
       "addedAtUtc": "2026-12-10T00:07:17.6250092Z",
+      "quality": {"score": 93, "visits": 8, "exits": 7, "slow": 0, "blocked": 1, "bypassed": 0, "reasons": ["missed-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1142,6 +1245,7 @@
       "yaw": 42.67369,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:37:54.7447718Z",
+      "quality": {"score": 100, "visits": 1, "exits": 1, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1153,6 +1257,7 @@
       "yaw": -2.5956955,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:37:55.45959Z",
+      "quality": {"score": 100, "visits": 2, "exits": 2, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1164,6 +1269,7 @@
       "yaw": 73.221176,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:38:05.1483335Z",
+      "quality": {"score": 100, "visits": 2, "exits": 2, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1175,6 +1281,7 @@
       "yaw": 37.306637,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:38:05.8828105Z",
+      "quality": {"score": 100, "visits": 2, "exits": 2, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1186,6 +1293,7 @@
       "yaw": -28.001675,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:38:06.509179Z",
+      "quality": {"score": 100, "visits": 2, "exits": 2, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1197,6 +1305,7 @@
       "yaw": -59.251343,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:38:07.0546187Z",
+      "quality": {"score": 100, "visits": 2, "exits": 2, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1208,6 +1317,7 @@
       "yaw": -95.35401,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:38:08.1329578Z",
+      "quality": {"score": 100, "visits": 2, "exits": 2, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1219,6 +1329,7 @@
       "yaw": 5.730449,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:51:42.0543161Z",
+      "quality": {"score": 100, "visits": 14, "exits": 11, "slow": 0, "blocked": 0, "bypassed": 1, "reasons": []},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1230,6 +1341,7 @@
       "yaw": -38.222214,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:51:45.3173094Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1241,6 +1353,7 @@
       "yaw": -38.197075,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:51:47.3406414Z",
+      "quality": {"score": 95, "visits": 19, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1252,6 +1365,7 @@
       "yaw": -97.62415,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:51:57.1428664Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1263,6 +1377,7 @@
       "yaw": -100.35797,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:51:57.867304Z",
+      "quality": {"score": 100, "visits": 18, "exits": 17, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1274,6 +1389,7 @@
       "yaw": -100.69656,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:51:58.7308264Z",
+      "quality": {"score": 100, "visits": 17, "exits": 16, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1285,6 +1401,7 @@
       "yaw": -100.69656,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:51:59.594603Z",
+      "quality": {"score": 100, "visits": 16, "exits": 16, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1296,6 +1413,7 @@
       "yaw": -104.558914,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:52:01.2869642Z",
+      "quality": {"score": 100, "visits": 16, "exits": 16, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "slow",
       "ladderYaw": null,
       "attack": null
@@ -1307,6 +1425,7 @@
       "yaw": -40.01556,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:52:05.823392Z",
+      "quality": {"score": 100, "visits": 16, "exits": 16, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "slow",
       "ladderYaw": null,
       "attack": null
@@ -1318,6 +1437,7 @@
       "yaw": -124.372154,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:52:08.2155109Z",
+      "quality": {"score": 100, "visits": 16, "exits": 16, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1329,6 +1449,7 @@
       "yaw": -128.66087,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:52:08.9420174Z",
+      "quality": {"score": 100, "visits": 16, "exits": 16, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1340,6 +1461,7 @@
       "yaw": -129.42581,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:52:09.6511417Z",
+      "quality": {"score": 100, "visits": 16, "exits": 16, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1351,6 +1473,7 @@
       "yaw": -129.33801,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:52:10.2674826Z",
+      "quality": {"score": 100, "visits": 16, "exits": 15, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1362,6 +1485,7 @@
       "yaw": -118.641335,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:52:11.5249105Z",
+      "quality": {"score": 100, "visits": 15, "exits": 7, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1373,6 +1497,7 @@
       "yaw": -110.84092,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:53:59.085664Z",
+      "quality": {"score": 84, "visits": 1, "exits": 0, "slow": 0, "blocked": 1, "bypassed": 0, "reasons": ["few-samples", "missed-exit"]},
       "movement": "ladder",
       "ladderYaw": -90,
       "attack": null
@@ -1384,6 +1509,7 @@
       "yaw": -111.480415,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:54:00.2737207Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -90,
       "attack": null
@@ -1395,6 +1521,7 @@
       "yaw": -97.46073,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:54:23.6058353Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -90,
       "attack": null
@@ -1406,6 +1533,7 @@
       "yaw": -98.36358,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:54:24.512702Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -90,
       "attack": null
@@ -1417,6 +1545,7 @@
       "yaw": -97.78664,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:54:25.340201Z",
+      "quality": {"score": 100, "visits": 7, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 6, "reasons": ["next-often-skipped", "no-timed-exit"]},
       "movement": "ladder",
       "ladderYaw": -90,
       "attack": null
@@ -1428,6 +1557,7 @@
       "yaw": -90.564445,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:54:53.9444668Z",
+      "quality": {"score": 100, "visits": 2, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["no-timed-exit"]},
       "movement": "attack",
       "ladderYaw": null,
       "attack": {
@@ -1445,6 +1575,7 @@
       "yaw": -29.49466,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:54:57.5228028Z",
+      "quality": {"score": 100, "visits": 2, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["no-timed-exit"]},
       "movement": "attack",
       "ladderYaw": null,
       "attack": {
@@ -1462,6 +1593,7 @@
       "yaw": -161.3278,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:55:00.5232716Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "attack",
       "ladderYaw": null,
       "attack": {
@@ -1479,6 +1611,7 @@
       "yaw": -110.289986,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:56:26.2310651Z",
+      "quality": {"score": 95, "visits": 6, "exits": 4, "slow": 0, "blocked": 0, "bypassed": 2, "reasons": ["turn", "few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1490,6 +1623,7 @@
       "yaw": 176.41402,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:56:40.2917225Z",
+      "quality": {"score": 87, "visits": 4, "exits": 1, "slow": 0, "blocked": 1, "bypassed": 0, "reasons": ["few-samples", "missed-exit"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1501,6 +1635,7 @@
       "yaw": -145.48933,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:56:46.6222317Z",
+      "quality": {"score": 100, "visits": 1, "exits": 1, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1512,6 +1647,7 @@
       "yaw": 173.26663,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:56:47.752095Z",
+      "quality": {"score": 100, "visits": 1, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["no-timed-exit"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1523,6 +1659,7 @@
       "yaw": -134.65468,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:56:50.7751122Z",
+      "quality": {"score": 100, "visits": 1, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["no-timed-exit"]},
       "movement": "crouch",
       "ladderYaw": null,
       "attack": null
@@ -1534,6 +1671,7 @@
       "yaw": 166.85866,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:56:57.1905602Z",
+      "quality": {"score": 95, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn", "unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1545,6 +1683,7 @@
       "yaw": -177.57921,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:56:58.2105935Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1556,6 +1695,7 @@
       "yaw": -179.93672,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:56:59.1695226Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1567,6 +1707,7 @@
       "yaw": 175.47357,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:00.3179243Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1578,6 +1719,7 @@
       "yaw": -178.1811,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:02.9173941Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1589,6 +1731,7 @@
       "yaw": 163.29745,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:04.4706899Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1600,6 +1743,7 @@
       "yaw": 167.78702,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:06.1388729Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -180,
       "attack": null
@@ -1611,6 +1755,7 @@
       "yaw": 167.33546,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:07.1128735Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -180,
       "attack": null
@@ -1622,6 +1767,7 @@
       "yaw": 166.29483,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:07.8226975Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -180,
       "attack": null
@@ -1633,6 +1779,7 @@
       "yaw": 166.75883,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:08.5474427Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -180,
       "attack": null
@@ -1644,6 +1791,7 @@
       "yaw": 166.92188,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:09.2423861Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -180,
       "attack": null
@@ -1655,6 +1803,7 @@
       "yaw": 166.4578,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:09.9688059Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -180,
       "attack": null
@@ -1666,6 +1815,7 @@
       "yaw": 166.38254,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:57:10.6798391Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "ladder",
       "ladderYaw": -180,
       "attack": null
@@ -1677,6 +1827,7 @@
       "yaw": 109.92636,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:58:21.3203709Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1688,6 +1839,7 @@
       "yaw": 113.51286,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:58:24.5070012Z",
+      "quality": {"score": 100, "visits": 30, "exits": 30, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1699,6 +1851,7 @@
       "yaw": -153.10176,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:58:37.003721Z",
+      "quality": {"score": 100, "visits": 29, "exits": 29, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1710,6 +1863,7 @@
       "yaw": -124.14693,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:05.1403524Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1721,6 +1875,7 @@
       "yaw": -134.41728,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:06.2973625Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1732,6 +1887,7 @@
       "yaw": -139.22002,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:07.2193639Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1743,6 +1899,7 @@
       "yaw": -175.82378,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:13.1412555Z",
+      "quality": {"score": 100, "visits": 18, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["no-timed-exit"]},
       "movement": "attack",
       "ladderYaw": null,
       "attack": {
@@ -1760,6 +1917,7 @@
       "yaw": -178.4572,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:18.7218446Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1771,6 +1929,7 @@
       "yaw": 172.78987,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:20.2730221Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1782,6 +1941,7 @@
       "yaw": 164.92726,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:21.3686329Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1793,6 +1953,7 @@
       "yaw": 160.33769,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:22.1680269Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1804,6 +1965,7 @@
       "yaw": 8.892653,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T11:59:47.4203303Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "crouch",
       "ladderYaw": null,
       "attack": null
@@ -1815,6 +1977,7 @@
       "yaw": 99.48199,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:00:19.7810795Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1826,6 +1989,7 @@
       "yaw": 104.14691,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:00:22.2216646Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1837,6 +2001,7 @@
       "yaw": 118.78162,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:00:42.8433752Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -1848,6 +2013,7 @@
       "yaw": -168.2612,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:00:49.0649652Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "slow",
       "ladderYaw": null,
       "attack": null
@@ -1859,6 +2025,7 @@
       "yaw": 175.93817,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:00:52.4001011Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "slow",
       "ladderYaw": null,
       "attack": null
@@ -1870,6 +2037,7 @@
       "yaw": 89.412224,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:01:10.2988467Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "slow",
       "ladderYaw": null,
       "attack": null
@@ -1881,6 +2049,7 @@
       "yaw": 96.246574,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:01:12.6673625Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "slow",
       "ladderYaw": null,
       "attack": null
@@ -1892,6 +2061,7 @@
       "yaw": 166.50864,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:01:29.0205684Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "attack",
       "ladderYaw": null,
       "attack": {
@@ -1909,6 +2079,7 @@
       "yaw": -117.43461,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:03.3431607Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1920,6 +2091,7 @@
       "yaw": -26.19352,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:04.4727629Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1931,6 +2103,7 @@
       "yaw": -15.321337,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:05.4312025Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1942,6 +2115,7 @@
       "yaw": -23.948849,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:06.3417894Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1953,6 +2127,7 @@
       "yaw": -29.629463,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:07.0645607Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1964,6 +2139,7 @@
       "yaw": -10.518482,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:07.9463327Z",
+      "quality": {"score": 80, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["steep-rise", "unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1975,6 +2151,7 @@
       "yaw": -0.5115631,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:08.6233817Z",
+      "quality": {"score": 100, "visits": 0, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["unobserved"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1986,6 +2163,7 @@
       "yaw": 16.342196,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:09.3158111Z",
+      "quality": {"score": 95, "visits": 1, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 1, "reasons": ["turn", "no-timed-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -1997,6 +2175,7 @@
       "yaw": -27.146555,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:18.4288115Z",
+      "quality": {"score": 97, "visits": 13, "exits": 11, "slow": 1, "blocked": 0, "bypassed": 2, "reasons": ["slow-exit"]},
       "movement": "slow",
       "ladderYaw": null,
       "attack": null
@@ -2008,6 +2187,7 @@
       "yaw": 2.9623442,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:40.5773309Z",
+      "quality": {"score": 95, "visits": 13, "exits": 13, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2019,6 +2199,7 @@
       "yaw": -93.94682,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:41.947749Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2030,6 +2211,7 @@
       "yaw": -90.147194,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:42.703757Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2041,6 +2223,7 @@
       "yaw": -90.222404,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:43.3510203Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2052,6 +2235,7 @@
       "yaw": -90.222404,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:44.1231398Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2063,6 +2247,7 @@
       "yaw": -90.222404,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:44.8468125Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2074,6 +2259,7 @@
       "yaw": -90.222404,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:45.6651596Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2085,6 +2271,7 @@
       "yaw": -90.222404,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:46.5314099Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2096,6 +2283,7 @@
       "yaw": -90.222404,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:47.4436198Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2107,6 +2295,7 @@
       "yaw": -90.222404,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:48.2485354Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2118,6 +2307,7 @@
       "yaw": -90.20986,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:49.1208954Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2129,6 +2319,7 @@
       "yaw": -90.20986,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:49.9085037Z",
+      "quality": {"score": 100, "visits": 19, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2140,6 +2331,7 @@
       "yaw": -90.20986,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:50.7118703Z",
+      "quality": {"score": 100, "visits": 18, "exits": 18, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2151,6 +2343,7 @@
       "yaw": -89.143845,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:51.8596627Z",
+      "quality": {"score": 97, "visits": 19, "exits": 18, "slow": 0, "blocked": 1, "bypassed": 0, "reasons": ["missed-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2162,6 +2355,7 @@
       "yaw": -84.11528,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:02:57.2103557Z",
+      "quality": {"score": 74, "visits": 19, "exits": 5, "slow": 4, "blocked": 1, "bypassed": 0, "reasons": ["missed-exit", "slow-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2173,6 +2367,7 @@
       "yaw": 143.9136,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:17.0773786Z",
+      "quality": {"score": 92, "visits": 8, "exits": 5, "slow": 0, "blocked": 1, "bypassed": 0, "reasons": ["missed-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2184,6 +2379,7 @@
       "yaw": -89.98417,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:17.9284082Z",
+      "quality": {"score": 92, "visits": 8, "exits": 5, "slow": 0, "blocked": 1, "bypassed": 0, "reasons": ["missed-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2195,6 +2391,7 @@
       "yaw": 121.81824,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:27.1180209Z",
+      "quality": {"score": 92, "visits": 7, "exits": 5, "slow": 0, "blocked": 1, "bypassed": 0, "reasons": ["missed-exit"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2206,6 +2403,7 @@
       "yaw": -139.19101,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:27.751171Z",
+      "quality": {"score": 100, "visits": 5, "exits": 5, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2217,6 +2415,7 @@
       "yaw": -101.72146,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:28.3391289Z",
+      "quality": {"score": 100, "visits": 5, "exits": 5, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2228,6 +2427,7 @@
       "yaw": -95.55169,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:28.9400522Z",
+      "quality": {"score": 100, "visits": 5, "exits": 5, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2239,6 +2439,7 @@
       "yaw": -95.55169,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:29.84036Z",
+      "quality": {"score": 100, "visits": 5, "exits": 5, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2250,6 +2451,7 @@
       "yaw": 100.38409,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:55.7337865Z",
+      "quality": {"score": 100, "visits": 10, "exits": 10, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2261,6 +2463,7 @@
       "yaw": -48.904575,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:03:58.2479944Z",
+      "quality": {"score": 100, "visits": 10, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2272,6 +2475,7 @@
       "yaw": -103.07729,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:04:00.1784805Z",
+      "quality": {"score": 100, "visits": 9, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2283,6 +2487,7 @@
       "yaw": -67.58907,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:04:01.7830169Z",
+      "quality": {"score": 100, "visits": 9, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2294,6 +2499,7 @@
       "yaw": -114.35075,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:04:03.9371102Z",
+      "quality": {"score": 100, "visits": 9, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2305,6 +2511,7 @@
       "yaw": -74.27301,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T12:04:05.8717943Z",
+      "quality": {"score": 100, "visits": 9, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2316,6 +2523,7 @@
       "yaw": -5.003024,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T18:47:32.1211239Z",
+      "quality": {"score": 100, "visits": 9, "exits": 9, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2327,6 +2535,7 @@
       "yaw": -42.22019,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T18:47:59.7770992Z",
+      "quality": {"score": 100, "visits": 9, "exits": 0, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["no-timed-exit"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null,
@@ -2339,6 +2548,7 @@
       "yaw": 135.02266,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T19:20:00.104015Z",
+      "quality": {"score": 100, "visits": 3, "exits": 1, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2350,6 +2560,7 @@
       "yaw": -169.39616,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T19:22:15.4443369Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2361,6 +2572,7 @@
       "yaw": -146.54828,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T19:22:16.1322719Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2372,6 +2584,7 @@
       "yaw": 172.55075,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T19:23:47.8328192Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2383,6 +2596,7 @@
       "yaw": 174.8456,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T19:23:48.5888036Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2394,6 +2608,7 @@
       "yaw": 176.31285,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T19:23:49.6528268Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "walk",
       "ladderYaw": null,
       "attack": null
@@ -2405,6 +2620,7 @@
       "yaw": -96.985504,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T19:23:59.8789249Z",
+      "quality": {"score": 100, "visits": 6, "exits": 6, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": []},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null
@@ -2416,6 +2632,7 @@
       "yaw": -147.77127,
       "addedBy": 0,
       "addedAtUtc": "2026-12-20T19:24:58.8329551Z",
+      "quality": {"score": 100, "visits": 3, "exits": 1, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["few-samples"]},
       "movement": "jump",
       "ladderYaw": null,
       "attack": null

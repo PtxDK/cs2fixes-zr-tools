@@ -31,3 +31,13 @@ dotnet tool run csharpier format .
 | `validate_navmeshes.py` | Check mesh identity, area count, size and digest before packaging. |
 | `fingerprint.py` | Inspect the server binary for compatibility checks. |
 | `score_trials.py` | [Score archived bot trials](../docs/experiments/2026-12-23-six-pass/README.md) offline. |
+
+## Waypoint review
+
+The CLI and server use the same [waypoint review](../Trials/README.md#reading-a-waypoint-review). The CLI needs the .NET 10 SDK and no game installation. Run it at the repository root.
+
+```sh
+dotnet run --project tools/WaypointReview -c Release -- examples/routes/<map>.draft.json reviewed/<map>.draft.json <trial-folder> [<another-trial-folder> ...]
+```
+
+Omit trial folders to grade geometry only. Each folder needs a matching `route.json` snapshot and an `observations.log` containing the trial's `[ZRCT] Z` records. A trial ends at the optional exclusive time in `review-until.txt`, expressed in seconds on the replay clock. This keeps post-transfer samples out of a section test. Use one folder per round. Pool only trials with unchanged routes. The CLI ignores editor identity, creation time and previous grades when matching layouts. Bot and editor IDs in raw archives should stay private.

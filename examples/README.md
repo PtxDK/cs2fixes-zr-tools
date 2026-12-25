@@ -1,5 +1,7 @@
 # Saved map layouts
 
+The [quality checkpoint](../docs/experiments/2026-12-25-quality/README.md) explains the per-point grades. Use the [review guide](../Trials/README.md#reading-a-waypoint-review) to interpret missing evidence.
+
 The nine live ZE layouts preserve route topology, weights, movement instructions and editor metadata. CT test actions are stored separately from zombie routes.
 
 | Map | Points | Routes | CT markers |

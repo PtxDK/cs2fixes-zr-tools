@@ -36,9 +36,11 @@ public partial class BotNavPlugin
             KnifeAt,
             PeakZ;
         public GraphPoint? PrecisionLanding;
+        public (float X, float Y)? Retreat;
         public bool Marker,
             Planned,
             StepOnly,
+            AirEscape,
             Crouch,
             Auto,
             JumpReleased,
@@ -152,7 +154,8 @@ public partial class BotNavPlugin
         bool backoff = false,
         bool knife = false,
         bool planned = false,
-        bool marker = false
+        bool marker = false,
+        (float X, float Y)? retreat = null
     )
     {
         if (
@@ -207,9 +210,12 @@ public partial class BotNavPlugin
                     );
             }
         }
+        if (retreat != null)
+            preparation = .58f;
         jumpSequences[pawn.Handle] = new()
         {
             Controller = controller,
+            Retreat = retreat,
             Marker = marker,
             Planned = planned,
             Started = now,
@@ -239,7 +245,7 @@ public partial class BotNavPlugin
                         : 0
                 ),
         };
-        if (planned && automaticRoutes.TryGetValue(pawn.Handle, out var route))
+        if (planned && retreat == null && automaticRoutes.TryGetValue(pawn.Handle, out var route))
         {
             jumpSequences[pawn.Handle].TakeoffPoint = route.Cursor.LastReached;
             jumpSequences[pawn.Handle].LandingPoint = route.Cursor.TargetIndex;
@@ -262,11 +268,17 @@ public partial class BotNavPlugin
         return true;
     }
 
-    private bool StartStepPulse(CCSPlayerController controller, CCSPlayerPawn pawn, float x, float y)
+    private bool StartStepPulse(
+        CCSPlayerController controller,
+        CCSPlayerPawn pawn,
+        float x,
+        float y,
+        bool airEscape = false
+    )
     {
         if (
             jumpSequences.ContainsKey(pawn.Handle)
-            || (pawn.Flags & 33) != 1
+            || (!airEscape && (pawn.Flags & 33) != 1)
             || pawn.MoveType != MoveType_t.MOVETYPE_WALK
         )
             return false;
@@ -275,7 +287,8 @@ public partial class BotNavPlugin
         {
             Controller = controller,
             Started = now,
-            MoveUntil = now + .65f,
+            AirEscape = airEscape,
+            MoveUntil = now + (airEscape ? .25f : .65f),
             X = x,
             Y = y,
             StartZ = pawn.AbsOrigin!.Z,
@@ -284,7 +297,9 @@ public partial class BotNavPlugin
             JumpReleased = true,
         };
         Console.WriteLine(
-            $"[ZRJumpRecovery] LOW STEP bot={controller.PlayerName}; order=forward-only; duration=0.65; position={pawn.AbsOrigin}"
+            airEscape
+                ? $"[ZRJumpRecovery] AIR ESCAPE bot={controller.PlayerName}; position={pawn.AbsOrigin}"
+                : $"[ZRJumpRecovery] LOW STEP bot={controller.PlayerName}; order=forward-only; duration=0.65; position={pawn.AbsOrigin}"
         );
         ApplyJumpPulse();
         return true;
@@ -315,6 +330,12 @@ public partial class BotNavPlugin
                 elapsed = now - sequence.Started;
             sequence.PeakZ = MathF.Max(sequence.PeakZ, pawn.AbsOrigin!.Z - sequence.StartZ);
             if (!sequence.StepOnly && (pawn.MoveType != MoveType_t.MOVETYPE_WALK || (pawn.Flags & 32) != 0))
+            {
+                ClearJumpSequence(pawn, sequence);
+                jumpSequences.Remove(pair.Key);
+                continue;
+            }
+            if (sequence.AirEscape && now >= sequence.MoveUntil)
             {
                 ClearJumpSequence(pawn, sequence);
                 jumpSequences.Remove(pair.Key);
@@ -375,6 +396,9 @@ public partial class BotNavPlugin
                     y = -sequence.X * sequence.Side;
                     speed = Config.SideSpeed;
                 }
+                // Only replay cached input here. The sampled update checked floor and hull.
+                if (sequence.Retreat is { } retreat && elapsed < .25f)
+                    (x, y) = retreat;
                 float yaw = pawn.EyeAngles.Y * MathF.PI / 180f,
                     forward = x * MathF.Cos(yaw) + y * MathF.Sin(yaw),
                     left = -x * MathF.Sin(yaw) + y * MathF.Cos(yaw);
@@ -573,6 +597,106 @@ public partial class BotNavPlugin
             jump.X,
             jump.Y
         );
+    }
+
+    // A bot can keep hopping in a corner without ever becoming "grounded for
+    // ten seconds". Give it a new run-up without changing its graph cursor.
+    private bool TryObstacleRetry(AutomaticRoute route, CCSPlayerPawn pawn, Vector origin, float now)
+    {
+        int index = route.Cursor.TargetIndex;
+        if (
+            !Config.EnableAutomaticJumpRecovery
+            || route.Finished
+            || route.Pursuing
+            || route.WaitingAtPoint
+            || route.LadderActive
+            || route.LadderExiting
+            || route.DropColumn != null
+            || route.BoxRunUp != null
+            || route.NarrowLane
+            || route.Traversal[index].Movement != "walk"
+            || now < route.StackReleasedUntil
+            || now < route.DockHeldUntil
+            || pawn.MoveType != MoveType_t.MOVETYPE_WALK
+            || pawn.WaterLevel > .2f
+            || attackPointRuns.ContainsKey(pawn.Handle)
+            || breakableInputs.ContainsKey(pawn.Handle)
+            || crouchInputs.ContainsKey(pawn.Handle)
+            || swimmingInputs.ContainsKey(pawn.Handle)
+            || (productiveBotAttacks.TryGetValue(pawn.Handle, out var hit) && now - hit < 2)
+        )
+            return false;
+
+        if (jumpSequences.ContainsKey(pawn.Handle) || (pawn.Flags & 32) != 0)
+            return false;
+        bool airborne = (pawn.Flags & 1) == 0;
+        int side = route.Retry.Observe(index, now, origin.X, origin.Y, origin.Z, !airborne);
+        if (side == 0)
+            return false;
+        var goal = route.Points[index];
+        float dx = goal.X - origin.X,
+            dy = goal.Y - origin.Y;
+        float distance = MathF.Sqrt(dx * dx + dy * dy);
+        if (distance < 48 || distance > 600 || Math.Abs(goal.Z - origin.Z) > 72)
+            return false;
+        dx /= distance;
+        dy /= distance;
+        // When wedged on a steep face the origin itself may be unsupported.
+        // Require two walkable samples under the escape lane instead.
+        float maxDrop = airborne ? 68 : 18;
+        for (int attempt = 0; attempt < 5; attempt++, side = -side)
+        {
+            // A corner may block both diagonals. Try a pure strafe next.
+            float back =
+                attempt < 2 ? .6f
+                : attempt == 4 ? 1
+                : 0;
+            float lateral =
+                attempt < 2 ? .8f
+                : attempt == 4 ? 0
+                : 1;
+            float x = -back * dx - lateral * dy * side,
+                y = -back * dy + lateral * dx * side;
+            float sx = origin.X + x * 58,
+                sy = origin.Y + y * 58;
+            if (
+                !SupportedFoot(pawn, sx, sy, origin.Z, maxDrop, out float floor)
+                || !SupportedFoot(
+                    pawn,
+                    origin.X + x * 29,
+                    origin.Y + y * 29,
+                    origin.Z,
+                    maxDrop,
+                    out float mid
+                )
+                || Math.Abs(mid - floor) > 18
+                || Math.Max(mid, floor) > origin.Z + 18
+            )
+                continue;
+            var trace = Trace.TraceHullShape(
+                new Vector(origin.X, origin.Y, origin.Z + 2),
+                new Vector(sx, sy, Math.Max(origin.Z, floor) + 2),
+                new Vector(-15, -15, 0),
+                new Vector(15, 15, 68),
+                pawn,
+                ladderGeometry
+            );
+            if (trace.IsAllSolid || trace.DidHit())
+                continue;
+            if (airborne)
+            {
+                if (!StartStepPulse(route.Bot, pawn, x, y, airEscape: true))
+                    return false;
+            }
+            else if (!StartJumpPulse(route.Bot, true, dx, dy, planned: true, retreat: (x, y)))
+                return false;
+            cornerInputs.Remove(pawn.Handle);
+            Console.WriteLine(
+                $"[ZRJumpRecovery] RETREAT bot={route.Bot.PlayerName}; point={index + 1}; side={side}; airborne={airborne}; position={origin}"
+            );
+            return true;
+        }
+        return false;
     }
 
     private void AutoRecoverZombies()

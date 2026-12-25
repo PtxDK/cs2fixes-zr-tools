@@ -87,3 +87,9 @@ To capture a player's inputs use `!zrjumpcapture` (`css_zr_jump_capture`) or `!z
 ## Mesh selection
 
 A valid standalone `maps/<map>.nav` takes precedence over the packaged default. [Generate a mesh](../docs/nav-generation.md) in the separate generator, then place it with its metadata under `navmeshes/`. Packaging validates each file. A positive area count alone cannot guarantee a path between two points.
+
+## Recovering from stationary jumps
+
+An ordinary walking target can stay unreachable even as the bot repeatedly gains height. The sampled route update watches horizontal progress. After a stalled takeoff or a longer standstill it checks floor support and a player-sized hull for a new run-up. The bot alternates sides on retries. Two rises from the low band also allow a brief lateral input when the route update never sees a landing. A bot suspended at the same height for four seconds can also try this input. A continuous fall cannot qualify. Checks stay out of the tick handler.
+
+The retry preserves the current cursor and yields to special movement, attacks, waits and pursuit. The 20-second stuck watchdog remains the fallback. See [ObstacleRetry.cs](ObstacleRetry.cs) for the observation window and [JumpRecovery.cs](JumpRecovery.cs) for the collision checks.

@@ -155,6 +155,7 @@ Check(
         && CtStep.Next("HOLD") == "TOUCH",
     "CT marker cycle"
 );
+WaypointReviewTests.Run(Check);
 BotRespawnTests.Run(Check);
 LadderPlacementMarkerTests.Run(Check);
 BulletDamageTests.Run(Check);

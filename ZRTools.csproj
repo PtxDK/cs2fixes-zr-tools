@@ -21,6 +21,7 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Remove="tests/**/*.cs" />
+        <Compile Remove="tools/**/*.cs" />
         <Compile Remove="navigation/**/*.cs" />
     </ItemGroup>
 </Project>

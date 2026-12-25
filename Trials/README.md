@@ -69,3 +69,25 @@ The server counts the first arrival of each finishing zombie. The average exclud
 Use `css_zr_debug_mark owner label x y z` to show a temporary diagnostic position. Clear those markers with `css_zr_debug_mark_clear`. These server commands do not change the route.
 
 `CtRecording.cs` captures timed actions. `CtMarkerEditor.cs` manages individual steps. `BotTrial.cs` owns roster setup and cleanup. `CtTools.cs` drives playback and win checks.
+
+## Reading a waypoint review
+
+After a staged CT test, look for `configs/plugins/ZRTools/reviews/<map>.draft.json`. The console lists the lowest scores with at least five measured departures. The review runs once on a worker using the existing zombie samples. It skips a draft edited during playback. A review is a separate copy. Opening the admin editor still uses the active layout. Saving an edit clears outdated review data from that active draft.
+
+Each point has a `quality` object. A high score means the point has few warning signs. Check the sample counts before trusting it. Use the score to prioritize review.
+
+| Field | How to read it |
+| --- | --- |
+| `score` | 0–100, starting at 100. Lower scores deserve inspection first. |
+| `visits` | Bot tracks observed near the point. Each bot contributes at most once per round per point. |
+| `exits` | Visits followed by observation at a connected successor before a gap or discontinuity. Any chosen branch counts. |
+| `slow` | Subset of exits taking over 3 seconds plus leg length divided by 180 units/s. |
+| `blocked` | No observed exit even after 7 seconds plus longest leg length divided by 110 units/s. Doors, crowds and sampling can also cause this. |
+| `bypassed` | The single next point was missed but its sole successor was observed further along. Review short or redundant legs manually. |
+| `reasons` | Geometry warnings, weak evidence or the observed problem. An unobserved point has a geometry estimate only. |
+
+A good walking point gives the bot room to turn, a reachable next height and a clear, repeatable departure. Close spacing under 30 units costs 15 points, a walk over 900 units costs 10, a rise over 64 units and 45% of leg length costs 20, and a tight turn costs 5. An isolated non-goal without a deliberate action costs 45. Geometry cannot detect walls or confirm safe floor.
+
+The measured penalty is the sum of two rounded terms, `80 × blocked / (exits + blocked + 4)` and `45 × slow / (exits + blocked + 4)`. Four prior successes damp rare failures. Fewer than five measured attempts have weak support. Interrupted attempts with too little time and deliberate holds, rides, attacks and stacks are excluded from delay penalties. Very short edges get a spacing warning instead of a timing penalty. A low score can describe an obstruction between points, so inspect both ends.
+
+The spatial index uses 192-unit cells and a 96-unit search radius with double weight on height. The nearest point in range receives the visit. A sample gap over 0.85 s, a clock reset, or displacement over `700 × seconds + 24` starts a new track segment. The finish scorer has its own stricter reporting rules. See [offline scoring](../tools/README.md#waypoint-review) for replays and time cutoffs.

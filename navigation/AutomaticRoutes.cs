@@ -239,6 +239,8 @@ public partial class BotNavPlugin
 
         // Re-evaluate the new leg after a transition, before asking for a native goal.
         UpdatePosture(route, pawn, origin, now);
+        if (TryObstacleRetry(route, pawn, origin, now))
+            return;
         UpdateCornerSteering(route, pawn, now);
         if (route.Finished)
             route.LadderActive = false;

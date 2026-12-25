@@ -54,6 +54,10 @@ public sealed partial class ZRTools
 
     private void CommitEditor(SavedRouteDraft draft)
     {
+        // An edit can renumber points or change the exits on another route.
+        for (int i = 0; i < draft.Points.Count; i++)
+            if (draft.Points[i].Quality != null)
+                draft.Points[i] = draft.Points[i] with { Quality = null };
         SaveRouteDraft(RouteDraftPath(draft.Map), draft);
         RefreshZombieWin(draft);
         pointCycles.Clear();
