@@ -4,10 +4,10 @@
     {
       "file": "ze_boatescape101_p.draft.json",
       "map": "ze_boatescape101_p",
-      "points": 307,
-      "routes": 21,
-      "sha256": "4c7be363603ef9e75421e48155e3c795a5315c6bcad54db8a9b045cd991b3968",
-      "retrieved_at_utc": "2026-12-26T07:35:45.133205+00:00"
+      "points": 312,
+      "routes": 22,
+      "sha256": "852a3b409e10f57abe32941a446c869dddd7128ad75a9ca2f7258cb13dd25468",
+      "retrieved_at_utc": "2026-12-26T12:41:09.199796+00:00"
     },
     {
       "file": "ze_dark_souls.draft.json",
@@ -48,10 +48,10 @@
     {
       "file": "ze_potc_p.draft.json",
       "map": "ze_potc_p",
-      "points": 385,
-      "routes": 16,
-      "sha256": "6fecdc42cf562a5bf525929269a21c59487c41717ab25b7cc7fb87a27549c555",
-      "retrieved_at_utc": "2026-12-26T02:45:12.509249+00:00"
+      "points": 389,
+      "routes": 17,
+      "sha256": "2e200069ad26274700deac02ce53f14cf8127a9db34e3955a79a66d93ea205de",
+      "retrieved_at_utc": "2026-12-26T12:20:06.636679+00:00"
     },
     {
       "file": "ze_raccoon_facility_p.draft.json",
@@ -63,10 +63,10 @@
     {
       "file": "ze_rooftop_runaway1_p.draft.json",
       "map": "ze_rooftop_runaway1_p",
-      "points": 290,
-      "routes": 13,
-      "sha256": "8fdd941d313383ae7f3f85730198b4b7fe4cf6856d1bf93f08bf12cca870eb12",
-      "retrieved_at_utc": "2026-12-26T07:35:45.147266+00:00"
+      "points": 313,
+      "routes": 18,
+      "sha256": "8bd66ddb0b936efeac778b0197b3e30446a508cb9070615fc09792a8dacb0abe",
+      "retrieved_at_utc": "2026-12-26T12:20:13.105085+00:00"
     }
   ],
   "ct_tests": [

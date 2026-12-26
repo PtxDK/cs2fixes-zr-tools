@@ -4650,6 +4650,82 @@
         "verified": null
       },
       "quality": {"score": 95, "visits": 15, "exits": 15, "slow": 0, "blocked": 0, "bypassed": 0, "reasons": ["turn"]}
+    },
+    {
+      "x": 14338.203,
+      "y": 7141.5996,
+      "z": -1959.8481,
+      "yaw": 128.05139,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-26T11:53:52.4947627Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3084219587",
+          "manifest": "6466715019248636406",
+          "updated": 1751892076
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 14419.815,
+      "y": 7305.5845,
+      "z": -1968.614,
+      "yaw": 92.14936,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-26T11:53:53.8939682Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3084219587",
+          "manifest": "6466715019248636406",
+          "updated": 1751892076
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 14516.688,
+      "y": 7603.1904,
+      "z": -1979.018,
+      "yaw": 81.52796,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-26T11:53:54.5823241Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3084219587",
+          "manifest": "6466715019248636406",
+          "updated": 1751892076
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 14656.243,
+      "y": 8050.021,
+      "z": -1981.9637,
+      "yaw": 78.418045,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-26T11:53:55.6562683Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3084219587",
+          "manifest": "6466715019248636406",
+          "updated": 1751892076
+        },
+        "verified": null
+      }
     }
   ],
   "routes": [
@@ -5149,6 +5225,17 @@
         135,
         383,
         284
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-e07cdc99",
+      "points": [
+        385,
+        386,
+        387,
+        388,
+        271
       ],
       "closed": true
     }

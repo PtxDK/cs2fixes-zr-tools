@@ -79,25 +79,29 @@ On an empty server, `css_zr_ct_test compare <seconds> <hold_before> [optional_pi
 
 ## Latest progression and regression results
 
-**26 December 2026 · Transport boarding, ladder obstructions and gap jumps**
+**26 December 2026 · Seven-map verification on live ZE**
 
-Two 30-zombie trials per edited map used the same final build, routes and CT recordings. BoatEscape improved from **0 to 18 and 12** and Rooftop Runaway from **3 to 22 and 24**. These are arrivals at the unchanged zombie WIN waypoint. Neither map is solved. Movement decisions use route geometry, surface traces and observed motion. No map names or point numbers are used in steering.
+The same movement build ran twice per map with 30 zombies and a protected CT. The previous column uses the preceding README results on that build. BoatEscape recovered after moving the helicopter WAIT. Moria stayed at 30/30, Raccoon had ten more uninterrupted finishes, and Rooftop lost one finish across two runs. POTC matched the pre-edit pair at 55/60 but averaged 3.6 seconds slower. Small samples and live route edits limit causal comparisons.
 
 | Map | WIN per 30, previous → current | Mean finish (s) | Uninterrupted finishes | Avoided a group transfer |
 | --- | --- | --- | --- | --- |
-| BoatEscape | 0 → 18, 12 | — → 285.7 | 0/30 → 13/60 | 28/30 → 36/60 |
-| Rooftop Runaway | 3 → 22, 24 | 199.3 → 195.4 | 0/30 → 1/60 | 0/30 → 1/60 |
-| POTC | 28, 28, 29 → 28 | 363.0 → 360.0 | 0/90 → 0/30 | 62/90 → 28/30 |
-| Mines of Moria | 30 → 30 | 324.1 → 328.5 | 1/30 → 1/30 | 28/30 → 30/30 |
-| Raccoon Facility | 29 → 26, 29 | 219.5 → 222.9 | 12/30 → 29/60 | 6/30 → 33/60 |
-| Naruto | 16, 21, 21, 20, 26, 21 → 20, 21 | 304.7 → 306.0 | 45/180 → 10/60 | 133/180 → 43/60 |
-| Jurassic Park | 10 → 8, 11 | 188.8 → 191.1 | 0/30 → 0/60 | 12/30 → 18/60 |
+| BoatEscape | 18, 12 → 20, 14 | 285.7 → 287.4 | 13/60 → 13/60 | 36/60 → 44/60 |
+| Rooftop Runaway | 22, 24 → 21, 24 | 195.4 → 196.3 | 1/60 → 0/60 | 1/60 → 3/60 |
+| POTC | 28 → 25, 30 | 360.0 → 364.2 | 0/30 → 0/60 | 28/30 → 53/60 |
+| Mines of Moria | 30 → 30, 30 | 328.5 → 326.1 | 1/30 → 5/60 | 30/30 → 60/60 |
+| Raccoon Facility | 26, 29 → 27, 29 | 222.9 → 220.1 | 29/60 → 39/60 | 33/60 → 41/60 |
+| Naruto | 20, 21 → 22, 21 | 306.0 → 303.9 | 10/60 → 10/60 | 43/60 → 42/60 |
+| Jurassic Park | 8, 11 → 11, 14 | 191.1 → 194.4 | 0/60 → 0/60 | 18/60 → 30/60 |
 
-BoatEscape uses separate boat and helicopter RIDE anchors. CT playback stopped before the nuclear trigger. Position samples indicate that 28 of 31 helicopter riders and 2 of 8 boat riders reached WIN. Late boarding and the jump to the last ladder still cost finishes. A separate adjustment scored 15/30 but left the boat unused, so we reverted it. Rooftop’s earlier sample ended at the airstrike around 227 seconds. Both builds held at unsupported CT pickup #2. All 29 bots that took the glass-covered ladder in the two new trials got past it. The train deadline still matters even with a clear climb.
+**BoatEscape.** An initial run scored 11/30 on the previous layout. Moving WAIT to the opposite side left a 199-unit horizontal gap to the helicopter RIDE. The boarding jump requires the bot to be within 164 units of the docked target. Only three bots boarded in two runs (2 and 4 total finishes). Moving WAIT closer on that same side reduced the gap to 98.5 units. Position samples then showed 29 of 34 helicopter riders and 5 of 11 boat riders finishing. A jump point and a walking point earlier in the route changed between runs. Both kept the corrected WAIT, the same RIDE and the same WIN. CT playback stopped before nuclear trigger #5.
 
-Moria kept 27 stair crossings before catch-up. Ladder completions fell from 12/12 to 12/14, and all 15 lift riders transferred. Large position changes outside the lift increased from 38 to 53. Raccoon and Jurassic Park each lost finishes in the first comparison and recovered on repeat. Both averaged slower finishes. Naruto had 0 and 10 uninterrupted finishes and skipped the same two automatic pickups in each run. These small samples do not establish that the changes caused the differences.
+**Moria.** The ladder routes recorded 12/13 early exits in each run, up from 12/14 previously. All 32 lift riders transferred and were excluded from ladder scoring. Stair resets fell from 24 to 14 and 15. Late catch-ups fell from 12 bots to 7 and 8. Only five finishes were uninterrupted across both rounds.
 
-Each WIN count represents one 30-zombie run. The two edited maps compare against earlier observations on the previous layouts. The remaining maps kept their routes. Mean times include finishers only. Uninterrupted finishes exclude large position changes. A bot can avoid one group transfer and still take another. See the [movement guide](navigation/README.md) for placement and recovery rules.
+**Other routes.** Before the latest edits, Rooftop scored 24 and 22 and POTC scored 29 and 26. The table uses the retested 313-point Rooftop and 389-point POTC layouts. Rooftop logged 31 exits for 32 glass ladder entries. CT playback held at unsupported marker #2 on Rooftop and #16 on POTC, as in the earlier runs. Raccoon retried touches #3 and #5 and reached normal round end both times.
+
+**Trial limits.** Naruto and Jurassic Park changed between runs (147 to 167 and 217 to 216 points respectively). The comparison excludes one additional Naruto run with zero finishes because CT TOUCH #1 never cleared. Both successful CT playbacks missed optional pickups #3 and #4 and held before #18. Jurassic Park held before #6. Later edits outside the tested snapshots are unverified.
+
+Times pool finishers only. Uninterrupted finishes have no detected large displacement before WIN. Avoidance credits a bot that missed at least one inferred group transfer, even if it took another. See the [movement guide](navigation/README.md) for placement and recovery rules.
 
 [Previous results in the README commit history](https://github.com/PtxDK/cs2fixes-zr-tools/commits/main/README.md)
 
