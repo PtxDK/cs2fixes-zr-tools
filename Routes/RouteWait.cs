@@ -18,7 +18,8 @@ public static class RouteWait
             {
                 var exit = graph.Points[next];
                 return
-                    exit.Movement == "walk"
+                    !HorizontalTransport(point, exit)
+                    && exit.Movement == "walk"
                     && exit.Z < point.Z - 24
                     && Math.Pow(exit.X - point.X, 2) + Math.Pow(exit.Y - point.Y, 2) >= 96 * 96
                     ? index
@@ -46,6 +47,26 @@ public static class RouteWait
             && Math.Pow(exit.X - board.X, 2) + Math.Pow(exit.Y - board.Y, 2) > 512 * 512
             && Math.Pow(x - from.X, 2) + Math.Pow(y - from.Y, 2) <= 56 * 56;
     }
+
+    public static bool HorizontalTransport(GraphPoint board, GraphPoint exit) =>
+        board.Ride != null && Math.Pow(exit.X - board.X, 2) + Math.Pow(exit.Y - board.Y, 2) > 512 * 512;
+
+    // A vehicle can move past its exit before coming to rest. A short
+    // step or drop needs a clear opening and solid ground off the vehicle.
+    public static bool AtLanding(GraphPoint board, GraphPoint end, float x, float y, float z) =>
+        end.Movement == "walk"
+        && HorizontalTransport(board, end)
+        && z - end.Z is >= 0 and <= 160
+        && Math.Pow(end.X - x, 2) + Math.Pow(end.Y - y, 2) <= 164 * 164;
+
+    // A dock can be a short drop or jump from the deck. Check the ship
+    // against its recorded stop, so a passing elevator cannot release a queue.
+    public static bool AtBerth(GraphPoint board, GraphPoint at, GraphPoint exit, float x, float y, float z) =>
+        HorizontalTransport(board, exit)
+        && Math.Pow(board.X - at.X, 2) + Math.Pow(board.Y - at.Y, 2) <= 24 * 24
+        && Math.Abs(board.Z - at.Z) <= 12
+        && at.Z - z is >= -72 and <= 56
+        && Math.Pow(at.X - x, 2) + Math.Pow(at.Y - y, 2) <= 164 * 164;
 
     public static bool Arrived(GraphPoint point, float x, float y, float z, bool grounded) =>
         grounded

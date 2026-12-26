@@ -6,7 +6,8 @@
       "map": "ze_boatescape101_p",
       "points": 307,
       "routes": 21,
-      "sha256": "0e864f7d3d945ea471e5dfa8dd02716e27942f058a0d61a07c32007995a745ca"
+      "sha256": "4c7be363603ef9e75421e48155e3c795a5315c6bcad54db8a9b045cd991b3968",
+      "retrieved_at_utc": "2026-12-26T07:35:45.133205+00:00"
     },
     {
       "file": "ze_dark_souls.draft.json",
@@ -64,7 +65,8 @@
       "map": "ze_rooftop_runaway1_p",
       "points": 290,
       "routes": 13,
-      "sha256": "8519358f49952ea2f667e318a8571a91acf79e62b72328dea8e39040db8a2844"
+      "sha256": "8fdd941d313383ae7f3f85730198b4b7fe4cf6856d1bf93f08bf12cca870eb12",
+      "retrieved_at_utc": "2026-12-26T07:35:45.147266+00:00"
     }
   ],
   "ct_tests": [

@@ -41,13 +41,14 @@ public partial class BotNavPlugin
         CCSPlayerPawn pawn,
         GraphPoint board,
         GraphPoint? projected = null,
-        bool pad = false
+        bool pad = false,
+        bool crossingGap = false
     )
     {
         var o = pawn.AbsOrigin!;
         var next = projected ?? board;
         bool nearby = RouteWait.ExitNearby(next, o.X, o.Y, o.Z);
-        if (!nearby)
+        if (!nearby && !crossingGap)
             return false;
         // Check a standing corridor and supported floor; line-of-sight alone must not send bots into a shaft.
         // A step-up trace starts at knee height. The top still belongs
@@ -66,7 +67,11 @@ public partial class BotNavPlugin
             return false;
         bool supported = true;
         float previous = o.Z;
-        for (int step = 1; step <= 4; step++)
+        // An anchored deck at its berth may have a gap before its edge.
+        // Check the landing at either end. Ordinary walks need every step.
+        if (crossingGap)
+            previous = next.Z;
+        for (int step = crossingGap ? 4 : 1; step <= 4; step++)
         {
             float t = step / 4f,
                 x = o.X + (next.X - o.X) * t,
@@ -90,6 +95,13 @@ public partial class BotNavPlugin
                 supported = false;
                 break;
             }
+            if (crossingGap && next.Movement == "walk")
+            {
+                var landing = floor.HitEntity();
+                return landing.IsValid
+                    && landing.EntityHandle.Raw != pawn.GroundEntity.Raw
+                    && landing.DesignerName != "player";
+            }
             // An empty shaft can have a second floor at boarding height.
             // WAIT -> RIDE releases only onto the ride's own top surface.
             if (step == 4 && next.Movement == "ride")
@@ -111,7 +123,7 @@ public partial class BotNavPlugin
             }
             previous = floor.EndPos.Z;
         }
-        return RouteWait.Release(nearby, corridorClear, supported);
+        return RouteWait.Release(nearby || crossingGap, corridorClear, supported);
     }
 
     private uint RideSupport(CCSPlayerPawn pawn, GraphPoint? board = null)
@@ -336,20 +348,45 @@ public partial class BotNavPlugin
                 recoveryMemory.Remove(pawn.Handle);
                 return false;
             }
+            int index = route.Cursor.TargetIndex;
+            var board = route.Traversal[index];
+            bool boarding =
+                projected is { } at
+                && !pad
+                && route.Graph.Next[index] is [var exit]
+                && RouteWait.AtBerth(board, at, route.Traversal[exit], o.X, o.Y, o.Z);
+            bool disembark = RouteWait.AtLanding(route.Traversal[route.WaitNode], board, o.X, o.Y, o.Z);
             if (
                 route.StackUntil == 0
                 && !route.Finished
                 && (pawn.Flags & 1) != 0
                 && !returning
-                && RouteWait.ReadyToProbe(route.Traversal[sampled], route.Traversal[route.Cursor.TargetIndex])
-                && WaitExitClear(pawn, route.Traversal[route.Cursor.TargetIndex], projected, pad)
+                && RouteWait.ReadyToProbe(route.Traversal[sampled], board)
+                && WaitExitClear(pawn, board, projected, pad, boarding || disembark)
             )
             {
+                if (boarding && route.Points[index].Z > o.Z + 18)
+                {
+                    var aim = route.Points[index];
+                    if (
+                        RouteJump.Direction(aim.X - o.X, aim.Y - o.Y) is not { } direction
+                        || !StartJumpPulse(
+                            route.Bot,
+                            true,
+                            direction.X,
+                            direction.Y,
+                            planned: true,
+                            marker: true,
+                            runUp: .12f
+                        )
+                    )
+                        return true;
+                }
                 route.WaitingAtPoint = false;
                 route.WaitNode = -1;
                 route.LastIssue = -100;
                 recoveryMemory.Remove(pawn.Handle);
-                if (route.Traversal[route.Cursor.TargetIndex].Ride != null)
+                if (board.Ride != null || disembark)
                 {
                     cornerInputs[pawn.Handle] = new(
                         route.Bot,

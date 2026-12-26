@@ -228,9 +228,13 @@ public partial class BotNavPlugin
             planned
             && automaticRoutes.TryGetValue(pawn.Handle, out var path)
             && path.Cursor.LastReached >= 0
-            && RouteJump.ShortChain(
-                path.Traversal[path.Cursor.LastReached],
-                path.Traversal[path.Cursor.TargetIndex]
+            && (
+                path.Traversal[path.Cursor.LastReached].Movement == "wait"
+                    && path.Traversal[path.Cursor.TargetIndex].Ride != null
+                || RouteJump.ShortChain(
+                    path.Traversal[path.Cursor.LastReached],
+                    path.Traversal[path.Cursor.TargetIndex]
+                )
             );
         bool stepExit = false;
         if (marker)
@@ -304,7 +308,12 @@ public partial class BotNavPlugin
                 && (
                     RouteCrouch.SteerLanding(route.Graph, end, pawn.AbsOrigin!.Z, marker)
                     || stepExit
-                    || marker && RouteJump.RaisedStep(route.Traversal[start], route.Traversal[end])
+                    || marker
+                        && (
+                            RouteJump.ShortChain(route.Traversal[start], route.Traversal[end])
+                            || RouteJump.LevelLanding(route.Traversal[start], route.Traversal[end])
+                            || RouteJump.LadderLanding(route.Traversal[start], route.Traversal[end])
+                        )
                 )
             )
                 jumpSequences[pawn.Handle].BoxLanding = route.Traversal[end];

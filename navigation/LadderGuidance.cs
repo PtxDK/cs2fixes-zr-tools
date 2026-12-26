@@ -13,7 +13,7 @@ public partial class BotNavPlugin
         InteractsWith = Masks.All,
         InteractsExclude = Contents.Trigger | Contents.Player | Contents.Npc,
     };
-    private const ulong LadderMoveMask = 8 | 16 | 512 | 1024;
+    private const ulong LadderMoveMask = 1 | 8 | 16 | 512 | 1024;
 
     private static void ClearLadderInput(CCSPlayerPawn pawn)
     {
@@ -44,6 +44,7 @@ public partial class BotNavPlugin
     private void ProbeClimbClearance(AutomaticRoute route, CCSPlayerPawn pawn, float now)
     {
         route.LipIndex = -1;
+        route.OverheadAttackUntil = 0;
         if (
             !route.LadderActive
             || route.LadderDirection <= 0
@@ -75,6 +76,26 @@ public partial class BotNavPlugin
         }
         if (Clear(origin, new Vector(origin.X, origin.Y, p.Z + 3)))
             return;
+        // A breakable ceiling can cover the entire ladder. Only swing at
+        // a real panel immediately overhead while stalled, never at a player.
+        var up = Trace.TraceEndShape(
+            new Vector(origin.X, origin.Y, origin.Z + pawn.ViewOffset.Z),
+            new Vector(origin.X, origin.Y, origin.Z + pawn.ViewOffset.Z + 42),
+            pawn,
+            jumpCollision
+        );
+        if (
+            up.DidHit()
+            && !up.IsAllSolid
+            && up.HitEntity() is { IsValid: true, DesignerName: "func_breakable" } panel
+            && panel.As<CBaseEntity>() is { Health: > 0, TakesDamage: true }
+            && ObstacleKnifePulse.IsKnife(ActiveKnifeWeaponName(pawn))
+        )
+        {
+            route.OverheadAttackUntil = now + .25f;
+            Console.WriteLine($"[ZRNavigation] LADDER PANEL bot={route.Bot.PlayerName}; point={i + 1}");
+            return;
+        }
         var side = LadderExitSteering.SideDirection(p.X - origin.X, p.Y - origin.Y, route.LadderYaw);
         // Only strafe along the ladder if both the side and the vertical hull fit.
         foreach (float offset in new[] { 24f, -24f, 44f, -44f, 64f, -64f })
@@ -252,6 +273,13 @@ public partial class BotNavPlugin
                 continue;
             }
             bool ladder = instruction.Movement == "ladder";
+            if (
+                ladder
+                && pawn.MoveType != MoveType_t.MOVETYPE_LADDER
+                && jumpSequences.TryGetValue(pawn.Handle, out var flight)
+                && flight.BoxLanding is { Movement: "ladder" }
+            )
+                continue;
             int priorLadder = route
                 .Graph.Previous[index]
                 .FirstOrDefault(i => route.Traversal[i].Movement == "ladder", -1);
@@ -635,6 +663,13 @@ public partial class BotNavPlugin
                 pitch = -45;
             }
 
+            bool overhead =
+                now < route.OverheadAttackUntil
+                && pawn.MoveType == MoveType_t.MOVETYPE_LADDER
+                && !route.LadderExiting;
+            if (overhead)
+                pitch = -85;
+
             // Turn the view gradually, then project the desired world direction
             // onto the new view axes so the bot keeps moving toward the landing.
             route.LadderAimYaw = LadderExitSteering.Turn(route.LadderAimYaw, yaw, now - route.LastLadderAim);
@@ -669,7 +704,7 @@ public partial class BotNavPlugin
             pawn.MovementServices.CmdForwardMove = forward;
             pawn.MovementServices.CmdLeftMove = left;
 
-            ulong pressed = 0;
+            ulong pressed = overhead ? 1UL : 0;
             if (forward > .1f)
                 pressed |= 8;
             else if (forward < -.1f)

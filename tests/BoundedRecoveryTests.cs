@@ -358,6 +358,45 @@ public static class BoundedRecoveryTests
 
         var dock = new GraphPoint(0, 0, 45);
         var boat = new GraphPoint(128, 0, 0, "ride");
+        var deck = boat with { Ride = new RideAnchor("func_tracktrain", "deck", 0, 0, 0) };
+        var jumpEdge = new GraphPoint(0, 0, 0, "jump");
+        check(
+            RouteJump.LevelLanding(jumpEdge, new GraphPoint(160, 0, 16))
+                && !RouteJump.LevelLanding(jumpEdge, new GraphPoint(65, 0, 0))
+                && !RouteJump.LevelLanding(jumpEdge, new GraphPoint(160, 0, -80))
+                && !RouteJump.LevelLanding(jumpEdge, new GraphPoint(160, 0, 0, "ladder")),
+            "steer a full jump toward a level landing without pulling back on short steps or drops"
+        );
+        var rung = new GraphPoint(135, 0, 45, "ladder");
+        check(
+            RouteJump.LadderLanding(jumpEdge, rung)
+                && !RouteJump.LadderLanding(jumpEdge, rung with { Z = -48 })
+                && !RouteJump.LadderLanding(jumpEdge, rung with { X = 24 })
+                && RouteJump.BoxSettle(jumpEdge, rung, 30, 180) > 0,
+            "a jump across a gap into a ladder aligns before takeoff and yields on contact"
+        );
+        var hop = new GraphPoint(110, 0, 16, "jump");
+        check(
+            RouteJump.BoxSettle(jumpEdge, hop, 30, 0) > 0 && RouteJump.BoxSettle(jumpEdge, hop, 170, 0) == 0,
+            "a slow bot can build forward speed on a shallow chain without delaying running jumps"
+        );
+        var quay = new GraphPoint(128, 1200, 0);
+        check(
+            RouteWait.AtLanding(deck, quay, 200, 1200, 150)
+                && !RouteWait.AtLanding(deck, quay, 200, 900, 55)
+                && !RouteWait.AtLanding(deck, quay, 200, 1200, 180)
+                && !RouteWait.AtLanding(deck, quay with { Movement = "jump" }, 200, 1200, 55)
+                && !RouteWait.AtLanding(boat, quay, 200, 1200, 55),
+            "only an attached transport near its lower walk exit can disembark across a gap"
+        );
+        check(
+            RouteWait.AtBerth(deck, deck, quay, 0, 0, 48)
+                && RouteWait.AtBerth(deck, deck, quay, 0, 0, -36)
+                && !RouteWait.AtBerth(deck, deck with { Y = 40 }, quay, 0, 0, 48)
+                && !RouteWait.AtBerth(deck, deck, deck with { Z = 600 }, 0, 0, 48)
+                && !RouteWait.AtBerth(boat, boat, quay, 0, 0, 48),
+            "only a bound horizontal transport at its berth can bridge a small boarding gap"
+        );
         check(
             RouteWait.AtDock(dock, boat, new GraphPoint(128, 800, 0), 10, 0, 45)
                 && !RouteWait.AtDock(dock, boat, new GraphPoint(128, 0, 800), 10, 0, 45),

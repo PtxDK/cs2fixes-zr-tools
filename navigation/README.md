@@ -23,6 +23,14 @@ A crowd can hide a breakable from the front bot. During route following, trace t
 
 [Placement](../Routes/README.md#ride-platform-point) records the attachment in local coordinates. `MovingPlatform.cs` resolves a unique named mover. The navigation plugin keeps only its round-local handle and offset. Legacy RIDE points can bind to the deck under their saved position. A missing attachment leaves the route readable. A WAIT must see a clear, supported approach onto the correct deck before release. If a bound lift rests below a solid world floor, bots can stand on the pad over the anchor and wait to be picked up. An elevated platform does not qualify. Place WAIT far enough back to allow for braking.
 
+For a vehicle crossing a gap, attach RIDE to the deck while it is at the boarding stop. Place the next waypoint at the destination. On trips over 512 horizontal units, `RouteWait.AtBerth` checks the live anchor against the saved stop (24 units horizontally, 12 vertically). A bot can step down up to 72 units or jump up to 56 within a 164-unit approach. The landing must be on the attached vehicle and the body trace must clear the opening. The gap itself need not have floor. An ordinary WAIT or vertical lift still checks the entire walk.
+
+Put the first WALK after a long RIDE on solid ground outside the vehicle, where the opening passes the landing. The bot can leave before the vehicle stops if that point is within 164 horizontal units and at most 160 units below. The landing must be clear and supported by something other than the vehicle or another player. Marking the cabin floor again can strand riders during descent.
+
+On a ladder, the existing clearance check can detect a breakable panel overhead. A stalled climber with a knife looks up and attacks for at most a quarter second. The trace runs at most once per second during a stall. If the panel remains solid, inspect its damage settings and the approach before moving the exit.
+
+For a level gap, place JUMP on the takeoff and WALK on the far side. With 128 to 224 units between them and at most 22 units of elevation change, `RouteJump.LevelLanding` uses the existing sideways drift correction. For short consecutive jumps, a slow bot gets a brief run-up. For a jump across a gap into a rising ladder, place the first ladder marker on its face. Jump steering corrects sideways speed during the approach and hands control to ladder guidance on contact. Vertical climbs and drops use the usual ladder controls.
+
 `MovingDeck.cs` handles jumps leading through a short sequence of walk markers onto a descending ride. It checks floor at takeoff and landing on the route sample. Once supported, bots advance to the marked part of the moving deck and wait for an exit. A verified jump past a missing exit step targets the next walk marker so the bot keeps moving forward. Branches and other movement instructions stop this lookahead.
 
 ## One-bot test

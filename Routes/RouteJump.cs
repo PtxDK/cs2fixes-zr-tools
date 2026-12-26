@@ -15,6 +15,21 @@ public static class RouteJump
     public static int TakeoffRadius(GraphPoint? prior, GraphPoint step, float feetZ) =>
         Math.Abs(step.Z - feetZ) <= 8 && RaisedStep(prior, step) ? 24 : 8;
 
+    // A landing about one jump away gives us time to correct lateral drift.
+    // Nearby markers can lie behind the bot before it comes down.
+    public static bool LevelLanding(GraphPoint start, GraphPoint end) =>
+        start.Movement == "jump"
+        && end.Movement == "walk"
+        && Math.Abs(end.Z - start.Z) <= 22
+        && Math.Pow(end.X - start.X, 2) + Math.Pow(end.Y - start.Y, 2) is >= 128 * 128 and <= 224 * 224;
+
+    // Aim through the gap until the bot has actually caught the ladder.
+    public static bool LadderLanding(GraphPoint start, GraphPoint end) =>
+        start.Movement == "jump"
+        && end.Movement == "ladder"
+        && RaisedCrouch(end.Z - start.Z)
+        && Math.Pow(start.X - end.X, 2) + Math.Pow(start.Y - end.Y, 2) is >= 96 * 96 and <= 192 * 192;
+
     public static bool RaisedStep(GraphPoint? prior, GraphPoint step) =>
         prior is { Movement: "jump" } launch
         && step.Movement == "jump"
@@ -88,8 +103,8 @@ public static class RouteJump
     {
         if (
             start.Movement != "jump"
-            || (!boxLip && end.Movement is not ("crouch" or "jump"))
-            || !RaisedCrouch(end.Z - start.Z)
+            || (!boxLip && end.Movement is not ("crouch" or "jump") && !LadderLanding(start, end))
+            || !(RaisedCrouch(end.Z - start.Z) || ShortChain(start, end))
         )
             return 0;
         float x = end.X - start.X,

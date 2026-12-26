@@ -110,6 +110,7 @@ public partial class BotNavPlugin
         public float RideStarted;
         public float NextSegmentProbe,
             NextBoxProbe;
+        public float OverheadAttackUntil;
         public float LipProbeAfter,
             LipUntil,
             LipX,
