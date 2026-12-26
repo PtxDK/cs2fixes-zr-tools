@@ -86,13 +86,13 @@ public sealed partial class ZRTools
         return new(hit.EndPos.X, hit.EndPos.Y, hit.EndPos.Z + 2);
     }
 
-    private static int NearPoint(SavedRouteDraft draft, Vector at, float radius, ISet<int>? preferred = null)
+    private int NearPoint(SavedRouteDraft draft, Vector at, float radius, ISet<int>? preferred = null)
     {
         int result = -1;
         double best = radius * radius;
         for (int i = 0; i < draft.Points.Count; i++)
         {
-            var player = draft.Points[i];
+            var player = DisplayPoint(draft.Points[i]);
             double distance =
                 Math.Pow(player.X - at.X, 2) + Math.Pow(player.Y - at.Y, 2) + Math.Pow(player.Z - at.Z, 2);
             if (player.Attack is { } attack)
@@ -174,7 +174,7 @@ public sealed partial class ZRTools
         var saved = draft.Points[node];
         FitRoutePoint(view, new Vector(saved.X, saved.Y, saved.Z), true);
         string before = EditorSnapshot(draft);
-        draft.Points[node] = saved with { Movement = "crouch", LadderYaw = null, Attack = null };
+        draft.Points[node] = saved with { Movement = "crouch", LadderYaw = null, Attack = null, Ride = null };
         CommitEditor(draft);
         foreach (var cursor in routeInsertions.Values.Where(c => c.Expected == before))
         {
@@ -334,6 +334,13 @@ public sealed partial class ZRTools
                 }
             }
             var draft = ReadEditor();
+            if (
+                quick
+                && !pendingRoutes.Contains(player.SteamID)
+                && !routeInsertions.ContainsKey(player.SteamID)
+                && TryBindRide(player, draft)
+            )
+                return;
             PointCycle? action = null;
             if (
                 quick
@@ -501,7 +508,9 @@ public sealed partial class ZRTools
                 return;
             }
             var view = GetRouteAimView(player);
-            var (picked, attackPick) = PickRouteInteraction(view, ladder, attack, crouch);
+            var ride = ladder || attack || crouch ? null : PickRide(view);
+            var (picked, attackPick) =
+                ride == null ? PickRouteInteraction(view, ladder, attack, crouch) : (null, null);
             attack = attackPick != null;
             WarnRaisedAttack(player, attackPick);
             ladder = picked != null;
@@ -578,13 +587,15 @@ public sealed partial class ZRTools
                         view.Angles.Y,
                         player.SteamID,
                         DateTime.UtcNow,
-                        attack ? "attack"
+                        ride != null ? "ride"
+                            : attack ? "attack"
                             : ladder ? "ladder"
                             : crouch ? "crouch"
                             : "walk",
                         picked?.Yaw,
                         attackPick?.Target,
-                        MapVersion: CurrentPlacement()
+                        MapVersion: CurrentPlacement(),
+                        Ride: ride
                     )
                 );
                 route.Points.Add(existing);
@@ -609,7 +620,7 @@ public sealed partial class ZRTools
                 editingRoutes[player.SteamID] = route.Id;
             player.PrintToChat(
                 ChatText.AdminPrefix
-                    + $"Saved {(attack ? "attack " : ladder ? "ladder " : "")}point #{existing + 1} on {route.Id}."
+                    + $"Saved {(ride != null ? "attached RIDE " : attack ? "attack " : ladder ? "ladder " : "")}point #{existing + 1} on {route.Id}."
                     + (
                         draft.Routes!.First(r => r.Id == route.Id).Closed
                             ? " Merged into existing point; route finished."
@@ -791,6 +802,12 @@ public sealed partial class ZRTools
 
     private void RegisterRoutePointCommands()
     {
+        foreach (var name in new[] { "css_zr_ride", "css_zrride" })
+            AddCommand(name, "Bind an existing RIDE number to the aimed platform top.", (p, c) =>
+            {
+                if (p != null)
+                    AttachRide(p, c.ArgCount == 2 ? c.GetArg(1) : "");
+            });
         foreach (string cmd in new[] { "css_zrwin", "css_zr_zombie_win" })
             AddCommand(cmd, "Toggle WIN on the aimed zombie waypoint", (player, c) =>
             {
@@ -905,24 +922,16 @@ public sealed partial class ZRTools
                     DeleteOrEditCt(player);
             }
         );
-        AddCommand(
-            "css_zr_zombie_waypoint",
-            "Delete aimed CT marker or select, cycle, place or merge a zombie point. Repeat on the merge within 3s to cancel and switch routes.",
-            (player, c) =>
-            {
-                if (player != null)
-                    AddRoutePoint(player, quick: true);
-            }
-        );
-        AddCommand(
-            "css_zrzombiewaypoint",
-            "Delete aimed CT marker or select, cycle, place or merge a zombie point. Repeat on the merge within 3s to cancel and switch routes.",
-            (player, c) =>
-            {
-                if (player != null)
-                    AddRoutePoint(player, quick: true);
-            }
-        );
+        foreach (var name in new[] { "css_zr_zombie_waypoint", "css_zrzombiewaypoint" })
+            AddCommand(
+                name,
+                "Select, cycle, merge or place a waypoint. Aim at a platform top to attach RIDE.",
+                (player, c) =>
+                {
+                    if (player != null)
+                        AddRoutePoint(player, quick: true);
+                }
+            );
         AddCommand("css_zr_route_undo", "Undo the selected route's last point", (player, c) =>
         {
             if (player != null)

@@ -127,14 +127,23 @@ public partial class BotNavPlugin
         return !floor.IsAllSolid && !floor.DidHit();
     }
 
-    private bool ClearLandingPath(CCSPlayerPawn pawn, Vector origin, Vector goal)
+    private bool ClearLandingPath(CCSPlayerPawn pawn, Vector origin, Vector goal, bool ramp = false)
     {
         float dx = goal.X - origin.X,
             dy = goal.Y - origin.Y,
             d = MathF.Sqrt(dx * dx + dy * dy);
-        if (d > 640 || Math.Abs(goal.Z - origin.Z) > 80)
+        if (d > 640 || (!ramp && Math.Abs(goal.Z - origin.Z) > 80))
             return false;
-        int steps = Math.Max(1, (int)MathF.Ceiling(d / 28));
+
+        // A climb only needs the next quarter-second of footing. Check at
+        // most seven steps and use the same hull width for feet and body.
+        float span = ramp ? Math.Min(d, 112) : d;
+        int steps = Math.Max(1, (int)MathF.Ceiling(span / (ramp ? 16 : 28)));
+        if (span < d)
+        {
+            dx *= span / d;
+            dy *= span / d;
+        }
         float x = origin.X,
             y = origin.Y,
             z = origin.Z;
@@ -142,7 +151,7 @@ public partial class BotNavPlugin
         {
             float nx = origin.X + dx * j / steps,
                 ny = origin.Y + dy * j / steps;
-            if (!SupportedFoot(pawn, nx, ny, z, 18, out float nz) || Math.Abs(nz - z) > 18)
+            if (!SupportedFoot(pawn, nx, ny, z, 18, out float nz, ramp ? 16 : 6) || Math.Abs(nz - z) > 18)
                 return false;
             float high = Math.Max(z, nz);
             var body = Trace.TraceHullShape(
@@ -159,16 +168,24 @@ public partial class BotNavPlugin
             y = ny;
             z = nz;
         }
-        return Math.Abs(z - goal.Z) <= 18;
+        return span < d || Math.Abs(z - goal.Z) <= 18;
     }
 
-    private bool SupportedFoot(CCSPlayerPawn pawn, float x, float y, float z, float drop, out float floor)
+    private bool SupportedFoot(
+        CCSPlayerPawn pawn,
+        float x,
+        float y,
+        float z,
+        float drop,
+        out float floor,
+        float radius = 6
+    )
     {
         var tr = Trace.TraceHullShape(
             new Vector(x, y, z + 20),
             new Vector(x, y, z - drop),
-            new Vector(-6, -6, 0),
-            new Vector(6, 6, 2),
+            new Vector(-radius, -radius, 0),
+            new Vector(radius, radius, 2),
             pawn,
             ladderGeometry
         );
@@ -231,6 +248,17 @@ public partial class BotNavPlugin
                 ladderGeometry
             );
             return hit.DidHit() || hit.IsAllSolid;
+        }
+        // A rising ramp intersects a horizontal hull like a low wall.
+        // Walk it when every step is supported, before considering a jump.
+        if (
+            up
+            && route.Traversal[route.Cursor.TargetIndex].Movement == "walk"
+            && ClearLandingPath(pawn, origin, goal)
+        )
+        {
+            cornerInputs[pawn.Handle] = new(route.Bot, goal, now, 12, true);
+            return true;
         }
         if (Blocked(18, 34))
         {
@@ -364,7 +392,13 @@ public partial class BotNavPlugin
         {
             if (pendingTakeoffs.ContainsKey(pawn.Handle))
             {
-                cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now, 0);
+                // Keep a level ladder dismount on its line until the marked takeoff.
+                int prior = route.Cursor.LastReached;
+                bool fromLadder =
+                    prior >= 0
+                    && route.Traversal[prior].Movement == "ladder"
+                    && Math.Abs(waypoint.Z - origin.Z) <= 18;
+                cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now, 0, fromLadder);
                 return;
             }
             if (
@@ -506,6 +540,21 @@ public partial class BotNavPlugin
                 }
             }
         }
+        if (
+            !route.Finished
+            && from >= 0
+            && !route.SlowWalking
+            && !stalled
+            && (pawn.Flags & 1) != 0
+            && pawn.WaterLevel <= .4f
+            && RouteTerrain.OnRise(route.Graph, from, index, origin.Z)
+            && ClearLandingPath(pawn, origin, waypoint, ramp: true)
+        )
+        {
+            cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now, 12, true);
+            cornerNotes[pawn.Handle] = "supported uphill walk";
+            return;
+        }
         // Long straight walk edges can exceed the direct steering horizon.
         // Validate a short stretch of actual floor, preserving the original target.
         if (
@@ -519,7 +568,8 @@ public partial class BotNavPlugin
                 route.Traversal[index],
                 origin.X,
                 origin.Y,
-                origin.Z
+                origin.Z,
+                Config.WaypointRadius
             )
         )
         {
@@ -531,8 +581,9 @@ public partial class BotNavPlugin
                     new Vector(path.X, path.Y, origin.Z),
                     now,
                     route.Bot,
-                    false,
-                    true
+                    terminal: false,
+                    corridor: true,
+                    directWalk: true
                 )
             )
             {

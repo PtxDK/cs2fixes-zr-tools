@@ -66,7 +66,9 @@ internal sealed record SavedRoutePoint(
     AttackTarget? Attack = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Win = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PointQuality? Quality = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WaypointVersion? MapVersion = null
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        WaypointVersion? MapVersion = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RideAnchor? Ride = null
 );
 
 internal sealed record SavedRoute(string Id, List<int> Points, bool Closed = false);
@@ -118,7 +120,15 @@ internal sealed record SavedRouteDraft(
         if (Routes.SelectMany(route => route.Points).Distinct().Count() != Points.Count)
             throw new InvalidOperationException("Unreferenced route point.");
         var points = Points
-            .Select(p => new GraphPoint(p.X, p.Y, p.Z, p.Movement ?? "walk", p.LadderYaw, p.Attack))
+            .Select(p => new GraphPoint(
+                p.X,
+                p.Y,
+                p.Z,
+                p.Movement ?? "walk",
+                p.LadderYaw,
+                p.Attack,
+                p.Movement == "ride" ? p.Ride : null
+            ))
             .ToArray();
         return new RouteGraph(
             points,

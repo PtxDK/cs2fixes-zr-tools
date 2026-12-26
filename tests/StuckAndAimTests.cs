@@ -85,6 +85,20 @@ public static class StuckAndAimTests
             new[] { new[] { 0, 1, 2 } }
         );
         check(downGraph.DescendingLadders[1], "captured first Raccoon ladder is a descent");
+        static bool Descends(float upper) =>
+            new RouteGraph(
+                new[]
+                {
+                    new GraphPoint(0, 0, 100),
+                    new GraphPoint(0, 40, 70, "ladder", 90),
+                    new GraphPoint(0, 60, upper, "ladder", 90),
+                },
+                new[] { new[] { 0, 1, 2 } }
+            ).DescendingLadders[1];
+        check(
+            !Descends(180) && Descends(85),
+            "follow the next rung above the entry floor, preserving actual drops"
+        );
         var descent = new GraphCursor(downGraph, 1);
         check(
             descent.Observe(285, -6041, 848, 128, 64, 128, true) == null,

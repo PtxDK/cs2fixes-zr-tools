@@ -11,13 +11,24 @@ public sealed record AttackTarget(
     string EntityName = ""
 );
 
+// Stored in the mover's local frame. Entity handles only live for a round.
+public sealed record RideAnchor(string EntityClass, string EntityName, float X, float Y, float Z)
+{
+    public static (float X, float Y) Rotate(float x, float y, float degrees)
+    {
+        var (sin, cos) = MathF.SinCos(degrees * MathF.PI / 180);
+        return (x * cos - y * sin, x * sin + y * cos);
+    }
+}
+
 public readonly record struct GraphPoint(
     float X,
     float Y,
     float Z,
     string Movement = "walk",
     float? LadderYaw = null,
-    AttackTarget? Attack = null
+    AttackTarget? Attack = null,
+    RideAnchor? Ride = null
 );
 
 public sealed class RouteGraph
@@ -98,12 +109,20 @@ public sealed class RouteGraph
             foreach (int to in Next[from])
                 incoming[to].Add(from);
         Previous = incoming.Select(p => p.ToArray()).ToArray();
+        // A low first rung need not be a drop. The next rung can take us
+        // above the floor we just left.
+        bool ClimbsPastEntry(int i) =>
+            Next[i] is [var next]
+            && points[next].Movement == "ladder"
+            && incoming[i].All(prior => points[next].Z > points[prior].Z + 16);
+
         DescendingLadders = Enumerable
             .Range(0, points.Length)
             .Select(i =>
                 points[i].Movement == "ladder"
                 && incoming[i].Any(prior => points[prior].Z > points[i].Z + 16)
                 && !incoming[i].Any(prior => points[prior].Z < points[i].Z - 16)
+                && !ClimbsPastEntry(i)
             )
             .ToArray();
         TightCorners = new bool[points.Length];

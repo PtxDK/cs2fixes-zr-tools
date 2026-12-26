@@ -2,6 +2,8 @@
 
 Every push and pull request runs [Build ZR Tools](https://github.com/PtxDK/cs2fixes-zr-tools/actions/workflows/build.yml) on a clean GitHub-hosted Linux worker. You can also use **Actions > Build ZR Tools > Run workflow**. Download the run artifact and unpack it to get `ZRTools-linux-x64.zip` and `SHA256SUMS`. Builds do not publish releases or deploy to a game server.
 
+Before every push, replace the [latest progression and regression results](../README.md#latest-progression-and-regression-results) in the root README. Keep one current comparison. Use the README's Git history for previous results. Do not create separate dated reports. Report regressions and untested areas alongside improvements. For documentation-only changes, list checks performed and mark gameplay as not applicable.
+
 For local development install Python 3.10+ and the .NET 10 SDK. Run from the repository root.
 
 ```sh

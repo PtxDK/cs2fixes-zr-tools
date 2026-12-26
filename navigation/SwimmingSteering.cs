@@ -70,9 +70,13 @@ public static class SwimmingSteering
         int mount = -1;
         for (int step = 0; step < GraphCursor.BackwardPointLimit; step++)
         {
+            // At a merge, only retrace the edge this swimmer actually took.
+            var incoming = graph.Previous[current];
+            int prior = incoming is [var only] ? only : cursor.LastReached;
             if (
-                graph.Previous[current] is not [var prior]
-                || graph.Next[prior].Length != 1
+                prior < 0
+                || graph.Next[prior] is not [var next]
+                || next != current
                 || !cursor.CanRejoin(prior)
             )
                 break;
@@ -97,6 +101,36 @@ public static class SwimmingSteering
 
     public static bool Active(float water, int oldLevel, bool frozen, bool walking) =>
         !frozen && walking && (oldLevel >= 2 || float.IsFinite(water) && water >= .5f);
+
+    public static bool ApproachLadder(RouteGraph graph, int index, float distanceSquared, float rise)
+    {
+        if (graph.Points[index].Movement != "ladder" || graph.DescendingLadders[index] || rise <= 24)
+            return false;
+        // Steer into the face near contact on any climb. From deeper water,
+        // trust a marked chain to guide the approach to its first rung.
+        if (rise <= 112)
+            return distanceSquared <= 96 * 96;
+        return distanceSquared <= 256 * 256
+            && !graph.Previous[index].Any(i => graph.Points[i].Movement == "ladder")
+            && !graph.Next[index].Any(i => graph.Points[i].Movement == "ladder");
+    }
+
+    // Surface in front of the ladder before closing the gap. Aiming straight
+    // at a high marker carries a deep swimmer under the landing instead.
+    public static SwimDirection Mount(float dx, float dy, float dz, float yaw)
+    {
+        float angle = yaw * MathF.PI / 180;
+        float x = MathF.Cos(angle),
+            y = MathF.Sin(angle);
+        float gap = dx * x + dy * y;
+        if (dz > 112)
+            return Calculate(dx - 72 * x, dy - 72 * y, dz);
+        // If the current swept us behind the face, back out under the lip.
+        if (gap < -20)
+            return Calculate(dx - 64 * x, dy - 64 * y, -64);
+        // Release jump near the face so it won't immediately detach the bot.
+        return Calculate(dx + 24 * x, dy + 24 * y, gap <= 24 ? 0 : dz);
+    }
 
     // Use a lower dive threshold only on a sustained, submerged descent.
     // Stop pressing down at the bottom, or when approaching a rise or ladder.

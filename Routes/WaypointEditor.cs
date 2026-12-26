@@ -69,6 +69,7 @@ public sealed partial class ZRTools
                     Movement = "attack",
                     LadderYaw = null,
                     Attack = pick.Target,
+                    Ride = null,
                 }
             : next == WaypointAction.Branch ? cycle.Original
             : cycle.Original with
@@ -76,6 +77,10 @@ public sealed partial class ZRTools
                 Movement = WaypointCycle.SavedMovement(next, cycle.Original.Movement),
                 LadderYaw = null,
                 Attack = null,
+                Ride =
+                    next == WaypointAction.Ride
+                        ? PickRide(GetRouteAimView(p), true) ?? cycle.Original.Ride
+                        : null,
             };
         if (next == WaypointAction.NewRoute)
         {
@@ -105,6 +110,7 @@ public sealed partial class ZRTools
         p.PrintToChat(
             ChatText.AdminPrefix
                 + $"Point #{point + 1}: {draft.Points[point].Movement.ToUpperInvariant()}."
+                + (draft.Points[point].Ride is { } anchor ? $" Attached to {anchor.EntityName}." : "")
                 + WaypointCycle.Hint(next)
         );
     }

@@ -20,6 +20,7 @@ public partial class BotNavPlugin
         RegisterListener<Listeners.OnMapStart>(_ =>
         {
             automaticMapEnding = false;
+            decks.Clear();
             ClearSwimming();
             ClearBreakables();
             automaticRoutes.Clear();
@@ -181,6 +182,7 @@ public partial class BotNavPlugin
                 var graph = ReadAutomaticPoints();
                 if (graph == null)
                     continue;
+                LocateDecks(graph, pawn);
                 int nearest = graph.Nearest(origin.X, origin.Y, origin.Z);
                 var points = graph.Points.Select(q => new Vector(q.X, q.Y, q.Z)).ToArray();
                 route = new()
@@ -543,7 +545,7 @@ public partial class BotNavPlugin
             && Accessible(route.Cursor.TargetIndex)
         )
         {
-            pendingTakeoffs[pawn.Handle] = (route, route.Cursor, route.Cursor.TargetIndex, now);
+            pendingTakeoffs[pawn.Handle] = (route, route.Cursor, route.Cursor.TargetIndex, now, 0);
         }
         else
             pendingTakeoffs.Remove(pawn.Handle);

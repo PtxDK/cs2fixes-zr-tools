@@ -36,9 +36,10 @@ public partial class BotNavPlugin
         route.LastProgress = now;
         route.GroundBest = float.PositiveInfinity;
         route.GroundProgress = now;
-        route.GroundTarget = nearest;
+        route.Cursor.AcceptLadderLanding(origin.X, origin.Y, origin.Z);
+        route.GroundTarget = route.Cursor.TargetIndex;
         route.GroundRejoinAfter = now + 10;
-        var target = route.Points[nearest];
+        var target = route.Points[route.Cursor.TargetIndex];
         InvokeMoveTo(pawn.Bot, target.X, target.Y, target.Z, RouteType.Fastest);
         Console.WriteLine(
             $"[ZRNavigation] GROUND REJOIN bot={route.Bot.PlayerName}; previous={previous + 1}; nearest={nearest + 1}; reason={reason}; position={origin}"

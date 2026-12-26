@@ -85,16 +85,22 @@ public static class BoundedRecoveryTests
         var begin = new GraphPoint(0, 0, 0);
         var distant = new GraphPoint(0, 1140, 0);
         check(
-            TraversalRecovery.LongLane(begin, distant, 12, 100, 2)
-                && !TraversalRecovery.LongLane(begin, distant, 100, 100, 2),
+            TraversalRecovery.LongLane(begin, distant, 12, 100, 2, 48)
+                && !TraversalRecovery.LongLane(begin, distant, 100, 100, 2, 48),
             "long walk keeps direct control within the recorded corridor"
         );
         check(
-            !TraversalRecovery.LongLane(begin, distant, 0, 800, 0)
-                && !TraversalRecovery.LongLane(begin, distant, 0, -80, 0)
-                && !TraversalRecovery.LongLane(begin, distant with { Z = 50 }, 0, 80, 0)
-                && !TraversalRecovery.LongLane(begin, distant with { Movement = "jump" }, 0, 80, 0),
+            !TraversalRecovery.LongLane(begin, distant, 0, 800, 0, 48)
+                && !TraversalRecovery.LongLane(begin, distant, 0, -80, 0, 48)
+                && !TraversalRecovery.LongLane(begin, distant with { Z = 50 }, 0, 80, 0, 48)
+                && !TraversalRecovery.LongLane(begin, distant with { Movement = "jump" }, 0, 80, 0, 48),
             "long walk preserves corner, near, raised and jump behavior"
+        );
+        check(
+            TraversalRecovery.LongLane(begin, distant, 10, -122, 0, 128)
+                && !TraversalRecovery.LongLane(begin, distant, 10, -140, 0, 128)
+                && !TraversalRecovery.LongLane(begin, distant, 100, -122, 0, 128),
+            "long lane control spans the arrival radius without widening the route"
         );
         var sideBox = new GraphPoint(0, -120, 58, "crouch");
         var lipJump = new GraphPoint(0, 0, 0, "jump");
@@ -115,6 +121,30 @@ public static class BoundedRecoveryTests
             "a slow exit from a crawl gets a run-up before climbing a box"
         );
         var stepUp = new GraphPoint(90, 0, 42, "jump");
+        var top = new GraphPoint(90, 110, 75);
+        bool StepExit(GraphPoint start, GraphPoint end) =>
+            RouteJump.StepExit(new RouteGraph(new[] { start, stepUp, end }, new[] { new[] { 0, 1, 2 } }), 2);
+        check(
+            StepExit(lipJump, top)
+                && !StepExit(lipJump, top with { Z = 42 })
+                && !StepExit(lipJump, top with { Y = 260 })
+                && !StepExit(lipJump with { Movement = "walk" }, top),
+            "only a nearby raised walk landing after successive jumps needs step alignment"
+        );
+        check(
+            RouteJump.ShortChain(lipJump, stepUp)
+                && !RouteJump.ShortChain(lipJump, stepUp with { X = 154 })
+                && !RouteJump.ShortChain(lipJump, stepUp with { Z = 110 }),
+            "release forward on landing between consecutive reachable jump steps"
+        );
+        check(
+            RouteJump.RetryStep(lipJump, stepUp, 45, 20, 1)
+                && !RouteJump.RetryStep(lipJump, stepUp, 45, 20, 42)
+                && !RouteJump.RetryStep(lipJump, stepUp, 45, 20, -90)
+                && !RouteJump.RetryStep(lipJump, stepUp, 0, 0, 1)
+                && !RouteJump.RetryStep(lipJump with { Movement = "walk" }, stepUp, 45, 20, 1),
+            "a missed short jump retries only within reach from the lower step"
+        );
         check(
             RouteJump.TakeoffRadius(lipJump, stepUp, 40) == 24
                 && RouteJump.TakeoffRadius(lipJump, stepUp, 0) == 8
@@ -185,6 +215,147 @@ public static class BoundedRecoveryTests
                 && !LadderExitSteering.StalledBelowDeck("walk", 35, 0, 1),
             "active climbs and normal dismounts retain control"
         );
+        var local = RideAnchor.Rotate(12, 31, -90);
+        var world = RideAnchor.Rotate(local.X, local.Y, 90);
+        check(
+            Math.Abs(world.X - 12) < .001 && Math.Abs(world.Y - 31) < .001,
+            "platform-local offset survives a change of yaw"
+        );
+        var anchor = new RideAnchor("func_movelinear", "test_car", 4, -8, 12);
+        var draft = new SavedRouteDraft(
+            2,
+            "test",
+            new()
+            {
+                new(0, 0, 0, 0, 0, default, "wait"),
+                new(64, 0, 0, 0, 0, default, "ride", Ride: anchor),
+                new(80, 0, 192, 0, 0, default),
+            },
+            new() { new("main", new() { 0, 1, 2 }) }
+        );
+        var json = System.Text.Json.JsonSerializer.Serialize(draft, SavedRouteDraft.Json);
+        var parsed = SavedRouteDraft.Parse(json, "test");
+        check(
+            parsed.BuildGraph().Points[1].Ride == anchor && parsed.Points[1].X == 64,
+            "RIDE persists its local attachment and original boarding position"
+        );
+        var stops = parsed.BuildGraph().Points;
+        check(
+            !RouteWait.ReadyToProbe(stops[0], stops[1])
+                && !RouteWait.ReadyToProbe(stops[1], stops[2])
+                && RouteWait.ReadyToProbe(stops[1], stops[1])
+                && RouteWait.ReadyToProbe(stops[2], stops[2])
+                && RouteWait.ReadyToProbe(stops[0], stops[2]),
+            "boarding cannot reuse its own projected position as the exit"
+        );
+        parsed.Points[1] = parsed.Points[1] with { Movement = "walk" };
+        check(
+            parsed.BuildGraph().Points[1].Ride == null,
+            "a non-ride point cannot steer toward stale mover metadata"
+        );
+        var leftDoor = new GraphPoint(
+            0,
+            0,
+            0,
+            "attack",
+            Attack: new AttackTarget(50, 0, 48, "func_breakable", "left")
+        );
+        var rightDoor = new GraphPoint(
+            0,
+            45,
+            0,
+            "attack",
+            Attack: new AttackTarget(50, 45, 48, "func_breakable", "right")
+        );
+        check(
+            RouteAttack.AdjacentPanels(leftDoor, rightDoor)
+                && !RouteAttack.AdjacentPanels(leftDoor, leftDoor)
+                && !RouteAttack.AdjacentPanels(
+                    leftDoor,
+                    rightDoor with
+                    {
+                        Attack = new AttackTarget(50, 45, 48, "func_button", "switch"),
+                    }
+                ),
+            "only different adjacent breakable panels may be attacked in parallel"
+        );
+        var rejoin = new GraphCursor(
+            new RouteGraph(
+                new[]
+                {
+                    new GraphPoint(0, 0, 0, "ladder", 0),
+                    new GraphPoint(36, 0, 96),
+                    new GraphPoint(56, 0, 160, "ladder", 0),
+                },
+                new[] { new[] { 0, 1, 2 } }
+            ),
+            0
+        );
+        check(
+            rejoin.RecoverAt(1)
+                && !rejoin.AcceptLadderLanding(35, 0, 50)
+                && rejoin.AcceptLadderLanding(35, 0, 96)
+                && rejoin.TargetIndex == 2,
+            "ground rejoin on a ladder lip consumes the landing only at the correct height"
+        );
+        var car = new GraphPoint(0, 0, 0, "ride");
+        check(
+            RouteWait.Returning(car, new GraphPoint(0, 0, 200), 0, 0, -12)
+                && !RouteWait.Returning(car, new GraphPoint(0, 0, 200), 0, 0, 12)
+                && RouteWait.Returning(car, new GraphPoint(200, 0, 0), -12, 0, 0)
+                && !RouteWait.Returning(car, new GraphPoint(200, 0, 0), 0, 0, 0),
+            "board a moving car on the outgoing leg or at rest, including horizontal trips"
+        );
+        var stairs = new[]
+        {
+            new GraphPoint(0, 0, 208),
+            new GraphPoint(95, 0, 180),
+            new GraphPoint(250, 0, 112, "ride"),
+            new GraphPoint(520, 0, 0),
+        };
+        var slope = new RouteGraph(stairs, new[] { new[] { 0, 1, 2, 3 } });
+        var passenger = new GraphCursor(slope, 0);
+        check(
+            RouteWait.DescendingRide(slope, 0) == 2 && RouteWait.DescendingRide(slope, 2) == 2,
+            "a train can carry the walk markers before a descending ride away from their saved positions"
+        );
+        var outbound = new RouteGraph(
+            stairs.Append(new GraphPoint(850, 0, -80)).ToArray(),
+            new[] { new[] { 0, 1, 2, 3, 4 } }
+        );
+        var jumper = new GraphCursor(outbound, 0);
+        jumper.LeaveDeck(2, jumpingPastExit: true);
+        check(
+            jumper.LastReached == 3 && jumper.TargetIndex == 4,
+            "a jump past a missing exit step continues forward"
+        );
+        passenger.LeaveDeck(2);
+        check(
+            passenger.LastReached == 2 && passenger.TargetIndex == 3,
+            "disembarking resumes with the exit still to reach"
+        );
+        check(
+            RouteWait.DescendingRide(
+                new RouteGraph(stairs, new[] { new[] { 0, 1, 2, 3 }, new[] { 1, 3 } }),
+                0
+            ) < 0,
+            "deck guidance cannot choose a branch"
+        );
+        foreach (var action in new[] { "jump", "attack", "wait", "ladder", "crouch", "stack" })
+        {
+            var changed = stairs.ToArray();
+            changed[1] = changed[1] with
+            {
+                Movement = action,
+                Attack = action == "attack" ? new AttackTarget(90, 0, 180) : null,
+                LadderYaw = action == "ladder" ? 0 : null,
+            };
+            check(
+                RouteWait.DescendingRide(new RouteGraph(changed, new[] { new[] { 0, 1, 2, 3 } }), 0) < 0,
+                "deck guidance preserves " + action
+            );
+        }
+
         var dock = new GraphPoint(0, 0, 45);
         var boat = new GraphPoint(128, 0, 0, "ride");
         check(
@@ -207,6 +378,18 @@ public static class BoundedRecoveryTests
                 ),
             "dock wait is limited to the designated shore before a ride"
         );
+        var deep = SwimmingSteering.Mount(0, 40, 165, 90);
+        var approach = SwimmingSteering.Mount(0, 40, 60, 90);
+        var contact = SwimmingSteering.Mount(0, 0, 50, 0);
+        check(
+            deep.Y < -.9f
+                && deep.Up > 0
+                && approach.Y > .9f
+                && approach.Up > 0
+                && contact.X > .9f
+                && contact.Up == 0,
+            "surface in front of the ladder before approaching and release jump on contact"
+        );
         var climbOut = new[]
         {
             new GraphPoint(0, 0, -80),
@@ -215,6 +398,19 @@ public static class BoundedRecoveryTests
             new GraphPoint(170, 0, 180, "jump"),
         };
         var swimGraph = new RouteGraph(climbOut, new[] { new[] { 0, 1, 2, 3 } });
+        var rungs = new RouteGraph(
+            new[] { climbOut[0], climbOut[1], climbOut[1] with { Z = 150 } },
+            new[] { new[] { 0, 1, 2 } }
+        );
+        check(
+            SwimmingSteering.ApproachLadder(swimGraph, 1, 150 * 150, 200)
+                && !SwimmingSteering.ApproachLadder(rungs, 1, 150 * 150, 200)
+                && !SwimmingSteering.ApproachLadder(rungs, 2, 60 * 60, 200)
+                && SwimmingSteering.ApproachLadder(rungs, 1, 60 * 60, 72)
+                && !SwimmingSteering.ApproachLadder(rungs, 1, 60 * 60, -72)
+                && SwimmingSteering.Mount(-48, 0, 72, 0) is { X: < 0, Up: < 0 },
+            "use the recorded chain from depth and correct overshoot at the ladder face"
+        );
         check(
             SwimmingSteering.PreviousMount(swimGraph, new GraphCursor(swimGraph, 3), 200, 0, 0) == 1,
             "missed raised chain can return to last ladder within swimming range"
@@ -223,6 +419,14 @@ public static class BoundedRecoveryTests
             SwimmingSteering.PreviousMount(swimGraph, new GraphCursor(swimGraph, 3), 600, 0, 0) < 0
                 && SwimmingSteering.PreviousMount(swimGraph, new GraphCursor(swimGraph, 3), 200, 0, 120) < 0,
             "swim mount rejects distant and reachable goals"
+        );
+        var merged = new RouteGraph(climbOut, new[] { new[] { 0, 1, 3 }, new[] { 2, 3 } });
+        var swimmer = new GraphCursor(merged, 1);
+        swimmer.Observe(100, 0, 50, 16, 16, 8);
+        check(
+            SwimmingSteering.PreviousMount(merged, swimmer, 180, 0, 0) == 1
+                && SwimmingSteering.PreviousMount(merged, new GraphCursor(merged, 3), 180, 0, 0) < 0,
+            "a merged landing can only recover to the ladder just climbed"
         );
         var landed = new GraphPoint(0, 0, 60, "crouch");
         var run = new GraphPoint(0, 52, 60, "jump");
@@ -579,6 +783,63 @@ public static class BoundedRecoveryTests
                 && climb.TargetIndex == 2
                 && !climb.AcceptLadderLanding(24, 0, 48),
             "a side landing must be near the exit at deck height and advances exactly once"
+        );
+        GraphCursor LandingCursor(string movement)
+        {
+            var graph = new RouteGraph(new[] { ladder, dismount with { Movement = movement }, next }, path);
+            var cursor = new GraphCursor(graph, 0);
+            cursor.Observe(0, 0, 10, 20, 20, 20, true);
+            return cursor;
+        }
+        var mount = new RouteGraph(
+            new[]
+            {
+                new GraphPoint(0, 0, 20),
+                new GraphPoint(100, 0, 0),
+                new GraphPoint(100, 10, 95, "ladder", 90),
+            },
+            new[] { new[] { 0, 1, 2 } }
+        );
+        var attached = new GraphCursor(mount, 1);
+        check(
+            !attached.FollowConnectedClimb(60, 0, 0)
+                && attached.FollowConnectedClimb(101, 1, 0)
+                && attached.TargetIndex == 2,
+            "a connected climb can begin on the walk marker at its foot"
+        );
+        var deck = LandingCursor("walk");
+        check(
+            !deck.AcceptLadderLanding(24, 0, 48)
+                && !deck.AcceptLadderLanding(52, 0, 37)
+                && deck.AcceptLadderLanding(52, 0, 47)
+                && deck.TargetIndex == 2
+                && !deck.AcceptLadderLanding(52, 0, 47),
+            "a brief walk landing advances once inside the deck footprint"
+        );
+        check(
+            !LandingCursor("jump").AcceptLadderLanding(56, 0, 48),
+            "landing on a takeoff still requires the jump action"
+        );
+        check(
+            RouteTerrain.RisingWalk(new(0, 0, 0), new(30, 300, 150))
+                && !RouteTerrain.RisingWalk(new(0, 0, 0), new(10, 30, 150))
+                && !RouteTerrain.RisingWalk(new(0, 0, 0), new(0, 300, 55))
+                && !RouteTerrain.RisingWalk(new(0, 0, 0), new(0, 300, -130))
+                && !RouteTerrain.RisingWalk(new(0, 0, 0, "ladder"), new(0, 300, 130))
+                && !RouteTerrain.RisingWalk(new(0, 0, 0), new(0, 300, 130, "jump")),
+            "only tall, walkable grades between walking points use uphill steering"
+        );
+        var rampGraph = new RouteGraph(
+            new GraphPoint[] { new(0, 0, 0), new(0, 300, 150), new(0, 450, 162), new(0, 560, 175) },
+            new[] { new[] { 0, 1, 2, 3 } }
+        );
+        check(
+            RouteTerrain.OnRise(rampGraph, 0, 1, 0)
+                && RouteTerrain.OnRise(rampGraph, 1, 2, 103)
+                && !RouteTerrain.OnRise(rampGraph, 1, 2, 133)
+                && !RouteTerrain.OnRise(rampGraph, 2, 3, 111)
+                && !RouteTerrain.OnRise(rampGraph, 0, 2, 0),
+            "an early arrival keeps uphill steering only across the crest"
         );
         check(
             RouteTerrain.SteerAgainstDrift(0, 0, 4, 0) == null

@@ -21,11 +21,33 @@ public static class RouteJump
         && RaisedCrouch(step.Z - launch.Z)
         && Math.Pow(launch.X - step.X, 2) + Math.Pow(launch.Y - step.Y, 2) <= 128 * 128;
 
+    // A flight of jumps can end on a walk marker. Allow the same run-up
+    // and drift correction for that last rise, especially after a turn.
+    public static bool StepExit(RouteGraph graph, int landing)
+    {
+        var end = graph.Points[landing];
+        if (end.Movement != "walk" || graph.Previous[landing] is not [var prior])
+            return false;
+        var start = graph.Points[prior];
+        return RaisedCrouch(end.Z - start.Z)
+            && Math.Pow(end.X - start.X, 2) + Math.Pow(end.Y - start.Y, 2) <= 144 * 144
+            && graph.Previous[prior].Any(i => RaisedStep(graph.Points[i], start));
+    }
+
+    // A missed hop can leave the bot against the next riser, outside the
+    // normal takeoff radius. Jump up to the marker before using its exit.
+    public static bool RetryStep(GraphPoint prior, GraphPoint step, float x, float y, float z) =>
+        RaisedStep(prior, step)
+        && Math.Abs(z - prior.Z) <= 18
+        && RaisedCrouch(step.Z - z)
+        && Math.Pow(x - step.X, 2) + Math.Pow(y - step.Y, 2) <= 64 * 64;
+
     public static bool ShortChain(GraphPoint start, GraphPoint end) =>
-        start.Movement == "jump"
-        && end.Movement == "jump"
-        && Math.Abs(start.Z - end.Z) <= 20
-        && Math.Pow(start.X - end.X, 2) + Math.Pow(start.Y - end.Y, 2) <= 192 * 192;
+        RaisedStep(start, end)
+        || start.Movement == "jump"
+            && end.Movement == "jump"
+            && Math.Abs(start.Z - end.Z) <= 20
+            && Math.Pow(start.X - end.X, 2) + Math.Pow(start.Y - end.Y, 2) <= 192 * 192;
 
     // On a short platform followed by a hard turn, carrying full speed across
     // the landing leaves no room to turn. Cache the landing at launch.

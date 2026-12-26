@@ -338,12 +338,17 @@ public sealed class GraphCursor
     public bool FollowConnectedClimb(float x, float y, float z)
     {
         int i = TargetIndex;
-        if (
-            Finished
-            || graph.Points[i].Movement != "walk"
-            || graph.Next[i].Length != 1
-            || z < graph.Points[i].Z + 20
-        )
+        if (Finished || graph.Points[i].Movement != "walk" || graph.Next[i].Length != 1)
+            return false;
+        // A short walk between ladders can end exactly at the next mount.
+        // Once attached at that foot, dismounting to revisit it pushes us off.
+        var foot = graph.Points[i];
+        bool atMount =
+            graph.Previous[i] is [var prior]
+            && graph.Points[prior].Movement == "walk"
+            && Math.Abs(z - foot.Z) <= 16
+            && Math.Pow(foot.X - x, 2) + Math.Pow(foot.Y - y, 2) <= 24 * 24;
+        if (!atMount && z < foot.Z + 20)
             return false;
         int next = graph.Next[i][0];
         var n = graph.Points[next];
@@ -495,21 +500,43 @@ public sealed class GraphCursor
         return best;
     }
 
-    // A verified side dismount can land one hull width short of a
-    // marker at the lip. Do not send the bot back onto the ladder.
+    // A short landing can pass between route samples. Count it on contact.
+    // A sideways crawl can land a hull width short of the marker.
     public bool AcceptLadderLanding(float x, float y, float z)
     {
-        if (Finished || lastReached < 0 || graph.Points[lastReached].Movement != "ladder")
+        if (Finished || Returning)
+            return false;
+        // A rejoin at the landing may still have the previous approach as
+        // its last recorded point. Only accept an unambiguous ladder exit.
+        bool recoveredLanding =
+            RecoveryAnchor >= 0
+            && graph.Previous[TargetIndex] is [var prior]
+            && graph.Points[prior].Movement == "ladder"
+            && graph.Points[TargetIndex].Movement == "walk";
+        if (!recoveredLanding && (lastReached < 0 || graph.Points[lastReached].Movement != "ladder"))
             return false;
         var point = graph.Points[TargetIndex];
+        if (point.Movement is not ("walk" or "crouch"))
+            return false;
+        int radius = point.Movement == "crouch" ? 40 : 24;
         if (
-            point.Movement != "crouch"
-            || Math.Abs(point.Z - z) > 8
-            || Math.Pow(point.X - x, 2) + Math.Pow(point.Y - y, 2) > 40 * 40
+            Math.Abs(point.Z - z) > 8
+            || Math.Pow(point.X - x, 2) + Math.Pow(point.Y - y, 2) > radius * radius
         )
             return false;
         Arrive(TargetIndex);
         return true;
+    }
+
+    public void LeaveDeck(int ride, bool jumpingPastExit = false)
+    {
+        if (Finished || Returning || ride < 0 || RouteWait.DescendingRide(graph, TargetIndex) != ride)
+            throw new InvalidOperationException("No descending ride on this leg.");
+        Arrive(ride);
+        // A jump to verified floor beyond a missing step must not steer
+        // back towards that step when the jump pulse ends.
+        if (jumpingPastExit && graph.Next[Stage] is [var next] && graph.Points[next].Movement == "walk")
+            Arrive(Stage);
     }
 
     public GraphArrival CompleteWaitPoint()

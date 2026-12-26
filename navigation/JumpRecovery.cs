@@ -69,21 +69,29 @@ public partial class BotNavPlugin
     };
     private readonly Dictionary<
         nint,
-        (AutomaticRoute Route, Nvm.Routes.GraphCursor Cursor, int Index, float Since)
+        (AutomaticRoute Route, Nvm.Routes.GraphCursor Cursor, int Index, float Since, float Runway)
     > pendingTakeoffs = new();
 
     // A raised takeoff point directly above the bot offers no heading.
     // Use its only outgoing edge to climb up without choosing a branch.
     private bool TryClimbToTakeoff(AutomaticRoute route, Vector origin, Vector target, float now)
     {
+        int from = route.Cursor.LastReached,
+            to = route.Cursor.TargetIndex;
         if (
             now < route.NextBoxRetry
             || !RouteJump.RaisedCrouch(target.Z - origin.Z)
-            || Math.Pow(target.X - origin.X, 2) + Math.Pow(target.Y - origin.Y, 2) > 28 * 28
-            || route.Graph.Next[route.Cursor.TargetIndex] is not [var exit]
+            || route.Graph.Next[to] is not [var exit]
         )
             return false;
-        var next = route.Points[exit];
+        bool step =
+            from >= 0
+            && RouteJump.RetryStep(route.Traversal[from], route.Traversal[to], origin.X, origin.Y, origin.Z);
+        float dx = target.X - origin.X,
+            dy = target.Y - origin.Y;
+        if (!step && dx * dx + dy * dy > 28 * 28)
+            return false;
+        var next = step && dx * dx + dy * dy >= 8 * 8 ? target : route.Points[exit];
         if (
             RouteJump.Direction(next.X - origin.X, next.Y - origin.Y) is not { } rise
             || !StartJumpPulse(route.Bot, true, rise.X, rise.Y, planned: true, marker: true)
@@ -99,7 +107,7 @@ public partial class BotNavPlugin
             return;
         foreach (var pair in pendingTakeoffs.ToArray())
         {
-            var (route, cursor, index, since) = pair.Value;
+            var (route, cursor, index, since, runway) = pair.Value;
             var bot = route.Bot;
             if (
                 Server.CurrentTime - since > .45f
@@ -124,6 +132,8 @@ public partial class BotNavPlugin
                 route.Traversal[index],
                 origin.Z
             );
+            if (cornerInputs.TryGetValue(pair.Key, out var approach) && approach.DirectWalk)
+                radius = Math.Max(radius, 16);
             if (
                 !RouteJump.AtTakeoff(p.X - origin.X, p.Y - origin.Y, p.Z - origin.Z, radius)
                 || (pawn.Flags & 33) != 1
@@ -140,9 +150,11 @@ public partial class BotNavPlugin
             if (route.Finished)
                 continue;
             var landing = route.Points[cursor.TargetIndex];
+            var v = pawn.AbsVelocity;
+            float delay = runway / Math.Clamp(MathF.Sqrt(v.X * v.X + v.Y * v.Y), 220, 320);
             if (
                 RouteJump.Direction(landing.X - origin.X, landing.Y - origin.Y) is { } aim
-                && StartJumpPulse(bot, true, aim.X, aim.Y, planned: true, marker: true)
+                && StartJumpPulse(bot, true, aim.X, aim.Y, planned: true, marker: true, runUp: delay)
             )
                 Console.WriteLine(
                     $"[ZRNavigation] ROUTE JUMP bot={bot.PlayerName}; takeoff={index + 1}; next={cursor.TargetIndex + 1}; position={origin}"
@@ -182,7 +194,8 @@ public partial class BotNavPlugin
         bool knife = false,
         bool planned = false,
         bool marker = false,
-        (float X, float Y)? retreat = null
+        (float X, float Y)? retreat = null,
+        float runUp = 0
     )
     {
         if (
@@ -219,18 +232,20 @@ public partial class BotNavPlugin
                 path.Traversal[path.Cursor.LastReached],
                 path.Traversal[path.Cursor.TargetIndex]
             );
+        bool stepExit = false;
         if (marker)
         {
             preparation = 0;
             if (automaticRoutes.TryGetValue(pawn.Handle, out var box) && box.Cursor.LastReached >= 0)
             {
                 var v = pawn.AbsVelocity;
+                stepExit = RouteJump.StepExit(box.Graph, box.Cursor.TargetIndex);
                 preparation = RouteJump.BoxSettle(
                     box.Traversal[box.Cursor.LastReached],
                     box.Traversal[box.Cursor.TargetIndex],
                     v.X,
                     v.Y,
-                    RouteCrouch.IsBoxLanding(box.Graph, box.Cursor.TargetIndex)
+                    stepExit || RouteCrouch.IsBoxLanding(box.Graph, box.Cursor.TargetIndex)
                 );
                 // A clipped jump can otherwise retrigger duck several times a
                 // second without ever letting the bot stand up.
@@ -242,6 +257,7 @@ public partial class BotNavPlugin
                     );
             }
         }
+        preparation = Math.Max(preparation, runUp);
         if (retreat != null)
             preparation = .58f;
         jumpSequences[pawn.Handle] = new()
@@ -283,7 +299,14 @@ public partial class BotNavPlugin
             jumpSequences[pawn.Handle].LandingPoint = route.Cursor.TargetIndex;
             int start = route.Cursor.LastReached,
                 end = route.Cursor.TargetIndex;
-            if (start >= 0 && RouteCrouch.SteerLanding(route.Graph, end, pawn.AbsOrigin!.Z, marker))
+            if (
+                start >= 0
+                && (
+                    RouteCrouch.SteerLanding(route.Graph, end, pawn.AbsOrigin!.Z, marker)
+                    || stepExit
+                    || marker && RouteJump.RaisedStep(route.Traversal[start], route.Traversal[end])
+                )
+            )
                 jumpSequences[pawn.Handle].BoxLanding = route.Traversal[end];
             if (
                 marker
@@ -637,7 +660,10 @@ public partial class BotNavPlugin
     private static bool RetryMarkedTakeoff(AutomaticRoute route, JumpSequence jump, CCSPlayerPawn pawn)
     {
         var origin = pawn.AbsOrigin!;
-        var from = route.Points[jump.TakeoffPoint];
+        var from = route.Traversal[jump.TakeoffPoint];
+        // Returning to the launch marker can walk a bot off a narrow step.
+        if (RouteJump.RetryStep(from, route.Traversal[jump.LandingPoint], origin.X, origin.Y, origin.Z))
+            return false;
         return RouteJump.RetryFromStart(
             origin.X - from.X,
             origin.Y - from.Y,

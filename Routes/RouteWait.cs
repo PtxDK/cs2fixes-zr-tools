@@ -5,6 +5,32 @@ public static class RouteWait
     public static bool Platform(string? kind) =>
         kind is "func_tracktrain" or "func_movelinear" or "func_door" or "func_rotating" or "func_physbox";
 
+    // A landing recorded on a moving deck may now be far below its saved
+    // position. Only follow a short, unambiguous walk onto a descending ride.
+    public static int DescendingRide(RouteGraph graph, int index)
+    {
+        for (int step = 0; step <= 4; step++)
+        {
+            if (graph.Next[index] is not [var next])
+                return -1;
+            var point = graph.Points[index];
+            if (point.Movement == "ride")
+            {
+                var exit = graph.Points[next];
+                return
+                    exit.Movement == "walk"
+                    && exit.Z < point.Z - 24
+                    && Math.Pow(exit.X - point.X, 2) + Math.Pow(exit.Y - point.Y, 2) >= 96 * 96
+                    ? index
+                    : -1;
+            }
+            if (point.Movement != "walk")
+                return -1;
+            index = next;
+        }
+        return -1;
+    }
+
     public static bool AtDock(GraphPoint from, GraphPoint board, GraphPoint exit, float x, float y, float z)
     {
         if (
@@ -25,6 +51,17 @@ public static class RouteWait
         grounded
         && Math.Pow(point.X - x, 2) + Math.Pow(point.Y - y, 2) <= 24 * 24
         && Math.Abs(point.Z - z) <= 24;
+
+    // A passing platform can cross the same boarding point in both directions.
+    // Wait out the return trip. A stopped car can be boarded in either direction.
+    public static bool Returning(GraphPoint at, GraphPoint exit, float dx, float dy, float dz) =>
+        dx * dx + dy * dy + dz * dz > 1
+        && dx * (exit.X - at.X) + dy * (exit.Y - at.Y) + dz * (exit.Z - at.Z) < 0;
+
+    // The projected goal belongs to the point sampled before the cursor moved.
+    // Wait for a fresh observation on either side of an attached platform.
+    public static bool ReadyToProbe(GraphPoint sampled, GraphPoint target) =>
+        sampled == target || (sampled.Ride == null && target.Ride == null);
 
     public static bool ExitNearby(GraphPoint next, float x, float y, float z) =>
         Math.Pow(next.X - x, 2) + Math.Pow(next.Y - y, 2) <= 192 * 192 && Math.Abs(next.Z - z) <= 18;

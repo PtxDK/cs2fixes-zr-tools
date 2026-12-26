@@ -227,13 +227,16 @@ public partial class BotNavPlugin
             && exits.Length == 1
             && route.Traversal[exits[0]].Movement == "walk"
             && route.Traversal[exits[0]].Z < target.Z - 6;
-        var direction = SwimmingSteering.Calculate(
-            target.X - origin.X,
-            target.Y - origin.Y,
-            target.Z - origin.Z,
-            descending,
-            (pawn.Flags & 1) != 0
-        );
+        float gapX = target.X - origin.X,
+            gapY = target.Y - origin.Y,
+            gapZ = target.Z - origin.Z;
+        var direction =
+            !pursuing
+            && !route.WaitingAtPoint
+            && route.Traversal[index].LadderYaw is float face
+            && SwimmingSteering.ApproachLadder(route.Graph, index, gapX * gapX + gapY * gapY, gapZ)
+                ? SwimmingSteering.Mount(gapX, gapY, gapZ, face)
+                : SwimmingSteering.Calculate(gapX, gapY, gapZ, descending, (pawn.Flags & 1) != 0);
         swimmingInputs[pawn.Handle] = new(route.Bot, direction, now);
         if (!swimmingLogTimes.TryGetValue(pawn.Handle, out float last) || now - last >= 5)
         {

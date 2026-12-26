@@ -81,6 +81,7 @@ public partial class BotNavPlugin
         cornerInputs.Clear();
         cornerNotes.Clear();
         stackWindows.Clear();
+        decks.Clear();
         automaticRoutes.Clear();
         automaticRouteError = "";
         return HookResult.Continue;

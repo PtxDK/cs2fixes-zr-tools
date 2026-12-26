@@ -22,6 +22,7 @@ The editor writes updates atomically. The overlay refreshes immediately. A bot k
 | Chat | Client console / bind command | Purpose |
 |---|---|---|
 | `!zrzombiewaypoint` | `css_zr_zombie_waypoint` | Delete an aimed CT marker, otherwise select, cycle, merge or place a zombie point |
+| `!zrride <number>` | `css_zr_ride <number>` | Reattach an existing RIDE to the aimed platform top without rewiring its route |
 | `!zrrouteundo` | `css_zr_route_undo` | Remove the selected route's last point |
 | `!zrrouteinsert` | `css_zr_route_insert` | Infer a route from the aimed point and insert after it |
 | `!zrrouteinsertstop` | `css_zr_route_insert_stop` | Finish insertion and return to normal append mode |
@@ -108,7 +109,11 @@ Use the usual `css_zr_zombie_waypoint` bind on an active route to cycle from CRO
 
 ### RIDE platform point
 
-Place **RIDE** on the moving deck at its boarding position. Put the next point on the landing within 192 units horizontally and 18 vertically when docked. Bots hold still on the same platform until the exit corridor and floor are clear. Losing support or waiting 60 seconds cancels the hold. RIDE requires a following point and does not summon the platform.
+Put a **WAIT** on safe ground outside the platform's travel path. Aim at the visible top of a uniquely named moving lift or track train and press `css_zr_zombie_waypoint`. The usual bind places an attached **RIDE** when appending or inserting a point. You can also cycle an existing point to RIDE while aiming at the moving top. The editor saves the platform's name, class and local offset. The RIDE label and connecting lines follow it on the marker refresh.
+
+To attach an existing RIDE, aim at the platform directly over a single unbound RIDE and use the same bind. If several markers overlap or the deck has moved sideways, aim at the desired spot and use `!zrride <number>` instead. Confirm the point number after deleting any marker. An unnamed or ambiguous platform cannot be attached by name. A plain RIDE on the initial deck still supports contact-based riding.
+
+Put the next point on the landing within 192 units horizontally and 18 vertically when docked. Bots hold still on the same platform until the exit corridor and floor are clear. Losing support or waiting 60 seconds cancels the hold. RIDE requires a following point and does not summon the platform.
 
 ### STACK rally point
 

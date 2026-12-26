@@ -9,10 +9,10 @@ The nine live ZE layouts preserve route topology, weights, movement instructions
 | [BoatEscape](routes/ze_boatescape101_p.draft.json) | 307 | 21 | [5](ct-tests/ze_boatescape101_p.json) |
 | [Dark Souls](routes/ze_dark_souls.draft.json) | 250 | 6 | 0 |
 | [Jurassic Park](routes/ze_jurassicpark_p.draft.json) | 217 | 8 | [6](ct-tests/ze_jurassicpark_p.json) |
-| [Mines of Moria](routes/ze_lotr_mines_of_moria_p.draft.json) | 326 | 17 | [40](ct-tests/ze_lotr_mines_of_moria_p.json) |
+| [Mines of Moria](routes/ze_lotr_mines_of_moria_p.draft.json) | 329 | 17 | [40](ct-tests/ze_lotr_mines_of_moria_p.json) |
 | [Mount Doom](routes/ze_lotr_mount_doom_p.draft.json) | 320 | 5 | 0 |
 | [Naruto](routes/ze_naruto_z.draft.json) | 147 | 5 | [18](ct-tests/ze_naruto_z.json) |
-| [Pirates of the Caribbean](routes/ze_potc_p.draft.json) | 389 | 15 | [24](ct-tests/ze_potc_p.json) |
+| [Pirates of the Caribbean](routes/ze_potc_p.draft.json) | 385 | 16 | [24](ct-tests/ze_potc_p.json) |
 | [Raccoon Facility](routes/ze_raccoon_facility_p.draft.json) | 357 | 39 | [9](ct-tests/ze_raccoon_facility_p.json) |
 | [Rooftop Runaway](routes/ze_rooftop_runaway1_p.draft.json) | 290 | 13 | [4](ct-tests/ze_rooftop_runaway1_p.json) |
 

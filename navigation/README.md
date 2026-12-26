@@ -11,6 +11,20 @@ Read `AutomaticRoutes.cs` first. The same code runs for all maps, including the 
 
 See the [decision flow](../docs/bot-decision-flow.md), [bounded recovery](../docs/bounded-route-recovery.md), [stuck detection](../docs/stuck-recovery.md) and [traversal recovery](../docs/traversal-recovery.md).
 
+## Narrow approaches and doors
+
+Keep steering through the handoff between long walk segments. A low incline can block a horizontal hull. Before jumping, check whether a bot can walk the rise in supported steps. After a ladder, accept a close, grounded landing on the intended exit. The larger sideways tolerance applies only to crouched exits.
+
+For a WALK to WALK climb taller than a standing player, `RouteTerrain.OnRise` checks the recorded grade. `ClearLandingPath` checks at most 112 units ahead in steps of at most 16 units, using the player's width for both floor and body clearance. A waypoint can count as reached while the bot is still climbing. Continue steering toward the next forward WALK until the bot is within one step of the crest. A gap, obstruction or stall returns control to normal navigation. Explicit jumps and ladders keep their own controls.
+
+A crowd can hide a breakable from the front bot. During route following, trace the panel without players and check for allies between the attacker and the hit separately. Pursuit keeps the normal player trace. Adjacent attack markers can split work across panels of the same door.
+
+## Moving platforms
+
+[Placement](../Routes/README.md#ride-platform-point) records the attachment in local coordinates. `MovingPlatform.cs` resolves a unique named mover. The navigation plugin keeps only its round-local handle and offset. Legacy RIDE points can bind to the deck under their saved position. A missing attachment leaves the route readable. A WAIT must see a clear, supported approach onto the correct deck before release. If a bound lift rests below a solid world floor, bots can stand on the pad over the anchor and wait to be picked up. An elevated platform does not qualify. Place WAIT far enough back to allow for braking.
+
+`MovingDeck.cs` handles jumps leading through a short sequence of walk markers onto a descending ride. It checks floor at takeoff and landing on the route sample. Once supported, bots advance to the marked part of the moving deck and wait for an exit. A verified jump past a missing exit step targets the next walk marker so the bot keeps moving forward. Branches and other movement instructions stop this lookahead.
+
 ## One-bot test
 
 Start with no bots, a zero quota and a graph with at least two points. `SoloTrial.cs` requests one bot and places it at the first waypoint. The normal route loop then chooses branches and handles recovery. A [full CT test](../Trials/README.md) and a solo run cannot share the quota.
@@ -94,6 +108,14 @@ An ordinary walking target can stay unreachable even as the bot repeatedly gains
 
 The retry preserves the current cursor and yields to special movement, attacks, waits and pursuit. The 20-second stuck watchdog remains the fallback. See [ObstacleRetry.cs](ObstacleRetry.cs) for the observation window and [JumpRecovery.cs](JumpRecovery.cs) for the collision checks.
 
+## Ladders out of water
+
+A swimmer can end up underneath a landing. When a climb has a single ladder marker with a recorded facing, deep swimmers aim 72 units in front of it. Once the marker is within 112 units vertically, they swim into the face and release jump near contact. Multi-marker climbs retain their recorded approach from depth. A swimmer swept behind a nearby ladder backs out below the lip. This uses the existing 250 ms steering sample.
+
+If the bot falls from a shared landing, `SwimmingSteering.PreviousMount` can retrace the last incoming edge it actually used. It still checks the return path and the cursor's recovery limits. A bot with no known approach cannot choose an arbitrary incoming ladder.
+
+For a ladder ending at a JUMP marker, the exit probe checks the floor and corridor. On landing, steering passes directly to the takeoff controller. Crouched exits keep their own landing check.
+
 ## Raised steps and low passages
 
 Keep the jump marker at takeoff and put the next marker at the intended landing height. Use a crouch marker inside a low opening. A flat walk marker on a box lip can lead into a crawl or another step up. No new marker types or configuration settings are needed.
@@ -101,6 +123,7 @@ Keep the jump marker at takeoff and put the next marker at the intended landing 
 - **Approach.** A short, level walk can cross a tight turn between samples. `GraphCursor` checks the segment against the original radius and still checks visibility. A verified walk corrects sideways drift and suppresses native jumps until another controller takes over.
 - **Takeoff.** The bot can build forward speed after a slow crawl. On closely spaced rising jumps it can prepare the next takeoff in the air but must land before jumping again. A bot directly below a takeoff uses the outgoing direction only when there is one exit.
 - **Landing.** Both steps of a raised sequence require the right height. A failed jump into a crawl that gained less than one step gives the bot time to release duck before a retry. A sideways ladder dismount can advance to the next crawl marker only after a confirmed landing near its height and position.
+- **Short rising jumps.** Release forward input on landing. A bot that misses the next step can retry within 64 units if its feet are still level with the lower step. This avoids backing off a narrow ledge. When the last jump leads to a nearby raised WALK marker, use the same alignment and drift correction for the turn onto it.
 - **Clearance.** `CrawlPassage.cs` samples the wall facing the bot and checks up to nine offsets for an opening. It checks the full crouched hull and floor before steering through the gap. A bot backing out can use the same alignment. If the opening is unclear, the bot can slide along the face or try a short supported approach. The tick handler uses cached directions and current velocity without searching or tracing.
 
 Use `css_zr_crouch_status` to check the selected lane and `css_zr_corner_status` to see why a walk was accepted or rejected. See the [recovery trials](../docs/experiments/2026-12-25-raccoon/README.md) for what the finish counts measure.

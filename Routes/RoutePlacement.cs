@@ -205,7 +205,7 @@ public sealed partial class ZRTools
                 .OrderByDescending(i => selected?.Contains(i) ?? false)
         )
         {
-            var point = draft.Points[i];
+            var point = DisplayPoint(draft.Points[i]);
             candidates.Add(new(point.X, point.Y, point.Z + 12));
             indices.Add(i);
             if (point.Attack is { } target)

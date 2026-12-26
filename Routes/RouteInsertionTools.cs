@@ -122,7 +122,9 @@ public sealed partial class ZRTools
         var route = d.Routes[routeIndex];
         var graph = d.BuildGraph();
         var view = GetRouteAimView(p);
-        var (picked, attackPick) = PickRouteInteraction(view, ladder, attack, crouch);
+        var ride = ladder || attack || crouch ? null : PickRide(view);
+        var (picked, attackPick) =
+            ride == null ? PickRouteInteraction(view, ladder, attack, crouch) : (null, null);
         attack = attackPick != null;
         WarnRaisedAttack(p, attackPick);
         ladder = picked != null;
@@ -160,13 +162,15 @@ public sealed partial class ZRTools
                     view.Angles.Y,
                     p.SteamID,
                     DateTime.UtcNow,
-                    attack ? "attack"
+                    ride != null ? "ride"
+                        : attack ? "attack"
                         : ladder ? "ladder"
                         : crouch ? "crouch"
                         : "walk",
                     picked?.Yaw,
                     attackPick?.Target,
-                    MapVersion: CurrentPlacement()
+                    MapVersion: CurrentPlacement(),
+                    Ride: ride
                 )
             );
             d.Routes.Add(new(newId, new() { point }));
@@ -245,13 +249,15 @@ public sealed partial class ZRTools
                     view.Angles.Y,
                     p.SteamID,
                     DateTime.UtcNow,
-                    attack ? "attack"
+                    ride != null ? "ride"
+                        : attack ? "attack"
                         : ladder ? "ladder"
                         : crouch ? "crouch"
                         : "walk",
                     picked?.Yaw,
                     attackPick?.Target,
-                    MapVersion: CurrentPlacement()
+                    MapVersion: CurrentPlacement(),
+                    Ride: ride
                 )
             );
             route.Points.Add(point);
@@ -275,13 +281,15 @@ public sealed partial class ZRTools
                     view.Angles.Y,
                     p.SteamID,
                     DateTime.UtcNow,
-                    attack ? "attack"
+                    ride != null ? "ride"
+                        : attack ? "attack"
                         : ladder ? "ladder"
                         : crouch ? "crouch"
                         : "walk",
                     picked?.Yaw,
                     attackPick?.Target,
-                    MapVersion: CurrentPlacement()
+                    MapVersion: CurrentPlacement(),
+                    Ride: ride
                 )
             );
         }
@@ -314,7 +322,7 @@ public sealed partial class ZRTools
         cursor.Expected = EditorSnapshot(d);
         p.PrintToChat(
             ChatText.AdminPrefix
-                + $"Inserted {(attack ? "attack " : ladder ? "ladder " : "")}point #{point + 1} before #{cursor.Next + 1}. Add more or choose Finish inserting."
+                + $"Inserted {(ride != null ? "attached RIDE " : attack ? "attack " : ladder ? "ladder " : "")}point #{point + 1} before #{cursor.Next + 1}. Add more or choose Finish inserting."
         );
     }
 

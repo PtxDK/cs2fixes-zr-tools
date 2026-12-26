@@ -375,6 +375,8 @@ public sealed partial class ZRTools
             ClearRouteMarkers();
             return;
         }
+        foreach (var update in movingMarkers)
+            update();
         UpdateRouteLettering(viewers);
         if (
             !routeMarkersDirty
@@ -536,6 +538,14 @@ public sealed partial class ZRTools
         text.Teleport(new Vector(point.X, point.Y, point.Z + offset), UprightLabelAngles(), null);
         text.DispatchSpawn();
         (details ? detailLabels : routePointLabels).Add(text);
+        if (point.Ride != null)
+            movingMarkers.Add(() =>
+            {
+                if (!text.IsValid)
+                    return;
+                var p = DisplayPoint(point);
+                text.Teleport(new Vector(p.X, p.Y, p.Z + offset), null, null);
+            });
     }
 
     private void DrawRouteMarker(RouteMarkerEdge edge, bool active, SavedRoutePoint[] points)
@@ -596,11 +606,26 @@ public sealed partial class ZRTools
         beam.EndPos.Z = l.Z2;
         beam.DispatchSpawn();
         routeBeams.Add(new(beam, edge, active));
+        if (p.Ride != null || q.Ride != null)
+            movingMarkers.Add(() =>
+            {
+                if (!beam.IsValid)
+                    return;
+                var a = DisplayPoint(p);
+                var b = DisplayPoint(q);
+                if (RouteConnection.Between(a.X, a.Y, a.Z, b.X, b.Y, b.Z) is { } segment)
+                    SetRouteLetterBeam(
+                        beam,
+                        new(segment.X1, segment.Y1, segment.Z1, segment.X2, segment.Y2, segment.Z2)
+                    );
+            });
     }
 
     private void ClearRouteMarkers()
     {
         routeLettering.Clear();
+        movingMarkers.Clear();
+        visiblePlatforms.Clear();
         foreach (var label in routePointLabels.Concat(detailLabels))
             if (label.IsValid)
                 label.Remove();

@@ -9,25 +9,63 @@ public partial class BotNavPlugin
 {
     private readonly StackWindows stackWindows = new();
 
-    private bool WaitExitClear(CCSPlayerPawn pawn, GraphPoint next)
+    // A platform can start beneath a pressure pad. Only use the pad when
+    // tracing down to the actual anchor finds walkable world geometry first.
+    private bool BoardingPad(CCSPlayerPawn pawn, ref GraphPoint goal)
+    {
+        if (
+            goal.Ride == null
+            || pawn.AbsOrigin is not { } o
+            || goal.Z >= o.Z
+            || Math.Pow(goal.X - o.X, 2) + Math.Pow(goal.Y - o.Y, 2) > 192 * 192
+        )
+            return false;
+        var hit = Trace.TraceEndShape(
+            new Vector(goal.X, goal.Y, o.Z + 18),
+            new Vector(goal.X, goal.Y, goal.Z),
+            pawn,
+            ladderGeometry
+        );
+        if (
+            !hit.DidHit()
+            || hit.IsAllSolid
+            || hit.Normal.Z < .7f
+            || hit.HitEntity() is not { IsValid: true, DesignerName: "worldent" or "worldspawn" }
+        )
+            return false;
+        goal = goal with { Z = hit.EndPos.Z };
+        return true;
+    }
+
+    private bool WaitExitClear(
+        CCSPlayerPawn pawn,
+        GraphPoint board,
+        GraphPoint? projected = null,
+        bool pad = false
+    )
     {
         var o = pawn.AbsOrigin!;
+        var next = projected ?? board;
         bool nearby = RouteWait.ExitNearby(next, o.X, o.Y, o.Z);
         if (!nearby)
             return false;
         // Check a standing corridor and supported floor; line-of-sight alone must not send bots into a shaft.
+        // A step-up trace starts at knee height. The top still belongs
+        // at standing height, not another step above the bot's head.
+        float feet = Math.Max(o.Z, next.Z);
         var trace = Trace.TraceHullShape(
-            new Vector(o.X, o.Y, o.Z + 18),
-            new Vector(next.X, next.Y, next.Z + 18),
-            new Vector(-16, -16, 0),
-            new Vector(16, 16, 72),
+            new Vector(o.X, o.Y, feet + 18.25f),
+            new Vector(next.X, next.Y, feet + 18.25f),
+            new Vector(-15.9f, -15.9f, 0),
+            new Vector(15.9f, 15.9f, 53.75f),
             pawn,
             ladderGeometry
         );
-        if (trace.DidHit() || trace.IsAllSolid)
+        bool corridorClear = !trace.DidHit() && !trace.IsAllSolid;
+        if (!corridorClear)
             return false;
-        float previous = o.Z;
         bool supported = true;
+        float previous = o.Z;
         for (int step = 1; step <= 4; step++)
         {
             float t = step / 4f,
@@ -52,15 +90,40 @@ public partial class BotNavPlugin
                 supported = false;
                 break;
             }
+            // An empty shaft can have a second floor at boarding height.
+            // WAIT -> RIDE releases only onto the ride's own top surface.
+            if (step == 4 && next.Movement == "ride")
+            {
+                var support = floor.HitEntity();
+                if (!support.IsValid)
+                    return false;
+                if (decks.GetValueOrDefault(board) is { } anchor)
+                {
+                    if (pad && support.DesignerName is "worldent" or "worldspawn")
+                        return true;
+                    if (anchor.Ground != support.EntityHandle.Raw)
+                        return false;
+                }
+                else if (board.Ride != null || !RouteWait.Platform(support.DesignerName))
+                    return false;
+                else
+                    BindDeck(board, support.As<CBaseEntity>());
+            }
             previous = floor.EndPos.Z;
         }
-        return RouteWait.Release(nearby, !trace.DidHit() && !trace.IsAllSolid, supported);
+        return RouteWait.Release(nearby, corridorClear, supported);
     }
 
-    private static uint RideSupport(CCSPlayerPawn pawn)
+    private uint RideSupport(CCSPlayerPawn pawn, GraphPoint? board = null)
     {
         var ground = pawn.GroundEntity.Value;
-        return (pawn.Flags & 1) != 0 && ground is { IsValid: true } && RouteWait.Platform(ground.DesignerName)
+        return
+            (pawn.Flags & 1) != 0
+            && ground is { IsValid: true }
+            && (
+                RouteWait.Platform(ground.DesignerName)
+                || (board is { } p && decks.GetValueOrDefault(p)?.Ground == pawn.GroundEntity.Raw)
+            )
             ? pawn.GroundEntity.Raw
             : 0;
     }
@@ -144,7 +207,51 @@ public partial class BotNavPlugin
     private bool UpdateWaitPoint(AutomaticRoute route, CCSPlayerPawn pawn, float now)
     {
         var o = pawn.AbsOrigin!;
-        if (HoldOnDock(route, pawn, now))
+        bool returning = false,
+            pad = false;
+        int sampled = route.Cursor.TargetIndex;
+        GraphPoint? projected = null;
+        if (
+            !route.Finished
+            && route.Traversal[route.Cursor.TargetIndex] is { Movement: "ride", Ride: not null } marker
+        )
+        {
+            var destination = DeckGoal(marker, pawn);
+            int index = route.Cursor.TargetIndex;
+            var prior = route.Points[index];
+            if (route.WaitingAtPoint && route.Graph.Next[index] is [var exit])
+                returning = RouteWait.Returning(
+                    destination,
+                    route.Traversal[exit],
+                    destination.X - prior.X,
+                    destination.Y - prior.Y,
+                    destination.Z - prior.Z
+                );
+            pad = decks.GetValueOrDefault(marker) != null && BoardingPad(pawn, ref destination);
+            if (pad)
+            {
+                // Step onto a solid pressure pad and stay there until the platform picks us up.
+                if (
+                    !route.WaitingAtPoint
+                    && RouteWait.Arrived(destination, o.X, o.Y, o.Z, (pawn.Flags & 1) != 0)
+                )
+                {
+                    cornerInputs.Remove(pawn.Handle);
+                    route.LastProgress = route.GroundProgress = now;
+                    route.DockHeldUntil = now + .4f;
+                    HoldWaitInput(pawn);
+                    return true;
+                }
+                returning = false;
+            }
+            projected = destination;
+            route.Points[index] = new Vector(destination.X, destination.Y, destination.Z);
+        }
+        if (
+            HoldOnDock(route, pawn, now)
+            || WaitForLanding(route, pawn, now)
+            || GuideMovingDeck(route, pawn, now)
+        )
             return true;
         if (!route.WaitingAtPoint)
         {
@@ -156,7 +263,13 @@ public partial class BotNavPlugin
             int node = route.Cursor.TargetIndex;
             if (
                 pawn.MoveType != MoveType_t.MOVETYPE_WALK
-                || !RouteWait.Arrived(route.Traversal[node], o.X, o.Y, o.Z, (pawn.Flags & 1) != 0)
+                || !RouteWait.Arrived(
+                    projected ?? DeckGoal(route.Traversal[node], pawn),
+                    o.X,
+                    o.Y,
+                    o.Z,
+                    (pawn.Flags & 1) != 0
+                )
             )
                 return false;
             var point = route.Traversal[node];
@@ -164,7 +277,7 @@ public partial class BotNavPlugin
             {
                 if (route.Graph.Next[node].Length == 0)
                     return false;
-                route.RideGround = RideSupport(pawn);
+                route.RideGround = RideSupport(pawn, point);
                 if (route.RideGround == 0)
                     return false;
                 route.RideStarted = now;
@@ -210,7 +323,10 @@ public partial class BotNavPlugin
             route.WaitProbeAt = now;
             if (
                 route.Traversal[route.WaitNode].Movement == "ride"
-                && (RideSupport(pawn) != route.RideGround || now - route.RideStarted >= 60)
+                && (
+                    RideSupport(pawn, route.Traversal[route.WaitNode]) != route.RideGround
+                    || now - route.RideStarted >= 60
+                )
             )
             {
                 // Lost the platform or missed an exit. Never hold a fallen bot in midair.
@@ -224,13 +340,26 @@ public partial class BotNavPlugin
                 route.StackUntil == 0
                 && !route.Finished
                 && (pawn.Flags & 1) != 0
-                && WaitExitClear(pawn, route.Traversal[route.Cursor.TargetIndex])
+                && !returning
+                && RouteWait.ReadyToProbe(route.Traversal[sampled], route.Traversal[route.Cursor.TargetIndex])
+                && WaitExitClear(pawn, route.Traversal[route.Cursor.TargetIndex], projected, pad)
             )
             {
                 route.WaitingAtPoint = false;
                 route.WaitNode = -1;
                 route.LastIssue = -100;
                 recoveryMemory.Remove(pawn.Handle);
+                if (route.Traversal[route.Cursor.TargetIndex].Ride != null)
+                {
+                    cornerInputs[pawn.Handle] = new(
+                        route.Bot,
+                        route.Points[route.Cursor.TargetIndex],
+                        now,
+                        12,
+                        true
+                    );
+                    return true;
+                }
                 Console.WriteLine(
                     $"[ZRNavigation] WAIT END bot={route.Bot.PlayerName}; next={route.Cursor.TargetIndex + 1}; exit_supported=True"
                 );

@@ -124,6 +124,16 @@ public sealed class AttackCycle
 
 public static class RouteAttack
 {
+    public static bool AdjacentPanels(GraphPoint a, GraphPoint b) =>
+        a.Movement == "attack"
+        && b.Movement == "attack"
+        && a.Attack is { EntityClass: "func_breakable", EntityName.Length: > 0 } left
+        && b.Attack is { EntityClass: "func_breakable", EntityName.Length: > 0 } right
+        && left.EntityName != right.EntityName
+        && Math.Abs(left.Z - right.Z) < 48
+        && Math.Pow(left.X - right.X, 2) + Math.Pow(left.Y - right.Y, 2) is >= 38 * 38 and <= 96 * 96
+        && (left.X - a.X) * (right.X - b.X) + (left.Y - a.Y) * (right.Y - b.Y) > 0;
+
     public static bool ReturnAnchorLost(
         float x,
         float y,

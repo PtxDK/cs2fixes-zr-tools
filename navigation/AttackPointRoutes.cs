@@ -162,6 +162,16 @@ public partial class BotNavPlugin
             )
                 return false;
             run = BeginAttackPoint(route, node);
+            // Put a second attacker on a neighboring breakable before
+            // filling the angled slots. Never skip a switch or a fork.
+            if (
+                run.Next >= 0
+                && route.Graph.Next[node].Length == 1
+                && RouteAttack.AdjacentPanels(route.Traversal[node], route.Traversal[run.Next])
+                && attackPointRuns.Values.Any(other => other.Node == node && other.SlotNumber >= 0)
+                && !attackPointRuns.Values.Any(other => other.Node == run.Next)
+            )
+                run = BeginAttackPoint(route, run.Next);
             attackPointRuns[pawn.Handle] = run;
         }
         var station = route.Points[run.Node];
@@ -202,13 +212,39 @@ public partial class BotNavPlugin
         float scale = range > 0 ? (range + 8) / range : 1;
         var end = new Vector(eye.X + ex * scale, eye.Y + ey * scale, eye.Z + ez * scale);
         // The saved contact is exact: an 8-unit hull can strike a door frame before the marked panel.
-        var trace = Trace.TraceEndShape(eye, end, pawn, jumpCollision);
+        bool panel =
+            route.Graph.AttackGroups[run.Node].Length > 1
+            && target.EntityClass == "func_breakable"
+            && !string.IsNullOrEmpty(target.EntityName);
+        // A queue can obscure a broken panel. Test geometry independently,
+        // keeping KnifeLaneBlocked as the teammate check before every swing.
+        var trace = Trace.TraceEndShape(eye, end, pawn, panel ? ladderGeometry : jumpCollision);
         var raw = trace.HitEntity();
         var hit = raw.IsValid ? raw.As<CBaseEntity>() : null;
         bool Matches(CBaseEntity? entity) =>
             entity is { IsValid: true }
             && entity.DesignerName == target.EntityClass
             && (string.IsNullOrEmpty(target.EntityName) || entity.Entity?.Name == target.EntityName);
+        // The marked board may be gone while another board still blocks
+        // the feet or head. Only follow pieces of the same named breakable.
+        if (panel && !trace.DidHit() && !trace.IsAllSolid)
+        {
+            foreach (int height in new[] { 16, 66 })
+            {
+                var at = new Vector(end.X, end.Y, marked.Z + height);
+                var part = Trace.TraceEndShape(eye, at, pawn, ladderGeometry);
+                var piece = part.HitEntity();
+                if (!piece.IsValid || !Matches(piece.As<CBaseEntity>()))
+                    continue;
+                var board = piece.As<CBaseEntity>();
+                if (!BreakableObstacle.Eligible(board.DesignerName, board.Health, board.TakesDamage))
+                    continue;
+                hit = board;
+                trace = part;
+                range = (new Vector(trace.EndPos.X, trace.EndPos.Y, trace.EndPos.Z) - eye).Length();
+                break;
+            }
+        }
         if (!Matches(hit) && hit?.DesignerName != "player")
         {
             var wide = Trace.TraceHullShape(

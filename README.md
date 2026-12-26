@@ -58,6 +58,7 @@ Type these in chat. The [admin guide](Admin/README.md) explains permissions. `!z
 | `!zrimmunity` | Toggle your infection and zombie knife protection for this map. |
 | `!zrroutearrows` | Cycle off, markers, and markers with numbers and versions. Console command `css_zr_route_arrows`. |
 | `!zrzombiewaypoint` Â· `!zrhumanwaypoint` | Perform the F7 or F8 action without a bind. |
+| `!zrride <number>` | Reattach an existing RIDE to the platform top under your crosshair. The normal zombie waypoint bind also places attached RIDE markers. |
 | `!zrroutenew` Â· `!zrroutebranch` | Start a separate route or branch from the aimed point. |
 | `!zrrouteinsert` Â· `!zrrouteinsertstop` | Insert after the aimed point or return to appending. |
 | `!zrrouteundo` Â· `!zrroutedeleteall` | Undo the last addition or cut a point and all its connections. |
@@ -76,6 +77,32 @@ Type these in chat. The [admin guide](Admin/README.md) explains permissions. `!z
 
 On an empty server, `css_zr_ct_test compare <seconds> <hold_before> [optional_pickups]` runs a baseline and, if a safe move is proposed, a second trial. `css_zr_ct_test candidate <seconds> <hold_before> [optional_pickups]` runs just the saved proposal. Use `css_zr_ct_test stop` to cancel. Review the [CT safety holds and comparison instructions](Trials/README.md#testing-a-proposed-move) first. These tests leave the active route file unchanged.
 
+## Latest progression and regression results
+
+**26 December 2026 · Ship ladders and short rising jumps**
+
+POTC went from **51/90 to 85/90** WIN arrivals on the same 385-point route. No movement decisions use map names or waypoint numbers. The final three runs used the same build and CT recording, after 13 development trials. The 400-second limit and the hold at unsupported CT marker #16 stayed in place.
+
+| Map | WIN per 30, baseline → new | Mean finish (s) | Uninterrupted finishes | Avoided a group transfer |
+| --- | --- | --- | --- | --- |
+| POTC | 16, 17, 18 → 28, 28, 29 | 360.4 → 363.0 | 1/90 → 0/90 | 62/90 → 62/90 |
+| Mines of Moria | 30, 29, 30 → 30 | 325.2 → 324.1 | 4/90 → 1/30 | 86/90 → 28/30 |
+| Naruto | 23, 20, 27 → 16, 21, 21, 20, 26, 21 | 303.8 → 304.7 | 20/90 → 45/180 | 66/90 → 133/180 |
+| Raccoon Facility | 30 → 29 | 220.8 → 219.5 | 15 → 12 | 13 → 6 |
+| Jurassic Park | 10 → 10 | 184.3 → 188.8 | 0 → 0 | 10 → 12 |
+| BoatEscape | 0 → 0 | — | 0 → 0 | 24 → 28 |
+| Rooftop Runaway (partial) | 0 → 3 observed | — → 199.3 | 0 → 0 | 0 → 0 |
+
+**POTC.** Grouping bots by their first approach within 145 units of a ship ladder, finishes rose from 0/14 to 31/31 near #249, 9/26 to 21/24 near #262 and 39/45 to 30/32 near #263. The median time from that approach to WIN fell from 16.8 to 11.7 seconds. Of the bots sampled within 90 units of the final ramp, 85/88 finished, up from 51/55.
+
+**Moria.** Before catch-up, 12/12 ladder users cleared the climb, up from 38/41. The separate elevator route transferred 18/18 versus 46/48. The far stair landing was reached by 27/30 versus 82/90.
+
+**Regression checks.** Naruto averaged 20.8 finishes versus 23.3 on three fresh controls. The three runs immediately after the controls scored 67/90 versus 70/90. This layout has two isolated jump markers and no ladders. An earlier run scored 28 with a later ending. Both builds missed the same two optional pickups per run. Raccoon lost one finish and fewer bots avoided transfers. Jurassic Park took 4.5 seconds longer. BoatEscape stopped CT playback before the nuclear trigger. Rooftop CT playback held at unsupported pickup #2 and samples stopped at the airstrike near 227 seconds. Those observations are excluded from completed trials.
+
+Times include finishers only. Uninterrupted finishes exclude large position changes. A bot can avoid one group transfer and still take another. POTC and Naruto use the immediate pre-change build as control. Other comparisons use earlier same-layout runs. The repository snapshots now include Moria’s 329 points and the edited POTC route (previously 389 points).
+
+[Previous results in the README commit history](https://github.com/PtxDK/cs2fixes-zr-tools/commits/main/README.md)
+
 ## Find a guide
 
 | I want toâ€¦ | Start here |
@@ -85,7 +112,7 @@ On an empty server, `css_zr_ct_test compare <seconds> <hold_before> [optional_pi
 | Bind keys, place waypoints and edit junctions | [Zombie routes](Routes/README.md) |
 | Record a CT, run a test and score finishes | [Trials](Trials/README.md) |
 | Understand movement, recovery and navigation settings | [Navigation](navigation/README.md) |
-| Check obstacle recovery results, finish times and teleport counts | [Live trials](docs/experiments/2026-12-25-raccoon/README.md) |
+| Check obstacle recovery results, finish times and teleport counts | [Latest trial results](#latest-progression-and-regression-results) |
 | Check compatibility or upgrade a server | [Core](Core/README.md) Â· [Deployment](docs/deployment.md) |
 
 ## Develop

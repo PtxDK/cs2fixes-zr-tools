@@ -25,9 +25,10 @@
     {
       "file": "ze_lotr_mines_of_moria_p.draft.json",
       "map": "ze_lotr_mines_of_moria_p",
-      "points": 326,
+      "points": 329,
       "routes": 17,
-      "sha256": "d76e1bf7c0d7e1ad1368a2dcad6a6bf1eafad86a918d49412108350a5758cb62"
+      "sha256": "8c180d5f98584a7cbd511a211166e6eec012d551a68e7cf0f9e585b7a2bdec6f",
+      "retrieved_at_utc": "2026-12-26T04:15:25.248056+00:00"
     },
     {
       "file": "ze_lotr_mount_doom_p.draft.json",
@@ -46,9 +47,10 @@
     {
       "file": "ze_potc_p.draft.json",
       "map": "ze_potc_p",
-      "points": 389,
-      "routes": 15,
-      "sha256": "285fe956e5dc804761e91f4cfe5e5e8e6fa07f02e60e2c6136f33090d4177ac4"
+      "points": 385,
+      "routes": 16,
+      "sha256": "6fecdc42cf562a5bf525929269a21c59487c41717ab25b7cc7fb87a27549c555",
+      "retrieved_at_utc": "2026-12-26T02:45:12.509249+00:00"
     },
     {
       "file": "ze_raccoon_facility_p.draft.json",

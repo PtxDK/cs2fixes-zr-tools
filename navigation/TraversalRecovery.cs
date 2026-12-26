@@ -276,7 +276,16 @@ public static class TraversalRecovery
 
     // A recorded step off a ledge must be distinct from an elevator or
     // a long downhill walk. The runtime still verifies the landing and shaft.
-    public static bool LongLane(GraphPoint start, GraphPoint end, float x, float y, float z)
+    // The cursor may advance a full arrival radius before the start of this
+    // segment. Keep steering across that handoff inside the same narrow lane.
+    public static bool LongLane(
+        GraphPoint start,
+        GraphPoint end,
+        float x,
+        float y,
+        float z,
+        float arrivalRadius
+    )
     {
         if (
             start.Movement != "walk"
@@ -295,7 +304,7 @@ public static class TraversalRecovery
         return length > 420 * 420
             && dx * dx + dy * dy > 420 * 420
             && along > 0
-            && along <= length + 48 * MathF.Sqrt(length)
+            && along <= length + arrivalRadius * MathF.Sqrt(length)
             && side * side <= 64 * 64 * length;
     }
 
@@ -406,6 +415,40 @@ public static class RouteTerrain
         float sideways = aim.X * vy - aim.Y * vx;
         float correction = Math.Clamp(sideways / 160, -1.5f, 1.5f);
         return (aim.X + correction * aim.Y, aim.Y - correction * aim.X);
+    }
+
+    // Ordinary terrain steering stops at one standing hull of rise.
+    // Probe taller walking legs only when the grade allows a continuous ramp.
+    public static bool RisingWalk(GraphPoint start, GraphPoint end)
+    {
+        float rise = end.Z - start.Z,
+            dx = end.X - start.X,
+            dy = end.Y - start.Y;
+        return start.Movement == "walk"
+            && end.Movement == "walk"
+            && rise > 72
+            && rise * rise <= dx * dx + dy * dy;
+    }
+
+    public static bool OnRise(RouteGraph graph, int from, int to, float feet)
+    {
+        if (from < 0 || !graph.Next[from].Contains(to))
+            return false;
+        var start = graph.Points[from];
+        var end = graph.Points[to];
+        if (end.Z - feet <= 18 || end.Movement != "walk")
+            return false;
+        if (RisingWalk(start, end))
+            return true;
+
+        // The arrival radius can advance the cursor before the bot crests
+        // the ramp. Keep steering on a straight continuation until it's up.
+        return start.Z - feet > 18
+            && graph.Previous[from] is [var prior]
+            && RisingWalk(graph.Points[prior], start)
+            && (start.X - graph.Points[prior].X) * (end.X - start.X)
+                + (start.Y - graph.Points[prior].Y) * (end.Y - start.Y)
+                > 0;
     }
 
     public static bool Inclined(GraphPoint a, GraphPoint b)

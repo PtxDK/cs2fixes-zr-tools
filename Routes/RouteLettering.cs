@@ -88,11 +88,11 @@ public sealed partial class ZRTools
             var viewer = viewers.FirstOrDefault(v => v.SteamID == group.Viewer);
             if (viewer == null)
                 continue;
-            float yaw = RouteLetterYaw(viewer, group.Point);
-            if (Math.Abs((yaw - group.Yaw + 540) % 360 - 180) < 5)
+            var p = DisplayPoint(group.Point);
+            float yaw = RouteLetterYaw(viewer, p);
+            if (p.Ride == null && Math.Abs((yaw - group.Yaw + 540) % 360 - 180) < 5)
                 continue;
             group.Yaw = yaw;
-            var p = group.Point;
             var lines = RouteBeamText.Lines(group.Text, p.X, p.Y, p.Z, yaw);
             for (int i = 0; i < Math.Min(lines.Length, group.Beams.Count); i++)
                 if (group.Beams[i].IsValid)

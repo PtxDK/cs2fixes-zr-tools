@@ -134,7 +134,10 @@ public partial class BotNavPlugin
                 break;
             var start = new Vector(o.X, o.Y, o.Z + height);
             var end = new Vector(o.X + dx * 96, o.Y + dy * 96, o.Z + height);
-            var trace = Trace.TraceEndShape(start, end, pawn, jumpCollision);
+            // Overlapping bots can obscure the panel even for the first bot
+            // in line. Trace the obstacle separately from the ally check below.
+            var mask = route.Pursuing || diagnostic ? jumpCollision : ladderGeometry;
+            var trace = Trace.TraceEndShape(start, end, pawn, mask);
             var raw = trace.HitEntity();
             CBaseEntity? hit = raw.IsValid ? raw.As<CBaseEntity>() : null;
             if (diagnostic)

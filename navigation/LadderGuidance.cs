@@ -446,7 +446,18 @@ public partial class BotNavPlugin
                     && horizontal <= (instruction.Movement == "crouch" ? 28 : 128);
             if (timeout || landed)
             {
-                if (sideLanded && route.Cursor.AcceptLadderLanding(origin.X, origin.Y, origin.Z))
+                // The exit probe already checked the corridor and landing. Hand the
+                // bot directly to its takeoff before native movement can turn it back.
+                if (landed && route.LadderExiting && instruction.Movement == "jump" && !route.Pursuing)
+                {
+                    pendingTakeoffs[pawn.Handle] = (route, route.Cursor, index, now, 0);
+                    cornerInputs[pawn.Handle] = new(controller, target, now, 0, DirectWalk: true);
+                }
+                bool walkLanded = landed && route.LadderExiting && instruction.Movement == "walk";
+                if (
+                    (sideLanded || walkLanded)
+                    && route.Cursor.AcceptLadderLanding(origin.X, origin.Y, origin.Z)
+                )
                     route.LastProgress = now;
                 route.LadderActive = false;
                 route.LadderExiting = false;
