@@ -79,9 +79,11 @@ On an empty server, `css_zr_ct_test compare <seconds> <hold_before> [optional_pi
 
 ## Latest progression and regression results
 
-**26 December 2026 · Seven-map verification on live ZE**
+**26 December 2026 · v0.22.0 verification**
 
-The same movement build ran twice per map with 30 zombies and a protected CT. The previous column uses the preceding README results on that build. BoatEscape recovered after moving the helicopter WAIT. Moria stayed at 30/30, Raccoon had ten more uninterrupted finishes, and Rooftop lost one finish across two runs. POTC matched the pre-edit pair at 55/60 but averaged 3.6 seconds slower. Small samples and live route edits limit causal comparisons.
+Across seven maps, **318 of 420** zombie starts reached WIN. Moria finished 30/30 twice, including assisted transfers. BoatEscape gained four finishes and Raccoon gained ten uninterrupted finishes across two runs each. Rooftop lost one finish. POTC matched its pre-edit pair at 55/60 and averaged 3.6 seconds slower.
+
+Each map had two scored rounds with 30 zombies and a protected CT. The previous column gives the preceding results on the same movement build. The release version bump changes no steering logic. These live trials used the movement code before the version bump. Route edits and small samples limit causal comparisons.
 
 | Map | WIN per 30, previous → current | Mean finish (s) | Uninterrupted finishes | Avoided a group transfer |
 | --- | --- | --- | --- | --- |

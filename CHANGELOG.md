@@ -1,5 +1,12 @@
 # Changes
 
+## v0.22.0 - Moving platforms and shared obstacle recovery
+
+- Attach RIDE waypoints to moving platforms. Bots use the recorded stop, live deck position and direction of travel to board and disembark.
+- Improve ladder alignment, attacks on breakable panels, raised jumps and recovery at corners and gaps.
+- Refresh the BoatEscape, Rooftop Runaway and Pirates of the Caribbean routes. Move the BoatEscape helicopter WAIT within boarding range.
+- See the [seven-map comparison](https://github.com/PtxDK/cs2fixes-zr-tools/blob/v0.22.0/README.md#latest-progression-and-regression-results) for finish times, transfers and remaining limitations.
+
 ## v0.21.0 - Workshop versions and waypoint display
 
 - Cycle markers in Zombie Escape tools through Off, On and Details. Details adds numbers, shows known revisions and prints the current map revision privately.
