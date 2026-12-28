@@ -1,0 +1,7127 @@
+{
+  "version": 2,
+  "map": "ze_lotr_helms_deep_p",
+  "points": [
+    {
+      "x": -5698.5015,
+      "y": -10147.374,
+      "z": 134.63277,
+      "yaw": -66.273865,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:35:34.2160292Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -5541.628,
+      "y": -10120.591,
+      "z": 136.787,
+      "yaw": -167.00304,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:52:46.6987753Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -5399.0073,
+      "y": -10046.416,
+      "z": 135.89758,
+      "yaw": -148.55693,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:52:48.255589Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -5252.4897,
+      "y": -10046.907,
+      "z": 139.02838,
+      "yaw": -170.53955,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:52:49.2399698Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4522.765,
+      "y": -9063.533,
+      "z": 167.1008,
+      "yaw": 102.5205,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:41.9912284Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4515.393,
+      "y": -8946.025,
+      "z": 188.00511,
+      "yaw": 91.39751,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:43.1167346Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4506.914,
+      "y": -8762.153,
+      "z": 177.61339,
+      "yaw": 86.55698,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:43.6475503Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4477.543,
+      "y": -8586.701,
+      "z": 170.98895,
+      "yaw": 79.233574,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:44.4446051Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4477.4375,
+      "y": -8307.997,
+      "z": 163.27727,
+      "yaw": 87.84863,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:45.5381487Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4325.427,
+      "y": -8177.297,
+      "z": 179.49515,
+      "yaw": 32.823082,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:46.4132277Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4159.8306,
+      "y": -8183.2705,
+      "z": 190.92343,
+      "yaw": 2.6142154,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:47.1005886Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3923.7349,
+      "y": -8139.659,
+      "z": 171.63159,
+      "yaw": 13.624338,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:47.9448555Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3796.1326,
+      "y": -8019.5215,
+      "z": 164.12608,
+      "yaw": 44.13418,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:48.6788994Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3770.7478,
+      "y": -7863.7734,
+      "z": 188.19193,
+      "yaw": 77.44037,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:49.398081Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3757.0513,
+      "y": -7711.8003,
+      "z": 205.62517,
+      "yaw": 87.209076,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:50.0851793Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3774.1099,
+      "y": -7443.054,
+      "z": 164.55922,
+      "yaw": 95.78659,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:51.0236181Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3788.5208,
+      "y": -7345.754,
+      "z": 166.43547,
+      "yaw": 98.69594,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:51.8982255Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3817.5076,
+      "y": -6967.4062,
+      "z": 157.2388,
+      "yaw": 88.990005,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:53.9295856Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3787.2861,
+      "y": -6698.073,
+      "z": 151.31712,
+      "yaw": 94.64561,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:55.2256894Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3785.3276,
+      "y": -6448.7344,
+      "z": 145.0528,
+      "yaw": 89.83002,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:56.1955259Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3776.5547,
+      "y": -6293.311,
+      "z": 151.14648,
+      "yaw": 87.20892,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:56.9443844Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3754.4949,
+      "y": -6087.1445,
+      "z": 151.85492,
+      "yaw": 83.08324,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:57.695783Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3735.7808,
+      "y": -5881.9814,
+      "z": 140.87502,
+      "yaw": 79.45914,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:58.5696221Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3689.1714,
+      "y": -5696.2007,
+      "z": 144.6019,
+      "yaw": 79.08293,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:53:59.4916925Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3643.8164,
+      "y": -5494.804,
+      "z": 138.21085,
+      "yaw": 76.53729,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:00.4601037Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3564.5664,
+      "y": -5351.009,
+      "z": 138.03117,
+      "yaw": 63.53329,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:01.225639Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3443.428,
+      "y": -5221.093,
+      "z": 138.03119,
+      "yaw": 16.332733,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:02.0224988Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3186.1035,
+      "y": -5199.604,
+      "z": 144.15092,
+      "yaw": 2.9023929,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:02.9599334Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2945.3237,
+      "y": -5197.694,
+      "z": 138.02206,
+      "yaw": 0.24391,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:03.8974946Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2675.693,
+      "y": -5204.3384,
+      "z": 138.02426,
+      "yaw": -1.8126497,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:04.9286967Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2437.1333,
+      "y": -5211.1353,
+      "z": 140.95471,
+      "yaw": -1.8251897,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:05.8978382Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2175.41,
+      "y": -5212.771,
+      "z": 141.64224,
+      "yaw": -0.18245065,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:06.8974832Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1901.5469,
+      "y": -5216.7866,
+      "z": 138.51543,
+      "yaw": -0.9724707,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:07.959933Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1674.9329,
+      "y": -5220.3965,
+      "z": 137.99161,
+      "yaw": -0.9724707,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:08.9287805Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1429.9174,
+      "y": -5221.195,
+      "z": 137.95345,
+      "yaw": -0.16991062,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:09.9131853Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1215.5695,
+      "y": -5221.1074,
+      "z": 142.96104,
+      "yaw": 0.08088934,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:10.8037556Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1029.3225,
+      "y": -5218.8296,
+      "z": 149.36298,
+      "yaw": 0.7956693,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:11.5545739Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -883.8704,
+      "y": -5216.059,
+      "z": 163.12683,
+      "yaw": 1.159329,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:12.210164Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -802.0151,
+      "y": -5049.202,
+      "z": 172.42403,
+      "yaw": 68.18562,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:12.9601155Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -764.176,
+      "y": -4846.0244,
+      "z": 167.59496,
+      "yaw": 80.42472,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:13.6948056Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -753.63525,
+      "y": -4672.74,
+      "z": 171.40924,
+      "yaw": 86.54438,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:14.4445302Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -741.7987,
+      "y": -4471.0337,
+      "z": 151.46812,
+      "yaw": 86.73252,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:15.1631809Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -727.01953,
+      "y": -4308.8164,
+      "z": 156.25189,
+      "yaw": 84.85146,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:15.9287789Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -709.1041,
+      "y": -4150.171,
+      "z": 165.98961,
+      "yaw": 83.15847,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:16.6007203Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -688.5872,
+      "y": -3957.2827,
+      "z": 158.56952,
+      "yaw": 84.036316,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:17.3351505Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -675.32263,
+      "y": -3757.864,
+      "z": 144.16998,
+      "yaw": 85.98013,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:18.0381521Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -666.55536,
+      "y": -3563.8743,
+      "z": 139.54004,
+      "yaw": 87.17151,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:18.7884809Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -658.09174,
+      "y": -3386.7124,
+      "z": 154.24963,
+      "yaw": 87.37216,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:19.6320708Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -652.1237,
+      "y": -3148.4575,
+      "z": 154.95766,
+      "yaw": 88.42562,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:20.4288299Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -656.4265,
+      "y": -2933.318,
+      "z": 146.18344,
+      "yaw": 90.72057,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:21.2411971Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -655.9762,
+      "y": -2716.0166,
+      "z": 151.35587,
+      "yaw": 89.917946,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:22.2100528Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -655.8316,
+      "y": -2472.8674,
+      "z": 160.521,
+      "yaw": 89.917946,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:23.1788355Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -655.60645,
+      "y": -2210.564,
+      "z": 143.10359,
+      "yaw": 89.917946,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:24.0224304Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -655.48364,
+      "y": -2000.3064,
+      "z": 142.509,
+      "yaw": 89.917946,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:25.0224556Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -655.35974,
+      "y": -1810.6757,
+      "z": 150.52052,
+      "yaw": 89.917946,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:25.8506092Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -655.1951,
+      "y": -1598.4425,
+      "z": 153.75612,
+      "yaw": 89.917946,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:26.6319467Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -661.1544,
+      "y": -1388.7987,
+      "z": 151.2132,
+      "yaw": 91.811516,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:27.4758283Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -661.52844,
+      "y": -1238.8229,
+      "z": 186.41258,
+      "yaw": 90.57003,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:28.2881778Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -670.65094,
+      "y": -1032.6162,
+      "z": 239.52298,
+      "yaw": 94.896416,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:29.2726015Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -697.11676,
+      "y": -802.0328,
+      "z": 207.57164,
+      "yaw": 96.97806,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:29.9771538Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -729.17566,
+      "y": -610.43024,
+      "z": 169.63101,
+      "yaw": 99.72443,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:30.6961053Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -755.167,
+      "y": -451.48303,
+      "z": 187.97171,
+      "yaw": 99.78714,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:31.5071454Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -789.576,
+      "y": -320.18488,
+      "z": 220.19107,
+      "yaw": 106.483604,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:32.1475333Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -887.0222,
+      "y": -76.64171,
+      "z": 178.29721,
+      "yaw": 115.38713,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:32.9289096Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1094.3438,
+      "y": 111.42616,
+      "z": 157.32635,
+      "yaw": 136.9434,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:33.7882715Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1278.3793,
+      "y": 275.6223,
+      "z": 165.59378,
+      "yaw": 138.17259,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:34.7256596Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1506.0042,
+      "y": 481.09012,
+      "z": 152.88515,
+      "yaw": 137.97191,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:35.6477086Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1647.8489,
+      "y": 930.34296,
+      "z": 282.1978,
+      "yaw": 66.531555,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:38.6163273Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1516.2008,
+      "y": 1142.3811,
+      "z": 359.59732,
+      "yaw": 58.24262,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:39.475915Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1392.4456,
+      "y": 1339.0891,
+      "z": 431.40826,
+      "yaw": 57.828815,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:40.3978684Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1289.4133,
+      "y": 1576.6786,
+      "z": 518.14984,
+      "yaw": 67.07083,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:41.3513803Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1177.6647,
+      "y": 1796.1521,
+      "z": 598.27124,
+      "yaw": 63.296246,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:42.3351734Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1094.5552,
+      "y": 1979.5428,
+      "z": 665.21924,
+      "yaw": 65.03949,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:43.2103018Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1035.8088,
+      "y": 2165.5862,
+      "z": 733.1377,
+      "yaw": 72.75167,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:44.0539257Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -979.1019,
+      "y": 2357.1387,
+      "z": 803.0711,
+      "yaw": 74.21889,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:44.8820853Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -934.4505,
+      "y": 2523.254,
+      "z": 860.5783,
+      "yaw": 74.95888,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:45.7257918Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -875.7959,
+      "y": 2740.941,
+      "z": 860.5807,
+      "yaw": 74.98396,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:46.4445957Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -815.12067,
+      "y": 3082.4993,
+      "z": 860.6293,
+      "yaw": 85.292015,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:47.9445772Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -812.4912,
+      "y": 3264.9023,
+      "z": 860.6293,
+      "yaw": 96.56565,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:49.6319805Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -939.0897,
+      "y": 3251.8975,
+      "z": 868.53467,
+      "yaw": 162.87729,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:53.2256768Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1102.233,
+      "y": 3305.7256,
+      "z": 919.8093,
+      "yaw": 161.62314,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:54.1008747Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1296.3643,
+      "y": 3386.5354,
+      "z": 982.65356,
+      "yaw": 156.5443,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:54.8976908Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1532.2496,
+      "y": 3521.1907,
+      "z": 1049.1573,
+      "yaw": 144.27995,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:54:55.8522803Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3652.9712,
+      "y": 1157.3389,
+      "z": 143.90236,
+      "yaw": 77.615295,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:31.2498306Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3634.166,
+      "y": 1310.0543,
+      "z": 149.72723,
+      "yaw": 84.31166,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:31.92172Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3617.2815,
+      "y": 1475.3947,
+      "z": 162.13274,
+      "yaw": 84.687904,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:32.6255074Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3601.378,
+      "y": 1644.2021,
+      "z": 170.23038,
+      "yaw": 84.67536,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:33.2654788Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3589.2886,
+      "y": 1796.0763,
+      "z": 183.00218,
+      "yaw": 85.42786,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:33.9379119Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3579.7043,
+      "y": 1940.9495,
+      "z": 197.33734,
+      "yaw": 86.24311,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:34.5778542Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3571.1582,
+      "y": 2084.24,
+      "z": 209.60211,
+      "yaw": 86.782394,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:35.1874085Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3565.5967,
+      "y": 2255.4326,
+      "z": 220.40565,
+      "yaw": 88.3626,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:35.906012Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3564.4067,
+      "y": 2375.8796,
+      "z": 222.2428,
+      "yaw": 89.12757,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:36.874799Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3568.1956,
+      "y": 2516.2388,
+      "z": 224.8837,
+      "yaw": 100.89033,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:46.3132479Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3594.548,
+      "y": 2681.7095,
+      "z": 234.12851,
+      "yaw": 98.49511,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:46.9998421Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3614.7178,
+      "y": 2848.456,
+      "z": 231.96872,
+      "yaw": 96.70176,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:48.1722375Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3630.483,
+      "y": 2985.8699,
+      "z": 228.61142,
+      "yaw": 96.53872,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:56:53.7655084Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3648.184,
+      "y": 3081.4814,
+      "z": 252.89842,
+      "yaw": 98.256935,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:01.6574357Z",
+      "movement": "ladder",
+      "ladderYaw": 94.999954,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3644.1287,
+      "y": 3115.136,
+      "z": 376.70242,
+      "yaw": 95.36008,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:02.5311073Z",
+      "movement": "ladder",
+      "ladderYaw": 94.999954,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3646.5457,
+      "y": 3164.218,
+      "z": 559.96814,
+      "yaw": 92.58852,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:04.8452732Z",
+      "movement": "ladder",
+      "ladderYaw": 94.999954,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3649.3213,
+      "y": 3207.416,
+      "z": 721.47485,
+      "yaw": 92.262405,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:05.6406691Z",
+      "movement": "ladder",
+      "ladderYaw": 94.999954,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3643.1682,
+      "y": 3286.071,
+      "z": 895.62024,
+      "yaw": -28.635944,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:08.8591815Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3623.3442,
+      "y": 3389.659,
+      "z": 802.03125,
+      "yaw": 58.75531,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:09.9855958Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3214.788,
+      "y": 3509.6323,
+      "z": 802.03125,
+      "yaw": 11.090783,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:13.3920973Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2969.8735,
+      "y": 3574.6848,
+      "z": 802.03125,
+      "yaw": 26.978935,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:14.4999582Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2508.1348,
+      "y": 3731.6523,
+      "z": 534.10535,
+      "yaw": 12.156643,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:17.7654779Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2483.674,
+      "y": 3853.6987,
+      "z": 480.77078,
+      "yaw": 86.40597,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:22.8123709Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2506.674,
+      "y": 4055.7705,
+      "z": 482.03125,
+      "yaw": 94.99594,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:23.4686284Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2533.1943,
+      "y": 4181.0396,
+      "z": 610.03125,
+      "yaw": 99.109146,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:24.2655925Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2546.4658,
+      "y": 4409.7295,
+      "z": 786.03125,
+      "yaw": 93.46611,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:24.9061488Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2556.407,
+      "y": 4537.3823,
+      "z": 914.03125,
+      "yaw": 94.18093,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:25.749949Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2567.9312,
+      "y": 4697.0566,
+      "z": 1074.0312,
+      "yaw": 94.18093,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:26.4062401Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2578.7722,
+      "y": 4839.668,
+      "z": 1202.0312,
+      "yaw": 94.34401,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:27.0468917Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2573.382,
+      "y": 4939.223,
+      "z": 1202.0312,
+      "yaw": 85.39038,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:27.7976934Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2572.42,
+      "y": 5003.49,
+      "z": 1202.0312,
+      "yaw": -172.90865,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:33.3333232Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2439.6653,
+      "y": 5000.9736,
+      "z": 1202.0312,
+      "yaw": -123.250336,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:34.7555657Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2438.5696,
+      "y": 4936.013,
+      "z": 1202.0312,
+      "yaw": -95.44903,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:35.9582171Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2450.3545,
+      "y": 4921.0444,
+      "z": 1258.4613,
+      "yaw": -90.081795,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:41.7396224Z",
+      "movement": "crouch",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2445.2485,
+      "y": 4806.1113,
+      "z": 1234.0312,
+      "yaw": 79.195755,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:55.6177943Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2424.205,
+      "y": 4666.7324,
+      "z": 1282.0312,
+      "yaw": -82.99657,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:57.25841Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2412.5562,
+      "y": 4579.193,
+      "z": 1298.0312,
+      "yaw": -82.16895,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:57.8057921Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2399.6719,
+      "y": 4459.2876,
+      "z": 1330.0312,
+      "yaw": -84.012405,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:58.4927343Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2387.8235,
+      "y": 4359.4546,
+      "z": 1362.0312,
+      "yaw": -81.065506,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:57:59.2740864Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2363.6658,
+      "y": 4238.374,
+      "z": 1394.0312,
+      "yaw": -84.075096,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:00.1347008Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2360.521,
+      "y": 4217.3994,
+      "z": 1461.2819,
+      "yaw": -85.10341,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:05.7753085Z",
+      "movement": "crouch",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2340.1714,
+      "y": 4106.6816,
+      "z": 1442.0312,
+      "yaw": -76.66391,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:11.2660484Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2289.4033,
+      "y": 3970.8142,
+      "z": 1442.0312,
+      "yaw": -68.03637,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:12.1877471Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2208.6196,
+      "y": 3849.5088,
+      "z": 1442.0312,
+      "yaw": -56.92595,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:12.8131804Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2116.7744,
+      "y": 3707.721,
+      "z": 1442.0312,
+      "yaw": -56.135937,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:13.5003032Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2060.2366,
+      "y": 3620.8464,
+      "z": 1442.0312,
+      "yaw": -38.66564,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:36.1878006Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2000.2329,
+      "y": 3565.1924,
+      "z": 1442.0312,
+      "yaw": -39.255016,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:37.2659381Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1910.8145,
+      "y": 3589.026,
+      "z": 1442.0312,
+      "yaw": 56.550568,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:38.5643143Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1953.1755,
+      "y": 3687.3464,
+      "z": 1414.8314,
+      "yaw": 129.83435,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:39.8598065Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2010.8492,
+      "y": 3777.7637,
+      "z": 1333.2312,
+      "yaw": 124.98143,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:40.7505265Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2069.8281,
+      "y": 3874.452,
+      "z": 1251.6312,
+      "yaw": 120.55475,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:41.6566908Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2043.86,
+      "y": 4009.908,
+      "z": 1174.0312,
+      "yaw": 35.270206,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:42.988737Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1922.0408,
+      "y": 4049.228,
+      "z": 1174.0063,
+      "yaw": 23.194159,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:43.9109576Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1900.0477,
+      "y": 3447.0657,
+      "z": 1442.0312,
+      "yaw": 113.38346,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:58:58.8190688Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1819.4535,
+      "y": 3392.6592,
+      "z": 1442.0312,
+      "yaw": 38.68271,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:00.2393692Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1756.4723,
+      "y": 3327.8184,
+      "z": 1442.0312,
+      "yaw": -16.342812,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:00.9737249Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1646.0293,
+      "y": 3265.769,
+      "z": 1442.0312,
+      "yaw": -24.769701,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:01.741219Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1543.4613,
+      "y": 3221.4595,
+      "z": 1442.0312,
+      "yaw": -23.741417,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:02.2708231Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1349.49,
+      "y": 3156.9045,
+      "z": 1442.0312,
+      "yaw": -16.819334,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:03.1163158Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1186.95,
+      "y": 3104.4912,
+      "z": 1442.0312,
+      "yaw": -79.11803,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:08.6006564Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1206.3256,
+      "y": 2917.5525,
+      "z": 1537.2312,
+      "yaw": -96.10987,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:10.7257545Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1247.8439,
+      "y": 2833.329,
+      "z": 1537.2312,
+      "yaw": -81.300156,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:11.8976855Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1113.9172,
+      "y": 2879.4004,
+      "z": 1537.2312,
+      "yaw": 36.086773,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:13.116738Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1055.3174,
+      "y": 2947.23,
+      "z": 1584.8314,
+      "yaw": 41.767395,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:20.8819149Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -937.5786,
+      "y": 2983.4392,
+      "z": 1442.0312,
+      "yaw": 18.267445,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:21.8377386Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -813.1795,
+      "y": 3017.707,
+      "z": 1442.0312,
+      "yaw": 15.8471985,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:22.5865099Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -676.8271,
+      "y": 3036.6335,
+      "z": 1442.0312,
+      "yaw": 10.191659,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:23.2739632Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -467.1638,
+      "y": 3091.484,
+      "z": 1442.0312,
+      "yaw": -70.47817,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:26.7491859Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -446.2615,
+      "y": 2918.1418,
+      "z": 1537.2312,
+      "yaw": -85.77699,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:28.2024598Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -443.84512,
+      "y": 2826.4126,
+      "z": 1537.2312,
+      "yaw": -70.76656,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:29.577998Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -380.73563,
+      "y": 2939.1907,
+      "z": 1537.2312,
+      "yaw": 64.97893,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:31.6242132Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -351.07516,
+      "y": 2993.2651,
+      "z": 1584.8314,
+      "yaw": 88.804955,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:35.2354327Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -308.68213,
+      "y": 3118.7478,
+      "z": 1442.0312,
+      "yaw": -178.33458,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:53.0178327Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -228.94252,
+      "y": 3164.5027,
+      "z": 1442.0312,
+      "yaw": 18.74404,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T19:59:54.5182553Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -157.48918,
+      "y": 3198.0552,
+      "z": 1507.4543,
+      "yaw": 27.32139,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:00:01.4101739Z",
+      "movement": "crouch",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -122.083336,
+      "y": 3209.0854,
+      "z": 1507.6941,
+      "yaw": 25.653666,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:00:13.196721Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -79.09578,
+      "y": 3220.745,
+      "z": 1507.7886,
+      "yaw": 18.004282,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:00:15.8428533Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 11.679579,
+      "y": 3258.1255,
+      "z": 1524.1786,
+      "yaw": 29.628859,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:00:18.8781257Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 89.22175,
+      "y": 3317.05,
+      "z": 1442.0312,
+      "yaw": 34.84549,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:00:19.7067402Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 123.49327,
+      "y": 3365.4136,
+      "z": 1442.0312,
+      "yaw": 78.6853,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:00:20.8822766Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 51.1282,
+      "y": 3470.4863,
+      "z": 1442.0312,
+      "yaw": 125.05823,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:00:21.7262422Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3525.106,
+      "y": 1005.61584,
+      "z": 140.86475,
+      "yaw": 54.069897,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:02:10.5086973Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3384.5576,
+      "y": 1102.9318,
+      "z": 142.76784,
+      "yaw": 42.319916,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:02:11.4059154Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3276.1519,
+      "y": 1223.361,
+      "z": 144.68797,
+      "yaw": 45.881287,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:02:12.1091031Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3126.2551,
+      "y": 1387.8837,
+      "z": 156.68808,
+      "yaw": 47.47386,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:02:13.0938804Z",
+      "movement": "try",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2835.2737,
+      "y": 1728.8251,
+      "z": 162.53006,
+      "yaw": 49.279636,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:02:16.618119Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2524.869,
+      "y": 2081.6416,
+      "z": 170.29091,
+      "yaw": 48.38931,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:02:18.452656Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2171.3835,
+      "y": 2446.747,
+      "z": 148.37035,
+      "yaw": -75.668755,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:05.4206224Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2005.0975,
+      "y": 2705.799,
+      "z": 474.30853,
+      "yaw": 53.85694,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:08.926424Z",
+      "movement": "ladder",
+      "ladderYaw": 52.000004,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1948.0472,
+      "y": 2790.5532,
+      "z": 692.8566,
+      "yaw": 57.731796,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:09.9778225Z",
+      "movement": "ladder",
+      "ladderYaw": 52.000004,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1892.1382,
+      "y": 2873.8894,
+      "z": 907.50214,
+      "yaw": 60.40283,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:11.0144215Z",
+      "movement": "ladder",
+      "ladderYaw": 52.000004,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1860.2981,
+      "y": 2956.4219,
+      "z": 1089.0114,
+      "yaw": 57.355595,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:11.9543787Z",
+      "movement": "ladder",
+      "ladderYaw": 52.000004,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1790.7241,
+      "y": 3065.8154,
+      "z": 1365.7325,
+      "yaw": 63.261925,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:13.3639036Z",
+      "movement": "ladder",
+      "ladderYaw": 52.000004,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1753.7632,
+      "y": 3127.6045,
+      "z": 1518.949,
+      "yaw": 67.362564,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:14.2929677Z",
+      "movement": "ladder",
+      "ladderYaw": 52.000004,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1743.7449,
+      "y": 3165.6619,
+      "z": 1521.0619,
+      "yaw": 161.375,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:16.6872873Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1603.2983,
+      "y": 3577.105,
+      "z": 1074.8036,
+      "yaw": 108.34348,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:47.9026949Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1708.8538,
+      "y": 3661.2668,
+      "z": 1113.1417,
+      "yaw": 136.35773,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:48.7979213Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1827.2804,
+      "y": 3728.0522,
+      "z": 1150.18,
+      "yaw": 149.5246,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:49.5685916Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1910.2834,
+      "y": 3797.502,
+      "z": 1228.5203,
+      "yaw": 45.51781,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:03:58.9524224Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1941.9749,
+      "y": 3885.1812,
+      "z": 1173.9658,
+      "yaw": 94.23579,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:04:01.1211614Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2779.0989,
+      "y": 3665.2075,
+      "z": 802.03125,
+      "yaw": -132.7151,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:20.105153Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 153.7287,
+      "y": -10062.584,
+      "z": 136.2114,
+      "yaw": 171.95436,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:44.1495734Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -44.71702,
+      "y": -10079.707,
+      "z": 134.47299,
+      "yaw": -174.96632,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:44.8393403Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -203.76155,
+      "y": -10111.877,
+      "z": 134.70915,
+      "yaw": -173.69994,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:45.4823206Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -417.97955,
+      "y": -10131.827,
+      "z": 218.90587,
+      "yaw": -179.88202,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:46.7659857Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -659.0552,
+      "y": -10105.448,
+      "z": 164.52829,
+      "yaw": -179.96976,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:47.5044036Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -773.6935,
+      "y": -10045.543,
+      "z": 200.50343,
+      "yaw": 154.18523,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:48.386814Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1043.814,
+      "y": -9882.678,
+      "z": 149.34906,
+      "yaw": 144.80527,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:49.2953503Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1225.6123,
+      "y": -9779.329,
+      "z": 141.45212,
+      "yaw": 136.39091,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:50.2520694Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1300.7632,
+      "y": -9681.563,
+      "z": 179.91496,
+      "yaw": 176.58331,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:06:56.4825019Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1221.2308,
+      "y": -9476.381,
+      "z": 142.88696,
+      "yaw": 81.37984,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:02.0649731Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1130.8171,
+      "y": -9267.078,
+      "z": 140.9195,
+      "yaw": 64.46337,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:02.8397367Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1029.0734,
+      "y": -9087.387,
+      "z": 156.77963,
+      "yaw": 60.375328,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:03.7043928Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -976.8837,
+      "y": -8923.277,
+      "z": 194.9712,
+      "yaw": 73.416916,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:04.5673576Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -905.6871,
+      "y": -8692.94,
+      "z": 174.37485,
+      "yaw": 73.7178,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:05.4526023Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -974.64874,
+      "y": -8371.393,
+      "z": 153.62334,
+      "yaw": 107.13692,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:06.504559Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1170.8269,
+      "y": -8280.454,
+      "z": 159.17151,
+      "yaw": -14.701861,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:12.4942114Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1402.2507,
+      "y": -8190.8413,
+      "z": 180.77214,
+      "yaw": 179.68057,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:14.2386345Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1545.5377,
+      "y": -8090.493,
+      "z": 177.02988,
+      "yaw": 134.13528,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:14.9796825Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1673.5325,
+      "y": -7936.761,
+      "z": 175.1232,
+      "yaw": 129.1693,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:15.6738601Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1714.6465,
+      "y": -7791.6196,
+      "z": 196.37318,
+      "yaw": 104.11439,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:16.4168265Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1706.8666,
+      "y": -7501.544,
+      "z": 203.44283,
+      "yaw": 89.06638,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:17.3896299Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1695.8324,
+      "y": -7299.8237,
+      "z": 161.52646,
+      "yaw": 88.31395,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:18.2395812Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1646.7316,
+      "y": -7024.585,
+      "z": 137.74269,
+      "yaw": 61.039528,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:21.6072658Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1628.0311,
+      "y": -6932.3423,
+      "z": 200.83414,
+      "yaw": 59.321583,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:26.9360798Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1625.2026,
+      "y": -6756.1445,
+      "z": 151.24422,
+      "yaw": 85.6681,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:27.9877318Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1612.9326,
+      "y": -6494.8633,
+      "z": 202.10867,
+      "yaw": 108.05197,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:29.8678643Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1664.4331,
+      "y": -6289.331,
+      "z": 139.1153,
+      "yaw": 102.76011,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:30.4960482Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1720.9814,
+      "y": -5965.8696,
+      "z": 135.08493,
+      "yaw": 95.43665,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:31.9111903Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1725.8145,
+      "y": -5724.797,
+      "z": 155.99745,
+      "yaw": 89.32955,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:33.0743602Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1695.0166,
+      "y": -5434.18,
+      "z": 140.05858,
+      "yaw": 81.69262,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:34.1956507Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1539.8528,
+      "y": -5301.607,
+      "z": 138.03122,
+      "yaw": 34.880787,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:07:35.0615742Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -577.79095,
+      "y": 1669.4707,
+      "z": 300.56238,
+      "yaw": -125.10377,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:08:35.3938482Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -606.62744,
+      "y": 1514.0839,
+      "z": 227.30707,
+      "yaw": 178.75456,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:08:36.8051789Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -687.5242,
+      "y": 1315.0062,
+      "z": 190.0671,
+      "yaw": 164.37115,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:08:37.2991072Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -892.34283,
+      "y": 1001.64764,
+      "z": 141.09915,
+      "yaw": 145.72417,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:08:37.7743463Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1154.575,
+      "y": 765.055,
+      "z": 143.48946,
+      "yaw": 129.47238,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:08:38.2523525Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 333.14017,
+      "y": 4120.574,
+      "z": 860.6293,
+      "yaw": 73.235435,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:52.5568791Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 336.5373,
+      "y": 4012.0122,
+      "z": 860.6293,
+      "yaw": 55.07752,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:53.4257196Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 311.28522,
+      "y": 3898.362,
+      "z": 860.6293,
+      "yaw": -30.696077,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:54.4630578Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 229.63522,
+      "y": 3781.4966,
+      "z": 860.6293,
+      "yaw": -40.40205,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:55.1254916Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 108.95329,
+      "y": 3646.2637,
+      "z": 860.6293,
+      "yaw": -47.825745,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:55.838579Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -51.683075,
+      "y": 3520.448,
+      "z": 860.6293,
+      "yaw": -51.512497,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:56.5466329Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -241.10008,
+      "y": 3386.5564,
+      "z": 860.6293,
+      "yaw": -64.06504,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:57.2290119Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -481.05356,
+      "y": 3287.8594,
+      "z": 860.6293,
+      "yaw": -88.819016,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:58.0170896Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -669.86597,
+      "y": 3266.1167,
+      "z": 860.6293,
+      "yaw": -90.775246,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:12:58.727969Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1850.8169,
+      "y": 4080.3662,
+      "z": 1182.0312,
+      "yaw": -167.4103,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:38.0094659Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1698.7416,
+      "y": 4133.5776,
+      "z": 1262.0312,
+      "yaw": 98.464455,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:39.0348349Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1633.223,
+      "y": 4126.424,
+      "z": 1274.0312,
+      "yaw": -20.439842,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:41.0316342Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1476.9138,
+      "y": 4116.091,
+      "z": 1296.7712,
+      "yaw": -0.4510883,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:46.5914257Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1378.5925,
+      "y": 4063.5686,
+      "z": 1345.8798,
+      "yaw": -44.12789,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:49.6160175Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1275.4934,
+      "y": 4007.4834,
+      "z": 1394.0312,
+      "yaw": -29.84484,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:50.4079499Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1159.8683,
+      "y": 3971.2322,
+      "z": 1442.0312,
+      "yaw": -16.94117,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:51.3406151Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -998.77954,
+      "y": 3951.4038,
+      "z": 1442.0312,
+      "yaw": 1.1289663,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:52.1933433Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -856.77545,
+      "y": 3970.6797,
+      "z": 1442.0312,
+      "yaw": 11.023026,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:14:53.0823743Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -847.7468,
+      "y": 4146.67,
+      "z": 1506.0312,
+      "yaw": 68.72101,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:10.212106Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -838.11975,
+      "y": 4306.67,
+      "z": 1586.0312,
+      "yaw": 86.00109,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:11.2520621Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -811.0757,
+      "y": 4488.9707,
+      "z": 1630.0417,
+      "yaw": 79.668365,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:11.9563613Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -791.1221,
+      "y": 4698.947,
+      "z": 1630.0312,
+      "yaw": 84.63427,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:12.686941Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -776.73785,
+      "y": 4876.9165,
+      "z": 1630.0312,
+      "yaw": 85.72538,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:13.4057239Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -774.68365,
+      "y": 4997.384,
+      "z": 1630.0312,
+      "yaw": 88.5344,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:14.0882873Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -759.7737,
+      "y": 5058.729,
+      "z": 1684.0479,
+      "yaw": -24.212812,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:21.2125286Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -770.1549,
+      "y": 5139.265,
+      "z": 1630.0312,
+      "yaw": 43.515736,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:22.3378339Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -770.97516,
+      "y": 5262.564,
+      "z": 1630.0312,
+      "yaw": 67.24141,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:23.0523741Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -787.5585,
+      "y": 5437.1514,
+      "z": 1630.0312,
+      "yaw": 81.549614,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:23.6720504Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -787.5032,
+      "y": 5618.929,
+      "z": 1630.0312,
+      "yaw": 89.0486,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:24.3619403Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -782.39636,
+      "y": 5798.74,
+      "z": 1630.0312,
+      "yaw": 88.81035,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:25.0448327Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -779.16504,
+      "y": 5972.9575,
+      "z": 1630.0312,
+      "yaw": 88.92321,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:25.7501836Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -782.81055,
+      "y": 6159.888,
+      "z": 1630.0312,
+      "yaw": 91.26825,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:26.4645541Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -780.5155,
+      "y": 6293.012,
+      "z": 1630.0312,
+      "yaw": 89.32451,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:27.1167514Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -29.440403,
+      "y": 3563.5203,
+      "z": 1442.0312,
+      "yaw": 135.57245,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:54.16297Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -66.84996,
+      "y": 3603.2458,
+      "z": 1501.8716,
+      "yaw": 131.97357,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:15:59.2706302Z",
+      "movement": "crouch",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -135.90036,
+      "y": 3667.7568,
+      "z": 1442.0312,
+      "yaw": 131.63478,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:16:18.2179947Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -175.47455,
+      "y": 3714.1704,
+      "z": 1442.0312,
+      "yaw": 131.19603,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:16:19.6486887Z",
+      "movement": "jump",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -214.25891,
+      "y": 3761.0605,
+      "z": 1507.6115,
+      "yaw": 140.87701,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:16:23.2732955Z",
+      "movement": "crouch",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -273.61386,
+      "y": 3815.5654,
+      "z": 1442.0312,
+      "yaw": -37.868202,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:16:27.3627356Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -352.64395,
+      "y": 3877.0718,
+      "z": 1442.0312,
+      "yaw": 169.83359,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:16:29.6746944Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -481.16565,
+      "y": 3907.0315,
+      "z": 1442.0312,
+      "yaw": 166.67352,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:16:30.4360277Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -617.0511,
+      "y": 3952.839,
+      "z": 1442.0312,
+      "yaw": 161.1309,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:16:31.1410855Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 826.58014,
+      "y": -8174.8335,
+      "z": 236.62259,
+      "yaw": 98.77088,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:37.4884092Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 811.5342,
+      "y": -8061.242,
+      "z": 235.58449,
+      "yaw": 97.943214,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:38.429448Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 792.49054,
+      "y": -7783.2026,
+      "z": 233.51521,
+      "yaw": 91.72337,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:39.4901599Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 792.43774,
+      "y": -7570.9243,
+      "z": 274.2462,
+      "yaw": 88.85165,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:40.3738268Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 795.9286,
+      "y": -7308.995,
+      "z": 290.35223,
+      "yaw": 89.064835,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:41.1489869Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 799.52277,
+      "y": -7078.2065,
+      "z": 293.91156,
+      "yaw": 89.064835,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:42.0999128Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 801.64813,
+      "y": -6900.378,
+      "z": 294.87592,
+      "yaw": 89.31564,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:42.8636683Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 803.4162,
+      "y": -6551.7207,
+      "z": 303.03555,
+      "yaw": 89.70441,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:43.8913235Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 761.98334,
+      "y": -6404.051,
+      "z": 372.46164,
+      "yaw": 106.72118,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:44.9869625Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 697.5921,
+      "y": -6295.6064,
+      "z": 433.32877,
+      "yaw": 116.70301,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:45.8717875Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 557.4375,
+      "y": -6021.9224,
+      "z": 538.7858,
+      "yaw": 114.1322,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:47.0225577Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 470.49518,
+      "y": -5814.8896,
+      "z": 624.6785,
+      "yaw": 109.17881,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:47.9721138Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 386.7648,
+      "y": -5602.0337,
+      "z": 718.3876,
+      "yaw": 111.22291,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:48.9253872Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 321.01358,
+      "y": -5420.9985,
+      "z": 798.3766,
+      "yaw": 109.35443,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:49.7361109Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 285.6934,
+      "y": -5296.144,
+      "z": 846.8341,
+      "yaw": 92.91451,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:50.6412256Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 273.24692,
+      "y": -5063.3027,
+      "z": 776.0614,
+      "yaw": 91.91126,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:51.421226Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 263.5681,
+      "y": -4840.286,
+      "z": 724.54114,
+      "yaw": 93.378494,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:52.2816859Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 230.41338,
+      "y": -4613.7026,
+      "z": 627.6416,
+      "yaw": 101.01545,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:53.1239913Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 194.67477,
+      "y": -4468.027,
+      "z": 577.7996,
+      "yaw": 104.852806,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:53.8753258Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": 83.55902,
+      "y": -4202.4707,
+      "z": 384.50122,
+      "yaw": 118.095055,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:54.8559373Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -47.44132,
+      "y": -4085.8296,
+      "z": 289.43433,
+      "yaw": 139.11206,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:18:55.6165207Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -390.86804,
+      "y": -3882.8733,
+      "z": 174.75311,
+      "yaw": 120.99145,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:19:02.7901026Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -516.7411,
+      "y": -3734.0164,
+      "z": 140.89275,
+      "yaw": 130.40901,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:19:03.6501235Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2025.7974,
+      "y": 2642.3823,
+      "z": 192.58817,
+      "yaw": 140.1806,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:38.9545449Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2224.6965,
+      "y": 2640.2336,
+      "z": 172.35175,
+      "yaw": 166.0757,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:41.0369006Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2355.6592,
+      "y": 2553.2942,
+      "z": 185.6088,
+      "yaw": -158.43608,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:42.1859345Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2450.946,
+      "y": 2442.7048,
+      "z": 202.327,
+      "yaw": 148.84572,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:44.0644556Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2549.6028,
+      "y": 2319.5361,
+      "z": 212.02908,
+      "yaw": 141.1462,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:44.8740794Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2688.7559,
+      "y": 2167.694,
+      "z": 204.87512,
+      "yaw": 144.30629,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:45.5146904Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2797.126,
+      "y": 1995.2279,
+      "z": 208.86363,
+      "yaw": 150.75186,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:46.3112801Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2904.9683,
+      "y": 1869.6716,
+      "z": 200.30608,
+      "yaw": 142.70122,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:47.3752823Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3058.2405,
+      "y": 1713.8013,
+      "z": 195.0382,
+      "yaw": 142.4255,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:48.0612629Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3218.3438,
+      "y": 1558.071,
+      "z": 198.77983,
+      "yaw": 179.39348,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:27:49.2194184Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3366.1628,
+      "y": 652.9746,
+      "z": 145.46138,
+      "yaw": 143.99345,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:29:09.0407553Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3159.5232,
+      "y": 584.60693,
+      "z": 148.5943,
+      "yaw": 130.29976,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:29:10.0337854Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3024.1736,
+      "y": 512.8632,
+      "z": 147.41055,
+      "yaw": 110.800125,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:29:10.7189764Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2832.468,
+      "y": 398.93707,
+      "z": 143.86143,
+      "yaw": 19.007305,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:29:11.5047407Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2605.4812,
+      "y": 298.62573,
+      "z": 160.26434,
+      "yaw": -8.743714,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:29:12.298804Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3602.377,
+      "y": 550.0106,
+      "z": 156.92123,
+      "yaw": -26.089804,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:06.9512332Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3764.8604,
+      "y": 713.3093,
+      "z": 142.23395,
+      "yaw": -113.35564,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:11.821781Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4039.4888,
+      "y": 761.9257,
+      "z": 139.0843,
+      "yaw": -112.64082,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:12.8768351Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4299.849,
+      "y": 774.2167,
+      "z": 165.9361,
+      "yaw": -105.48047,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:14.2962018Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4548.7427,
+      "y": 497.5671,
+      "z": 186.59167,
+      "yaw": -120.1774,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:15.6443556Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4568.5825,
+      "y": 376.6728,
+      "z": 194.28181,
+      "yaw": -143.68983,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:17.4059526Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4748.1787,
+      "y": 510.75354,
+      "z": 187.43967,
+      "yaw": 167.10329,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:18.4300269Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4688.0303,
+      "y": 916.1255,
+      "z": 178.8643,
+      "yaw": 94.69738,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:19.3492941Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4611.4453,
+      "y": 1297.6566,
+      "z": 199.52266,
+      "yaw": 86.48367,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:20.3128033Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4557.572,
+      "y": 1879.1721,
+      "z": 202.96548,
+      "yaw": 87.26115,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:21.2614445Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4544.51,
+      "y": 2531.562,
+      "z": 193.26225,
+      "yaw": 88.57791,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:22.2587611Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4361.5815,
+      "y": 3664.8672,
+      "z": 233.71556,
+      "yaw": 48.09885,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:26.7200032Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3955.3525,
+      "y": 3792.445,
+      "z": 231.82144,
+      "yaw": 14.930559,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:27.7415203Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3627.0842,
+      "y": 3788.3318,
+      "z": 263.54633,
+      "yaw": 152.56967,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:32.340885Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3387.604,
+      "y": 3816.0974,
+      "z": 234.33772,
+      "yaw": 60.41316,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:33.1678319Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -3046.639,
+      "y": 3829.0552,
+      "z": 273.49448,
+      "yaw": 17.739538,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:33.8633089Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2762.0867,
+      "y": 3807.6902,
+      "z": 374.00186,
+      "yaw": 8.936461,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:34.9866416Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4545.6543,
+      "y": 2836.3167,
+      "z": 201.14702,
+      "yaw": 25.890482,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:47.2768323Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4573.4414,
+      "y": 3043.3374,
+      "z": 191.66283,
+      "yaw": 24.849665,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:34:48.3546423Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4557.8755,
+      "y": 3455.5488,
+      "z": 185.88545,
+      "yaw": 13.889705,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:35:01.3594596Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4497.4165,
+      "y": 3587.293,
+      "z": 218.02557,
+      "yaw": 22.153557,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:35:04.5925654Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2432.5923,
+      "y": 208.25551,
+      "z": 164.60411,
+      "yaw": 9.956679,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:58:30.3161023Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2270.1772,
+      "y": 166.32802,
+      "z": 161.78809,
+      "yaw": 0.714699,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:58:31.0863962Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2075.2336,
+      "y": 170.81352,
+      "z": 152.97614,
+      "yaw": 0.90279895,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:58:31.8396357Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1931.9304,
+      "y": 352.88034,
+      "z": 153.60445,
+      "yaw": 68.36798,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:58:33.7498959Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1780.9412,
+      "y": 595.55066,
+      "z": 209.11697,
+      "yaw": 61.220173,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:58:37.6218225Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2145.609,
+      "y": 833.49133,
+      "z": 170.4754,
+      "yaw": 41.233265,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:59:48.4944353Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2150.9673,
+      "y": 651.622,
+      "z": 148.99721,
+      "yaw": -9.077208,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:59:49.2681957Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2019.6077,
+      "y": 556.1332,
+      "z": 174.94766,
+      "yaw": -22.106266,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T20:59:49.9009409Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -5091.7827,
+      "y": -10114.192,
+      "z": 181.05818,
+      "yaw": -90.41816,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:18.9126237Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4983.3774,
+      "y": -10110.5205,
+      "z": 239.39297,
+      "yaw": -60.246937,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:19.7122064Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4806.8477,
+      "y": -10138.584,
+      "z": 166.2417,
+      "yaw": 21.564035,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:21.0963496Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4682.7153,
+      "y": -10090.849,
+      "z": 196.22849,
+      "yaw": 21.300695,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:21.8532166Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4547.8223,
+      "y": -10040.287,
+      "z": 177.47028,
+      "yaw": 30.831308,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:28.8345742Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4338.7695,
+      "y": -9904.974,
+      "z": 145.1435,
+      "yaw": -68.84915,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:43.3407513Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4274.5156,
+      "y": -9752.759,
+      "z": 141.67212,
+      "yaw": -47.932438,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:43.9901108Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4237.462,
+      "y": -9549.355,
+      "z": 139.66287,
+      "yaw": -7.98,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:44.6483985Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4316.3594,
+      "y": -9329.905,
+      "z": 141.8588,
+      "yaw": 46.65679,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:45.3747696Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4411.424,
+      "y": -9216.128,
+      "z": 143.50186,
+      "yaw": 75.21038,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:45.9939882Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -4493.906,
+      "y": -9136.238,
+      "z": 146.20174,
+      "yaw": 90.584404,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:02:46.6835411Z",
+      "movement": "walk",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1736.9574,
+      "y": 600.01404,
+      "z": 203.55785,
+      "yaw": 106.9241,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:03:49.741117Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1706.2815,
+      "y": 2237.6477,
+      "z": 132.35374,
+      "yaw": 51.948746,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:07.7145588Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1828.6715,
+      "y": 2059.7744,
+      "z": 137.03851,
+      "yaw": 49.315334,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:08.6147726Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1908.553,
+      "y": 1886.9255,
+      "z": 137.89742,
+      "yaw": 31.521067,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:09.2279048Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1873.346,
+      "y": 1710.5677,
+      "z": 117.174164,
+      "yaw": -26.13785,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:09.9138599Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1993.9052,
+      "y": 1474.6422,
+      "z": 148.70453,
+      "yaw": -79.72126,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:10.556874Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -2153.898,
+      "y": 1028.4722,
+      "z": 146.63853,
+      "yaw": -97.49045,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:11.2420666Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1342.8033,
+      "y": 1780.5322,
+      "z": 299.7726,
+      "yaw": 4.196421,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:34.1531104Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1474.7339,
+      "y": 1642.1014,
+      "z": 231.63347,
+      "yaw": -29.511099,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:34.8780856Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1714.9438,
+      "y": 1437.9849,
+      "z": 150.10071,
+      "yaw": -96.96375,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:35.596105Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    },
+    {
+      "x": -1902.7417,
+      "y": 1232.7246,
+      "z": 143.73466,
+      "yaw": -113.416245,
+      "addedBy": 0,
+      "addedAtUtc": "2026-12-28T21:04:36.1589427Z",
+      "movement": "lock",
+      "ladderYaw": null,
+      "attack": null,
+      "mapVersion": {
+        "placed": {
+          "workshopId": "3182611588",
+          "manifest": "5901532833273682422",
+          "updated": 1751893007
+        },
+        "verified": null
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "main",
+      "points": [
+        0,
+        1,
+        2,
+        3,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        340,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        178,
+        179,
+        180,
+        181,
+        182,
+        135
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-89884981",
+      "points": [
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        183,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252
+      ],
+      "closed": false
+    },
+    {
+      "id": "route-764880b2",
+      "points": [
+        129,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        253,
+        254,
+        255,
+        256,
+        257,
+        258,
+        259,
+        260,
+        261,
+        238
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-86a13fbe",
+      "points": [
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        139
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-1f0448b8",
+      "points": [
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        34
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-0dffa442",
+      "points": [
+        215,
+        216,
+        217,
+        218,
+        219,
+        66
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-f492c9a0",
+      "points": [
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        78
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-30d59efa",
+      "points": [
+        262,
+        263,
+        264,
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        271,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        46
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-d8cdcdad",
+      "points": [
+        285,
+        286,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        167
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-66ef9cd4",
+      "points": [
+        295,
+        296,
+        297,
+        298,
+        299,
+        321,
+        322,
+        323,
+        324,
+        325,
+        67
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-be6c5f2d",
+      "points": [
+        300,
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        317,
+        318,
+        319,
+        320,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        105
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-717ebfe5",
+      "points": [
+        326,
+        327,
+        328,
+        324
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-c4962389",
+      "points": [
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        326
+      ],
+      "closed": true
+    },
+    {
+      "id": "route-fdf50c95",
+      "points": [
+        347,
+        348,
+        349,
+        350,
+        346
+      ],
+      "closed": true
+    }
+  ],
+  "weights": []
+}

@@ -1,5 +1,11 @@
 # Changes
 
+## v0.24.1 - Helm’s Deep zombie waypoints
+
+- Include 351 zombie waypoints across 14 routes for [Helm’s Deep](https://steamcommunity.com/sharedfiles/filedetails/?id=3182611588). The shared Ansible playbook seeds the route on servers without a saved draft and preserves existing edits.
+- The route enables the default automatic bot population and makes the map eligible for waypoint-filtered voting. This release adds no CT recording or zombie WIN marker.
+- Admin follow and bot navigation use the same code as v0.24.0.
+
 ## v0.24.0 - Follow an admin
 
 - Aim at a living bot and choose **Zombie Escape tools → Toggle follow me at crosshair**. Repeat on the same bot to release it.

@@ -81,23 +81,19 @@ On an empty server, `css_zr_ct_test compare <seconds> <hold_before> [optional_pi
 
 ## Latest progression and regression results
 
-**28 December 2026 · v0.24.0 · Admin follow**
+**28 December 2026 · v0.24.1 · Helm’s Deep route coverage**
 
-The new menu action directs one bot at a time. Automated checks passed for assigning a bot to the caller, directing two bots independently, releasing one, switching leaders and clearing orders after a death or slot reuse. The test build loaded both plugins on ZE with the menu registered and navigation ready. An in-game check of crosshair selection and following around cover remains open.
+The previous package contained nine zombie layouts. This release adds a tenth. A fresh deployment can now populate Helm’s Deep using the same route-based policy as an edited server. Existing drafts take precedence.
 
-**Regression coverage.** The full state and scoring tests passed. No paired 30-zombie trials were run for this release. The table records the [previous sweep](https://github.com/PtxDK/cs2fixes-zr-tools/blob/v0.23.0/README.md#latest-progression-and-regression-results) for comparison. No current change in finish rate, time, transfers or obstacles has been measured. The Helm’s Deep torch test used a separate map override and contributes no navigation score.
+| Coverage | v0.24.0 package | v0.24.1 package |
+| --- | ---: | ---: |
+| Helm’s Deep zombie waypoints | 0 | 351 |
+| Helm’s Deep routes | 0 | 14 |
+| Maps eligible under the ZE waypoint filter | 9 | 10 |
 
-| Map | Prior WIN /30 | Mean finish (s) | Uninterrupted | Avoided transfer | v0.24.0 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Jurassic Park | 30 | 213.6 | 0 | 27 | Untested |
-| POTC | 29 | 368.0 | 0 | 27 | Untested |
-| BoatEscape | 21 | 289.9 | 13 | 19 | Untested |
-| Moria | 30 | 324.8 | 4 | 30 | Untested |
-| Naruto | 26 | 302.1 | 6 | 28 | Untested |
-| Raccoon | 30 | 223.2 | 18 | 18 | Untested |
-| Rooftop | 22 | 196.5 | 0 | 0 | Untested |
+All 351 points belong to routes. The graph tests check movement types and connections through a save and reload. The other nine layouts are unchanged. No movement or follow behavior changed.
 
-The prior Moria run had 13 early ladder exits in 14 attempts, excluding 16 lift users. BoatEscape had 8 finishes among 12 boat riders and 13 among 15 helicopter riders. Use the same routes and cutoffs for future comparisons.
+**Gameplay comparison.** Helm’s Deep has no recorded CT actions or zombie WIN marker in this package. No scored trials were run. WIN arrivals, mean finish times, uninterrupted runs, transfer avoidance and obstacle counts remain unmeasured for this release. See the [earlier seven-map sweep](https://github.com/PtxDK/cs2fixes-zr-tools/blob/v0.23.0/README.md#latest-progression-and-regression-results) for the last measured baseline.
 
 ## Find a guide
 

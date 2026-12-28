@@ -25,6 +25,14 @@
       "retrieved_at_utc": "2026-12-28T15:35:02.638225+00:00"
     },
     {
+      "file": "ze_lotr_helms_deep_p.draft.json",
+      "map": "ze_lotr_helms_deep_p",
+      "points": 351,
+      "routes": 14,
+      "sha256": "860edc982ae3f939b526bf6dc3f0928431907c1d61ccf874c78a38af3a129d45",
+      "retrieved_at_utc": "2026-12-28T22:46:48+00:00"
+    },
+    {
       "file": "ze_lotr_mines_of_moria_p.draft.json",
       "map": "ze_lotr_mines_of_moria_p",
       "points": 329,
