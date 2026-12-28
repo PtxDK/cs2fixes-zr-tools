@@ -19,8 +19,73 @@ public sealed partial class ZRTools
 
     private sealed record RouteAimView(CBasePlayerPawn Pawn, Vector Eye, QAngle Angles);
 
+    private int editorMap;
+    private (int Slot, RouteAimView View)? applyingAim;
+
+    // CS2 charges synchronous command work to the client's network budget.
+    // Copy the aim now. Trace, save and refresh markers on the game thread next frame.
+    private void EditAtAim(CCSPlayerController player, Action<CCSPlayerController> edit)
+    {
+        if (unloaded || routeMarkersMapChanging)
+            return;
+        // A human waypoint can delegate to the CT editor within this same edit.
+        if (applyingAim?.Slot == player.Slot)
+        {
+            edit(player);
+            return;
+        }
+
+        EditSafe(player, () =>
+        {
+            var view = GetRouteAimView(player);
+            var connection = player.UserId;
+            var owner = player.SteamID;
+            int slot = player.Slot,
+                map = editorMap;
+            var pawn = view.Pawn.Handle;
+            var eye = view.Eye;
+            var angles = view.Angles;
+            Server.NextFrame(() =>
+            {
+                if (unloaded || routeMarkersMapChanging || editorMap != map)
+                    return;
+                var current = Utilities.GetPlayerFromSlot(slot);
+                if (
+                    current is not { IsValid: true }
+                    || connection == null
+                    || current.UserId != connection
+                    || current.SteamID != owner
+                )
+                    return;
+                EditSafe(current, () =>
+                {
+                    var camera = GetRouteAimView(current).Pawn;
+                    if (camera.Handle != pawn)
+                        return;
+                    long start = System.Diagnostics.Stopwatch.GetTimestamp();
+                    applyingAim = (slot, new RouteAimView(camera, eye, angles));
+                    try
+                    {
+                        edit(current);
+                    }
+                    finally
+                    {
+                        applyingAim = null;
+                        double ms = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                        if (ms > 50)
+                            Console.WriteLine(
+                                $"[ZRPlacement] Slow deferred edit map={Server.MapName} elapsed_ms={ms:F1}"
+                            );
+                    }
+                });
+            });
+        });
+    }
+
     private RouteAimView GetRouteAimView(CCSPlayerController player)
     {
+        if (applyingAim is { } aim && aim.Slot == player.Slot)
+            return aim.View;
         var current = player.Pawn.Value;
         var live = player.PlayerPawn.Value;
         var observer = player.ObserverPawn.Value;

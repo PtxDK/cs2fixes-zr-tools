@@ -16,7 +16,7 @@ internal sealed class ObstacleRetry
     private bool aboveFloor;
     private int side = 1;
 
-    public int Observe(int goal, float now, float px, float py, float z, bool grounded)
+    public int Observe(int goal, float now, float px, float py, float z, bool grounded, bool stepUp = false)
     {
         bool restart =
             target != goal || now - lastSample > .6f || (px - x) * (px - x) + (py - y) * (py - y) > 40 * 40;
@@ -48,11 +48,13 @@ internal sealed class ObstacleRetry
             rises++;
             aboveFloor = true;
         }
-        if (
-            (!grounded && rises < 2 && now - stableSince < 4)
-            || now < nextAttempt
-            || now - since < (rises > 0 ? 2.25f : 4f)
-        )
+        // At the foot of a nearby step, try a fresh run-up before native
+        // navigation backs away. Keep the same cooldown and lane checks.
+        float delay =
+            grounded && stepUp ? 1f
+            : rises > 0 ? 2.25f
+            : 4f;
+        if ((!grounded && rises < 2 && now - stableSince < 4) || now < nextAttempt || now - since < delay)
             return 0;
 
         nextAttempt = now + 3;

@@ -9,6 +9,8 @@ bind "F8" "css_zr_human_waypoint"
 
 F7 edits red zombie waypoints and removes an aimed blue CT action. F8 edits blue CT actions and removes an aimed red waypoint. Use `!zrbinds` or `css_zr_binds` to repeat the instructions. Use free-fly mode when editing from Spectator.
 
+See [common waypoint placement mistakes and how to test a fix](../docs/waypoint-placement.md) for examples from live runs.
+
 ## Create and edit
 
 Click empty ground to begin a route or click an existing marker to select it. With an active route, click beyond its open end to extend it. For a point with several exits, select the segment you want to edit.
@@ -40,6 +42,8 @@ The editor writes updates atomically. The overlay refreshes immediately. A bot k
 | `!zrwin` | `css_zr_zombie_win` | Toggle the [trial finish](../Trials/README.md#zombie-test-finish) |
 
 ## Cycle a selected point
+
+Both waypoint binds copy the aim at keypress. The game applies the edit on its next frame so first-use placement, file saves and marker updates run outside CS2's network command budget. This also applies to the first point on a new map. A map change, disconnect, change of camera pawn or loss of permission cancels the queued edit. A deferred edit taking more than 50 ms logs a timing warning for diagnosis.
 
 Click the selected point again to move through the choices in `WaypointCycle.cs`. After WALK or LADDER comes JUMP. ATTACK appears only when a target is available. The remaining choices are SLOW, WAIT, STACK, RIDE, CROUTCH, LOCK, TRY, BRANCH, X and back to WALK. BRANCH and X are editing actions. X detaches the point as a walking start. Only movements are saved in the draft.
 
@@ -83,7 +87,11 @@ Server-console diagnostics: `css_zr_route_ladder_probe <point> [point ...]` insp
 
 ## Branching and slow walking
 
-**TRY** immediately arms a branch. Place the next zombie waypoint on empty ground to start a new path from the TRY point while keeping the original continuation. Click the same point again to cycle instead. Place ordinary walking points along each reversible approach and a point beyond each possible obstruction. The bot chooses by the configured percentages. Six seconds without getting at least 20 units closer makes it retrace the reached points, ignore distractions on the way back and pick a remaining exit by weight. A bot retries the full set after exhausting all exits. Each bot remembers the TRY junction for up to 20 reached waypoints on its current branch. Reaching the 21st waypoint clears that memory and restores normal recovery. Reaching a merge, another split or a special traversal such as a jump ends the trial. Place TRY before a reversible stretch, not a one-way drop. No additional polling timer is used.
+**TRY** immediately arms a branch. Place the next zombie waypoint on empty ground to start a new path from the TRY point while keeping the original continuation. Click the same point again to cycle instead. Place ordinary walking points along each reversible approach and a point beyond each possible obstruction. The bot chooses by the configured percentages. After six seconds without getting at least 20 units closer, it retraces the points it reached, ignores distractions on the way back and picks a remaining exit by weight.
+
+On a nearly level WALK, a grounded bot can turn back sooner. After 1.5 seconds without progress it checks up to 144 units ahead at chest height, above the centre and on both sides. A broad wall on two consecutive checks half a second apart can trigger a return after two seconds. Players, triggers and recognised breakables do not qualify. Progress, a pause or a clear check cancels the evidence. The log shows `TRY RETURN` with `reason=barrier` or `reason=timeout`. The return walk uses the full timeout.
+
+A bot retries the full set after exhausting all exits. Each bot remembers the TRY junction for up to 20 reached waypoints on its current branch. Reaching the 21st waypoint clears that memory and restores normal recovery. Reaching a merge, another split or a special traversal such as a jump ends the trial. Place TRY before a reversible stretch, not a one-way drop. No additional polling timer is used.
 
 **BRANCH** starts a route from the selected waypoint. **X** uses the standard endpoint marker and immediately moves the selected point into its own route, as a walking point. Each old route reconnects across the gap. Place the next waypoint to extend the new route. The X follows the endpoint. Cycle the detached start again during the same map to restore its original connections. Later additions remain a separate path. Restoration refuses conflicting edits. The layout is saved immediately, but the restore history expires on map change, plugin reload or restart. The same cycle applies to the jump-toggle tool. Changing type preserves position and route connections.
 

@@ -599,7 +599,8 @@ public partial class BotNavPlugin
                     || awaitLanding
                     || route.WaitingAtPoint
                     || (pawn.Flags & 32) != 0
-                    || pawn.MoveType == MoveType_t.MOVETYPE_LADDER
+                    || pawn.MoveType == MoveType_t.MOVETYPE_LADDER,
+                () => BlockedTrialExit(pawn, origin, destination)
             )
         )
         {
@@ -611,9 +612,41 @@ public partial class BotNavPlugin
             route.Hill = null;
 
             Console.WriteLine(
-                $"[ZRNavigation] TRY RETURN bot={bot.PlayerName}; fork={route.Cursor.TrialFork + 1}; via={route.Cursor.TargetIndex + 1}"
+                $"[ZRNavigation] TRY RETURN bot={bot.PlayerName}; fork={route.Cursor.TrialFork + 1}; via={route.Cursor.TargetIndex + 1}; reason={(route.Cursor.ReturningFromBlockage ? "barrier" : "timeout")}"
             );
         }
+    }
+
+    private bool BlockedTrialExit(CCSPlayerPawn pawn, Vector origin, Vector goal)
+    {
+        if ((pawn.Flags & 1) == 0 || pawn.WaterLevel > .4f || Math.Abs(goal.Z - origin.Z) > 48)
+            return false;
+        float dx = goal.X - origin.X,
+            dy = goal.Y - origin.Y;
+        float distance = MathF.Sqrt(dx * dx + dy * dy);
+        if (distance < 48)
+            return false;
+        dx /= distance;
+        dy /= distance;
+        float reach = Math.Min(144, distance);
+
+        // Ignore players and triggers. Reject a step, narrow post or panel
+        // that the bot should attack instead of abandoning this branch.
+        bool Wall(float side, float height)
+        {
+            var start = new Vector(origin.X - dy * side, origin.Y + dx * side, origin.Z + height);
+            var end = new Vector(start.X + dx * reach, start.Y + dy * reach, start.Z);
+            var hit = Trace.TraceEndShape(start, end, pawn, ladderGeometry);
+            if (!hit.DidHit() || hit.IsAllSolid || Math.Abs(hit.Normal.Z) > .5f)
+                return false;
+            var raw = hit.HitEntity();
+            if (!raw.IsValid)
+                return true;
+            var entity = raw.As<CBaseEntity>();
+            return !BreakableObstacle.Eligible(entity.DesignerName, entity.Health, entity.TakesDamage);
+        }
+
+        return Wall(0, 40) && Wall(0, 80) && Wall(-32, 40) && Wall(32, 40);
     }
 
     private void IssueRouteGoal(AutomaticRoute route, CCSPlayerPawn pawn, float now, bool resume)

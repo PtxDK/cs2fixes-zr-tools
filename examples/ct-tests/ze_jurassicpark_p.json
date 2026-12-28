@@ -16,7 +16,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 563,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3083543662", "manifest": "3587323371223229358", "updated": 1751891940}}
   },
   {
     "x": 4449.768,
@@ -35,7 +36,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 650,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3083543662", "manifest": "3587323371223229358", "updated": 1751891940}}
   },
   {
     "x": 4865.347,
@@ -54,7 +56,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 2202,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3083543662", "manifest": "3587323371223229358", "updated": 1751891940}}
   },
   {
     "x": 577.6502,
@@ -73,7 +76,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 626,
     "purpose": "Wait for other survivors 25 seconds",
-    "evidence": "Nearby announcement: Wait for other survivors 25 seconds"
+    "evidence": "Nearby announcement: Wait for other survivors 25 seconds",
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3083543662", "manifest": "3587323371223229358", "updated": 1751891940}}
   },
   {
     "x": -5463.349,
@@ -92,7 +96,8 @@
     "output": "OnPressed",
     "sourceIndex": 982,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3083543662", "manifest": "3587323371223229358", "updated": 1751891940}}
   },
   {
     "x": -4760.7485,
@@ -111,6 +116,7 @@
     "output": "OnPressed",
     "sourceIndex": 2454,
     "purpose": "Call the mainland - Tell them to send the damn helicopters!",
-    "evidence": "Nearby announcement: Call the mainland - Tell them to send the damn helicopters!"
+    "evidence": "Nearby announcement: Call the mainland - Tell them to send the damn helicopters!",
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3083543662", "manifest": "3587323371223229358", "updated": 1751891940}}
   }
 ]

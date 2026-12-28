@@ -713,12 +713,14 @@ public partial class BotNavPlugin
         if (jumpSequences.ContainsKey(pawn.Handle) || (pawn.Flags & 32) != 0)
             return false;
         bool airborne = (pawn.Flags & 1) == 0;
-        int side = route.Retry.Observe(index, now, origin.X, origin.Y, origin.Z, !airborne);
-        if (side == 0)
-            return false;
         var goal = route.Points[index];
         float dx = goal.X - origin.X,
             dy = goal.Y - origin.Y;
+        bool stepUp =
+            RouteJump.RaisedCrouch(goal.Z - origin.Z) && dx * dx + dy * dy is >= 48 * 48 and <= 336 * 336;
+        int side = route.Retry.Observe(index, now, origin.X, origin.Y, origin.Z, !airborne, stepUp);
+        if (side == 0)
+            return false;
         float distance = MathF.Sqrt(dx * dx + dy * dy);
         if (distance < 48 || distance > 600 || Math.Abs(goal.Z - origin.Z) > 72)
             return false;

@@ -63,9 +63,19 @@ public static class SwimmingSteering
             || cursor.RouteLocked
             || cursor.TrialFork >= 0
             || cursor.RecoveryAnchor >= 0
-            || graph.Points[current].Movement is not ("jump" or "walk")
             || graph.Points[current].Z - z < 96
         )
+            return -1;
+
+        // Losing contact can leave the cursor on the upper rung itself.
+        // Retry only this climb, and only from below normal mounting range.
+        bool onChain = graph.Points[current].Movement == "ladder";
+        if (onChain)
+        {
+            if (graph.DescendingLadders[current] || graph.Points[current].Z - z <= 112)
+                return -1;
+        }
+        else if (graph.Points[current].Movement is not ("jump" or "walk"))
             return -1;
         int mount = -1;
         for (int step = 0; step < GraphCursor.BackwardPointLimit; step++)
@@ -86,7 +96,12 @@ public static class SwimmingSteering
                 if (p.Z - z is >= -96 and <= 104 && Math.Pow(p.X - x, 2) + Math.Pow(p.Y - y, 2) <= 280 * 280)
                     mount = prior;
             }
-            else if (mount >= 0 || p.Movement is not ("walk" or "jump") || cursor.IsVerticalBoarding(prior))
+            else if (
+                onChain
+                || mount >= 0
+                || p.Movement is not ("walk" or "jump")
+                || cursor.IsVerticalBoarding(prior)
+            )
                 break;
             current = prior;
         }

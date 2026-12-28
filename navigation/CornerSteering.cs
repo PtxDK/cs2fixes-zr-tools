@@ -11,7 +11,8 @@ public partial class BotNavPlugin
         Vector Goal,
         float Sampled,
         float StopRadius = 12,
-        bool DirectWalk = false
+        bool DirectWalk = false,
+        bool VerifiedDrop = false
     );
 
     private readonly Dictionary<nint, CornerInput> cornerInputs = new();
@@ -485,15 +486,18 @@ public partial class BotNavPlugin
             }
             return;
         }
-        // A verified, intentional drop can have no native path at all. Drive
-        // through the lip. The next update hands control back once airborne.
+        // Native navigation can turn back from a drop between floor probes.
+        // Keep the original input only until the next probe or liftoff.
+        const float dropInterval = .45f;
+        bool keepDrop =
+            continuing && previous is { VerifiedDrop: true } && now - previous.Sampled < dropInterval;
         int from = route.Cursor.LastReached;
         if (
             !route.Finished
             && from >= 0
             && !route.SlowWalking
             && (pawn.Flags & 1) != 0
-            && now - route.LastDropProbe >= .45f
+            && (keepDrop || now - route.LastDropProbe >= dropInterval)
             && route.Graph.Next[from].Contains(index)
             && TraversalRecovery.WalkOff(
                 route.Traversal[from],
@@ -504,6 +508,11 @@ public partial class BotNavPlugin
             )
         )
         {
+            if (keepDrop)
+            {
+                cornerInputs[pawn.Handle] = previous!;
+                return;
+            }
             route.LastDropProbe = now;
             var lip = RouteTerrain.Ahead(origin.X, origin.Y, waypoint.X, waypoint.Y, 96);
             var level = new Vector(lip.X, lip.Y, origin.Z + 4);
@@ -532,7 +541,7 @@ public partial class BotNavPlugin
                 );
                 if (!across.DidHit() && !across.IsAllSolid)
                 {
-                    cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now);
+                    cornerInputs[pawn.Handle] = new(route.Bot, waypoint, now, VerifiedDrop: true);
                     Console.WriteLine(
                         $"[ZRNavigation] WALK DROP bot={route.Bot.PlayerName}; point={index + 1}; height={origin.Z - dropFloor.EndPos.Z:F1}"
                     );
@@ -768,6 +777,7 @@ public partial class BotNavPlugin
                 move.QueuedButtonChangeMask |= MoveMask;
                 continue;
             }
+            float desired = MathF.Atan2(dy, dx) * 180 / MathF.PI;
             // A sharp turn can leave enough sideways momentum to carry
             // the bot off the supported path before the next sample.
             if (input.DirectWalk && (pawn.Flags & 1) != 0)
@@ -776,24 +786,35 @@ public partial class BotNavPlugin
                 if (RouteTerrain.SteerAgainstDrift(dx, dy, velocity.X, velocity.Y) is { } aim)
                     (dx, dy) = aim;
             }
-            float yaw = MathF.Atan2(dy, dx) * 180 / MathF.PI;
-            bot.LookYaw = yaw;
-            bot.LookPitch = 0;
-            bot.InhibitLookAroundTimestamp = Server.CurrentTime + 1;
+            // Look along the route, not at every correction to sideways speed.
+            if (!automaticRoutes.TryGetValue(pawn.Handle, out var route))
+                continue;
+            float now = Server.CurrentTime,
+                elapsed = now - route.LastViewAt;
+            if (elapsed > .1f)
+            {
+                route.View = new(pawn.EyeAngles.Y, pawn.EyeAngles.X, 0, 0);
+                elapsed = Server.TickInterval;
+            }
+            float travel = MathF.Atan2(dy, dx) * 180 / MathF.PI;
+            var view = TravelView.Step(route.View.Yaw, route.View.Pitch, desired, travel, elapsed);
+            route.View = view;
+            route.LastViewAt = now;
+            bot.LookYaw = pawn.EyeAngles.Y = pawn.V_angle.Y = view.Yaw;
+            bot.LookPitch = pawn.EyeAngles.X = pawn.V_angle.X = view.Pitch;
+            bot.InhibitLookAroundTimestamp = now + 1;
             bot.LookAtSpot.X = input.Goal.X;
             bot.LookAtSpot.Y = input.Goal.Y;
             bot.LookAtSpot.Z = origin.Z + pawn.ViewOffset.Z;
-            bot.LookAtSpotTimestamp = Server.CurrentTime;
+            bot.LookAtSpotTimestamp = now;
             bot.LookAtSpotDuration = .4f;
-            pawn.EyeAngles.Y = yaw;
-            pawn.V_angle.Y = yaw;
             bot.IsRunning = !slowOwned.ContainsKey(pawn.Handle);
-            bot.ForwardSpeed = Config.ForwardSpeed;
-            bot.LeftSpeed = 0;
-            move.CmdForwardMove = 1;
-            move.CmdLeftMove = 0;
-            bot.ButtonFlags = (bot.ButtonFlags & ~MoveMask) | 8;
-            move.QueuedButtonDownMask = (move.QueuedButtonDownMask & ~MoveMask) | 8;
+            bot.ForwardSpeed = Config.ForwardSpeed * view.Forward;
+            bot.LeftSpeed = Config.ForwardSpeed * view.Left;
+            move.CmdForwardMove = view.Forward;
+            move.CmdLeftMove = view.Left;
+            bot.ButtonFlags = (bot.ButtonFlags & ~MoveMask) | view.Buttons;
+            move.QueuedButtonDownMask = (move.QueuedButtonDownMask & ~MoveMask) | view.Buttons;
             move.QueuedButtonChangeMask |= MoveMask;
         }
     }

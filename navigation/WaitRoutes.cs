@@ -365,7 +365,7 @@ public partial class BotNavPlugin
                 && WaitExitClear(pawn, board, projected, pad, boarding || disembark)
             )
             {
-                if (boarding && route.Points[index].Z > o.Z + 18)
+                if ((boarding || disembark) && route.Points[index].Z > o.Z + 18)
                 {
                     var aim = route.Points[index];
                     if (

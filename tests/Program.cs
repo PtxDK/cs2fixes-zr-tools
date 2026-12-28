@@ -548,6 +548,12 @@ Directory.CreateDirectory(storageDirectory);
 try
 {
     string file = Path.Combine(storageDirectory, "test.draft.json");
+    Nvm.Routes.RouteDraftStorage.Save(file, onePoint, "test");
+    var first = Nvm.Routes.RouteGraph.Parse(File.ReadAllText(file), "test");
+    Check(
+        first.Points.Length == 1 && first.Next[0].Length == 0 && !File.Exists(file + ".tmp"),
+        "first waypoint on an unseen map persists as a one-point route"
+    );
     Nvm.Routes.RouteDraftStorage.Save(file, withEmpty, "test");
     Check(
         System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["routes"]!.AsArray().Count == 2

@@ -15,6 +15,15 @@ public static class StuckAndAimTests
             RouteAttack.AutoDetect("func_button", false) && !RouteAttack.AutoDetect("worldent", false),
             "non-damageable buttons detected without converting static world surfaces"
         );
+        var ledge = new ObstacleRetry();
+        for (int tick = 0; tick <= 16; tick++)
+        {
+            int side = ledge.Observe(1, tick * .25f, 0, 0, 0, grounded: true, stepUp: true);
+            check(
+                (side != 0) == (tick is 4 or 16),
+                "retry a stalled climb after one second, then respect cooldown"
+            );
+        }
         var retry = new ObstacleRetry();
         int Sample(int tick, int goal = 1, float x = 0, bool air = false) =>
             retry.Observe(goal, tick * .25f, x, 0, air ? 40 : 0, !air);

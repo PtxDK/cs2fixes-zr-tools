@@ -115,7 +115,7 @@ public sealed partial class ZRTools
         );
     }
 
-    private void CycleAimedWaypoint(CCSPlayerController p) => EditSafe(p, () =>
+    private void CycleAimedWaypoint(CCSPlayerController p) => EditAtAim(p, p =>
         {
             var draft = ReadEditor();
             int point = AimedSavedRoutePoint(p, draft);

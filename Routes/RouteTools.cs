@@ -320,7 +320,7 @@ public sealed partial class ZRTools
         bool attack = false,
         bool crouch = false,
         bool quick = false
-    ) => EditSafe(player, () =>
+    ) => EditAtAim(player, player =>
         {
             if (quick)
             {
@@ -664,7 +664,7 @@ public sealed partial class ZRTools
             );
         });
 
-    private void DeleteOrEditCt(CCSPlayerController player) => EditSafe(player, () =>
+    private void DeleteOrEditCt(CCSPlayerController player) => EditAtAim(player, player =>
         {
             var view = GetRouteAimView(player);
             bool button = CtButton(view) != null;
@@ -857,6 +857,7 @@ public sealed partial class ZRTools
         AddCommand("css_zrrouteprobe", "Read-only placement trace diagnostics", PlacementProbe);
         RegisterListener<Listeners.OnMapStart>(_ =>
         {
+            editorMap++;
             detachedStarts.Clear();
             pointCycles.Clear();
             editingRoutes.Clear();

@@ -5,6 +5,27 @@ public static class BoundedRecoveryTests
 {
     public static void Run(Action<bool, string> check)
     {
+        check(
+            LadderApproachSteering.Centering(32, 500, 0, 1) == 0
+                && LadderApproachSteering.Centering(80, 5, 0, 1) == -.65f
+                && LadderApproachSteering.Centering(-48, 25, 0, 1) == .5f
+                && LadderApproachSteering.Centering(200, 48, 1, 0) == .5f,
+            "a vertical climb corrects sideways drift, independent of the ladder facing"
+        );
+        var turn = TravelView.Step(0, 30, 90, 90, 1f / 64);
+        check(
+            turn.Yaw is > 5 and < 6
+                && turn.Pitch is > 27 and < 28
+                && Math.Abs(turn.Forward * turn.Forward + turn.Left * turn.Left - 1) < .001f
+                && turn.Left > .99f
+                && turn.Buttons == 512,
+            "a turn changes the view gradually without delaying the world-space move"
+        );
+        check(
+            TravelView.Step(179, 0, -179, -179, .02f) is { Yaw: -179, Buttons: 8 }
+                && TravelView.Step(0, 0, 0, -90, .02f) is { Yaw: 0, Buttons: 1024 },
+            "wrap across the yaw boundary and keep drift corrections separate from aim"
+        );
         var lane = Enumerable.Range(0, 12).Select(i => new GraphPoint(150 * i, 0, 0)).ToArray();
         int Passed(GraphPoint[] p, float x, int[][] paths)
         {
@@ -372,7 +393,9 @@ public static class BoundedRecoveryTests
             RouteJump.LadderLanding(jumpEdge, rung)
                 && !RouteJump.LadderLanding(jumpEdge, rung with { Z = -48 })
                 && !RouteJump.LadderLanding(jumpEdge, rung with { X = 24 })
-                && RouteJump.BoxSettle(jumpEdge, rung, 30, 180) > 0,
+                && RouteJump.BoxSettle(jumpEdge, rung, 30, 180) > 0
+                && RouteJump.BoxSettle(jumpEdge, rung, 150, 135) == 0
+                && RouteJump.BoxSettle(jumpEdge, rung, -150, 135) > 0,
             "a jump across a gap into a ladder aligns before takeoff and yields on contact"
         );
         var hop = new GraphPoint(110, 0, 16, "jump");
@@ -383,6 +406,8 @@ public static class BoundedRecoveryTests
         var quay = new GraphPoint(128, 1200, 0);
         check(
             RouteWait.AtLanding(deck, quay, 200, 1200, 150)
+                && RouteWait.AtLanding(deck, quay, 200, 1200, -50)
+                && !RouteWait.AtLanding(deck, quay, 200, 1200, -56)
                 && !RouteWait.AtLanding(deck, quay, 200, 900, 55)
                 && !RouteWait.AtLanding(deck, quay, 200, 1200, 180)
                 && !RouteWait.AtLanding(deck, quay with { Movement = "jump" }, 200, 1200, 55)
@@ -449,6 +474,12 @@ public static class BoundedRecoveryTests
                 && !SwimmingSteering.ApproachLadder(rungs, 1, 60 * 60, -72)
                 && SwimmingSteering.Mount(-48, 0, 72, 0) is { X: < 0, Up: < 0 },
             "use the recorded chain from depth and correct overshoot at the ladder face"
+        );
+        check(
+            SwimmingSteering.PreviousMount(rungs, new GraphCursor(rungs, 2), 104, 0, 0) == 1
+                && SwimmingSteering.PreviousMount(rungs, new GraphCursor(rungs, 2), 104, 0, 38) == -1
+                && SwimmingSteering.PreviousMount(rungs, new GraphCursor(rungs, 2), 104, 0, -180) == -1,
+            "a swimmer below an upper rung retries a reachable mount on the same ladder"
         );
         check(
             SwimmingSteering.PreviousMount(swimGraph, new GraphCursor(swimGraph, 3), 200, 0, 0) == 1,

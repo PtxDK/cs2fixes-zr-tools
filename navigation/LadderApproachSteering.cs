@@ -18,6 +18,14 @@ public static class LadderApproachSteering
         return Math.Abs(MathF.IEEERemainder(into - saved, 360)) > 35 ? into : saved;
     }
 
+    // A wide ladder permits sideways drift. Correct it toward the recorded
+    // rung, leaving a hull width for small offsets and fast diagonal climbs.
+    public static float Centering(float dx, float dy, float faceX, float faceY)
+    {
+        float side = dy * faceX - dx * faceY;
+        return Math.Abs(side) <= 32 ? 0 : Math.Clamp(side / 96, -.65f, .65f);
+    }
+
     public static float? BaseHeight(RouteGraph graph, int target)
     {
         var queue = new Queue<int>();

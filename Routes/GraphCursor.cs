@@ -30,14 +30,17 @@ public sealed class GraphCursor
             Reverse = -1,
             Sampled = -1;
         public float Since,
-            Best;
+            Best,
+            NextProbe;
+        public bool Blocked;
     }
 
     private Trial? trial;
     public bool Returning => trial is { Reverse: >= 0 };
     public int TrialFork => trial?.Fork ?? -1;
+    public bool ReturningFromBlockage => Returning && trial!.Blocked;
 
-    public bool CheckTrial(float now, float x, float y, float z, bool paused)
+    public bool CheckTrial(float now, float x, float y, float z, bool paused, Func<bool>? blockedAhead = null)
     {
         var t = trial;
         if (t == null || Finished)
@@ -56,10 +59,24 @@ public sealed class GraphCursor
             t.Sampled = TargetIndex;
             t.Best = distance;
             t.Since = now;
+            t.NextProbe = now + 1.5f;
+            t.Blocked = false;
             return false;
         }
         if (now - t.Since < 6)
-            return false;
+        {
+            // Confirm a broad barrier twice on this leg. Keep the ordinary
+            // timeout for open ground, special actions and the walk back.
+            if (Returning || goal.Movement != "walk" || blockedAhead == null || now < t.NextProbe)
+                return false;
+            bool recentHit = t.Blocked && now <= t.NextProbe + .25f;
+            t.NextProbe = now + .5f;
+            t.Blocked = blockedAhead();
+            if (!recentHit || !t.Blocked)
+                return false;
+        }
+        else
+            t.Blocked = false;
         if (Returning)
         {
             trial = null;

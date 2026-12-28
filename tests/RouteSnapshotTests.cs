@@ -240,6 +240,53 @@ public static class RouteSnapshotTests
         Touch(0, 128);
         Touch(256, 128);
         check(testFork.TrialFork < 0 && testFork.TargetIndex == 5, "merge ends trial");
+        GraphCursor StartTrial()
+        {
+            var c = new GraphCursor(forkGraph, 0, () => 0);
+            c.Observe(0, 0, 0, 32, 32, 32);
+            c.Observe(128, 0, 0, 32, 32, 32);
+            c.CheckTrial(0, 128, 0, 0, false);
+            return c;
+        }
+        var blocked = StartTrial();
+        int probes = 0;
+        bool Wall()
+        {
+            probes++;
+            return true;
+        }
+        check(
+            !blocked.CheckTrial(1.25f, 128, 0, 0, false, Wall)
+                && !blocked.CheckTrial(1.5f, 128, 0, 0, false, Wall)
+                && !blocked.CheckTrial(1.75f, 128, 0, 0, false, Wall)
+                && probes == 1
+                && blocked.CheckTrial(2, 128, 0, 0, false, Wall)
+                && probes == 2
+                && blocked.ReturningFromBlockage
+                && blocked.TargetIndex == 1,
+            "a persistent obstruction starts a physical return after two spaced checks"
+        );
+        blocked.CheckTrial(2.25f, 175, 0, 0, false, Wall);
+        blocked.CheckTrial(5, 175, 0, 0, false, Wall);
+        check(probes == 2 && blocked.Returning, "the way back never shortens its timeout");
+        blocked.Observe(128, 0, 0, 32, 32, 32);
+        blocked.Observe(0, 0, 0, 32, 32, 32);
+        check(blocked.TargetIndex == 3, "early return still walks to the fork and chooses the other exit");
+        var transient = StartTrial();
+        check(
+            !transient.CheckTrial(1.5f, 128, 0, 0, false, Wall)
+                && !transient.CheckTrial(2, 128, 0, 0, false, () => false)
+                && !transient.CheckTrial(2.5f, 128, 0, 0, false, Wall)
+                && !transient.CheckTrial(3, 160, 0, 0, false, Wall)
+                && !transient.CheckTrial(4.5f, 160, 0, 0, false, Wall)
+                && !transient.CheckTrial(5, 160, 0, 0, true, Wall)
+                && !transient.CheckTrial(6, 160, 0, 0, false, Wall)
+                && !transient.CheckTrial(7.5f, 160, 0, 0, false, Wall)
+                && !transient.CheckTrial(11, 160, 0, 0, false, Wall)
+                && transient.CheckTrial(12, 160, 0, 0, false, () => false)
+                && !transient.ReturningFromBlockage,
+            "an opening, progress, combat or a sampling gap clears evidence and preserves normal timeout"
+        );
         var longFork = new RouteGraph(
             Enumerable
                 .Range(0, 24)

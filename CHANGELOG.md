@@ -1,5 +1,13 @@
 # Changes
 
+## v0.23.0 - Bot traversal and waypoint editing
+
+- Improve recovery at raised steps, ladder takeoffs, underwater ladder remounts, intentional drops and elevated vehicle exits. Separate camera turns from sideways braking.
+- Allow a bot to return sooner from a TRY branch when repeated checks confirm a broad obstruction. Preserve the normal timeout for inconclusive cases.
+- Capture the original aim for both waypoint binds and apply edits on the next game frame. This keeps first-use placement work outside client command processing.
+- Refresh the BoatEscape, Jurassic Park and Naruto examples. See the [placement guide](https://github.com/PtxDK/cs2fixes-zr-tools/blob/v0.23.0/docs/waypoint-placement.md) for advice on ladders, jumps and vehicles.
+- The [seven-map comparison](https://github.com/PtxDK/cs2fixes-zr-tools/blob/v0.23.0/README.md#latest-progression-and-regression-results) covers 59 completed rounds. Paired finishes rose from 318/420 to 365/420, including layout edits. On the four unchanged routes, finishes were 216/240 and 215/240. Raccoon lost seven clean finishes. The later TRY and editor changes were outside the sweep.
+
 ## v0.22.0 - Moving platforms and shared obstacle recovery
 
 - Attach RIDE waypoints to moving platforms. Bots use the recorded stop, live deck position and direction of travel to board and disembark.

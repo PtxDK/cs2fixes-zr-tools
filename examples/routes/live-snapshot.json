@@ -6,8 +6,8 @@
       "map": "ze_boatescape101_p",
       "points": 312,
       "routes": 22,
-      "sha256": "852a3b409e10f57abe32941a446c869dddd7128ad75a9ca2f7258cb13dd25468",
-      "retrieved_at_utc": "2026-12-26T12:41:09.199796+00:00"
+      "sha256": "f7788f410b907c682f67072907ff9c315cef746d6ec820df6f901ed60d62590d",
+      "retrieved_at_utc": "2026-12-28T16:13:11.905915+00:00"
     },
     {
       "file": "ze_dark_souls.draft.json",
@@ -19,9 +19,10 @@
     {
       "file": "ze_jurassicpark_p.draft.json",
       "map": "ze_jurassicpark_p",
-      "points": 217,
-      "routes": 8,
-      "sha256": "ebdf2538e4b1482b9429c096a601c6e73afbaae8bb0af420c1523dfeb50fb3f6"
+      "points": 235,
+      "routes": 11,
+      "sha256": "cd07195a7e6b541ded3f92ffc0f8dd3683cfecb4a01796fdc0ee7bc399ba7a43",
+      "retrieved_at_utc": "2026-12-28T15:35:02.638225+00:00"
     },
     {
       "file": "ze_lotr_mines_of_moria_p.draft.json",
@@ -41,9 +42,10 @@
     {
       "file": "ze_naruto_z.draft.json",
       "map": "ze_naruto_z",
-      "points": 147,
-      "routes": 5,
-      "sha256": "c15d4cb87cd33f88f866a9f1edd7f8253f94f26d12ced59d6ce7cfc0410caa9a"
+      "points": 167,
+      "routes": 8,
+      "sha256": "7d796a3382caa34f5abb49cb634cf2898184925cfdd58f5c3804d56b224ce36f",
+      "retrieved_at_utc": "2026-12-28T15:35:02.638225+00:00"
     },
     {
       "file": "ze_potc_p.draft.json",
@@ -80,7 +82,8 @@
       "file": "ze_jurassicpark_p.json",
       "map": "ze_jurassicpark_p",
       "markers": 6,
-      "sha256": "be21d2709b53b8c5cd930237cc8988daed027f59aba7dd49c737408e186a172b"
+      "sha256": "aef283e0ffb871683e0c200b8f0a00570cfc5caa8a81f2ee8012f200e05d2ab4",
+      "retrieved_at_utc": "2026-12-28T15:35:02.638225+00:00"
     },
     {
       "file": "ze_lotr_mines_of_moria_p.json",
@@ -92,7 +95,8 @@
       "file": "ze_naruto_z.json",
       "map": "ze_naruto_z",
       "markers": 18,
-      "sha256": "f972a01d892adcd3244bed7efbdb7fcd1c41e81d4bf50455e15609c555632896"
+      "sha256": "7c9e0eef22ba27214e53f403efdb00e77b87e6d35064ccc01e4cbe7279604c40",
+      "retrieved_at_utc": "2026-12-28T15:35:02.638225+00:00"
     },
     {
       "file": "ze_potc_p.json",

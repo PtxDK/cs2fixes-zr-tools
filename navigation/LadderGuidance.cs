@@ -581,14 +581,23 @@ public partial class BotNavPlugin
                 if (approach.Aligning)
                     speed = 140;
             }
-            // Combine forward and right only on the middle of a confirmed ascending chain.
-            bool diagonal =
+            // Use the faster diagonal climb only while centred on a vertical chain.
+            bool diagonal = false;
+            if (
                 ladder
                 && route.LadderDirection > 0
                 && !route.LadderExiting
+                && !route.Inclined[index]
                 && pawn.MoveType == MoveType_t.MOVETYPE_LADDER
-                && target.Z - origin.Z > 48
-                && route.Graph.Next[index].Any(i => route.Traversal[i].Movement == "ladder");
+            )
+            {
+                float steer = LadderApproachSteering.Centering(dx, dy, moveX, moveY);
+                (moveX, moveY) = (moveX - moveY * steer, moveY + moveX * steer);
+                diagonal =
+                    steer == 0
+                    && target.Z - origin.Z > 48
+                    && route.Graph.Next[index].Any(i => route.Traversal[i].Movement == "ladder");
+            }
             // Approach sloping consecutive rungs straight on. Keep the existing
             // side exit for a crouched landing and the diagonal climb on vertical faces.
             if ((route.Inclined[index] || crossDeck) && route.LadderDirection > 0 && !route.LadderExiting)

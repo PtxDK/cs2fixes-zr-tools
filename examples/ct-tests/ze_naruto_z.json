@@ -16,7 +16,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1387,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 1521.6559,
@@ -35,7 +36,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1443,
     "purpose": "Hold this postion",
-    "evidence": "Nearby announcement: HOLD THIS POSTION"
+    "evidence": "Nearby announcement: HOLD THIS POSTION",
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 1580.0527,
@@ -54,7 +56,8 @@
     "output": "pickup",
     "sourceIndex": 0,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 1580.0527,
@@ -73,7 +76,8 @@
     "output": "pickup",
     "sourceIndex": 0,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 4063.0264,
@@ -92,7 +96,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 2461,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 4019.7178,
@@ -111,7 +116,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1384,
     "purpose": "Hold this position",
-    "evidence": "Nearby announcement: HOLD THIS POSITION"
+    "evidence": "Nearby announcement: HOLD THIS POSITION",
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 4435.4517,
@@ -130,7 +136,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 2455,
     "purpose": "Hold this position",
-    "evidence": "Nearby announcement: HOLD THIS POSITION"
+    "evidence": "Nearby announcement: HOLD THIS POSITION",
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 7127.339,
@@ -149,7 +156,8 @@
     "output": "OnPressed",
     "sourceIndex": 2497,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 7128.6333,
@@ -168,7 +176,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 2495,
     "purpose": "Hold this position",
-    "evidence": "Nearby announcement: HOLD THIS POSITION"
+    "evidence": "Nearby announcement: HOLD THIS POSITION",
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 7520.682,
@@ -187,7 +196,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1382,
     "purpose": "FORTRESS AFK TELEPORT IN 10s",
-    "evidence": "Nearby announcement: FORTRESS AFK TELEPORT IN 10s"
+    "evidence": "Nearby announcement: FORTRESS AFK TELEPORT IN 10s",
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 7561.008,
@@ -206,7 +216,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1381,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 7364.3794,
@@ -225,7 +236,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1380,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 6801.583,
@@ -244,7 +256,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1379,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 6584.3364,
@@ -263,7 +276,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1378,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 6577.342,
@@ -282,7 +296,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1377,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 6908.9834,
@@ -301,7 +316,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 1371,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 8339.778,
@@ -320,7 +336,8 @@
     "output": "OnStartTouch",
     "sourceIndex": 2483,
     "purpose": null,
-    "evidence": null
+    "evidence": null,
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   },
   {
     "x": 8691.721,
@@ -339,6 +356,7 @@
     "output": "OnStartTouch",
     "sourceIndex": 100,
     "purpose": "Hold this position",
-    "evidence": "Nearby announcement: HOLD THIS POSITION"
+    "evidence": "Nearby announcement: HOLD THIS POSITION",
+    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
   }
 ]

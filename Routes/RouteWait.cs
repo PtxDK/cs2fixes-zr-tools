@@ -51,12 +51,12 @@ public static class RouteWait
     public static bool HorizontalTransport(GraphPoint board, GraphPoint exit) =>
         board.Ride != null && Math.Pow(exit.X - board.X, 2) + Math.Pow(exit.Y - board.Y, 2) > 512 * 512;
 
-    // A vehicle can move past its exit before coming to rest. A short
-    // step or drop needs a clear opening and solid ground off the vehicle.
+    // A vehicle can pass the dock before stopping. A raised landing needs
+    // a jump, so leave a margin below the maximum crouch-jump height.
     public static bool AtLanding(GraphPoint board, GraphPoint end, float x, float y, float z) =>
         end.Movement == "walk"
         && HorizontalTransport(board, end)
-        && z - end.Z is >= 0 and <= 160
+        && z - end.Z is >= -52 and <= 160
         && Math.Pow(end.X - x, 2) + Math.Pow(end.Y - y, 2) <= 164 * 164;
 
     // A dock can be a short drop or jump from the deck. Check the ship

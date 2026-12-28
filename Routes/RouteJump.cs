@@ -118,6 +118,10 @@ public static class RouteJump
             return 0;
         float side = Math.Abs(x * vy - y * vx) / d,
             forward = (vx * x + vy * y) / d;
+        // With a ladder across a gap, waiting to straighten up can carry
+        // a running bot beyond the edge before the jump button is pressed.
+        if (forward >= 120 && end.Movement == "ladder")
+            return 0;
         // Walking out of a crawl leaves too little momentum to reach the lip.
         // Preserve immediate takeoff on short hops and at running speed.
         if (d >= 96 && side > 90 && side > Math.Abs(forward) * .6f)

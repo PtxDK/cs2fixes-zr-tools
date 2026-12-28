@@ -218,7 +218,7 @@ public sealed partial class ZRTools
         );
     }
 
-    private void EditCt(CCSPlayerController p, string op, float delay = 0) => EditSafe(p, () =>
+    private void EditCt(CCSPlayerController p, string op, float delay = 0) => EditAtAim(p, p =>
         {
             var data = CtSteps().ToList();
             var v = GetRouteAimView(p);

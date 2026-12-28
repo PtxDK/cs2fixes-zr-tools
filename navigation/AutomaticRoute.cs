@@ -26,6 +26,8 @@ public partial class BotNavPlugin
         }
 
         public HillRun? Hill;
+        public TravelView View;
+        public float LastViewAt = -100;
         public readonly DirectApproachWatch SwimStall = new();
         public Vector? BoxRunUp;
         public int BoxTakeoff = -1;

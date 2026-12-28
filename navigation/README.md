@@ -11,6 +11,20 @@ Read `AutomaticRoutes.cs` first. The same code runs for all maps, including the 
 
 See the [decision flow](../docs/bot-decision-flow.md), [bounded recovery](../docs/bounded-route-recovery.md), [stuck detection](../docs/stuck-recovery.md) and [traversal recovery](../docs/traversal-recovery.md).
 
+## Steering and recovery
+
+**Direct movement.** `CornerSteering.cs` uses the line to the goal for the view. A correction for sideways momentum can change the direction of movement without swinging the camera. `TravelView.Step` takes the shortest yaw turn at up to 360 degrees per second and moves pitch toward level at up to 180 degrees per second. It projects the corrected direction onto the new forward and left axes, so the bot can strafe through a turn immediately. After a gap longer than 100 ms it starts again from the pawn's view. These limits apply while the corner controller owns input. Combat, jumps and ladder exits can still change the view.
+
+**Climbing.** On an attached, ascending vertical ladder, `LadderApproachSteering.Centering` measures the sideways distance to the rung across the face. The bot keeps its usual diagonal climb within 32 units of the line. Outside that band it uses a bounded sideways correction while pressing forward. Sloping ladders, downward movement and dismounts keep their own controls. A running jump toward a ladder skips the settling delay at 120 units per second of forward speed. A slow or backwards approach can still take time to align.
+
+**Uphill stalls.** The sampled obstruction check observes movement within 40 horizontal units of its starting position. A grounded bot targeting a WALK 48–336 units away and more than 18 through 68 units higher can retry after one second. A moving bot resets the observation. The existing support and clearance checks must still approve the retreat lane. The three-second cooldown, ordinary four-second stall window and airborne checks still apply outside the early retry.
+
+**Walking off a ledge.** For a connected WALK to a lower WALK, the bot checks that the landing has a floor and that a player fits through the opening. Native navigation can turn the bot back between those checks. The controller now keeps the verified input for at most 450 ms, without refreshing its timestamp. It releases that input on takeoff, a goal change or leaving the approach. A fresh probe must approve the next interval.
+
+**Swimming.** A swimmer can lose ladder contact after advancing the cursor to an upper rung. After two seconds without progress, `SwimmingSteering.PreviousMount` can recover a reachable lower rung on the same ascending chain if the target is more than 112 units above the swimmer. It stops at a non-ladder edge. The existing lane trace, branch checks and retry interval apply. No new graph search or hull trace runs in the per-tick input writer.
+
+See the [placement guide](../docs/waypoint-placement.md) for deciding when to change a marker. Use the [trial results](../README.md#latest-progression-and-regression-results) to check whether a local improvement translated to more arrivals.
+
 ## Narrow approaches and doors
 
 Keep steering through the handoff between long walk segments. A low incline can block a horizontal hull. Before jumping, check whether a bot can walk the rise in supported steps. After a ladder, accept a close, grounded landing on the intended exit. The larger sideways tolerance applies only to crouched exits.
@@ -25,7 +39,7 @@ A crowd can hide a breakable from the front bot. During route following, trace t
 
 For a vehicle crossing a gap, attach RIDE to the deck while it is at the boarding stop. Place the next waypoint at the destination. On trips over 512 horizontal units, `RouteWait.AtBerth` checks the live anchor against the saved stop (24 units horizontally, 12 vertically). A bot can step down up to 72 units or jump up to 56 within a 164-unit approach. The landing must be on the attached vehicle and the body trace must clear the opening. The gap itself need not have floor. An ordinary WAIT or vertical lift still checks the entire walk.
 
-Put the first WALK after a long RIDE on solid ground outside the vehicle, where the opening passes the landing. The bot can leave before the vehicle stops if that point is within 164 horizontal units and at most 160 units below. The landing must be clear and supported by something other than the vehicle or another player. Marking the cabin floor again can strand riders during descent.
+Put the first WALK after a long RIDE on solid ground outside the vehicle, where the opening passes the landing. The bot can leave before the vehicle stops if that point is within 164 horizontal units and between 160 units below and 52 units above the deck. For a rise over 18 units, the bot uses the same checked jump as on boarding. The landing must be clear and supported by something other than the vehicle or another player. Marking the cabin floor again can strand riders during descent.
 
 On a ladder, the existing clearance check can detect a breakable panel overhead. A stalled climber with a knife looks up and attacks for at most a quarter second. The trace runs at most once per second during a stall. If the panel remains solid, inspect its damage settings and the approach before moving the exit.
 
