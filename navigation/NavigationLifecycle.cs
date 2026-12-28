@@ -37,7 +37,7 @@ public partial class BotNavPlugin
             if (p != null && !AdminManager.PlayerHasPermissions(p, Config.AdminPermission))
                 return;
             c.ReplyToCommand(
-                $"[ZRNavigation] move_to={_moveToReady}; paths={NavMem.Ready}; recovery={Config.EnableAutomaticJumpRecovery}; route_active={soloTrial != null}; automatic_routes={automaticRoutes.Count}; auto_enabled={Config.EnableAutomaticSavedRoutes}; bots={Utilities.GetPlayers().Count(x => x.IsBot)}; input_sequences={jumpSequences.Count}"
+                $"[ZRNavigation] move_to={_moveToReady}; paths={NavMem.Ready}; recovery={Config.EnableAutomaticJumpRecovery}; route_active={soloTrial != null}; automatic_routes={automaticRoutes.Count}; auto_enabled={Config.EnableAutomaticSavedRoutes}; bots={Utilities.GetPlayers().Count(x => x.IsBot)}; input_sequences={jumpSequences.Count}; followers={followers.Count}"
             );
             if (p == null)
                 foreach (var bot in Utilities.GetPlayers().Where(b => b.IsBot))
@@ -70,6 +70,7 @@ public partial class BotNavPlugin
 
     private HookResult OnNavigationRoundStart(EventRoundStart round, GameEventInfo info)
     {
+        followers.Clear();
         ClearStuckWatches();
         CancelJumpPulses();
         ClearSwimming();

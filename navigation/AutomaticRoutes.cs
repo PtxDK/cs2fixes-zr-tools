@@ -10,6 +10,7 @@ namespace BotNav;
 public partial class BotNavPlugin
 {
     private readonly Dictionary<nint, AutomaticRoute> automaticRoutes = new();
+    private readonly Dictionary<uint, uint> followers = new();
     private CounterStrikeSharp.API.Modules.Timers.Timer? automaticRouteTimer;
     private bool automaticMapEnding;
     private string automaticRouteError = "";
@@ -29,6 +30,7 @@ public partial class BotNavPlugin
         RegisterListener<Listeners.OnMapEnd>(() =>
         {
             automaticMapEnding = true;
+            followers.Clear();
             ClearSwimming();
             ClearBreakables();
             automaticRoutes.Clear();
@@ -151,7 +153,27 @@ public partial class BotNavPlugin
         sampledThisUpdate = false;
         UpdateSoloTrial();
         var live = new HashSet<nint>();
-        foreach (var bot in Utilities.GetPlayers().Where(p => p.IsBot && p.TeamNum is 2 or 3))
+        var players = Utilities.GetPlayers();
+        if (followers.Count != 0)
+        {
+            if (
+                soloTrial != null
+                || trialRoute != null
+                || AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") != null
+            )
+                followers.Clear();
+            else
+                Nvm.ZRTools.BotFollowers.Prune(
+                    followers,
+                    players
+                        .Where(p =>
+                            p.TeamNum is 2 or 3 && p.PlayerPawn.Value is { IsValid: true, LifeState: 0 }
+                        )
+                        .Select(p => p.PlayerPawn.Raw)
+                        .ToHashSet()
+                );
+        }
+        foreach (var bot in players.Where(p => p.IsBot && p.TeamNum is 2 or 3))
         {
             if (soloTrial is { Bot: null })
                 continue;
@@ -177,8 +199,30 @@ public partial class BotNavPlugin
                 automaticRoutes.Remove(pawn.Handle);
                 route = null;
             }
+            if (followers.Count != 0 && followers.TryGetValue(bot.PlayerPawn.Raw, out var leader))
+            {
+                var admin = players.FirstOrDefault(p => !p.IsBot && p.PlayerPawn.Raw == leader);
+                if (admin?.PlayerPawn.Value is { IsValid: true, LifeState: 0, AbsOrigin: { } goal })
+                {
+                    if (route != null)
+                    {
+                        ClearTraversalAfterDrop(route, pawn);
+                        automaticRoutes.Remove(pawn.Handle);
+                    }
+                    // Use the ordinary supported walk on clear ground. Let the
+                    // engine find a path around cover instead of walking through it.
+                    if (!TrySupportedApproach(pawn, origin, goal, now, bot, terminal: true))
+                    {
+                        cornerInputs.Remove(pawn.Handle);
+                        InvokeMoveTo(pawn.Bot, goal.X, goal.Y, goal.Z, RouteType.Fastest);
+                    }
+                    continue;
+                }
+                followers.Remove(bot.PlayerPawn.Raw);
+            }
             if (route == null)
             {
+                cornerInputs.Remove(pawn.Handle);
                 var graph = ReadAutomaticPoints();
                 if (graph == null)
                     continue;

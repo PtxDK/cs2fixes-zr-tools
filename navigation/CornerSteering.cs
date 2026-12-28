@@ -787,19 +787,26 @@ public partial class BotNavPlugin
                     (dx, dy) = aim;
             }
             // Look along the route, not at every correction to sideways speed.
-            if (!automaticRoutes.TryGetValue(pawn.Handle, out var route))
+            if (
+                !automaticRoutes.TryGetValue(pawn.Handle, out var route)
+                && !followers.ContainsKey(input.Bot.PlayerPawn.Raw)
+            )
                 continue;
-            float now = Server.CurrentTime,
-                elapsed = now - route.LastViewAt;
+            float now = Server.CurrentTime;
+            float elapsed = route == null ? Server.TickInterval : now - route.LastViewAt;
+            var previous = route?.View ?? new TravelView(pawn.EyeAngles.Y, pawn.EyeAngles.X, 0, 0);
             if (elapsed > .1f)
             {
-                route.View = new(pawn.EyeAngles.Y, pawn.EyeAngles.X, 0, 0);
+                previous = new(pawn.EyeAngles.Y, pawn.EyeAngles.X, 0, 0);
                 elapsed = Server.TickInterval;
             }
             float travel = MathF.Atan2(dy, dx) * 180 / MathF.PI;
-            var view = TravelView.Step(route.View.Yaw, route.View.Pitch, desired, travel, elapsed);
-            route.View = view;
-            route.LastViewAt = now;
+            var view = TravelView.Step(previous.Yaw, previous.Pitch, desired, travel, elapsed);
+            if (route != null)
+            {
+                route.View = view;
+                route.LastViewAt = now;
+            }
             bot.LookYaw = pawn.EyeAngles.Y = pawn.V_angle.Y = view.Yaw;
             bot.LookPitch = pawn.EyeAngles.X = pawn.V_angle.X = view.Pitch;
             bot.InhibitLookAroundTimestamp = now + 1;

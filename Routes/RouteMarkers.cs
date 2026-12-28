@@ -292,7 +292,11 @@ public sealed partial class ZRTools
     {
         if (CanManage(admin))
             ToggleRouteMarkers(admin);
+        return ReopenToolsMenu(admin);
+    }
 
+    private object ReopenToolsMenu(CCSPlayerController admin)
+    {
         var type = api!.GetType().Assembly.GetType("CS2_SimpleAdmin.Menus.MenuManager");
         if (type?.GetProperty("Instance")?.GetValue(null) is not { } instance)
             return api.CreateMenuWithBack("Zombie Escape tools", "zr_tools", admin);

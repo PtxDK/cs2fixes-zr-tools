@@ -9,7 +9,7 @@ namespace BotNav;
 public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
 {
     public override string ModuleName => "ZR Tools Navigation";
-    public override string ModuleVersion => "0.23.0";
+    public override string ModuleVersion => "0.24.0";
     public override string ModuleAuthor => "PtxDK; BotNav by ed0ard & XBribo";
     public override string ModuleDescription => "Per-bot navigation read & control.";
 
@@ -57,10 +57,13 @@ public partial class BotNavPlugin : BasePlugin, IPluginConfig<NavigationConfig>
 
         // Resolve all CCSBot navigation field offsets from the live schema.
         NavMem.Resolve(Logger);
+        if (_moveToReady && NavMem.Ready && Config.EnableAutomaticSavedRoutes)
+            Nvm.ZRTools.BotFollowers.Active = followers;
     }
 
     public override void Unload(bool hotReload)
     {
+        Nvm.ZRTools.BotFollowers.Active = null;
         StopJumpDemonstrations("plugin_unloaded");
         StopMovementDemonstrations("plugin_unloaded");
         automaticRouteTimer?.Kill();

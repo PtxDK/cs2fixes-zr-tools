@@ -20,6 +20,54 @@ public sealed partial class ZRTools
         return menu;
     }
 
+    private object FollowBotMenu(CCSPlayerController admin)
+    {
+        if (CanManage(admin))
+            EditAtAim(admin, ToggleBotFollow);
+        return ReopenToolsMenu(admin);
+    }
+
+    private void ToggleBotFollow(CCSPlayerController admin)
+    {
+        if (!CanManage(admin))
+            return;
+        if (trial != null || ctArmed || AppDomain.CurrentDomain.GetData("Nvm.ZRTools.SoloTrial") is true)
+        {
+            admin.PrintToChat(ChatText.AdminError("Stop the bot test first."));
+            return;
+        }
+        if (admin.TeamNum is not (2 or 3) || admin.PlayerPawn.Value is not { IsValid: true, LifeState: 0 })
+        {
+            admin.PrintToChat(ChatText.AdminError("Spawn alive before asking a bot to follow you."));
+            return;
+        }
+        if (BotFollowers.Active is not { } followers)
+        {
+            admin.PrintToChat(ChatText.AdminError("Bot navigation is unavailable."));
+            return;
+        }
+        var view = GetRouteAimView(admin);
+        var hit = Trace.TraceShape(view.Eye, view.Angles, view.Pawn, placementCollision).HitEntity();
+        var bot = hit.IsValid
+            ? Utilities
+                .GetPlayers()
+                .FirstOrDefault(p =>
+                    p.IsBot
+                    && p.TeamNum is 2 or 3
+                    && p.PlayerPawn.Value is { IsValid: true, LifeState: 0 } pawn
+                    && pawn.Handle == hit.Handle
+                )
+            : null;
+        if (bot == null)
+        {
+            admin.PrintToChat(ChatText.AdminError("Aim directly at a living bot."));
+            return;
+        }
+        bool active = BotFollowers.Toggle(followers, bot.PlayerPawn.Raw, admin.PlayerPawn.Raw);
+        string action = active ? "is following you. Aim at it and toggle again to release." : "released.";
+        admin.PrintToChat($"{ChatText.AdminPrefix}{ChatText.Player(bot.PlayerName)} {action}");
+    }
+
     private object KickBotMenu(CCSPlayerController admin)
     {
         var menu = api!.CreateMenuWithBack("Kick bots", "zr_tools", admin);

@@ -17,6 +17,7 @@
         <Compile Include="../Bots/AutoInfiniteAmmoPolicy.cs" Link="AutoInfiniteAmmoPolicy.cs" />
         <Compile Include="../navigation/TraversalRecovery.cs" Link="TraversalRecovery.cs" />
         <Compile Include="../navigation/DirectApproachWatch.cs" Link="DirectApproachWatch.cs" />
+        <Compile Include="../Bots/BotFollowers.cs" Link="BotFollowers.cs" />
         <Compile Include="../Bots/JumpObservation.cs" Link="JumpObservation.cs" />
         <Compile Include="../navigation/StuckBotWatch.cs" Link="StuckBotWatch.cs" />
         <Compile Include="../Routes/RoutePointAim.cs" Link="RoutePointAim.cs" />

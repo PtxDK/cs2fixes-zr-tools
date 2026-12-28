@@ -1,5 +1,13 @@
 # Changes
 
+## v0.24.0 - Follow an admin
+
+- Aim at a living bot and choose **Zombie Escape tools → Toggle follow me at crosshair**. Repeat on the same bot to release it.
+- Let individual bots follow an admin on supported ground and use native navigation around cover. Released bots resume from the nearest saved route.
+- Clear orders when a pawn leaves play or a new round starts. Automated trials exclude manual follow orders.
+
+See the [verification report](https://github.com/PtxDK/cs2fixes-zr-tools/blob/v0.24.0/README.md#latest-progression-and-regression-results) for test coverage and limitations.
+
 ## v0.23.0 - Bot traversal and waypoint editing
 
 - Improve recovery at raised steps, ladder takeoffs, underwater ladder remounts, intentional drops and elevated vehicle exits. Separate camera turns from sideways braking.

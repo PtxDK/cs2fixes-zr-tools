@@ -11,6 +11,10 @@ Read `AutomaticRoutes.cs` first. The same code runs for all maps, including the 
 
 See the [decision flow](../docs/bot-decision-flow.md), [bounded recovery](../docs/bounded-route-recovery.md), [stuck detection](../docs/stuck-recovery.md) and [traversal recovery](../docs/traversal-recovery.md).
 
+## Admin follow
+
+A follow order overrides only the selected bot. Each quarter second the bot checks the admin’s current position. It uses the supported walk and stops nearby on open ground. For other approaches it requests a native path to the admin, which depends on the map’s navigation mesh. Releasing a bot lets it acquire the nearest saved route again. The two plugins share pawn handles with serial numbers through the application domain. Orders expire when either pawn leaves play.
+
 ## Steering and recovery
 
 **Direct movement.** `CornerSteering.cs` uses the line to the goal for the view. A correction for sideways momentum can change the direction of movement without swinging the camera. `TravelView.Step` takes the shortest yaw turn at up to 360 degrees per second and moves pitch toward level at up to 180 degrees per second. It projects the corrected direction onto the new forward and left axes, so the bot can strafe through a turn immediately. After a gap longer than 100 ms it starts again from the pawn's view. These limits apply while the corner controller owns input. Combat, jumps and ladder exits can still change the view.

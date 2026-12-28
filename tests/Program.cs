@@ -1,6 +1,18 @@
 using Nvm.ZRTools;
 
 WaypointVersionTests.Run(Check);
+var followers = new Dictionary<uint, uint>();
+Check(BotFollowers.Toggle(followers, 11, 42) && followers[11] == 42, "aimed bot follows the caller");
+Check(BotFollowers.Toggle(followers, 12, 42) && followers.Count == 2, "independent bot orders");
+Check(
+    !BotFollowers.Toggle(followers, 11, 42) && !followers.ContainsKey(11),
+    "repeat releases only the aimed bot"
+);
+Check(BotFollowers.Toggle(followers, 12, 43) && followers[12] == 43, "other admin can take over");
+BotFollowers.Toggle(followers, 13, 42);
+BotFollowers.Toggle(followers, 14, 43);
+BotFollowers.Prune(followers, [12, 13, 43, 42 + 32768]);
+Check(followers.Count == 1 && followers[12] == 43, "remove dead bots and leaders even if a slot was reused");
 var state = new ImmunityState();
 Check(AutoBotPopulation.TrialFillQuota(4, 4, 2, 2) == 6, "fill compensates for two counted humans");
 Check(AutoBotPopulation.TrialFillQuota(4, 4, 4, 2) == 4, "fill ignores spectators if engine excludes them");

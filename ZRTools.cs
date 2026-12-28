@@ -33,7 +33,7 @@ public sealed class ToolsConfig : BasePluginConfig
 public sealed partial class ZRTools : BasePlugin, IPluginConfig<ToolsConfig>
 {
     public override string ModuleName => "CS2Fixes ZR Tools";
-    public override string ModuleVersion => "0.23.0";
+    public override string ModuleVersion => "0.24.0";
     public override string ModuleAuthor => "PtxDK";
     public ToolsConfig Config { get; set; } = new();
 
@@ -401,6 +401,13 @@ public sealed partial class ZRTools : BasePlugin, IPluginConfig<ToolsConfig>
             "zr_spawn_bot",
             "Spawn zombie bot at crosshair",
             (Func<CCSPlayerController, object>)SpawnBotMenu,
+            Config.PlayerManagementPermission
+        );
+        api.RegisterMenu(
+            "zr_tools",
+            "zr_follow_bot",
+            "Toggle follow me at crosshair",
+            (Func<CCSPlayerController, object>)FollowBotMenu,
             Config.PlayerManagementPermission
         );
         api.RegisterMenu(
@@ -839,6 +846,8 @@ public sealed partial class ZRTools : BasePlugin, IPluginConfig<ToolsConfig>
         api?.UnregisterMenu("zr_tools", "zr_human");
         api?.UnregisterMenu("zr_tools", "zr_zombie");
         api?.UnregisterMenu("zr_tools", "zr_spawn_bot");
+        api?.UnregisterMenu("zr_tools", "zr_follow_bot");
+        BotFollowers.Active?.Clear();
         api?.UnregisterMenu("zr_tools", "zr_kick_bot");
         api?.UnregisterMenu("zr_tools", "zr_auto_bots");
     }
