@@ -270,6 +270,8 @@ public partial class BotNavPlugin
     {
         if (UpdatePositionJump(route, pawn, now) || TryRecoverFall(route, pawn, now))
             return;
+        if (FollowOpenPassage(route, pawn, origin, now))
+            return;
         ProbeClimbClearance(route, pawn, now);
         if (UpdateWaitPoint(route, pawn, now))
             return;
@@ -280,10 +282,7 @@ public partial class BotNavPlugin
         var leg = (route.Cursor.LastReached, route.Cursor.TargetIndex, route.Finished, route.Pursuing);
         UpdatePosture(route, pawn, origin, now);
         if (UpdateAttackPointRoute(route, pawn, now))
-        {
-            cornerInputs.Remove(pawn.Handle);
             return;
-        }
         bool wasPursuing = route.Pursuing;
         UpdatePursuit(route, pawn, origin, now);
         if (GuideHill(route, pawn, now))

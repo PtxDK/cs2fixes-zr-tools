@@ -18,6 +18,8 @@ public partial class BotNavPlugin
         public string LastTrace = "not sampled";
         public CBaseEntity? KnownTarget;
         public int SlotNumber = -1;
+        public required int QueueCenter;
+        public AttackTarget? Contact;
         public float LastGoal = -100,
             LastSlot = -100;
         public AttackCycle Cycle = new();
@@ -37,7 +39,38 @@ public partial class BotNavPlugin
             Node = node,
             Next = route.Finished ? -1 : route.Cursor.TargetIndex,
             Slot = route.Points[node],
+            QueueCenter = RouteAttack.RowCenter(route.Graph, node),
         };
+    }
+
+    // Probe only the reserved player's width. Once a board breaks, the
+    // middle of the marker may be empty while a lower plank still blocks it.
+    private AttackTarget? LaneContact(CCSPlayerPawn pawn, GraphPoint point, Vector at)
+    {
+        var target = point.Attack!;
+        float dx = target.X - point.X,
+            dy = target.Y - point.Y;
+        float len = MathF.Max(1, MathF.Sqrt(dx * dx + dy * dy));
+        dx /= len;
+        dy /= len;
+        var eye = new Vector(at.X, at.Y, at.Z + 62);
+        foreach (var (side, height) in AttackSpacing.BoardSamples)
+        {
+            var end = new Vector(at.X + dx * 50 - dy * side, at.Y + dy * 50 + dx * side, at.Z + height);
+            var ray = Trace.TraceEndShape(eye, end, pawn, ladderGeometry);
+            var raw = ray.HitEntity();
+            if (!raw.IsValid || raw.DesignerName != target.EntityClass)
+                continue;
+            var hit = raw.As<CBaseEntity>();
+            if (
+                !hit.TakesDamage
+                || hit.Health <= 0
+                || !string.IsNullOrEmpty(target.EntityName) && hit.Entity?.Name != target.EntityName
+            )
+                continue;
+            return target with { X = ray.EndPos.X, Y = ray.EndPos.Y, Z = ray.EndPos.Z };
+        }
+        return null;
     }
 
     private bool TryAttackSlot(AttackRun run, CCSPlayerPawn pawn, float now)
@@ -47,17 +80,20 @@ public partial class BotNavPlugin
         if (now - run.LastSlot < .5f)
             return run.SlotNumber >= 0;
         run.LastSlot = now;
-        var point = run.Route.Traversal[run.Node];
-        var target = point.Attack!;
-        for (int slot = 0; slot < 3; slot++)
+        foreach (var (node, slot) in RouteAttack.FrontRow(run.Route.Graph, run.Node))
         {
-            var xy = RouteAttack.Slot(target.X, target.Y, point.X, point.Y, slot);
+            var point = run.Route.Traversal[node];
+            var target = point.Attack!;
+            var xy =
+                target.EntityClass == "func_breakable" && run.Route.Graph.AttackGroups[node].Length > 1
+                    ? RouteAttack.PanelSlot(point, slot)
+                    : RouteAttack.Slot(target.X, target.Y, point.X, point.Y, slot);
             var at = new Vector(xy.X, xy.Y, point.Z);
             if (
                 slot != 0
-                && run.Route.Graph.AttackGroups[run.Node]
+                && run.Route.Graph.AttackGroups[node]
                     .Any(i =>
-                        i != run.Node
+                        i != node
                         && run.Route.Traversal[i].Attack is { } adjacent
                         && Math.Abs(adjacent.Z - target.Z) < 48
                         && !AttackSpacing.OwnSide(at.X, at.Y, target.X, target.Y, adjacent.X, adjacent.Y)
@@ -101,6 +137,16 @@ public partial class BotNavPlugin
                 continue;
             if (KnifeLaneBlocked(pawn, at, target.X - at.X, target.Y - at.Y))
                 continue;
+            if (target.EntityClass == "func_breakable" && run.Route.Graph.AttackGroups[node].Length > 1)
+            {
+                // Assist the neighboring panel without changing the route cursor.
+                run.Contact = LaneContact(pawn, point, at);
+                if (node != run.Node && run.Contact == null)
+                    continue;
+                if (node != run.Node)
+                    run.KnownTarget = null;
+                run.Node = node;
+            }
             run.Slot = at;
             run.SlotNumber = slot;
             run.LastGoal = -100;
@@ -110,6 +156,40 @@ public partial class BotNavPlugin
             return true;
         }
         return false;
+    }
+
+    private void WaitBehindFrontRow(AttackRun run, CCSPlayerPawn pawn, Vector origin, float now)
+    {
+        var route = run.Route;
+        var group = route.Graph.AttackGroups[run.Node];
+        int queue = 0;
+        foreach (var other in attackPointRuns.Values)
+        {
+            if (other == run)
+                break;
+            if (other.SlotNumber < 0 && group.Contains(other.Node))
+                queue++;
+        }
+        // Use the center of the gate for every rank. Measuring from each
+        // attacker's panel made the rear rows swivel across nearby ledges.
+        var point = route.Traversal[run.QueueCenter];
+        var target = point.Attack!;
+        float dx = point.X - target.X,
+            dy = point.Y - target.Y;
+        float length = MathF.Max(1, MathF.Sqrt(dx * dx + dy * dy));
+        float back = 72 + 40 * (queue / 3),
+            side = (queue % 3 - 1) * 42;
+        var wait = new Vector(
+            point.X + (dx * back - dy * side) / length,
+            point.Y + (dy * back + dx * side) / length,
+            point.Z
+        );
+        if ((pawn.Flags & 1) != 0 && pawn.Bot != null)
+        {
+            if (!ClearLandingPath(pawn, origin, wait, maxDrop: 42))
+                wait = new Vector(origin.X, origin.Y, origin.Z);
+            cornerInputs[pawn.Handle] = new(route.Bot, wait, now, 14, true);
+        }
     }
 
     private static int NearestAllowedRoutePoint(AutomaticRoute route, Vector at)
@@ -162,20 +242,13 @@ public partial class BotNavPlugin
             )
                 return false;
             run = BeginAttackPoint(route, node);
-            // Put a second attacker on a neighboring breakable before
-            // filling the angled slots. Never skip a switch or a fork.
-            if (
-                run.Next >= 0
-                && route.Graph.Next[node].Length == 1
-                && RouteAttack.AdjacentPanels(route.Traversal[node], route.Traversal[run.Next])
-                && attackPointRuns.Values.Any(other => other.Node == node && other.SlotNumber >= 0)
-                && !attackPointRuns.Values.Any(other => other.Node == run.Next)
-            )
-                run = BeginAttackPoint(route, run.Next);
             attackPointRuns[pawn.Handle] = run;
         }
         var station = route.Points[run.Node];
-        if (RouteAttack.ReturnAnchorLost(origin.X, origin.Y, origin.Z, station.X, station.Y, station.Z))
+        if (
+            RouteAttack.ReturnAnchorLost(origin.X, origin.Y, origin.Z, station.X, station.Y, station.Z)
+            || Math.Abs(origin.Z - station.Z) > 96 && run.Cycle.Phase == AttackPhase.Approach
+        )
         {
             RemoveBreakable(pawn);
             attackPointRuns.Remove(pawn.Handle);
@@ -199,8 +272,12 @@ public partial class BotNavPlugin
             }
             return route.RecoveryWaiting;
         }
+        cornerInputs.Remove(pawn.Handle);
+        bool hasSlot = TryAttackSlot(run, pawn, now);
         var marked = route.Traversal[run.Node];
-        var target = marked.Attack!;
+        if (hasSlot && run.Contact != null && run.KnownTarget is { IsValid: false })
+            run.Contact = LaneContact(pawn, marked, run.Slot);
+        var target = run.Contact ?? marked.Attack!;
         route.Pursuing = false;
         route.LastProgress = now;
         route.GroundProgress = now;
@@ -212,10 +289,7 @@ public partial class BotNavPlugin
         float scale = range > 0 ? (range + 8) / range : 1;
         var end = new Vector(eye.X + ex * scale, eye.Y + ey * scale, eye.Z + ez * scale);
         // The saved contact is exact: an 8-unit hull can strike a door frame before the marked panel.
-        bool panel =
-            route.Graph.AttackGroups[run.Node].Length > 1
-            && target.EntityClass == "func_breakable"
-            && !string.IsNullOrEmpty(target.EntityName);
+        bool panel = route.Graph.AttackGroups[run.Node].Length > 1 && target.EntityClass == "func_breakable";
         // A queue can obscure a broken panel. Test geometry independently,
         // keeping KnifeLaneBlocked as the teammate check before every swing.
         var trace = Trace.TraceEndShape(eye, end, pawn, panel ? ladderGeometry : jumpCollision);
@@ -226,10 +300,10 @@ public partial class BotNavPlugin
             && entity.DesignerName == target.EntityClass
             && (string.IsNullOrEmpty(target.EntityName) || entity.Entity?.Name == target.EntityName);
         // The marked board may be gone while another board still blocks
-        // the feet or head. Only follow pieces of the same named breakable.
+        // the feet or head. Stay on this lane and respect any saved name.
         if (panel && !trace.DidHit() && !trace.IsAllSolid)
         {
-            foreach (int height in new[] { 16, 66 })
+            foreach (int height in new[] { 28, 62, 16 })
             {
                 var at = new Vector(end.X, end.Y, marked.Z + height);
                 var part = Trace.TraceEndShape(eye, at, pawn, ladderGeometry);
@@ -301,27 +375,10 @@ public partial class BotNavPlugin
             route.LastIssue = -100;
             return false;
         }
-        if (!TryAttackSlot(run, pawn, now))
+        if (!hasSlot)
         {
             RemoveBreakable(pawn);
-            var basePoint = route.Points[run.Node];
-            var group = attackPointRuns.Values.Where(v => v.SlotNumber < 0).ToArray();
-            int queue = Array.IndexOf(group, run);
-            float dx = basePoint.X - target.X,
-                dy = basePoint.Y - target.Y,
-                len = MathF.Max(1, MathF.Sqrt(dx * dx + dy * dy));
-            dx /= len;
-            dy /= len;
-            var wait = new Vector(
-                basePoint.X + dx * (80 + 40 * (queue / 3)) - dy * ((queue % 3) - 1) * 42,
-                basePoint.Y + dy * (80 + 40 * (queue / 3)) + dx * ((queue % 3) - 1) * 42,
-                basePoint.Z
-            );
-            if (now - run.LastGoal >= 1)
-            {
-                InvokeMoveTo(pawn.Bot, wait.X, wait.Y, wait.Z, RouteType.Fastest);
-                run.LastGoal = now;
-            }
+            WaitBehindFrontRow(run, pawn, origin, now);
             return true;
         }
         float slotDistance = MathF.Sqrt(
@@ -406,6 +463,15 @@ public partial class BotNavPlugin
         run.LastTrace +=
             $"; primary_tick={primary}; knife={knife}; clear_shot={clearShot}; slot_distance={slotDistance:F1}";
         var before = run.Cycle.Phase;
+        // The hull search already checks the exit every second. Don't
+        // abandon a productive lane for a native path through a solid gate.
+        bool productive =
+            panel
+            && !knownDoor
+            && clearShot
+            && productiveBotAttacks.TryGetValue(pawn.Handle, out var damagedAt)
+            && now - damagedAt <= 2
+            && RouteAttack.PassageExit(route.Graph, run.Node) >= 0;
         run.Cycle.Update(
             now,
             slotDistance <= (knownDoor ? 48 : 18) && Math.Abs(origin.Z - run.Slot.Z) < 32,
@@ -413,7 +479,8 @@ public partial class BotNavPlugin
             primary,
             passed,
             gone,
-            run.WaitingGate
+            run.WaitingGate,
+            productive
         );
         if (before != run.Cycle.Phase)
             Console.WriteLine(
@@ -460,7 +527,23 @@ public partial class BotNavPlugin
             return true;
         }
         RemoveBreakable(pawn);
+        if (panel && run.Cycle.Phase == AttackPhase.Probe)
+        {
+            int exit = RouteAttack.PassageExit(route.Graph, run.Node);
+            if (exit >= 0)
+                next = route.Points[exit];
+        }
         Vector goal = run.Cycle.Phase == AttackPhase.Probe && next != null ? next : run.Slot;
+        if (
+            panel
+            && run.Cycle.Phase != AttackPhase.Probe
+            && (pawn.Flags & 1) != 0
+            && ClearLandingPath(pawn, origin, goal)
+        )
+        {
+            cornerInputs[pawn.Handle] = new(route.Bot, goal, now, 6, true);
+            return true;
+        }
         if (now - run.LastGoal >= .35f || before != run.Cycle.Phase)
         {
             InvokeMoveTo(pawn.Bot, goal.X, goal.Y, goal.Z, RouteType.Fastest);

@@ -1,0 +1,2000 @@
+[
+  {
+    "x": -81.21993,
+    "y": -4133.4326,
+    "z": 259.65042,
+    "pitch": 12.088565,
+    "yaw": 123.86741,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 23.578125,
+    "sourceClass": "trigger_once",
+    "sourceName": "barrera_humanos",
+    "output": "OnStartTouch",
+    "sourceIndex": 3354,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -496.5594,
+    "y": -3471.9624,
+    "z": 171.06625,
+    "pitch": -3.1349328,
+    "yaw": -94.31773,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 46.484375,
+    "sourceClass": "trigger_once",
+    "sourceName": "",
+    "output": "OnStartTouch",
+    "sourceIndex": 2885,
+    "purpose": "Teleporting AFK to the cage in 30s",
+    "evidence": "Nearby announcement: Teleporting AFK to the cage in 30s",
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1671.4609,
+    "y": 869.038,
+    "z": 257.81754,
+    "pitch": -4.138128,
+    "yaw": 61.280304,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 65.703125,
+    "sourceClass": "trigger_once",
+    "sourceName": "",
+    "output": "OnStartTouch",
+    "sourceIndex": 3272,
+    "purpose": "Door will close in 30 s Get safe into Helms Deep!",
+    "evidence": "Nearby announcement: Door will close in 30 s Get safe into Helms Deep!",
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -5608,
+    "y": 2974,
+    "z": 814.5,
+    "pitch": 0.87787056,
+    "yaw": -109.85293,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 104.53125,
+    "sourceClass": "trigger_teleport",
+    "sourceName": "teletransportar_muralla",
+    "output": "OnStartTouch",
+    "sourceIndex": 2936,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -5607.3833,
+    "y": 2974.9924,
+    "z": 814.40625,
+    "pitch": 0,
+    "yaw": -71.99993,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 104.546875,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "desactivar",
+    "output": "OnStartTouch",
+    "sourceIndex": 783,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4572.938,
+    "y": 3177.3625,
+    "z": 800.9795,
+    "pitch": 13.706214,
+    "yaw": -77.81851,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 116.546875,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": "Note for ZOMBIES: if you set a ladder you will earn 1 poi...",
+    "evidence": "Nearby announcement: Note for ZOMBIES: if you set a ladder you will earn 1 point Same if you attack the gate",
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4223.3057,
+    "y": 3249.5022,
+    "z": 800.03125,
+    "pitch": 14.483676,
+    "yaw": -100.65383,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 126.546875,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4223.3057,
+    "y": 3249.5022,
+    "z": 800.03125,
+    "pitch": 5.0410557,
+    "yaw": 7.591372,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 136.54688,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4223.3047,
+    "y": 3249.507,
+    "z": 800.03125,
+    "pitch": 12.427109,
+    "yaw": -98.98594,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 146.54688,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4223.3047,
+    "y": 3249.507,
+    "z": 800.03125,
+    "pitch": 12.138692,
+    "yaw": -97.757,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 156.54688,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4223.3047,
+    "y": 3249.507,
+    "z": 800.03125,
+    "pitch": 16.49006,
+    "yaw": -94.78507,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 166.54688,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4223.3047,
+    "y": 3249.507,
+    "z": 800.03125,
+    "pitch": 13.1795,
+    "yaw": -98.60984,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 176.54688,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4223.3047,
+    "y": 3249.507,
+    "z": 800.03125,
+    "pitch": 12.126148,
+    "yaw": -97.97026,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 186.54688,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -4429.87,
+    "y": 3216.26,
+    "z": 800.03125,
+    "pitch": 18.998077,
+    "yaw": -9.989542,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 196.54688,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3334,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -811.3272,
+    "y": 3150.2693,
+    "z": 858.6293,
+    "pitch": -14.772135,
+    "yaw": -105.70729,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 226.54688,
+    "sourceClass": "trigger_multiple",
+    "sourceName": "zonarecompensa",
+    "output": "OnStartTouch",
+    "sourceIndex": 3335,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1675.6439,
+    "y": 4117.4785,
+    "z": 1272.0312,
+    "pitch": -4.3012643,
+    "yaw": -0.7851062,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 305.78125,
+    "sourceClass": "trigger_once",
+    "sourceName": "",
+    "output": "OnStartTouch",
+    "sourceIndex": 3053,
+    "purpose": "Defend at fort! Hall door will open in 40s!",
+    "evidence": "Nearby announcement: Defend at fort! Hall door will open in 40s!",
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -772.2281,
+    "y": 5036.0415,
+    "z": 1693.2031,
+    "pitch": 3.7619603,
+    "yaw": 90.08,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 355.76562,
+    "sourceClass": "trigger_once",
+    "sourceName": "trigger_final",
+    "output": "OnStartTouch",
+    "sourceIndex": 3061,
+    "purpose": "Resist 30s!",
+    "evidence": "Nearby announcement: Resist 30s!",
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -770.85254,
+    "y": 5249.9414,
+    "z": 1628.0312,
+    "pitch": -0.75243896,
+    "yaw": -89.6432,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 387.76562,
+    "sourceClass": "trigger_once",
+    "sourceName": "trigger_final_2",
+    "output": "OnStartTouch",
+    "sourceIndex": 3062,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -770.85254,
+    "y": 5249.9414,
+    "z": 1628.0312,
+    "pitch": -0.75243896,
+    "yaw": -89.6432,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 393.76562,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": "Sun is rising.",
+    "evidence": "Nearby announcement: Sun is rising.",
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -756.6347,
+    "y": 6002.1084,
+    "z": 1628.0312,
+    "pitch": -0.75243896,
+    "yaw": -89.6432,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 406.89062,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -755.4774,
+    "y": 6002.8125,
+    "z": 1628.0312,
+    "pitch": -0.75243896,
+    "yaw": -89.6432,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 407.28125,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -764.76355,
+    "y": 6001.892,
+    "z": 1628.0312,
+    "pitch": -0.037658986,
+    "yaw": -89.73099,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 407.70312,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -765.50775,
+    "y": 6002.886,
+    "z": 1628.0312,
+    "pitch": 0.12536103,
+    "yaw": -89.74353,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 408.09375,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -770.91534,
+    "y": 6003.447,
+    "z": 1628.0312,
+    "pitch": 0.15044102,
+    "yaw": -89.96928,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 408.5,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -771.67035,
+    "y": 6001.462,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.33295,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 408.90625,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -771.1123,
+    "y": 6002.3306,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 409.29688,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -770.67834,
+    "y": 6001.8833,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 409.64062,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -770.1248,
+    "y": 6002.9106,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 410.03125,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -769.56934,
+    "y": 6003.8276,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 410.42188,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -769.0306,
+    "y": 6001.7554,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 410.82812,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -768.47095,
+    "y": 6002.624,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 411.21875,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -767.9154,
+    "y": 6003.5576,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 411.60938,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -767.3243,
+    "y": 6028.206,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 411.76562,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3141,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -767.4792,
+    "y": 6001.786,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 412,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -766.92615,
+    "y": 6002.716,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 412.39062,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -766.37067,
+    "y": 6003.633,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 412.78125,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -765.8319,
+    "y": 6001.5605,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 413.1875,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -765.2723,
+    "y": 6002.429,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 413.57812,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -764.7168,
+    "y": 6003.346,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 413.96875,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -764.17804,
+    "y": 6001.274,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 414.375,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -763.6184,
+    "y": 6002.1426,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 414.76562,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -763.0629,
+    "y": 6003.0596,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 415.15625,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -762.50745,
+    "y": 6003.9766,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 415.54688,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -761.9687,
+    "y": 6001.9043,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 415.95312,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -761.40906,
+    "y": 6002.773,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 416.34375,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -760.8536,
+    "y": 6003.69,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 416.73438,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -760.3148,
+    "y": 6001.6177,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 417.14062,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -759.7552,
+    "y": 6002.4863,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 417.53125,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -759.1997,
+    "y": 6003.4033,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 417.92188,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -758.66095,
+    "y": 6001.331,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 418.32812,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -758.1013,
+    "y": 6002.1997,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 418.71875,
+    "sourceClass": "trigger_push",
+    "sourceName": "cargaaaar",
+    "output": "OnStartTouch",
+    "sourceIndex": 3259,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -758.8469,
+    "y": 5775.717,
+    "z": 1628.0312,
+    "pitch": 0.11282103,
+    "yaw": -90.34549,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 420.04688,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3146,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -760.3377,
+    "y": 5517.9043,
+    "z": 1628.0312,
+    "pitch": 0.13790102,
+    "yaw": -90.420746,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 421.07812,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3148,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -770.19946,
+    "y": 5005.0293,
+    "z": 1628.0312,
+    "pitch": 2.846541,
+    "yaw": -104.31506,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 423.3125,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3152,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -770.27814,
+    "y": 4685.459,
+    "z": 1628.0312,
+    "pitch": 0.62696207,
+    "yaw": 148.7939,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 424.75,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3156,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -795.6391,
+    "y": 4365.5024,
+    "z": 1608.0312,
+    "pitch": 7.1853814,
+    "yaw": -93.4053,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 426.10938,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3162,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -827.0243,
+    "y": 4076.6729,
+    "z": 1464.0312,
+    "pitch": -11.762555,
+    "yaw": 106.65954,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 427.28125,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3170,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -944.21497,
+    "y": 3904.7705,
+    "z": 1440.0312,
+    "pitch": 0.6395033,
+    "yaw": -179.64291,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 428.26562,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3178,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1265.2201,
+    "y": 3942.2607,
+    "z": 1400.0312,
+    "pitch": 11.549302,
+    "yaw": 154.32413,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 429.57812,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3187,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1586.6957,
+    "y": 4091.107,
+    "z": 1272.0312,
+    "pitch": 10.182435,
+    "yaw": 177.53566,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 431.03125,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3197,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1715.1459,
+    "y": 4090.242,
+    "z": 1244.0312,
+    "pitch": 10.082116,
+    "yaw": -162.80167,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 431.54688,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3206,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1848.9803,
+    "y": 3854.5347,
+    "z": 1172.2812,
+    "pitch": 7.022353,
+    "yaw": -58.744724,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 432.8125,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3215,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1646.7683,
+    "y": 3598.8337,
+    "z": 1085.7966,
+    "pitch": 8.740329,
+    "yaw": -39.270107,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 434.125,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3083,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1325.4038,
+    "y": 3401.271,
+    "z": 990.34357,
+    "pitch": 9.843837,
+    "yaw": -21.689022,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 435.64062,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3092,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1037.1896,
+    "y": 3303.2117,
+    "z": 899.43616,
+    "pitch": 9.567955,
+    "yaw": -18.554016,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 436.85938,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3223,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -781.0418,
+    "y": 3060.8647,
+    "z": 858.6293,
+    "pitch": 1.7430017,
+    "yaw": -140.79393,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 438.40625,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3232,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -808.4302,
+    "y": 2799.6843,
+    "z": 858.57983,
+    "pitch": 3.448442,
+    "yaw": -159.03966,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 439.54688,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3241,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -893.7039,
+    "y": 2508.407,
+    "z": 856.29895,
+    "pitch": 9.442563,
+    "yaw": -107.29965,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 440.78125,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3101,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -984.49567,
+    "y": 2127.272,
+    "z": 717.1502,
+    "pitch": 9.969241,
+    "yaw": -107.249504,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 442.35938,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3132,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1133.8633,
+    "y": 1775.2633,
+    "z": 588.6448,
+    "pitch": 11.085297,
+    "yaw": -114.30948,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 443.89062,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3125,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1298.0719,
+    "y": 1420.8893,
+    "z": 459.27106,
+    "pitch": 12.138655,
+    "yaw": -117.93353,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 445.45312,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3120,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1497.3069,
+    "y": 1071.6627,
+    "z": 331.78412,
+    "pitch": 12.57755,
+    "yaw": -123.551506,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 447.0625,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3115,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -1938.1707,
+    "y": 640.4611,
+    "z": 215.15096,
+    "pitch": 11.774994,
+    "yaw": -161.92393,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 449.73438,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3109,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  },
+  {
+    "x": -2256.172,
+    "y": 525.4494,
+    "z": 147.27441,
+    "pitch": 3.874795,
+    "yaw": -143.36478,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": 451.10938,
+    "sourceClass": "trigger_once",
+    "sourceName": "activadoresFinales",
+    "output": "OnStartTouch",
+    "sourceIndex": 3341,
+    "purpose": null,
+    "evidence": null,
+    "mapVersion": {
+      "placed": {
+        "workshopId": "3182611588",
+        "manifest": "5901532833273682422",
+        "updated": 1751893007
+      },
+      "verified": null
+    }
+  }
+]

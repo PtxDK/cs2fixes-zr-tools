@@ -35,6 +35,89 @@ public static class AttackPointTests
                 && !RouteAttack.RaisedBreakable("func_breakable", 0, 64),
             "raised Jurassic ladder target preserves breakable but excludes normal contacts and world"
         );
+        GraphPoint Panel(float x, float y) =>
+            new(x, y, 0, "attack", Attack: new AttackTarget(x, y + 54, 45, "func_breakable"));
+        var row = new RouteGraph(
+            new[] { Panel(0, 0), Panel(55, 0), Panel(132, 0), new GraphPoint(60, 140, 0) },
+            new[] { new[] { 0, 1, 2, 3 } }
+        );
+        foreach (var entrance in new[] { 0, 1, 2 })
+        {
+            check(
+                RouteAttack.RowCenter(row, entrance) == 1,
+                "one physical queue center from every panel " + entrance
+            );
+            var rowPositions = RouteAttack.FrontRow(row, entrance).ToArray();
+            check(
+                rowPositions.Take(3).All(s => s.Slot == 0)
+                    && rowPositions.Take(3).Select(s => s.Node).Order().SequenceEqual(new[] { 0, 1, 2 }),
+                "straight positions at all three unnamed panels before angled slots " + entrance
+            );
+            check(
+                RouteAttack.PassageExit(row, entrance) == 3,
+                "open passage rejoins walk beyond complete panel row " + entrance
+            );
+        }
+        check(
+            !RouteAttack.AdjacentPanels(Panel(0, 0), Panel(0, 60))
+                && !RouteAttack.AdjacentPanels(Panel(0, 0), Panel(55, 0) with { Z = 128 })
+                && !RouteAttack.AdjacentPanels(Panel(0, 0), Panel(25, 0)),
+            "front row excludes successive barriers, floors and overlapping contacts"
+        );
+        var fork = new RouteGraph(row.Points, new[] { new[] { 0, 1, 2, 3 }, new[] { 0, 3 } });
+        check(
+            RouteAttack.PassageExit(fork, 0) == -1 && RouteAttack.FrontRow(fork, 0).All(s => s.Node == 0),
+            "doorway cannot pick a branch"
+        );
+        var button = new RouteGraph(
+            new[]
+            {
+                Panel(0, 0),
+                Panel(55, 0) with
+                {
+                    Attack = new AttackTarget(55, 54, 45, "func_button"),
+                },
+                new GraphPoint(55, 140, 0),
+            },
+            new[] { new[] { 0, 1, 2 } }
+        );
+        check(
+            RouteAttack.PassageExit(button, 0) == -1 && RouteAttack.FrontRow(button, 0).All(s => s.Node == 0),
+            "switch is never a door lane or a passage shortcut"
+        );
+        var offsets = AttackSpacing.GapOffsets().ToArray();
+        check(
+            offsets.Length == 16
+                && offsets.Take(4).SequenceEqual(new[] { 16f, -16, 32, -32 })
+                && offsets.Max(MathF.Abs) == 128,
+            "door lane search alternates sides and stops at 128 units"
+        );
+
+        var occupied = new List<(float X, float Y)>();
+        foreach (var (panel, slot) in RouteAttack.FrontRow(row, 0))
+        {
+            var spot = RouteAttack.PanelSlot(row.Points[panel], slot);
+            if (occupied.All(p => Math.Pow(spot.X - p.X, 2) + Math.Pow(spot.Y - p.Y, 2) >= 38 * 38))
+                occupied.Add(spot);
+        }
+        check(
+            occupied.Count >= 5 && occupied.All(p => Math.Abs(p.Y - 20) < .01f),
+            "spare attackers fill a parallel front without standing in existing lanes"
+        );
+        var frontBot = new AttackCycle();
+        frontBot.Update(0, true, true, 100, false, false);
+        check(frontBot.TryUse(), "front lane starts with one use");
+        for (int i = 1; i <= 10; i++)
+            frontBot.Update(i * .5f, true, true, 100 + i, false, false, productiveLane: true);
+        check(
+            frontBot.Phase == AttackPhase.Attack
+                && frontBot.Swings == 0
+                && frontBot.TryUse()
+                && !frontBot.TryUse(),
+            "a productive lane starts a new ten-swing batch without walking into allies"
+        );
+        frontBot.Update(6, true, true, 111, false, true, productiveLane: true);
+        check(frontBot.Phase == AttackPhase.Complete, "a broken board releases even a productive attacker");
         var passageGraph = new RouteGraph(
             new[]
             {

@@ -25,6 +25,8 @@ public partial class BotNavPlugin
             LastIssue = -100;
         }
 
+        public float NextGapSearch;
+        public GapPlan? Passage;
         public HillRun? Hill;
         public TravelView View;
         public float LastViewAt = -100;

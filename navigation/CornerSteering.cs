@@ -128,7 +128,13 @@ public partial class BotNavPlugin
         return !floor.IsAllSolid && !floor.DidHit();
     }
 
-    private bool ClearLandingPath(CCSPlayerPawn pawn, Vector origin, Vector goal, bool ramp = false)
+    private bool ClearLandingPath(
+        CCSPlayerPawn pawn,
+        Vector origin,
+        Vector goal,
+        bool ramp = false,
+        float maxDrop = 18
+    )
     {
         float dx = goal.X - origin.X,
             dy = goal.Y - origin.Y,
@@ -152,7 +158,11 @@ public partial class BotNavPlugin
         {
             float nx = origin.X + dx * j / steps,
                 ny = origin.Y + dy * j / steps;
-            if (!SupportedFoot(pawn, nx, ny, z, 18, out float nz, ramp ? 16 : 6) || Math.Abs(nz - z) > 18)
+            if (
+                !SupportedFoot(pawn, nx, ny, z, maxDrop, out float nz, ramp ? 16 : 6)
+                || nz - z > 18
+                || z - nz > maxDrop
+            )
                 return false;
             float high = Math.Max(z, nz);
             var body = Trace.TraceHullShape(
@@ -165,6 +175,19 @@ public partial class BotNavPlugin
             );
             if (body.DidHit() || body.IsAllSolid)
                 return false;
+            if (z - nz > 18)
+            {
+                var landing = Trace.TraceHullShape(
+                    new Vector(nx, ny, z + 2),
+                    new Vector(nx, ny, nz + 2),
+                    new Vector(-16, -16, 0),
+                    new Vector(16, 16, 70),
+                    pawn,
+                    ladderGeometry
+                );
+                if (landing.IsAllSolid || landing.DidHit())
+                    return false;
+            }
             x = nx;
             y = ny;
             z = nz;

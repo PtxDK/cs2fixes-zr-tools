@@ -81,19 +81,26 @@ On an empty server, `css_zr_ct_test compare <seconds> <hold_before> [optional_pi
 
 ## Latest progression and regression results
 
-**28 December 2026 · v0.24.1 · Helm’s Deep route coverage**
+**29 December 2026 · Helm’s Deep door trials**
 
-The previous package contained nine zombie layouts. This release adds a tenth. A fresh deployment can now populate Helm’s Deep using the same route-based policy as an edited server. Existing drafts take precedence.
+Both LAN runs used 30 zombies, one protected CT and the same three door contacts. The comparison build already searched for gaps. The revised queue leaves more space for the front row, so bots can keep attacking side by side and leave as soon as a supported opening fits.
 
-| Coverage | v0.24.0 package | v0.24.1 package |
+| Helm’s Deep | Earlier queue | Revised queue |
 | --- | ---: | ---: |
-| Helm’s Deep zombie waypoints | 0 | 351 |
-| Helm’s Deep routes | 0 | 14 |
-| Maps eligible under the ZE waypoint filter | 9 | 10 |
+| Reached the approach | 29 | 30 |
+| Crossed the door | 29 | 29 |
+| First to last crossing (seconds) | 601.1–606.1 | 384.4–388.9 |
+| Crossed via a side approach | 17 | 10 |
+| Reached zombie WIN | 26/30 | 26/30 |
+| First / mean / last WIN (seconds) | 714.2 / 725.2 / 740.3 | 497.5 / 505.3 / 517.5 |
+| WIN without a detected position jump | 3 | 5 |
+| Group transfer avoidance | No group event | No group event |
 
-All 351 points belong to routes. The graph tests check movement types and connections through a save and reload. The other nine layouts are unchanged. No movement or follow behavior changed.
+Average arrival among finishers improved by 219.9 seconds. One more bot reached the approach, but one of the 30 failed to cross in the revised trial. Three unfinished bots stalled near waypoint 229 and one near 291. A crossing requires a position beyond the door at the correct height. A planned path through a gap alone does not count.
 
-**Gameplay comparison.** Helm’s Deep has no recorded CT actions or zombie WIN marker in this package. No scored trials were run. WIN arrivals, mean finish times, uninterrupted runs, transfer avoidance and obstacle counts remain unmeasured for this release. See the [earlier seven-map sweep](https://github.com/PtxDK/cs2fixes-zr-tools/blob/v0.23.0/README.md#latest-progression-and-regression-results) for the last measured baseline.
+Each build ran once until the remaining bots stalled. The [scorer](tools/score_trials.py) treats large position changes as possible transfers. Neither run had a qualifying group transfer, so avoidance could not be scored. The lab builds also had local recovery changes. These numbers compare the queues within that setup. Other maps and the isolated GitHub build have no new gameplay runs. Interrupted starts and a supervised run with ongoing edits are excluded.
+
+These trials used a lab layout with 341 zombie waypoints across 19 routes, one WIN and 74 timed CT actions.
 
 ## Find a guide
 

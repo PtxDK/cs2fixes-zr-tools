@@ -31,6 +31,7 @@ public partial class BotNavPlugin
         route.HasEnemyPosition = false;
         route.LastVisible = -100;
         route.FallWatch.Reset();
+        route.Passage = null;
         route.Hill = null;
         route.BoxRunUp = null;
         route.BoxTakeoff = -1;

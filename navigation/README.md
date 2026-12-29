@@ -35,7 +35,9 @@ Keep steering through the handoff between long walk segments. A low incline can 
 
 For a WALK to WALK climb taller than a standing player, `RouteTerrain.OnRise` checks the recorded grade. `ClearLandingPath` checks at most 112 units ahead in steps of at most 16 units, using the player's width for both floor and body clearance. A waypoint can count as reached while the bot is still climbing. Continue steering toward the next forward WALK until the bot is within one step of the crest. A gap, obstruction or stall returns control to normal navigation. Explicit jumps and ladders keep their own controls.
 
-A crowd can hide a breakable from the front bot. During route following, trace the panel without players and check for allies between the attacker and the hit separately. Pursuit keeps the normal player trace. Adjacent attack markers can split work across panels of the same door.
+A crowd can hide a breakable from the front bot. During route following, trace the panel without players and check for allies between the attacker and the hit separately. Pursuit keeps the normal player trace. At consecutive side-by-side breakable markers, bots reserve straight knife positions before sharing panels from the sides. Waiting bots hold if their assigned position lacks a supported path. Unnamed panels work too. Each front bot checks its own lane at several heights. If that bot has recently done damage during a batch of ten swings and the passage is still blocked, the bot keeps its place for the next batch. A missed batch still triggers a movement probe. Connect the markers in order across the face and place a WALK beyond the opening. A branch, switch or second obstacle in depth ends the row.
+
+Once per second a bot confronting a breakable checks for a way through. It tries the direct walk first, then checks either side, up to 128 units. It checks a full standing hull and supported footing on the approach, through the gap and out to the WALK. A clear path releases the knife and the reserved position. A closed gap or missing floor leaves normal attack handling in control. See [BreakablePassage.cs](BreakablePassage.cs).
 
 ## Moving platforms
 

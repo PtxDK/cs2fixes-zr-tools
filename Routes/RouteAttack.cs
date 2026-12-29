@@ -24,6 +24,28 @@ public static class AttackSpacing
         return d2 < 32 * 32 || d2 > 96 * 96 || 2 * ((x - tx) * dx + (y - ty) * dy) <= d2;
     }
 
+    public static readonly (float Side, float Height)[] BoardSamples =
+    [
+        (0, 44),
+        (0, 14),
+        (0, 68),
+        (-16, 40),
+        (16, 40),
+        (-16, 8),
+        (16, 8),
+        (-16, 68),
+        (16, 68),
+    ];
+
+    public static IEnumerable<float> GapOffsets()
+    {
+        for (int step = 16; step <= 128; step += 16)
+        {
+            yield return step;
+            yield return -step;
+        }
+    }
+
     // All offsets are relative to the attacker. Ignore allies behind or beyond the panel.
     public static bool Blocks(float dx, float dy, float x, float y, float z)
     {
@@ -59,7 +81,8 @@ public sealed class AttackCycle
         int primaryTick,
         bool passed,
         bool gone,
-        bool waitForInteraction = false
+        bool waitForInteraction = false,
+        bool productiveLane = false
     )
     {
         float dt = Math.Clamp(now - lastUpdate, 0, .5f);
@@ -103,6 +126,13 @@ public sealed class AttackCycle
             if (clearShot && primaryTick > lastPrimary && lastPrimary > 0)
                 Swings++;
             lastPrimary = primaryTick;
+            if (Swings >= 10 && productiveLane && !waitForInteraction)
+            {
+                Swings = 0;
+                attackSeconds = 0;
+                useIssued = false;
+                return;
+            }
             if (Swings >= 10 || attackSeconds >= 12)
             {
                 Phase = waitForInteraction ? AttackPhase.WaitInteraction : AttackPhase.Probe;
@@ -124,15 +154,92 @@ public sealed class AttackCycle
 
 public static class RouteAttack
 {
-    public static bool AdjacentPanels(GraphPoint a, GraphPoint b) =>
-        a.Movement == "attack"
-        && b.Movement == "attack"
-        && a.Attack is { EntityClass: "func_breakable", EntityName.Length: > 0 } left
-        && b.Attack is { EntityClass: "func_breakable", EntityName.Length: > 0 } right
-        && left.EntityName != right.EntityName
-        && Math.Abs(left.Z - right.Z) < 48
-        && Math.Pow(left.X - right.X, 2) + Math.Pow(left.Y - right.Y, 2) is >= 38 * 38 and <= 96 * 96
-        && (left.X - a.X) * (right.X - b.X) + (left.Y - a.Y) * (right.Y - b.Y) > 0;
+    // A row is defined by the direction and spacing of contacts. Many maps
+    // use one unnamed breakable for the whole width of a gate.
+    public static bool AdjacentPanels(GraphPoint a, GraphPoint b)
+    {
+        if (
+            a.Movement != "attack"
+            || b.Movement != "attack"
+            || a.Attack is not { EntityClass: "func_breakable" } left
+            || b.Attack is not { EntityClass: "func_breakable" } right
+            || Math.Abs(left.Z - right.Z) >= 48
+            || Math.Abs(a.Z - b.Z) > 18
+        )
+            return false;
+        float dx = right.X - left.X,
+            dy = right.Y - left.Y;
+        float ax = left.X - a.X,
+            ay = left.Y - a.Y,
+            bx = right.X - b.X,
+            by = right.Y - b.Y;
+        // Reject successive obstacles in depth, including opposite sides of a wall.
+        bool Lateral(float x, float y) => MathF.Abs(x * dx + y * dy) <= 28 * MathF.Sqrt(x * x + y * y);
+        return dx * dx + dy * dy is >= 38 * 38 and <= 96 * 96
+            && ax * bx + ay * by > 0
+            && Lateral(ax, ay)
+            && Lateral(bx, by);
+    }
+
+    public static IEnumerable<(int Node, int Slot)> FrontRow(RouteGraph graph, int node)
+    {
+        // Fill every straight lane before sharing panels. Bound the work to
+        // the two closest linked markers on either side.
+        var row = new List<int>(5) { node };
+        foreach (bool forward in new[] { true, false })
+        {
+            var links = forward ? graph.Next : graph.Previous;
+            var reverse = forward ? graph.Previous : graph.Next;
+            int at = node;
+            for (int count = 0; count < 2; count++)
+            {
+                if (
+                    links[at] is not [var neighbor]
+                    || reverse[neighbor].Length != 1
+                    || neighbor == node
+                    || !AdjacentPanels(graph.Points[at], graph.Points[neighbor])
+                )
+                    break;
+                row.Add(neighbor);
+                at = neighbor;
+            }
+        }
+        for (int slot = 0; slot < 3; slot++)
+            foreach (int station in row)
+                yield return (station, slot);
+    }
+
+    public static int RowCenter(RouteGraph graph, int node)
+    {
+        if (graph.AttackGroups[node].Length < 2)
+            return node;
+        var row = FrontRow(graph, node).TakeWhile(p => p.Slot == 0).Select(p => p.Node).ToArray();
+        // Graph indices change during editing. Pick a physical center.
+        float x = row.Average(i => graph.Points[i].X),
+            y = row.Average(i => graph.Points[i].Y);
+        return row.OrderBy(i => Math.Pow(graph.Points[i].X - x, 2) + Math.Pow(graph.Points[i].Y - y, 2))
+            .ThenBy(i => i)
+            .First();
+    }
+
+    // Only cross an unbranched row of breakables into an ordinary walk.
+    public static int PassageExit(RouteGraph graph, int node)
+    {
+        for (int count = 0; count < 6; count++)
+        {
+            if (
+                graph.Points[node].Attack?.EntityClass != "func_breakable"
+                || graph.Next[node] is not [var next]
+            )
+                return -1;
+            if (graph.Points[next].Movement == "walk")
+                return next;
+            if (graph.Previous[next].Length != 1 || !AdjacentPanels(graph.Points[node], graph.Points[next]))
+                return -1;
+            node = next;
+        }
+        return -1;
+    }
 
     public static bool ReturnAnchorLost(
         float x,
@@ -178,6 +285,23 @@ public static class RouteAttack
         float[] angles = { 0, -55, 55 };
         yaw += angles[Math.Clamp(slot, 0, 2)] * MathF.PI / 180;
         return (x + 44 * MathF.Cos(yaw), y + 44 * MathF.Sin(yaw));
+    }
+
+    // A flat front keeps players out of each other's swings. Offset only
+    // enough to clear the next player while staying within knife reach.
+    public static (float X, float Y) PanelSlot(GraphPoint panel, int slot)
+    {
+        var hit = panel.Attack!;
+        float dx = panel.X - hit.X,
+            dy = panel.Y - hit.Y;
+        float length = MathF.Max(1, MathF.Sqrt(dx * dx + dy * dy));
+        float lateral = slot switch
+        {
+            1 => -38,
+            2 => 38,
+            _ => 0,
+        };
+        return (hit.X + (dx * 34 - dy * lateral) / length, hit.Y + (dy * 34 + dx * lateral) / length);
     }
 
     public static bool CrossedFace(float x, float y, float standX, float standY, AttackTarget target)
