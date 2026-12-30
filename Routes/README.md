@@ -45,7 +45,7 @@ The editor writes updates atomically. The overlay refreshes immediately. A bot k
 
 Both waypoint binds copy the aim at keypress. The game applies the edit on its next frame so first-use placement, file saves and marker updates run outside CS2's network command budget. This also applies to the first point on a new map. A map change, disconnect, change of camera pawn or loss of permission cancels the queued edit. A deferred edit taking more than 50 ms logs a timing warning for diagnosis.
 
-Click the selected point again to move through the choices in `WaypointCycle.cs`. After WALK or LADDER comes JUMP. ATTACK appears only when a target is available. The remaining choices are SLOW, WAIT, STACK, RIDE, CROUTCH, LOCK, TRY, BRANCH, X and back to WALK. BRANCH and X are editing actions. X detaches the point as a walking start. Only movements are saved in the draft.
+Click the selected point again to move through the choices in `WaypointCycle.cs`. After WALK or LADDER comes JUMP. ATTACK appears only when a target is available. For a breakable window, aim at the glass from the side the bots will approach. A usable ladder takes priority. If the glass covers a ladder and blocks the climbing position, the editor tries ATTACK on the glass instead. The bot still needs a clear standing position on your side of the window. The remaining choices are SLOW, WAIT, STACK, RIDE, CROUTCH, LOCK, TRY, BRANCH, X and back to WALK. BRANCH and X are editing actions. X detaches the point as a walking start. Only movements are saved in the draft.
 
 For tight passages and breakable targets see [crouch placement](../docs/crouch-points.md) and [attack points](../docs/attack-points.md).
 

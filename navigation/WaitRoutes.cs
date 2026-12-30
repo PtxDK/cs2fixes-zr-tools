@@ -265,7 +265,23 @@ public partial class BotNavPlugin
             || GuideMovingDeck(route, pawn, now)
         )
             return true;
-        if (!route.WaitingAtPoint)
+        // The mover itself can carry a WAIT passenger past the boarding marker.
+        // Use the ordinary RIDE hold and exit probes once that happens.
+        bool carried =
+            route.WaitingAtPoint
+            && projected != null
+            && route.Traversal[route.WaitNode].Movement == "wait"
+            && route.Graph.Next[sampled] is [var landing]
+            && decks.GetValueOrDefault(route.Traversal[sampled]) is { } deck
+            && RouteWait.CarriedFromDock(
+                route.Traversal[sampled],
+                route.Traversal[landing],
+                o.X,
+                o.Y,
+                deck.Ground,
+                pawn.GroundEntity.Raw
+            );
+        if (!route.WaitingAtPoint || carried)
         {
             if (
                 route.Finished
@@ -275,13 +291,14 @@ public partial class BotNavPlugin
             int node = route.Cursor.TargetIndex;
             if (
                 pawn.MoveType != MoveType_t.MOVETYPE_WALK
-                || !RouteWait.Arrived(
-                    projected ?? DeckGoal(route.Traversal[node], pawn),
-                    o.X,
-                    o.Y,
-                    o.Z,
-                    (pawn.Flags & 1) != 0
-                )
+                || !carried
+                    && !RouteWait.Arrived(
+                        projected ?? DeckGoal(route.Traversal[node], pawn),
+                        o.X,
+                        o.Y,
+                        o.Z,
+                        (pawn.Flags & 1) != 0
+                    )
             )
                 return false;
             var point = route.Traversal[node];
@@ -381,6 +398,13 @@ public partial class BotNavPlugin
                         )
                     )
                         return true;
+                    // Correct inherited sideways speed toward the fixed shore.
+                    // The boarding target moves with the vehicle.
+                    if (disembark && jumpSequences.TryGetValue(pawn.Handle, out var jump))
+                    {
+                        jump.BoxLanding = board;
+                        jump.MoveUntil = jump.JumpAt + ShortJumpHold;
+                    }
                 }
                 route.WaitingAtPoint = false;
                 route.WaitNode = -1;

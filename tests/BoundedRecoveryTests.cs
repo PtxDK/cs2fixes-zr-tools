@@ -227,6 +227,14 @@ public static class BoundedRecoveryTests
             "box recovery never crosses a wait"
         );
         check(
+            LadderExitSteering.DeckAhead(5, 18, 90)
+                && LadderExitSteering.DeckAhead(-20, 1, -180)
+                && !LadderExitSteering.DeckAhead(-5, -12, 90)
+                && !LadderExitSteering.DeckAhead(0, 22, 0)
+                && !LadderExitSteering.DeckAhead(3, 0, 0),
+            "walk off the ladder toward a deck ahead, never back or sideways to a passed marker"
+        );
+        check(
             LadderExitSteering.StalledBelowDeck("walk", 78, 0, 1)
                 && !LadderExitSteering.StalledBelowDeck("crouch", 78, 0, 1),
             "side probe never intervenes in crouched ladder exits"
@@ -388,6 +396,37 @@ public static class BoundedRecoveryTests
                 && !RouteJump.LevelLanding(jumpEdge, new GraphPoint(160, 0, 0, "ladder")),
             "steer a full jump toward a level landing without pulling back on short steps or drops"
         );
+        var upperWalk = new GraphPoint(180, 0, 18);
+        check(
+            RouteJump.RunningAcross(jumpEdge, upperWalk, 4, -16, 200, 0)
+                && RouteJump.RunningAcross(jumpEdge, new GraphPoint(0, -180, 18), 16, -4, 0, -230)
+                && !RouteJump.RunningAcross(jumpEdge, upperWalk, 12, 0, 230, 0)
+                && !RouteJump.RunningAcross(jumpEdge, upperWalk, 0, 21, 230, 0)
+                && !RouteJump.RunningAcross(jumpEdge, upperWalk, 4, 15, -230, 0)
+                && !RouteJump.RunningAcross(jumpEdge, upperWalk with { Movement = "ladder" }, 4, 16, 220, 0),
+            "allow lateral drift only while running across a level gap takeoff line"
+        );
+        var stairGraph = new RouteGraph(
+            new[] { lipJump, stepUp, top, upperWalk },
+            new[] { new[] { 0, 1, 2, 3 } }
+        );
+        var stairCursor = new GraphCursor(stairGraph, 0);
+        check(
+            stairCursor.ObserveStepExit(top.X, top.Y, stepUp.Z, _ => true) == null
+                && stairCursor.ObserveStepExit(top.X, top.Y, top.Z, _ => false) == null
+                && stairCursor.ObserveStepExit(top.X + 30, top.Y, top.Z, _ => true) == null
+                && stairCursor.ObserveStepExit(top.X, top.Y, top.Z, _ => true)?.Point == 2
+                && stairCursor.TargetIndex == 3,
+            "accept a completed flight only on the visible upper step"
+        );
+        var forkedSteps = new RouteGraph(
+            new[] { lipJump, stepUp, top, upperWalk },
+            new[] { new[] { 0, 1, 2 }, new[] { 1, 3 } }
+        );
+        check(
+            new GraphCursor(forkedSteps, 0).ObserveStepExit(top.X, top.Y, top.Z, _ => true) == null,
+            "never skip a branch on a rising jump chain"
+        );
         var rung = new GraphPoint(135, 0, 45, "ladder");
         check(
             RouteJump.LadderLanding(jumpEdge, rung)
@@ -404,6 +443,17 @@ public static class BoundedRecoveryTests
             "a slow bot can build forward speed on a shallow chain without delaying running jumps"
         );
         var quay = new GraphPoint(128, 1200, 0);
+        check(
+            RouteWait.CarriedFromDock(deck, quay, 140, 320, 8, 8)
+                && !RouteWait.CarriedFromDock(deck, quay, 140, 320, 8, 9)
+                && !RouteWait.CarriedFromDock(deck, quay, 140, 320, 0, 0)
+                && !RouteWait.CarriedFromDock(deck, quay, 140, 90, 8, 8)
+                && !RouteWait.CarriedFromDock(deck, quay, 140, -320, 8, 8)
+                && !RouteWait.CarriedFromDock(boat, quay, 140, 320, 8, 8)
+                && !RouteWait.CarriedFromDock(deck, quay with { Y = 40 }, 140, 320, 8, 8)
+                && !RouteWait.CarriedFromDock(deck, quay with { Movement = "jump" }, 140, 320, 8, 8),
+            "only passengers carried toward a distant walk exit on the assigned deck advance from WAIT to RIDE"
+        );
         check(
             RouteWait.AtLanding(deck, quay, 200, 1200, 150)
                 && RouteWait.AtLanding(deck, quay, 200, 1200, -50)
@@ -652,6 +702,39 @@ public static class BoundedRecoveryTests
         check(
             !TraversalRecovery.FallEntrances(branches, new GraphCursor(branches, 1), 0, 0, 290).Any(),
             "same height traversal stays on its branch"
+        );
+        var climb = new RouteGraph(
+            new GraphPoint[]
+            {
+                new(0, 0, 0),
+                new(60, 0, 0),
+                new(200, 40, 120, "lock"),
+                new(260, 90, 250, "lock"),
+                new(60, 10, 0),
+                new(95, 0, 0),
+                new(0, 0, 0, "wait"),
+            },
+            new[] { new[] { 0, 1, 2, 3 }, new[] { 4, 5 }, new[] { 6, 1 } }
+        );
+        check(
+            TraversalRecovery
+                .LowerApproaches(climb, new GraphCursor(climb, 3), 58, 0, 0)
+                .SequenceEqual(new[] { 1, 0 }),
+            "stranded locked climb only rejoins nearby lower walks that lead back to its target"
+        );
+        check(
+            !TraversalRecovery.LowerApproaches(climb, new GraphCursor(climb, 2), 58, 0, 0).Any()
+                && !TraversalRecovery.LowerApproaches(climb, new GraphCursor(climb, 3), 500, 0, 0).Any(),
+            "ordinary climbs and distant lower walks do not trigger recovery"
+        );
+        var lowerLock = new RouteGraph(
+            new GraphPoint[] { new(0, 0, 0, "lock"), new(110, 0, 20, "lock"), new(460, 250, 610, "lock") },
+            new[] { new[] { 0, 1, 2 } }
+        );
+        check(
+            TraversalRecovery.LowerApproaches(lowerLock, new GraphCursor(lowerLock, 2), 23, -11, 12).First()
+                == 0,
+            "lower lock point can restart the climb after a fall"
         );
         var jumpWatch = new PositionJumpWatch();
         check(

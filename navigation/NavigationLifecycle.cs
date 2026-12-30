@@ -40,6 +40,11 @@ public partial class BotNavPlugin
                 $"[ZRNavigation] move_to={_moveToReady}; paths={NavMem.Ready}; recovery={Config.EnableAutomaticJumpRecovery}; route_active={soloTrial != null}; automatic_routes={automaticRoutes.Count}; auto_enabled={Config.EnableAutomaticSavedRoutes}; bots={Utilities.GetPlayers().Count(x => x.IsBot)}; input_sequences={jumpSequences.Count}; followers={followers.Count}"
             );
             if (p == null)
+                foreach (var leader in followTrails.Values)
+                    c.ReplyToCommand(
+                        $"[ZRNavigation] follow_bot={leader.BotName}; mode={leader.Mode}; distance={leader.Distance:F0}; height={leader.Height:F0}; trail={leader.Count}"
+                    );
+            if (p == null)
                 foreach (var bot in Utilities.GetPlayers().Where(b => b.IsBot))
                     if (bot.PlayerPawn.Value is { IsValid: true } pawn && pawn.Bot is { } native)
                         c.ReplyToCommand(
@@ -71,6 +76,7 @@ public partial class BotNavPlugin
     private HookResult OnNavigationRoundStart(EventRoundStart round, GameEventInfo info)
     {
         followers.Clear();
+        followTrails.Clear();
         ClearStuckWatches();
         CancelJumpPulses();
         ClearSwimming();

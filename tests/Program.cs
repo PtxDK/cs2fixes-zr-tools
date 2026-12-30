@@ -1,6 +1,26 @@
 using Nvm.ZRTools;
 
 WaypointVersionTests.Run(Check);
+var followTrail = new BotNav.FollowTrail(12, "test");
+followTrail.Observe(new(50, 0, 0), true);
+followTrail.Observe(new(55, 0, 0), true);
+followTrail.Observe(new(90, 0, 75), false);
+followTrail.Observe(new(100, 0, 0), true);
+Check(followTrail.Count == 2, "follow keeps spaced grounded positions only");
+Check(followTrail.Next(new(50, 0, 90))?.X == 50, "follow does not consume a different floor");
+Check(followTrail.Next(new(50, 0, 0))?.X == 100, "follow advances around a corner");
+followTrail.SkipPassed(new(120, 0, 0), new(200, 0, 0));
+Check(followTrail.Count == 0, "follow drops old targets after cutting a corner");
+for (int i = 0; i < 50; i++)
+    followTrail.Observe(new(50 * i, 0, 0), true);
+Check(followTrail.Count == 24, "follow history stays bounded");
+followTrail.Observe(new(0, 0, 10), false);
+Check(followTrail.Count == 0, "leader teleport discards stale steps");
+Check(
+    !BotNav.FollowTrail.Close(35, 100) && BotNav.FollowTrail.Close(50, 4),
+    "hold near leader on same floor only"
+);
+Check(BotNav.FollowTrail.StopRadius(30) < 35, "follow keeps walking through the last uphill stride");
 var followers = new Dictionary<uint, uint>();
 Check(BotFollowers.Toggle(followers, 11, 42) && followers[11] == 42, "aimed bot follows the caller");
 Check(BotFollowers.Toggle(followers, 12, 42) && followers.Count == 2, "independent bot orders");
@@ -299,6 +319,22 @@ for (int humans = 0; humans <= 64; humans++)
     int bots = AutoBotPopulation.DesiredBots(humans);
     Check(bots == (humans == 0 ? 0 : Math.Max(1, humans - 1)), $"uncapped auto bot formula at {humans}");
 }
+Check(
+    AutoBotPopulation.WithManual(1, 0, offset: 1, adjustment: -1) == 1,
+    "menu removes one of two automatic bots"
+);
+Check(AutoBotPopulation.WithManual(1, 0, adjustment: -1) == 0, "menu can remove the minimum bot");
+Check(AutoBotPopulation.WithManual(3, 0, adjustment: -1) == 1, "menu adjustment keeps automatic scaling");
+Check(AutoBotPopulation.WithManual(1, 0, adjustment: 1) == 2, "menu adds one above the minimum");
+Check(
+    AutoBotPopulation.WithManual(1, 1, maximum: 1, adjustment: 1) == 2,
+    "menu respects cap and manual extras"
+);
+Check(
+    AutoBotPopulation.WithManual(2, 0, totalLimit: 3, adjustment: 1) == 1,
+    "menu respects total population cap"
+);
+Check(AutoBotPopulation.WithManual(0, 0, adjustment: 1) == 0, "menu never adds unattended bots");
 Check(AutoBotPopulation.DesiredBots(-1) == 0, "negative population cannot spawn bots");
 
 Check(AutoBotPopulation.Enabled(true, false, 1, null), "one route point enables auto bots");

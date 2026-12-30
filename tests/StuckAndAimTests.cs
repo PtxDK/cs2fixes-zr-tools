@@ -174,6 +174,25 @@ public static class StuckAndAimTests
             fallCapture.Sample(6.1f, false) == "timeout",
             "long fall cannot keep demonstration capture open forever"
         );
+        AppDomain.CurrentDomain.SetData("Nvm.ZRTools.Trial", true);
+        try
+        {
+            check(
+                StuckBotWatch.ReportOnly(false, false, false),
+                "menu test suppresses kills before CT assignment"
+            );
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.SetData("Nvm.ZRTools.Trial", null);
+        }
+        check(!StuckBotWatch.ReportOnly(false, false, false), "ordinary recovery resumes after test");
+        check(
+            StuckBotWatch.ReportOnly(true, false, false)
+                && StuckBotWatch.ReportOnly(false, true, false)
+                && StuckBotWatch.ReportOnly(false, false, true),
+            "solo, comparison and protected CT tests never request stuck kills"
+        );
         var stuck = new StuckBotWatch();
         check(
             !stuck.Observe(0, true, false, false, 0, 0, 0)

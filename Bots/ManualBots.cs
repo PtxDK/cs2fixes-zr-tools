@@ -56,7 +56,7 @@ public sealed partial class ZRTools
             quota.Value = Math.Max(0, quota.Value - count);
     }
 
-    private int DesiredBotTarget(int humans) =>
+    private int DesiredBotTarget(int humans, int? adjustment = null) =>
         AutoBotPopulation.WithManual(
             humans,
             manualBots.Count,
@@ -65,6 +65,7 @@ public sealed partial class ZRTools
             Config.AutoBotsMinimum,
             Config.AutoBotsMaximum,
             Config.AutoBotsTotalPopulationLimit,
-            autoBotsEnabled
+            autoBotsEnabled,
+            adjustment ?? botAdjustment
         );
 }

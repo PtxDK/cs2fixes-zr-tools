@@ -47,11 +47,13 @@ internal static class AutoBotPopulation
         if (humans <= 0)
             return 0;
         double count = System.Math.Max(minimum, System.Math.Ceiling(humans * perPlayer + offset));
-        if (maximum > 0)
-            count = System.Math.Min(maximum, count);
-        if (totalLimit > 0)
-            count = System.Math.Min(count, System.Math.Max(0, totalLimit - humans));
-        return (int)System.Math.Clamp(count, 0, int.MaxValue);
+        return (int)System.Math.Clamp(count, 0, Limit(humans, maximum, totalLimit));
+    }
+
+    private static int Limit(int humans, int maximum, int totalLimit)
+    {
+        int limit = maximum > 0 ? maximum : int.MaxValue;
+        return totalLimit > 0 ? System.Math.Min(limit, System.Math.Max(0, totalLimit - humans)) : limit;
     }
 
     public static int WithManual(
@@ -62,18 +64,21 @@ internal static class AutoBotPopulation
         int minimum = 1,
         int maximum = 0,
         int totalLimit = 0,
-        bool automatic = true
+        bool automatic = true,
+        int adjustment = 0
     )
     {
         if (manual < 0)
             throw new System.ArgumentOutOfRangeException(nameof(manual));
         if (humans <= 0)
             return 0;
-        return (int)
-            System.Math.Min(
-                int.MaxValue,
-                (long)(automatic ? DesiredBots(humans, perPlayer, offset, minimum, maximum, totalLimit) : 0)
-                    + manual
-            );
+        if (!automatic)
+            return manual;
+
+        // Apply the menu adjustment after the minimum, so even the last bot can
+        // be removed. Explicit caps still limit the automatic part.
+        long count = DesiredBots(humans, perPlayer, offset, minimum, maximum, totalLimit);
+        count = System.Math.Clamp(count + adjustment, 0, Limit(humans, maximum, totalLimit));
+        return (int)System.Math.Min(int.MaxValue, count + manual);
     }
 }

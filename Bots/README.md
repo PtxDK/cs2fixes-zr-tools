@@ -2,6 +2,12 @@
 
 Open **Admin → Zombie Escape tools** to spawn a bot at your crosshair, kick individual bots or switch automatic population on or off. With the default automatic policy, a map with at least one saved point enables bots. Actual path following needs two points.
 
+## Adjust the population
+
+In **Automatic bot population**, select **Add one bot** or **Remove one bot**. The server applies the change through its normal quota. With automatic bots on, the adjustment follows the player count for this map, even across rounds. You can remove the last bot. The automatic maximum and combined population cap still apply. Removing a bot releases a manual extra first. With automation off, the buttons change only the current quota.
+
+**Use map default**, an explicit mode change or a map change resets the adjustment. The controls pause during bot tests. Wait for the roster to catch up with the target before adjusting again.
+
 ## Round start
 
 Bots start as humans and can follow routes before the first infection. CS2Fixes selects eligible bots first, then fills any remaining mother-zombie slots with eligible humans. Other bots become regular zombies and return to spawn without increasing the mother count. The protected [trial CT](../Trials/README.md) is excluded.
@@ -20,7 +26,7 @@ These are plugin console **commands**, so they can be placed in a `.cfg` execute
 
 | Server console / cfg | Player console / bind | Chat | Values and defaults |
 |---|---|---|---|
-| `zr_auto_bots [0\|1\|auto]` | `css_zrautobots` | `!zrautobots` | `0` disables/removes bots. `1` enables. `auto` restores route/config default. No argument reports status |
+| `zr_auto_bots [0\|1\|auto\|+1\|-1]` | `css_zrautobots` | `!zrautobots` | `0` disables/removes bots. `1` enables. `auto` restores route/config default. `+1` adds one bot and `-1` removes one. No argument reports status |
 | `zr_auto_bots_per_player [X]` | `css_zr_auto_bots_per_player` | `!zrautobotsperplayer` | Decimal `0..64`, default `1` |
 | `zr_auto_bots_offset [X]` | `css_zr_auto_bots_offset` | `!zrautobotsoffset` | Integer `-64..64`, default `-1` |
 | `zr_auto_bots_min [X]` | `css_zr_auto_bots_min` | `!zrautobotsmin` | Integer `0..64`, default `1`. Applies only while a real player is connected |

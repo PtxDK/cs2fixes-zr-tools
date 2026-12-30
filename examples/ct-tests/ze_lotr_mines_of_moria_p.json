@@ -14,7 +14,15 @@
     "sourceClass": "trigger_multiple",
     "sourceName": "Map_Resetname",
     "output": "OnStartTouch",
-    "sourceIndex": 448
+    "sourceIndex": 448,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 1857.0085,
@@ -31,7 +39,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room3_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 491
+    "sourceIndex": 491,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 2030.3687,
@@ -48,7 +64,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room3_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 140
+    "sourceIndex": 140,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 1670.6818,
@@ -65,7 +89,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room4_OpenDoor",
     "output": "OnStartTouch",
-    "sourceIndex": 471
+    "sourceIndex": 471,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 654.81995,
@@ -82,7 +114,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room5_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 175
+    "sourceIndex": 175,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 389.8794,
@@ -99,7 +139,15 @@
     "sourceClass": "func_button",
     "sourceName": "TombButton",
     "output": "OnPressed",
-    "sourceIndex": 176
+    "sourceIndex": 176,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 1682.8773,
@@ -116,7 +164,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room6_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 179
+    "sourceIndex": 179,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 2243.022,
@@ -133,7 +189,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room6_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 183
+    "sourceIndex": 183,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 2411.6362,
@@ -150,7 +214,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room6_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 185
+    "sourceIndex": 185,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 4691.3394,
@@ -167,7 +239,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room6_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 190
+    "sourceIndex": 190,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 7378.624,
@@ -184,7 +264,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Protection_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 191
+    "sourceIndex": 191,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 9424.172,
@@ -201,7 +289,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room7_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 197
+    "sourceIndex": 197,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 10608.863,
@@ -218,7 +314,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "MovingStairs_Init",
     "output": "OnStartTouch",
-    "sourceIndex": 496
+    "sourceIndex": 496,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 11920.994,
@@ -235,7 +339,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "PhysStairs_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 505
+    "sourceIndex": 505,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13043.904,
@@ -252,7 +364,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room8_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 120
+    "sourceIndex": 120,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13689.806,
@@ -269,7 +389,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room8_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 492
+    "sourceIndex": 492,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13690.75,
@@ -286,7 +414,15 @@
     "sourceClass": "func_button",
     "sourceName": "Item_Ring_Detect",
     "output": "OnPressed",
-    "sourceIndex": 550
+    "sourceIndex": 550,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13777.677,
@@ -303,7 +439,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Room8_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 511
+    "sourceIndex": 511,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13774.863,
@@ -320,7 +464,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "Gandalf_Start_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 252
+    "sourceIndex": 252,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13774.491,
@@ -337,7 +489,15 @@
     "sourceClass": "trigger_push",
     "sourceName": "Gandalf_PushIn",
     "output": "OnStartTouch",
-    "sourceIndex": 138
+    "sourceIndex": 138,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13769.334,
@@ -354,7 +514,15 @@
     "sourceClass": "trigger_multiple",
     "sourceName": "Gandalf_End_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 134
+    "sourceIndex": 134,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13779.933,
@@ -371,7 +539,15 @@
     "sourceClass": "trigger_push",
     "sourceName": "Gandalf_PushAway",
     "output": "OnStartTouch",
-    "sourceIndex": 132
+    "sourceIndex": 132,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13345.622,
@@ -388,7 +564,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 262
+    "sourceIndex": 262,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13328.0625,
@@ -405,7 +589,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 253
+    "sourceIndex": 253,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13586.644,
@@ -422,7 +614,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 254
+    "sourceIndex": 254,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13736.903,
@@ -439,7 +639,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 255
+    "sourceIndex": 255,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 13888.484,
@@ -456,7 +664,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 256
+    "sourceIndex": 256,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 14073.364,
@@ -473,7 +689,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 257
+    "sourceIndex": 257,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 14266.2705,
@@ -490,7 +714,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 258
+    "sourceIndex": 258,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 14409.81,
@@ -507,7 +739,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 259
+    "sourceIndex": 259,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 14586.467,
@@ -524,7 +764,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 260
+    "sourceIndex": 260,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 14755.54,
@@ -541,7 +789,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 261
+    "sourceIndex": 261,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 14944.695,
@@ -558,7 +814,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 263
+    "sourceIndex": 263,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 15186.956,
@@ -575,7 +839,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 264
+    "sourceIndex": 264,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 15322.072,
@@ -592,7 +864,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 265
+    "sourceIndex": 265,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 15441.459,
@@ -609,7 +889,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 266
+    "sourceIndex": 266,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 15561.691,
@@ -626,7 +914,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 267
+    "sourceIndex": 267,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 15698.413,
@@ -643,7 +939,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 268
+    "sourceIndex": 268,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 15810.202,
@@ -660,7 +964,15 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 269
+    "sourceIndex": 269,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   },
   {
     "x": 15915.506,
@@ -677,6 +989,14 @@
     "sourceClass": "trigger_once",
     "sourceName": "EndDebris_Trigger",
     "output": "OnStartTouch",
-    "sourceIndex": 270
+    "sourceIndex": 270,
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3220471698",
+        "manifest": "7098028508325865587",
+        "updated": 1751893906
+      }
+    }
   }
 ]

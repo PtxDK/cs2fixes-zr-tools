@@ -31,6 +31,7 @@ public partial class BotNavPlugin
         {
             automaticMapEnding = true;
             followers.Clear();
+            followTrails.Clear();
             ClearSwimming();
             ClearBreakables();
             automaticRoutes.Clear();
@@ -173,6 +174,9 @@ public partial class BotNavPlugin
                         .ToHashSet()
                 );
         }
+        foreach (var key in followTrails.Keys)
+            if (!followers.ContainsKey(key))
+                followTrails.Remove(key);
         foreach (var bot in players.Where(p => p.IsBot && p.TeamNum is 2 or 3))
         {
             if (soloTrial is { Bot: null })
@@ -202,20 +206,14 @@ public partial class BotNavPlugin
             if (followers.Count != 0 && followers.TryGetValue(bot.PlayerPawn.Raw, out var leader))
             {
                 var admin = players.FirstOrDefault(p => !p.IsBot && p.PlayerPawn.Raw == leader);
-                if (admin?.PlayerPawn.Value is { IsValid: true, LifeState: 0, AbsOrigin: { } goal })
+                if (admin?.PlayerPawn.Value is { IsValid: true, LifeState: 0, AbsOrigin: { } goal } player)
                 {
                     if (route != null)
                     {
                         ClearTraversalAfterDrop(route, pawn);
                         automaticRoutes.Remove(pawn.Handle);
                     }
-                    // Use the ordinary supported walk on clear ground. Let the
-                    // engine find a path around cover instead of walking through it.
-                    if (!TrySupportedApproach(pawn, origin, goal, now, bot, terminal: true))
-                    {
-                        cornerInputs.Remove(pawn.Handle);
-                        InvokeMoveTo(pawn.Bot, goal.X, goal.Y, goal.Z, RouteType.Fastest);
-                    }
+                    FollowAdmin(bot, pawn, player, goal, now);
                     continue;
                 }
                 followers.Remove(bot.PlayerPawn.Raw);
@@ -276,7 +274,18 @@ public partial class BotNavPlugin
         if (UpdateWaitPoint(route, pawn, now))
             return;
         UpdateLadderProgress(route, pawn, origin, now);
-        if (WaitingForRecoveryPoint(route, pawn, origin, now) || UpdateBoxRetry(route, pawn, now))
+        if (WaitingForRecoveryPoint(route, pawn, origin, now))
+            return;
+        // A retry can re-anchor to takeoff before AdvanceWaypoint sees the
+        // missing box. Probe the landing while the cursor still points at it.
+        bool crouchLanding =
+            !route.Finished
+            && route.Traversal[route.Cursor.Stage].Movement == "crouch"
+            && route.Cursor.LastReached >= 0
+            && route.Traversal[route.Cursor.LastReached].Movement == "jump";
+        if (crouchLanding)
+            RedirectMissingLanding(route, pawn, origin, now, jumpSequences.ContainsKey(pawn.Handle));
+        if (UpdateBoxRetry(route, pawn, now))
             return;
 
         var leg = (route.Cursor.LastReached, route.Cursor.TargetIndex, route.Finished, route.Pursuing);
@@ -463,6 +472,10 @@ public partial class BotNavPlugin
                 pendingTakeoffs.Remove(pawn.Handle);
                 recoveryMemory.Remove(pawn.Handle);
                 cornerInputs.Remove(pawn.Handle);
+                route.BoxRunUp = null;
+                route.BoxTakeoff = -1;
+                route.CrawlAlignmentGoal = null;
+                ClearCrouch(pawn);
                 route.LastProgress = route.GroundProgress = now;
                 route.LastIssue = -100;
                 route.GroundTarget = -1;
@@ -594,21 +607,25 @@ public partial class BotNavPlugin
             pendingTakeoffs.Remove(pawn.Handle);
 
         // A jump marker is consumed by FireTakeoffs at tick resolution.
-        // Ordinary arrivals and rejoins are sampled here every 250 ms.
+        // A bot already standing on the upper step can rejoin there. Check
+        // footing and walls without treating overlapping teammates as geometry.
         GraphArrival? arrival =
-            awaitLanding || jumpTakeoff && !route.Finished
-                ? null
-                : route.Cursor.Observe(
-                    origin.X,
-                    origin.Y,
-                    origin.Z,
-                    narrow ? 36 : Config.WaypointRadius,
-                    Config.WaypointHeightTolerance,
-                    narrow ? 36 : Config.WaypointRadius,
-                    pawn.MoveType == MoveType_t.MOVETYPE_LADDER,
-                    Accessible,
-                    !pursuing && (pawn.Flags & 33) == 1 ? route.PositionWatch.Previous : null
-                );
+            awaitLanding ? null
+            : jumpTakeoff && !route.Finished
+                ? route.Cursor.ObserveStepExit(origin.X, origin.Y, origin.Z, i =>
+                    ClearLandingPath(pawn, origin, route.Points[i])
+                )
+            : route.Cursor.Observe(
+                origin.X,
+                origin.Y,
+                origin.Z,
+                narrow ? 36 : Config.WaypointRadius,
+                Config.WaypointHeightTolerance,
+                narrow ? 36 : Config.WaypointRadius,
+                pawn.MoveType == MoveType_t.MOVETYPE_LADDER,
+                Accessible,
+                !pursuing && (pawn.Flags & 33) == 1 ? route.PositionWatch.Previous : null
+            );
         if (arrival is { } reached)
         {
             route.LastProgress = now;

@@ -23,6 +23,20 @@ public static class RouteJump
         && Math.Abs(end.Z - start.Z) <= 22
         && Math.Pow(end.X - start.X, 2) + Math.Pow(end.Y - start.Y, 2) is >= 128 * 128 and <= 224 * 224;
 
+    // Give a running bot room across the takeoff line, never along it.
+    // A wider circle would launch early and shorten the useful range.
+    public static bool RunningAcross(GraphPoint start, GraphPoint end, float dx, float dy, float vx, float vy)
+    {
+        if (!LevelLanding(start, end))
+            return false;
+        float x = end.X - start.X,
+            y = end.Y - start.Y;
+        float length = MathF.Sqrt(x * x + y * y);
+        return Math.Abs(dx * x + dy * y) <= 8 * length
+            && dx * dx + dy * dy <= 20 * 20
+            && vx * x + vy * y >= 120 * length;
+    }
+
     // Aim through the gap until the bot has actually caught the ladder.
     public static bool LadderLanding(GraphPoint start, GraphPoint end) =>
         start.Movement == "jump"

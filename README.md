@@ -25,6 +25,8 @@ The package installs `ZRTools` for administration and recording, and `ZRToolsNav
 
 Open `!admin` → **Zombie Escape tools**. Choose **Cycle markers (Off / On / Details)** once for red zombie routes and blue CT actions, twice for waypoint numbers and Workshop versions, and a third time to hide them. The detailed view prints the installed map revision privately in chat. You can edit while playing or in free-fly Spectator.
 
+**Automatic bot population** — Choose **Add one bot** or **Remove one bot**. Automatic scaling keeps your adjustment for this map. Choose **Use map default** to reset it.
+
 **Follow me** — While alive, aim at a bot and choose **Toggle follow me at crosshair** in Zombie Escape tools. Repeat on the same bot to release it. Each selected bot follows you instead of its route until either player dies, leaves play or the round changes. This does not grant immunity or change teams. Bot tests disable manual following.
 
 ### Bind your keys
@@ -81,26 +83,46 @@ On an empty server, `css_zr_ct_test compare <seconds> <hold_before> [optional_pi
 
 ## Latest progression and regression results
 
-**29 December 2026 · Helm’s Deep door trials**
+**30 December 2026 · v0.25.0 LAN comparison**
 
-Both LAN runs used 30 zombies, one protected CT and the same three door contacts. The comparison build already searched for gaps. The revised queue leaves more space for the front row, so bots can keep attacking side by side and leave as soon as a supported opening fits.
+The first pass across seven full courses improved from **172/210 to 184/210** zombie WIN arrivals. Rooftop accounted for most of that gain. Mines of Moria has a separate ladder test because a timed transfer can carry bots past the problem area.
 
-| Helm’s Deep | Earlier queue | Revised queue |
+Each row compares the earlier full LAN sweep with the candidate using the same route, CT recording and safety stops. Each run used 30 zombies and a protected CT. Helm’s Deep and Moria each got a second run on both builds. Seconds are the mean arrival time among finishers, weighted by finish count. Counts below include both runs for Helm’s Deep.
+
+| Map | WIN, earlier → candidate | Seconds | Uninterrupted WIN | Avoided a group transfer |
+| --- | ---: | ---: | ---: | ---: |
+| BoatEscape | 25 → 24 | 290.9 → 288.7 | 15 → 16 | 22 → 20 |
+| Helm’s Deep (60 bots) | 52 → 54 | 428.5 → 460.9 | 25 → 21 | No group detected |
+| Jurassic Park | 30 → 29 | 208.4 → 207.9 | 0 → 0 | 0 → 0 |
+| Naruto | 24 → 24 | 302.0 → 304.3 | 4 → 8 | 18 → 27 |
+| Pirates of the Caribbean | 27 → 28 | 367.7 → 360.9 | 0 → 0 | 16 → 26 |
+| Raccoon Facility | 29 → 27 | 224.1 → 220.6 | 12 → 17 | 13 → 16 |
+| Rooftop Runaway | 11 → 26 | 195.2 → 197.1 | 0 → 0 | 0 → 0 |
+
+The [scorer](tools/score_trials.py) flags a position change over 640 units between samples at most 1.05 seconds apart. Uninterrupted finishes have no such change anywhere before WIN. Fast launches can trip this check. Avoidance gives separate credit to any bot with continuous movement through at least one group transfer, including bots that never finished.
+
+- **Rooftop.** The earlier build scored 11, 19 and 22 in separate runs. The intermediate jump build scored 27, 25 and 26. The release pair matched that latter average. All 26 bots sampled within 96 units of #259 reached WIN. Median #250–251 time was 3.75 seconds, up from 2–2.5 seconds on the jump build.
+- **BoatEscape.** The jump build scored 21 and 22. With passenger detection and steering on exit, 14/14 helicopter passengers and 10/12 boat passengers finished the release run. Four missed both transports. The preceding navigation-only checks scored 25, 26 and 25.
+- **Helm’s Deep.** Earlier runs took 417.8 and 439.1 seconds on average. Candidate runs took 412.6 and 505.7. All three door contacts saw attacks. Abrupt movements around 101 seconds affected both builds. Uninterrupted finishes varied from 21 to 4 on the earlier build and from 8 to 13 on the candidate. The slower second run warrants another check.
+- **Raccoon and Naruto.** Raccoon lost two finishes but gained five uninterrupted arrivals. The panel test logged no false exits. Naruto bots attacked the alternate window route. Both runs continued after two optional pickup timeouts of three seconds each.
+- **Playback limits.** The CT stayed parked at unsupported marker #2 on Rooftop and #16 on Pirates in both builds. Zombies kept running. Dark Souls and Mount Doom have no timed CT recordings. They were excluded, along with an initial Raccoon check using the older core.
+
+### Moria before the catch-up transfer
+
+Count a climb only after sampling the lower approach, the ascending route and the upper deck before the first catch-up landing around 110 seconds. Exclude bots seen at the elevator WAIT. Post-transfer WIN arrivals have no bearing on the ladder score.
+
+| Two runs per build | Earlier | Candidate |
 | --- | ---: | ---: |
-| Reached the approach | 29 | 30 |
-| Crossed the door | 29 | 29 |
-| First to last crossing (seconds) | 601.1–606.1 | 384.4–388.9 |
-| Crossed via a side approach | 17 | 10 |
-| Reached zombie WIN | 26/30 | 26/30 |
-| First / mean / last WIN (seconds) | 714.2 / 725.2 / 740.3 | 497.5 / 505.3 / 517.5 |
-| WIN without a detected position jump | 3 | 5 |
-| Group transfer avoidance | No group event | No group event |
+| Deck exits / ladder entrants | 14/14 and 9/12 | 9/15 and 13/14 |
+| Left and right exits | 15/15 and 8/11 | 10/15 and 12/14 |
+| Exits among bots entering by 80 seconds | 23/24 | 22/24 |
+| Mean deck arrival among successful climbs | 78.8 s | 82.8 s |
+| Elevator approach / other unclassified | 31 / 3 | 30 / 1 |
+| Avoided at least one group transfer before or at cutoff | 39/60 | 48/60 |
 
-Average arrival among finishers improved by 219.9 seconds. One more bot reached the approach, but one of the 30 failed to cross in the revised trial. Three unfinished bots stalled near waypoint 229 and one near 291. A crossing requires a position beyond the door at the correct height. A planned path through a gap alone does not count.
+The overall exit rate fell from 23/26 to 22/29. Seven candidate entrants arrived after 80 seconds, compared with two previously. The left route lost five exits in the first candidate run and cleared all five attempts on the repeat. This remains a timing and approach concern.
 
-Each build ran once until the remaining bots stalled. The [scorer](tools/score_trials.py) treats large position changes as possible transfers. Neither run had a qualifying group transfer, so avoidance could not be scored. The lab builds also had local recovery changes. These numbers compare the queues within that setup. Other maps and the isolated GitHub build have no new gameplay runs. Interrupted starts and a supervised run with ongoing edits are excluded.
-
-These trials used a lab layout with 341 zombie waypoints across 19 routes, one WIN and 74 timed CT actions.
+This is a small comparison against archived lab builds on identical layouts. Other server versions and non-trial admin controls were outside the sweep. The [navigation guide](navigation/README.md) explains the generic movement rules.
 
 ## Find a guide
 

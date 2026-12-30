@@ -19,7 +19,7 @@ public static class LadderApproachSteering
     }
 
     // A wide ladder permits sideways drift. Correct it toward the recorded
-    // rung, leaving a hull width for small offsets and fast diagonal climbs.
+    // rung, allowing a hull width for small offsets.
     public static float Centering(float dx, float dy, float faceX, float faceY)
     {
         float side = dy * faceX - dx * faceY;

@@ -51,6 +51,24 @@ public static class RouteWait
     public static bool HorizontalTransport(GraphPoint board, GraphPoint exit) =>
         board.Ride != null && Math.Pow(exit.X - board.X, 2) + Math.Pow(exit.Y - board.Y, 2) > 512 * 512;
 
+    // A vehicle can pick up a waiting player before they walk to the anchor.
+    // Once the deck has carried them away, the boarding stop is behind them.
+    public static bool CarriedFromDock(
+        GraphPoint board,
+        GraphPoint exit,
+        float x,
+        float y,
+        uint deck,
+        uint ground
+    ) =>
+        deck != 0
+        && deck == ground
+        && exit.Movement == "walk"
+        && HorizontalTransport(board, exit)
+        && Math.Pow(x - board.X, 2) + Math.Pow(y - board.Y, 2) > 192 * 192
+        && Math.Pow(x - exit.X, 2) + Math.Pow(y - exit.Y, 2)
+            < Math.Pow(board.X - exit.X, 2) + Math.Pow(board.Y - exit.Y, 2);
+
     // A vehicle can pass the dock before stopping. A raised landing needs
     // a jump, so leave a margin below the maximum crouch-jump height.
     public static bool AtLanding(GraphPoint board, GraphPoint end, float x, float y, float z) =>

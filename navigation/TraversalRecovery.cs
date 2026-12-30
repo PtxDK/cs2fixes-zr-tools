@@ -178,6 +178,48 @@ public static class TraversalRecovery
         return best;
     }
 
+    // A fallen bot can be below a locked climb indefinitely. Only accept
+    // nearby walk points that feed back into that climb, never a shortcut.
+    public static IEnumerable<int> LowerApproaches(
+        RouteGraph graph,
+        GraphCursor cursor,
+        float x,
+        float y,
+        float z
+    )
+    {
+        int target = cursor.TargetIndex;
+        var goal = graph.Points[target];
+        if (
+            cursor.Finished
+            || cursor.TrialFork >= 0
+            || goal.Movement is not ("walk" or "lock" or "attack")
+            || goal.Z - z < 192
+            || cursor.IsVerticalBoarding(target)
+        )
+            yield break;
+
+        var seen = new HashSet<int>();
+        var candidates = new List<(float Cost, int Node)>();
+        var pending = new Queue<int>();
+        pending.Enqueue(target);
+        while (pending.TryDequeue(out var node))
+        {
+            if (!seen.Add(node))
+                continue;
+            var p = graph.Points[node];
+            float dx = p.X - x,
+                dy = p.Y - y,
+                dz = p.Z - z;
+            if (p.Movement is "walk" or "lock" && Math.Abs(dz) <= 32 && dx * dx + dy * dy <= 160 * 160)
+                candidates.Add((GroundRouteRejoin.LevelCost(dx, dy, dz), node));
+            foreach (int previous in graph.Previous[node])
+                pending.Enqueue(previous);
+        }
+        foreach (var candidate in candidates.OrderBy(c => c.Cost).Take(3))
+            yield return candidate.Node;
+    }
+
     public static IEnumerable<int> FallEntrances(
         RouteGraph graph,
         GraphCursor cursor,

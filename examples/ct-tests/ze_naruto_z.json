@@ -1,25 +1,5 @@
 [
   {
-    "x": -1165.5544,
-    "y": -12395.965,
-    "z": 113.42885,
-    "pitch": 3.185168,
-    "yaw": 6.207461,
-    "action": "TOUCH",
-    "delay": 0,
-    "buttonX": null,
-    "buttonY": null,
-    "buttonZ": null,
-    "arrival": 22.25,
-    "sourceClass": "trigger_once",
-    "sourceName": "naruto_start",
-    "output": "OnStartTouch",
-    "sourceIndex": 1387,
-    "purpose": null,
-    "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
-  },
-  {
     "x": 1521.6559,
     "y": -7188.216,
     "z": 273.18112,
@@ -37,7 +17,14 @@
     "sourceIndex": 1443,
     "purpose": "Hold this postion",
     "evidence": "Nearby announcement: HOLD THIS POSTION",
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 1580.0527,
@@ -57,7 +44,14 @@
     "sourceIndex": 0,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 1580.0527,
@@ -77,7 +71,14 @@
     "sourceIndex": 0,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 4063.0264,
@@ -97,7 +98,14 @@
     "sourceIndex": 2461,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 4019.7178,
@@ -117,7 +125,14 @@
     "sourceIndex": 1384,
     "purpose": "Hold this position",
     "evidence": "Nearby announcement: HOLD THIS POSITION",
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 4435.4517,
@@ -137,7 +152,14 @@
     "sourceIndex": 2455,
     "purpose": "Hold this position",
     "evidence": "Nearby announcement: HOLD THIS POSITION",
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 7127.339,
@@ -157,7 +179,14 @@
     "sourceIndex": 2497,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 7128.6333,
@@ -177,7 +206,14 @@
     "sourceIndex": 2495,
     "purpose": "Hold this position",
     "evidence": "Nearby announcement: HOLD THIS POSITION",
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 7520.682,
@@ -197,7 +233,14 @@
     "sourceIndex": 1382,
     "purpose": "FORTRESS AFK TELEPORT IN 10s",
     "evidence": "Nearby announcement: FORTRESS AFK TELEPORT IN 10s",
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 7561.008,
@@ -217,7 +260,14 @@
     "sourceIndex": 1381,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 7364.3794,
@@ -237,7 +287,14 @@
     "sourceIndex": 1380,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 6801.583,
@@ -257,7 +314,14 @@
     "sourceIndex": 1379,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 6584.3364,
@@ -277,7 +341,14 @@
     "sourceIndex": 1378,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 6577.342,
@@ -297,7 +368,14 @@
     "sourceIndex": 1377,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 6908.9834,
@@ -317,7 +395,14 @@
     "sourceIndex": 1371,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 8339.778,
@@ -337,7 +422,14 @@
     "sourceIndex": 2483,
     "purpose": null,
     "evidence": null,
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
   },
   {
     "x": 8691.721,
@@ -357,6 +449,32 @@
     "sourceIndex": 100,
     "purpose": "Hold this position",
     "evidence": "Nearby announcement: HOLD THIS POSITION",
-    "mapVersion": {"placed": null, "verified": {"workshopId": "3365819476", "manifest": "4065228478938439408", "updated": 1786967321}}
+    "mapVersion": {
+      "placed": null,
+      "verified": {
+        "workshopId": "3365819476",
+        "manifest": "4065228478938439408",
+        "updated": 1786967321
+      }
+    }
+  },
+  {
+    "x": -1181.4067,
+    "y": -12402.717,
+    "z": 166.90382,
+    "pitch": 0,
+    "yaw": 179.94865,
+    "action": "TOUCH",
+    "delay": 0,
+    "buttonX": null,
+    "buttonY": null,
+    "buttonZ": null,
+    "arrival": null,
+    "sourceClass": null,
+    "sourceName": null,
+    "output": null,
+    "sourceIndex": null,
+    "purpose": null,
+    "evidence": null
   }
 ]

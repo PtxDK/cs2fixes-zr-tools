@@ -15,6 +15,16 @@ public enum AttackPhase
 // Decisions are sampled by the existing route timer, never a new per-tick trace.
 public static class AttackSpacing
 {
+    // A bot already standing in the lane should claim it before a bot at the back.
+    // Equal distances keep the existing update order so both cannot defer.
+    public static bool YieldSlot(float distanceSquared, float otherDistanceSquared) =>
+        otherDistanceSquared < 32 * 32 && otherDistanceSquared < distanceSquared;
+
+    // A trace extends beyond the saved face. A lintel in that extra distance
+    // is not evidence that the panel is still there.
+    public static bool WorldBehindPanel(string? hit, float distance, float faceDistance) =>
+        hit is "worldent" or "worldspawn" && distance > faceDistance;
+
     // Avoid reserving an angled stance on the neighboring panel of a double door.
     public static bool OwnSide(float x, float y, float tx, float ty, float otherX, float otherY)
     {
@@ -222,9 +232,19 @@ public static class RouteAttack
             .First();
     }
 
+    // A standalone side panel operates a gate elsewhere. The wall or door
+    // exposed behind it is not the next thing the route asks us to attack.
+    public static bool SidePanel(RouteGraph graph, int node) =>
+        graph.Points[node].Attack?.EntityClass == "func_breakable"
+        && graph.AttackGroups[node].Length == 1
+        && graph.Next[node] is [var next]
+        && graph.Points[next].Movement == "walk"
+        && PassageExit(graph, node) < 0;
+
     // Only cross an unbranched row of breakables into an ordinary walk.
     public static int PassageExit(RouteGraph graph, int node)
     {
+        var entry = graph.Points[node];
         for (int count = 0; count < 6; count++)
         {
             if (
@@ -232,8 +252,12 @@ public static class RouteAttack
                 || graph.Next[node] is not [var next]
             )
                 return -1;
-            if (graph.Points[next].Movement == "walk")
-                return next;
+            var exit = graph.Points[next];
+            if (exit.Movement == "walk")
+            {
+                // A clear walk beside a switch panel says nothing about whether it broke.
+                return CrossedFace(exit.X, exit.Y, entry.X, entry.Y, entry.Attack!) ? next : -1;
+            }
             if (graph.Previous[next].Length != 1 || !AdjacentPanels(graph.Points[node], graph.Points[next]))
                 return -1;
             node = next;

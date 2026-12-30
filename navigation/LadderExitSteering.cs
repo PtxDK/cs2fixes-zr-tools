@@ -5,6 +5,13 @@ public static class LadderExitSteering
     public static bool StalledBelowDeck(string next, float rise, float speed, float timeOnLadder) =>
         next == "walk" && rise is > 48 and <= 112 && Math.Abs(speed) < 12 && timeOnLadder >= .6f;
 
+    // Finish stepping onto the deck without turning back to a marker already passed.
+    public static bool DeckAhead(float dx, float dy, float exitYaw)
+    {
+        float angle = exitYaw * MathF.PI / 180;
+        return dx * MathF.Cos(angle) + dy * MathF.Sin(angle) > 4;
+    }
+
     public static bool AwaitLanding(
         bool walkTarget,
         bool guided,

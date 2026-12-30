@@ -5,6 +5,22 @@ public static class AttackPointTests
     public static void Run(Action<bool, string> check)
     {
         check(
+            AttackSpacing.YieldSlot(90 * 90, 18 * 18)
+                && !AttackSpacing.YieldSlot(18 * 18, 90 * 90)
+                && !AttackSpacing.YieldSlot(18 * 18, 18 * 18)
+                && !AttackSpacing.YieldSlot(90 * 90, 40 * 40),
+            "only a closer bot occupying the attack lane gets priority, ties cannot deadlock"
+        );
+        check(
+            AttackSpacing.WorldBehindPanel("worldent", 44, 42)
+                && AttackSpacing.WorldBehindPanel("worldspawn", 72, 71)
+                && !AttackSpacing.WorldBehindPanel("worldent", 42, 42)
+                && !AttackSpacing.WorldBehindPanel("worldent", 40, 42)
+                && !AttackSpacing.WorldBehindPanel("func_breakable", 44, 42)
+                && !AttackSpacing.WorldBehindPanel("func_door", 44, 42),
+            "ignore only world geometry behind a missing panel, never a remaining board or door"
+        );
+        check(
             !RouteAttack.AllowObstacleRecovery(AttackPhase.Approach)
                 && !RouteAttack.AllowObstacleRecovery(AttackPhase.Attack)
                 && !RouteAttack.AllowObstacleRecovery(AttackPhase.Return)
@@ -63,6 +79,24 @@ public static class AttackPointTests
                 && !RouteAttack.AdjacentPanels(Panel(0, 0), Panel(55, 0) with { Z = 128 })
                 && !RouteAttack.AdjacentPanels(Panel(0, 0), Panel(25, 0)),
             "front row excludes successive barriers, floors and overlapping contacts"
+        );
+        int ExitAt(float x, float y) =>
+            RouteAttack.PassageExit(
+                new RouteGraph(new[] { Panel(0, 0), new GraphPoint(x, y, 0) }, new[] { new[] { 0, 1 } }),
+                0
+            );
+        check(
+            ExitAt(110, 17) == -1 && ExitAt(-94, -22) == -1 && ExitAt(0, 54) == -1 && ExitAt(0, 96) == 1,
+            "a clear side step or retreat cannot bypass a panel, a walk through the face can"
+        );
+        bool SideAt(float x, float y) =>
+            RouteAttack.SidePanel(
+                new RouteGraph(new[] { Panel(0, 0), new GraphPoint(x, y, 0) }, new[] { new[] { 0, 1 } }),
+                0
+            );
+        check(
+            SideAt(110, 17) && !SideAt(0, 96) && !RouteAttack.SidePanel(row, 0),
+            "ignore the door behind a side panel, keep through-doors and rows interactive"
         );
         var fork = new RouteGraph(row.Points, new[] { new[] { 0, 1, 2, 3 }, new[] { 0, 3 } });
         check(

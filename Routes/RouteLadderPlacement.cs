@@ -20,7 +20,23 @@ public sealed partial class ZRTools
             return (null, PickAttackPoint(view));
         if (crouch)
             return (null, null);
-        var climb = ladder ? PickLadderPoint(view) : TryPickLadderPoint(view);
+        if (ladder)
+            return (PickLadderPoint(view), null);
+
+        LadderPick? climb;
+        try
+        {
+            climb = TryPickLadderPoint(view);
+        }
+        catch (InvalidOperationException)
+        {
+            // A pane can cover a ladder volume. Keep the ladder error unless
+            // the visible face itself offers a valid attack position.
+            var pane = TryPickAttackPoint(view);
+            if (pane == null)
+                throw;
+            return (null, pane);
+        }
         return climb != null ? (climb, null) : (null, TryPickAttackPoint(view));
     }
 

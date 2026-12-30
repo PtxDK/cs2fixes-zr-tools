@@ -350,11 +350,12 @@ public sealed partial class ZRTools
                 info.ReplyToCommand("Invalid coordinates.");
                 return;
             }
-        var pawn = caller?.PlayerPawn.Value
+        // The console can replay a spectator's click even if nobody is alive on a playing team.
+        var player = caller
             ?? Utilities
                 .GetPlayers()
-                .FirstOrDefault(p => !p.IsBot && !p.IsHLTV && p.PawnIsAlive)
-                ?.PlayerPawn.Value;
+                .FirstOrDefault(p => p.IsValid && !p.IsBot && !p.IsHLTV && p.Pawn.Value is { IsValid: true });
+        var pawn = player?.Pawn.Value;
         var anchor = new PlacementPoint(values[0], values[1], values[2]);
         var eye = new PlacementPoint(values[3], values[4], values[5]);
         var at = new Vector(anchor.X, anchor.Y, anchor.Z + 2);

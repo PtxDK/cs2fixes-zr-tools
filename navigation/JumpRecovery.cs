@@ -22,6 +22,8 @@ public partial class BotNavPlugin
             Cycle;
     }
 
+    private const float ShortJumpHold = .42f;
+
     private sealed class JumpSequence
     {
         public required CCSPlayerController Controller;
@@ -135,12 +137,31 @@ public partial class BotNavPlugin
             if (cornerInputs.TryGetValue(pair.Key, out var approach) && approach.DirectWalk)
                 radius = Math.Max(radius, 16);
             if (
-                !RouteJump.AtTakeoff(p.X - origin.X, p.Y - origin.Y, p.Z - origin.Z, radius)
-                || (pawn.Flags & 33) != 1
+                (pawn.Flags & 33) != 1
                 || pawn.MoveType != MoveType_t.MOVETYPE_WALK
                 || jumpSequences.ContainsKey(pair.Key)
             )
                 continue;
+            float dx = p.X - origin.X,
+                dy = p.Y - origin.Y,
+                dz = p.Z - origin.Z;
+            if (!RouteJump.AtTakeoff(dx, dy, dz, radius))
+            {
+                if (
+                    !RouteJump.AtTakeoff(dx, dy, dz, 20)
+                    || route.Graph.Next[index] is not [var next]
+                    || !RouteJump.RunningAcross(
+                        route.Traversal[index],
+                        route.Traversal[next],
+                        dx,
+                        dy,
+                        pawn.AbsVelocity.X,
+                        pawn.AbsVelocity.Y
+                    )
+                )
+                    continue;
+                radius = 20;
+            }
             pendingTakeoffs.Remove(pair.Key);
             if (cursor.Observe(origin.X, origin.Y, origin.Z, radius, 24, 8) == null)
                 continue;
@@ -278,7 +299,7 @@ public partial class BotNavPlugin
                 now
                 + preparation
                 + (
-                    chain ? .42f
+                    chain ? ShortJumpHold
                     : planned ? 1.2f
                     : Config.ForwardAfterJumpSeconds
                 ),

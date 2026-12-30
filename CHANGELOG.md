@@ -1,5 +1,16 @@
 # Changes
 
+## v0.25.0 - Bot navigation and trial controls
+
+- Spread attackers across adjacent breakable panels, check for a supported opening and keep the front row striking when a teammate obscures the target. The waypoint editor can mark glass blocking a ladder.
+- Keep climbing bots centered, carry them past a ladder lip and improve running takeoffs across level gaps. Recheck support when a crouched landing disappears.
+- Recognize riders carried past a boarding marker. Correct sideways drift on jumps from a moving vehicle to a raised landing.
+- Follow an admin using a short trail of supported positions. Use **Automatic bot population** to add or remove a bot without losing automatic scaling.
+- Log stuck zombies during trials instead of killing them after 20 seconds. Normal rounds retain stuck recovery.
+- Include the tested Naruto alternate path and timed human actions, the Helm’s Deep door route and CT markers, and updated Moria marker version metadata. Existing server drafts take precedence over release examples.
+
+See the [map comparisons and limitations](https://github.com/PtxDK/cs2fixes-zr-tools/blob/v0.25.0/README.md#latest-progression-and-regression-results).
+
 ## v0.24.1 - Helm’s Deep zombie waypoints
 
 - Include 351 zombie waypoints across 14 routes for [Helm’s Deep](https://steamcommunity.com/sharedfiles/filedetails/?id=3182611588). The shared Ansible playbook seeds the route on servers without a saved draft and preserves existing edits.

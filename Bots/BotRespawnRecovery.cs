@@ -38,6 +38,9 @@ public sealed partial class ZRTools
                     p != null
                     || !ready
                     || awaitingInitialInfection
+                    || trial != null
+                    || ctArmed
+                    || AppDomain.CurrentDomain.GetData("Nvm.ZRTools.SoloTrial") is true
                     || c.ArgCount != 2
                     || !int.TryParse(c.GetArg(1), out int id)
                 )

@@ -60,12 +60,22 @@ public partial class BotNavPlugin
             route.NextSegmentProbe = now + 1;
             adjacent = TraversalRecovery.AdjacentStart(route.Graph, route.Cursor, o.X, o.Y, o.Z);
         }
-        if (!fell && adjacent < 0)
+        bool stranded =
+            grounded
+            && !fell
+            && !route.LadderActive
+            && !route.LadderExiting
+            && now - route.LastProgress >= 6
+            && route.Points[old].Z - o.Z >= 192
+            && now >= route.NextLowerApproach;
+        if (stranded)
+            route.NextLowerApproach = now + 1.5f;
+        if (!fell && adjacent < 0 && !stranded)
             return false;
         foreach (
-            int entry in adjacent >= 0
-                ? new[] { adjacent }
-                : TraversalRecovery.FallEntrances(route.Graph, route.Cursor, o.X, o.Y, o.Z)
+            int entry in adjacent >= 0 ? new[] { adjacent }
+            : stranded ? TraversalRecovery.LowerApproaches(route.Graph, route.Cursor, o.X, o.Y, o.Z)
+            : TraversalRecovery.FallEntrances(route.Graph, route.Cursor, o.X, o.Y, o.Z)
         )
         {
             if (!ClearLandingPath(pawn, o, route.Points[entry]))

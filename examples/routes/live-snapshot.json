@@ -50,10 +50,10 @@
     {
       "file": "ze_naruto_z.draft.json",
       "map": "ze_naruto_z",
-      "points": 167,
-      "routes": 8,
-      "sha256": "7d796a3382caa34f5abb49cb634cf2898184925cfdd58f5c3804d56b224ce36f",
-      "retrieved_at_utc": "2026-12-28T15:35:02.638225+00:00"
+      "points": 199,
+      "routes": 18,
+      "sha256": "532d920a71ed5ebd89d85638b71e65f0b615298bff1f4683682412ca6871eb9c",
+      "retrieved_at_utc": "2026-12-29T23:33:59.509009+00:00"
     },
     {
       "file": "ze_potc_p.draft.json",
@@ -104,14 +104,15 @@
       "file": "ze_lotr_mines_of_moria_p.json",
       "map": "ze_lotr_mines_of_moria_p",
       "markers": 40,
-      "sha256": "d65f4afb5746279acc82b81aba502732711e9a5d7968358cb166f2285ac072b0"
+      "sha256": "e03538711e53e06a2d07cf0cbedc4773d0877ffc113c44c4945954873e89b3ff",
+      "retrieved_at_utc": "2026-12-29T23:33:59.514916+00:00"
     },
     {
       "file": "ze_naruto_z.json",
       "map": "ze_naruto_z",
       "markers": 18,
-      "sha256": "7c9e0eef22ba27214e53f403efdb00e77b87e6d35064ccc01e4cbe7279604c40",
-      "retrieved_at_utc": "2026-12-28T15:35:02.638225+00:00"
+      "sha256": "7e320e3262567a5760373fc6f2840251536e3d17930e1e328ae2a66de82d886f",
+      "retrieved_at_utc": "2026-12-29T23:33:59.515421+00:00"
     },
     {
       "file": "ze_potc_p.json",

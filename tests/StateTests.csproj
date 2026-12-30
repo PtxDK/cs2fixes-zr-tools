@@ -42,6 +42,7 @@
         <Compile Include="../Routes/RouteDraftStorage.cs" Link="RouteDraftStorage.cs" />
         <Compile Include="../Routes/RouteDeletion.cs" Link="RouteDeletion.cs" />
         <Compile Include="../navigation/BreakableObstacle.cs" Link="BreakableObstacle.cs" />
+        <Compile Include="../navigation/FollowTrail.cs" Link="FollowTrail.cs" />
         <Compile Include="../navigation/TravelView.cs" Link="TravelView.cs" />
         <Compile Include="../navigation/SwimmingSteering.cs" Link="SwimmingSteering.cs" />
         <Compile Include="../Routes/WaypointCycle.cs" Link="WaypointCycle.cs" />

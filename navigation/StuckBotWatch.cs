@@ -3,6 +3,10 @@ namespace BotNav;
 // Displacement, not commanded movement: walking into a wall must still time out.
 public sealed class StuckBotWatch
 {
+    // A menu trial is active before its protected CT has been assigned.
+    public static bool ReportOnly(bool solo, bool candidate, bool ctActive) =>
+        solo || candidate || ctActive || AppDomain.CurrentDomain.GetData("Nvm.ZRTools.Trial") is true;
+
     private float since = -1,
         x,
         y,

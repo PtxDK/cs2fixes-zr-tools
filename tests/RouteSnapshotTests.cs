@@ -83,6 +83,60 @@ public static class RouteSnapshotTests
                 !Missing(m).RedirectMissingLanding(_ => true, i => i == 3),
                 "missing landing cannot skip " + m
             );
+        GraphCursor Box(string approach = "jump", string after = "walk")
+        {
+            var graph = new RouteGraph(
+                new[]
+                {
+                    new GraphPoint(0, 0, 0, approach, approach == "ladder" ? 0 : null),
+                    new GraphPoint(72, 0, 64, "crouch"),
+                    new GraphPoint(
+                        108,
+                        0,
+                        64,
+                        after,
+                        after == "ladder" ? 0 : null,
+                        after == "attack" ? new AttackTarget(142, 0, 100, "func_breakable") : null
+                    ),
+                    new GraphPoint(160, 0, 0),
+                    new GraphPoint(200, 0, 0),
+                },
+                new[] { new[] { 0, 1, 2, 3, 4 } }
+            );
+            var c = new GraphCursor(graph, 0);
+            c.Observe(0, 0, 0, 8, 24, 8);
+            return c;
+        }
+        var box = Box();
+        check(
+            box.RecoverAt(0)
+                && box.RedirectMissingLanding(i => i == 1, i => i == 2)
+                && box.TargetIndex == 2
+                && box.LastReached == 0
+                && box.RecoveryAnchor < 0,
+            "missing jump crouch landing cancels takeoff retry without claiming arrival"
+        );
+        var two = Box();
+        check(
+            two.RedirectMissingLanding(i => i <= 2, i => i == 3) && two.TargetIndex == 3,
+            "missing jump crouch and lip can redirect two points"
+        );
+        check(
+            !Box().RedirectMissingLanding(_ => true, i => i == 4)
+                && !Box().RedirectMissingLanding(_ => false, _ => true)
+                && !Box().RedirectMissingLanding(i => i == 1, _ => false),
+            "jump crouch requires missing support, a clear path and a near successor"
+        );
+        check(
+            !Box("walk").RedirectMissingLanding(_ => true, _ => true)
+                && !Box("ladder").RedirectMissingLanding(_ => true, _ => true),
+            "ordinary crawls and ladder exits keep crouch"
+        );
+        foreach (var action in new[] { "ride", "wait", "stack", "attack", "try", "lock", "ladder", "crouch" })
+            check(
+                !Box(after: action).RedirectMissingLanding(_ => true, _ => true),
+                "jump crouch cannot bypass " + action
+            );
         var retryJump = Missing();
         retryJump.RecoverAt(0);
         check(

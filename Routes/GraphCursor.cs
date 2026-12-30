@@ -352,6 +352,33 @@ public sealed class GraphCursor
             passedAttackApproach.Add(i);
     }
 
+    // Native movement can clear both steps before a marked jump fires.
+    // Accept only the actual upper landing on an unbranched flight.
+    public GraphArrival? ObserveStepExit(float x, float y, float z, Func<int, bool> accessible)
+    {
+        int start = TargetIndex;
+        if (
+            Finished
+            || trial != null
+            || graph.Points[start].Movement != "jump"
+            || graph.Next[start] is not [var next]
+        )
+            return null;
+        if (RouteJump.RaisedStep(graph.Points[start], graph.Points[next]))
+        {
+            if (graph.Next[next] is not [var landing])
+                return null;
+            next = landing;
+        }
+        return
+            Near(next, x, y, z, 24, 8)
+            && RouteJump.StepExit(graph, next)
+            && CanRejoin(next)
+            && accessible(next)
+            ? Arrive(next)
+            : null;
+    }
+
     public bool FollowConnectedClimb(float x, float y, float z)
     {
         int i = TargetIndex;
@@ -474,10 +501,18 @@ public sealed class GraphCursor
             && (lastReached < 0 || graph.Points[lastReached].Movement != "jump")
         )
             return false;
-        for (int step = 0; step < 4; step++)
+        // Only a direct jump landing can lose its crouch requirement.
+        // Never skip an ordinary crawl, a ladder exit, a fork or a ride.
+        bool box =
+            graph.Points[i].Movement == "crouch"
+            && lastReached >= 0
+            && graph.Points[lastReached].Movement == "jump"
+            && graph.Next[lastReached] is [var landing]
+            && landing == i;
+        for (int step = 0; step < (box ? 2 : 4); step++)
         {
             if (
-                graph.Points[i].Movement is not ("walk" or "jump")
+                (!(box && step == 0) && graph.Points[i].Movement is not ("walk" or "jump"))
                 || graph.Next[i].Length != 1
                 || graph.Previous[i].Length > 1
                 || !missing(i)

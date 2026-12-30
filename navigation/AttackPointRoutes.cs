@@ -73,7 +73,32 @@ public partial class BotNavPlugin
         return null;
     }
 
-    private bool TryAttackSlot(AttackRun run, CCSPlayerPawn pawn, float now)
+    private bool FrontBotWaiting(AttackRun run, Vector origin, Vector at)
+    {
+        float DistanceSquared(Vector p)
+        {
+            float x = p.X - at.X,
+                y = p.Y - at.Y,
+                z = p.Z - at.Z;
+            return x * x + y * y + z * z;
+        }
+
+        float distance = DistanceSquared(origin);
+        foreach (var other in attackPointRuns.Values)
+        {
+            if (other == run || other.SlotNumber >= 0 || other.QueueCenter != run.QueueCenter)
+                continue;
+            if (
+                other.Route.Bot.IsValid
+                && other.Route.Bot.PlayerPawn.Value is { IsValid: true, LifeState: 0, AbsOrigin: { } feet }
+                && AttackSpacing.YieldSlot(distance, DistanceSquared(feet))
+            )
+                return true;
+        }
+        return false;
+    }
+
+    private bool TryAttackSlot(AttackRun run, CCSPlayerPawn pawn, Vector origin, float now)
     {
         if (run.SlotNumber >= 0)
             return true;
@@ -109,33 +134,23 @@ public partial class BotNavPlugin
                 )
             )
                 continue;
-            var ground = Trace.TraceEndShape(
-                new Vector(at.X, at.Y, at.Z + 24),
-                new Vector(at.X, at.Y, at.Z - 64),
-                pawn,
-                jumpCollision
-            );
+            // Check the whole footprint on ramps. Players are queue members, not
+            // floor or walls. The actual knife lane is checked before swinging.
             if (
-                !ground.DidHit()
-                || ground.IsAllSolid
-                || ground.Normal.Z < .5f
-                || ground.HitEntity().IsValid && ground.HitEntity().DesignerName == "player"
+                !SupportedFoot(pawn, at.X, at.Y, point.Z, 20, out float floor, radius: 16)
+                || Math.Abs(floor + 2 - point.Z) > 18
             )
                 continue;
-            if (Math.Abs(ground.EndPos.Z + 2 - point.Z) > 18)
-                continue;
-            at.Z = ground.EndPos.Z + 2;
+            at.Z = floor + 2;
             var fit = Trace.TraceHullShape(
                 at,
                 at,
                 new Vector(-16, -16, 0),
                 new Vector(16, 16, 72),
                 pawn,
-                jumpCollision
+                ladderGeometry
             );
-            if (fit.IsAllSolid)
-                continue;
-            if (KnifeLaneBlocked(pawn, at, target.X - at.X, target.Y - at.Y))
+            if (fit.IsAllSolid || FrontBotWaiting(run, origin, at))
                 continue;
             if (target.EntityClass == "func_breakable" && run.Route.Graph.AttackGroups[node].Length > 1)
             {
@@ -273,7 +288,7 @@ public partial class BotNavPlugin
             return route.RecoveryWaiting;
         }
         cornerInputs.Remove(pawn.Handle);
-        bool hasSlot = TryAttackSlot(run, pawn, now);
+        bool hasSlot = TryAttackSlot(run, pawn, origin, now);
         var marked = route.Traversal[run.Node];
         if (hasSlot && run.Contact != null && run.KnownTarget is { IsValid: false })
             run.Contact = LaneContact(pawn, marked, run.Slot);
@@ -292,7 +307,9 @@ public partial class BotNavPlugin
         bool panel = route.Graph.AttackGroups[run.Node].Length > 1 && target.EntityClass == "func_breakable";
         // A queue can obscure a broken panel. Test geometry independently,
         // keeping KnifeLaneBlocked as the teammate check before every swing.
-        var trace = Trace.TraceEndShape(eye, end, pawn, panel ? ladderGeometry : jumpCollision);
+        bool sidePanel = RouteAttack.SidePanel(route.Graph, run.Node);
+        var collision = panel || sidePanel ? ladderGeometry : jumpCollision;
+        var trace = Trace.TraceEndShape(eye, end, pawn, collision);
         var raw = trace.HitEntity();
         var hit = raw.IsValid ? raw.As<CBaseEntity>() : null;
         bool Matches(CBaseEntity? entity) =>
@@ -301,7 +318,14 @@ public partial class BotNavPlugin
             && (string.IsNullOrEmpty(target.EntityName) || entity.Entity?.Name == target.EntityName);
         // The marked board may be gone while another board still blocks
         // the feet or head. Stay on this lane and respect any saved name.
-        if (panel && !trace.DidHit() && !trace.IsAllSolid)
+        bool missedFace =
+            !trace.IsAllSolid
+            && (
+                !trace.DidHit()
+                || (panel || sidePanel)
+                    && AttackSpacing.WorldBehindPanel(hit?.DesignerName, trace.Fraction * (range + 8), range)
+            );
+        if (panel && missedFace)
         {
             foreach (int height in new[] { 28, 62, 16 })
             {
@@ -327,7 +351,7 @@ public partial class BotNavPlugin
                 new Vector(-8, -8, -8),
                 new Vector(8, 8, 8),
                 pawn,
-                jumpCollision
+                collision
             );
             var wr = wide.HitEntity();
             var wh = wr.IsValid ? wr.As<CBaseEntity>() : null;
@@ -344,6 +368,7 @@ public partial class BotNavPlugin
         // A destructible cover can disappear and reveal the real door. Adopt only that interactive entity, never a wall/player.
         if (
             hitDoor
+            && !sidePanel
             && (
                 target.EntityClass.StartsWith("func_breakable", StringComparison.Ordinal)
                 || target.EntityClass.StartsWith("func_door", StringComparison.Ordinal)
@@ -366,7 +391,9 @@ public partial class BotNavPlugin
         run.WaitingGate = knownDoor && knownInfo.Blocking;
         run.DoorState = knownDoor ? knownInfo.State : "none";
         bool gone =
-            run.KnownTarget is { IsValid: false } || !trace.DidHit() && !trace.IsAllSolid && !run.WaitingGate;
+            run.KnownTarget is { IsValid: false }
+            || missedFace && !same && !run.WaitingGate
+            || sidePanel && hitDoor && range - trace.Fraction * (range + 8) <= 8;
         if (gone)
         {
             route.Cursor.SealAttackPassage();

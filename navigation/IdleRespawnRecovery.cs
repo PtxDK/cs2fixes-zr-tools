@@ -106,6 +106,19 @@ public partial class BotNavPlugin
                         ) && controller.UserId is int id
                     )
                     {
+                        if (
+                            StuckBotWatch.ReportOnly(
+                                soloTrial != null,
+                                trialRoute != null,
+                                AppDomain.CurrentDomain.GetData("Nvm.ZRTools.CTActor") != null
+                            )
+                        )
+                        {
+                            Console.WriteLine(
+                                $"[ZRNavigation] TEST STALL bot={controller.PlayerName}; point={route!.Cursor.TargetIndex + 1}; stationary_seconds=20; position={o}"
+                            );
+                            continue;
+                        }
                         Console.WriteLine(
                             $"[ZRNavigation] STUCK KILL REQUEST bot={controller.PlayerName}; userid={id}; stationary_seconds=20; productive_attack=False; queued=False; position={o}"
                         );

@@ -92,8 +92,12 @@ public partial class BotNavPlugin
             && ObstacleKnifePulse.IsKnife(ActiveKnifeWeaponName(pawn))
         )
         {
-            route.OverheadAttackUntil = now + .25f;
-            Console.WriteLine($"[ZRNavigation] LADDER PANEL bot={route.Bot.PlayerName}; point={i + 1}");
+            // Recheck the knife lane on the next route sample while the panel remains.
+            route.LipProbeAfter = now + .25f;
+            route.OverheadAttackUntil = route.LipProbeAfter;
+            Console.WriteLine(
+                $"[ZRNavigation] LADDER PANEL bot={route.Bot.PlayerName}; point={i + 1}; health={panel.As<CBaseEntity>().Health}"
+            );
             return;
         }
         var side = LadderExitSteering.SideDirection(p.X - origin.X, p.Y - origin.Y, route.LadderYaw);
@@ -482,6 +486,14 @@ public partial class BotNavPlugin
                     cornerInputs[pawn.Handle] = new(controller, target, now, 0, DirectWalk: true);
                 }
                 bool walkLanded = landed && route.LadderExiting && instruction.Movement == "walk";
+                // First ground contact can still be on the edge. Keep walking to the
+                // checked landing until the next sample takes over from the ladder.
+                if (
+                    walkLanded
+                    && !route.Pursuing
+                    && LadderExitSteering.DeckAhead(dx, dy, route.LadderExitYaw)
+                )
+                    cornerInputs[pawn.Handle] = new(controller, target, now, 4, DirectWalk: true);
                 if (
                     (sideLanded || walkLanded)
                     && route.Cursor.AcceptLadderLanding(origin.X, origin.Y, origin.Z)
@@ -581,8 +593,8 @@ public partial class BotNavPlugin
                 if (approach.Aligning)
                     speed = 140;
             }
-            // Use the faster diagonal climb only while centred on a vertical chain.
-            bool diagonal = false;
+            // Keep facing into the ladder. Turning diagonally between rungs can
+            // pull the bot off a narrow ladder or onto an adjacent face.
             if (
                 ladder
                 && route.LadderDirection > 0
@@ -593,16 +605,11 @@ public partial class BotNavPlugin
             {
                 float steer = LadderApproachSteering.Centering(dx, dy, moveX, moveY);
                 (moveX, moveY) = (moveX - moveY * steer, moveY + moveX * steer);
-                diagonal =
-                    steer == 0
-                    && target.Z - origin.Z > 48
-                    && route.Graph.Next[index].Any(i => route.Traversal[i].Movement == "ladder");
             }
             // Approach sloping consecutive rungs straight on. Keep the existing
-            // side exit for a crouched landing and the diagonal climb on vertical faces.
+            // side exit for a crouched landing.
             if ((route.Inclined[index] || crossDeck) && route.LadderDirection > 0 && !route.LadderExiting)
             {
-                diagonal = false;
                 if (!ladder && pawn.MoveType == MoveType_t.MOVETYPE_LADDER)
                 {
                     // Stay centred until the lip, before turning onto a clear landing.
@@ -657,7 +664,6 @@ public partial class BotNavPlugin
                     length = MathF.Sqrt(sx * sx + sy * sy);
                 if (length > 5)
                 {
-                    diagonal = false;
                     moveX = sx / length;
                     moveY = sy / length;
                     pitch = 0;
@@ -665,11 +671,6 @@ public partial class BotNavPlugin
                 }
                 else
                     route.LipIndex = -1;
-            }
-            if (diagonal)
-            {
-                yaw = route.LadderYaw + 45;
-                pitch = -45;
             }
 
             bool overhead =
@@ -702,11 +703,6 @@ public partial class BotNavPlugin
             pawn.V_angle.Y = yaw;
             float forward = moveX * MathF.Cos(radians) + moveY * MathF.Sin(radians),
                 left = -moveX * MathF.Sin(radians) + moveY * MathF.Cos(radians);
-            if (diagonal && MathF.Abs(MathF.IEEERemainder(yaw - route.LadderYaw - 45, 360)) < 5)
-            {
-                forward = 1;
-                left = -1;
-            }
             bot.ForwardSpeed = forward * speed;
             bot.LeftSpeed = left * speed;
             bot.IsRunning = true;
